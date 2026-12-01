@@ -117,19 +117,34 @@ Each has its own ability. They can only be **bought** during their season, but o
 
 ## Code layout
 
+The website only gets a **scrambled** copy of the game (`index.html`, `js/game.min.js`, `css/style.css`).
+The real, readable code lives in `_src/`. Folders that start with `_` are never put on the website.
+
+**To change the game:** edit the files in `_src/`, then rebuild the scrambled copy:
+
 ```
-index.html        screens: home, shop, how to play, controls, credits, pause, level complete
-js/themes.js      the look/enemies/boss for each group of 10 levels + the attack unlock schedule
-js/art.js         sky, moon, clouds, castle, forest, fog, lighting, checkpoints, portal, decorations
-js/world.js       tile map, collision and textured tile art (cached in chunks)
-js/level1.js      Level 1 layout (+ the LEVELS list)
-js/level2.js      Level 2 layout
-js/levelgen.js    Levels 3–80 (built from tested obstacle pieces) + chases, falling hazards, boss arenas
-js/entities.js    player, mini enemies, obby obstacles (rafts, crumbling stones, bounce pads, fire bars)
-js/chess.js       Real chess for the Level 90 boss (all the rules, easy computer opponent)
-js/boss.js        Bosses: Grave Warden (10), Frozen Widow (20), Troll (30), Grandfather Clock (40), Hollow Saint (50), Void King (60), Mire Hag (70), Mr. Giggles (80), Chess King (90), The Iron Beast (100), The Light Eater (110)
-js/game.js        game loop, camera, checkpoints, deaths/timer, HUD
-js/heads.js       head art and perks
-js/audio.js       synthesized sound effects + boss-only music
-js/ui.js          menus and shop
+cd _tools
+npm install
+node build.js
+```
+
+Then commit everything (both `_src/` and the rebuilt files).
+
+```
+_src/index.html        screens: home, shop, holiday exclusives, how to play, controls, credits, pause, level complete
+_src/js/themes.js      the look/enemies/boss for each group of 10 levels + the attack unlock schedule
+_src/js/art.js         sky, moon, clouds, castle, forest, fog, lighting, checkpoints, portal, decorations
+_src/js/world.js       tile map, collision and textured tile art (cached in chunks)
+_src/js/level1.js      Level 1 layout (+ the LEVELS list)
+_src/js/level2.js      Level 2 layout
+_src/js/levelgen.js    Levels 3–110 (each world has its own mix of obstacle pieces) + chases, hazards, boss arenas
+_src/js/entities.js    player, mini enemies, obby obstacles, boss attacks (eruptions, rollers, orbs, beams)
+_src/js/chess.js       Real chess for the Level 90 boss (all the rules, easy computer opponent)
+_src/js/boss.js        Bosses (each has its own mix of attacks)
+_src/js/holiday.js     Holiday Exclusives (Sir Gobbles, the Thanksgiving boss)
+_src/js/game.js        game loop, camera, checkpoints, deaths/timer, HUD
+_src/js/heads.js       head art and perks
+_src/js/audio.js       synthesized sound effects + boss-only music
+_src/js/ui.js          menus and shop
+_tools/build.js        makes the scrambled website copy
 ```

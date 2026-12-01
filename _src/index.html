@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Cache-Control" content="no-cache">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hallow Heads</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=202611261746">
+</head>
+<body>
+  <div id="stage">
+    <canvas id="game" width="960" height="540"></canvas>
+
+    <!-- HOME -->
+    <div id="screen-menu" class="screen">
+      <h1 class="title">Hallow<span>Heads</span></h1>
+      <p class="tagline">A hollow wanderer. A cursed graveyard. Something is always watching.</p>
+      <nav class="menu">
+        <button data-action="play">Play</button>
+        <button data-action="shop">Heads Shop</button>
+        <button data-action="holiday" class="holiday-btn">Holiday Exclusives</button>
+        <button data-action="howto">How to Play</button>
+        <button data-action="controls">Controls</button>
+        <button data-action="credits">Credits</button>
+      </nav>
+      <div class="menu-foot">
+        <span id="menu-candy"></span>
+        <span id="menu-equipped"></span>
+        <span id="menu-progress"></span>
+        <button class="code-btn" data-action="code">Code</button>
+      </div>
+    </div>
+
+    <!-- IN-GAME BUTTONS -->
+    <div id="hud-buttons" class="hidden">
+      <button data-action="pausebtn" title="Pause (Esc)">&#10073;&#10073;</button>
+      <button data-action="levels" title="Exit to level select">Exit</button>
+      <button data-action="toboss" id="btn-toboss" class="hidden" title="Secret code: jump to the boss (T)">Boss</button>
+    </div>
+
+    <!-- HOLIDAY EXCLUSIVES: special bosses anyone can play -->
+    <div id="screen-holiday" class="screen panel hidden">
+      <div class="card wide center">
+        <h2>Holiday Exclusives</h2>
+        <p class="sub">Special holiday bosses. Anyone can play them, no levels needed!</p>
+        <div id="holiday-grid" class="holiday-grid"></div>
+        <nav class="menu row"><button data-action="menu">Back</button></nav>
+      </div>
+    </div>
+
+    <!-- CODE -->
+    <div id="screen-code" class="screen panel hidden">
+      <div class="card center small">
+        <h2>Enter Code</h2>
+        <input id="code-input" type="password" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;">
+        <p class="sub" id="code-msg">&nbsp;</p>
+        <nav class="menu row">
+          <button data-action="code-submit">Enter</button>
+          <button data-action="menu">Back</button>
+        </nav>
+      </div>
+    </div>
+
+    <!-- LEVEL SELECT -->
+    <div id="screen-levels" class="screen panel hidden">
+      <div class="card wide">
+        <h2>Choose a Level</h2>
+        <div class="level-tabs" id="level-tabs"></div>
+        <p class="sub">Replay any level you've reached. A boss waits every 10 levels.</p>
+        <div class="level-grid" id="level-grid"></div>
+        <button class="back" data-action="menu">Back</button>
+      </div>
+    </div>
+
+    <!-- HOW TO PLAY -->
+    <div id="screen-howto" class="screen panel hidden">
+      <div class="card">
+        <h2>How to Play</h2>
+        <ul class="bullets">
+          <li><b>It's an obby!</b> Run, jump, double jump and dash through an obstacle course all the way to the glowing <b>finish portal</b>.</li>
+          <li><b>No health bar.</b> Touch spikes, lava, fire <b>or any monster</b> and you die, then pop right back at your last checkpoint. Your deaths are counted in the top-right.</li>
+          <li><b>Checkpoints</b> are numbered flags. Touch one and it turns green. That's where you come back after you die.</li>
+          <li><b>Beat your time.</b> Your time for the level and your best time are shown in the top-right corner.</li>
+          <li><b>Mini monsters</b> roam the course. <b>Touching one kills you!</b> Jump over them, or slash them for shards. Down-slash them (or spikes) to bounce!</li>
+          <li><b>Signs</b> (the <b>?</b> posts) explain each obstacle and attack. Walk up to one to read it.</li>
+          <li><b>Shards</b> are glowing crystals to collect all over each level. Small ones are worth 1, rare <b>big purple shards</b> (hidden in tricky spots) are worth 5. Spend them on creepy new heads in the <b>Heads Shop</b>.</li>
+          <li><b>After Level 20 you fall underground...</b> Watch the ceiling for falling stalactites, and when something starts chasing you, <b>RUN</b>.</li>
+          <li><b>Every 10 levels</b> the look changes, new monsters show up, and there's a <b>boss</b> on Level 10, 20, 30... You unlock a <b>new attack every 20 levels</b> to help with the next boss. The first is the <b>Wisp Bolt</b> after Level 20.</li>
+        </ul>
+        <button class="back" data-action="menu">Back</button>
+      </div>
+    </div>
+
+    <!-- CONTROLS -->
+    <div id="screen-controls" class="screen panel hidden">
+      <div class="card">
+        <h2>Controls</h2>
+        <table class="keys">
+          <tr><td>Move</td><td><kbd>&larr;</kbd><kbd>&rarr;</kbd> or <kbd>A</kbd><kbd>D</kbd></td></tr>
+          <tr><td>Jump (hold = higher)</td><td><kbd>&uarr;</kbd>, <kbd>Space</kbd> or <kbd>Z</kbd></td></tr>
+          <tr><td>Double jump</td><td>Press <kbd>&uarr;</kbd> again in the air</td></tr>
+                    <tr><td>Fall faster / drop through rafts</td><td><kbd>&darr;</kbd> or <kbd>S</kbd></td></tr>
+          <tr><td>Attack</td><td><kbd>X</kbd> or <kbd>J</kbd></td></tr>
+          <tr><td>Attack up / down (bounce)</td><td>Hold <kbd>&uarr;</kbd> or <kbd>&darr;</kbd> + Attack</td></tr>
+          <tr><td>Dash</td><td><kbd>C</kbd>, <kbd>Shift</kbd> or <kbd>K</kbd></td></tr>
+          <tr><td>Wisp Bolt (unlocks after Level 20)</td><td><kbd>V</kbd> or <kbd>L</kbd></td></tr>
+          <tr><td>Spin Slash (unlocks after Level 40)</td><td><kbd>B</kbd> or <kbd>N</kbd></td></tr>
+          <tr><td>Ground Slam (unlocks after Level 60)</td><td><kbd>G</kbd> or <kbd>H</kbd></td></tr>
+          <tr><td>Phantom Dash (unlocks after Level 80)</td><td><kbd>Q</kbd></td></tr>
+          <tr><td>Spirit Swarm (unlocks after Level 100)</td><td><kbd>E</kbd></td></tr>
+          <tr><td>Pause / Exit</td><td><kbd>Esc</kbd> or <kbd>P</kbd>, or the buttons in the top-left</td></tr>
+          <tr><td>Mute sound</td><td><kbd>M</kbd></td></tr>
+        </table>
+        <button class="back" data-action="menu">Back</button>
+      </div>
+    </div>
+
+    <!-- CREDITS -->
+    <div id="screen-credits" class="screen panel hidden">
+      <div class="card center">
+        <h2>Credits</h2>
+        <p class="credit-role">Game Concept &amp; Direction</p>
+        <p class="credit-name">oliverbeals46-cell</p>
+        <p class="credit-role">Fonts</p>
+        <p class="credit-name">Creepster &amp; Nunito (Google Fonts)</p>
+        <p class="credit-role">Big Shout-Out</p>
+        <p class="credit-name shout">Big shout-out to <a href="https://eliascaptal.github.io" target="_blank" rel="noopener">eliascaptal.github.io</a> for the game idea and help! His game, <b>Skull Run</b>, is a lot better than mine.</p>
+        <p class="credit-role">Special Thanks</p>
+        <p class="credit-name">Everything lurking in the dark</p>
+        <button class="back" data-action="menu">Back</button>
+      </div>
+    </div>
+
+    <!-- SHOP -->
+    <div id="screen-shop" class="screen panel hidden">
+      <div class="card wide">
+        <div class="shop-head">
+          <h2>Heads Shop</h2>
+          <div class="season">Creepy Collection</div>
+          <div class="wallet" id="shop-candy"></div>
+        </div>
+        <div class="level-tabs shop-tabs" id="shop-tabs"></div>
+        <div class="shop-grid" id="shop-grid"></div>
+        <button class="back" data-action="menu">Back</button>
+      </div>
+    </div>
+
+    <!-- PAUSE -->
+    <div id="screen-pause" class="screen panel hidden">
+      <div class="card center small">
+        <h2>Paused</h2>
+        <nav class="menu">
+          <button data-action="resume">Resume</button>
+          <button data-action="restart">Restart Level</button>
+          <button data-action="levels">Level Select</button>
+          <button data-action="quit">Main Menu</button>
+        </nav>
+      </div>
+    </div>
+
+    <!-- VICTORY -->
+    <div id="screen-victory" class="screen panel hidden">
+      <div class="card center">
+        <h2>Level 1 Complete!</h2>
+        <p class="sub">You made it to the portal!</p>
+        <div class="stats" id="victory-stats"></div>
+        <div class="unlock">
+          <div class="unlock-title">New Attack Unlocked</div>
+          <div class="unlock-name">Wisp Bolt</div>
+          <div class="unlock-desc">Press <kbd>V</kbd> to fire a ghostly bolt that zips through monsters. It recharges by itself.</div>
+        </div>
+        <nav class="menu row">
+          <button data-action="next" id="btn-next">Next Level</button>
+          <button data-action="restart">Play Again</button>
+          <button data-action="levels">Level Select</button>
+          <button data-action="shop">Heads Shop</button>
+        </nav>
+      </div>
+    </div>
+
+    <!-- CHESS (Level 90 boss: The Living Board) -->
+    <div id="screen-chess" class="screen panel hidden">
+      <div class="chess-wrap">
+        <div class="chess-left">
+          <div class="chess-who black-who">♚ The Living Board <span id="chess-cap-b" class="chess-cap"></span></div>
+          <div id="chess-board"></div>
+          <div class="chess-who">♔ You <span id="chess-cap-w" class="chess-cap"></span></div>
+          <div id="chess-promo" class="hidden"></div>
+        </div>
+        <div class="chess-side card">
+          <h2>THE LIVING BOARD</h2>
+          <p id="chess-status" class="chess-status">Your move!</p>
+          <div id="chess-moves"></div>
+          <nav class="menu">
+            <button id="chess-hint">Hint</button>
+            <button id="chess-undo">Take Back</button>
+            <button id="chess-restart">Restart Game</button>
+            <button id="chess-leave">Leave (Level Select)</button>
+          </nav>
+          <p class="chess-tip">Click a piece, then click a dot to move it. Regular chess rules: castling, en passant and promotion all work. Get CHECKMATE to win!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/audio.js?v=202611261746"></script>
+  <script src="js/input.js?v=202611261746"></script>
+  <script src="js/save.js?v=202611261746"></script>
+  <script src="js/heads.js?v=202611261746"></script>
+  <script src="js/art.js?v=202611261746"></script>
+  <script src="js/themes.js?v=202611261746"></script>
+  <script src="js/world.js?v=202611261746"></script>
+  <script src="js/level1.js?v=202611261746"></script>
+  <script src="js/level2.js?v=202611261746"></script>
+  <script src="js/levelgen.js?v=202611261746"></script>
+  <script src="js/entities.js?v=202611261746"></script>
+  <script src="js/boss.js?v=202611261746"></script>
+  <script src="js/holiday.js?v=202611261746"></script>
+  <script src="js/game.js?v=202611261746"></script>
+  <script src="js/chess.js?v=202611261746"></script>
+  <script src="js/ui.js?v=202611261746"></script>
+</body>
+</html>

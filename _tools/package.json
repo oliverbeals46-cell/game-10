@@ -1,0 +1,7 @@
+{
+  "name": "hallow-heads-build",
+  "private": true,
+  "description": "Builds the scrambled website files from the readable code in _src/",
+  "scripts": { "build": "node build.js" },
+  "devDependencies": { "terser": "5.31.6" }
+}
