@@ -61,8 +61,10 @@ const Game = {
     this.spawnPoint = { x: s.x * TILE + 6, y: (s.y + 1) * TILE - 30 };
     this.checkpoint = { ...this.spawnPoint };
     this.player = new Player(this.checkpoint.x, this.checkpoint.y, Save.data.equipped);
-    this.pickups = def.shards.map(([x, y]) => new Shard(x * TILE + 16, y * TILE + 16));
-    this.pickups.push(...(def.bigShards || []).map(([x, y]) => new Shard(x * TILE + 16, y * TILE + 16, { big: true })));
+    // Shards are rare now: only about 6 small ones (spread along the level) and 1 big one per level.
+    const few = (list, k) => list.length <= k ? list : Array.from({ length: k }, (_, i) => list[Math.floor((i + 0.5) * list.length / k)]);
+    this.pickups = few(def.shards, 6).map(([x, y]) => new Shard(x * TILE + 16, y * TILE + 16));
+    this.pickups.push(...few(def.bigShards || [], 1).map(([x, y]) => new Shard(x * TILE + 16, y * TILE + 16, { big: true })));
     this.pickups.forEach((s, i) => (s.id = i));
     this.shardTotal = this.pickups.reduce((n, s) => n + s.value, 0);
     this.taken = [];
@@ -81,7 +83,7 @@ const Game = {
       if (e.type === 'frostmite') return new FrostMite(e.x * TILE + 1, (e.y + 1) * TILE);
       return new Crawler(e.x * TILE + 1, (e.y + 1) * TILE);
     });
-    this.enemies.forEach((e) => (e.speedMul = D.enemy));
+    this.enemies.forEach((e) => { e.speedMul = D.enemy; e.shards = 1; });   // monsters drop just 1 shard
     this.platforms = def.platforms.map((p) => new Platform(Object.assign({}, p, { period: (p.period || 4) / D.platform, phase: (p.phase || 0) / D.platform, crumble: 0.5 / D.platform })));
     this.pads = def.pads.map((p) => new JumpPad(p));
     this.droppers = (def.droppers || []).map((d) => new Dropper(d));
@@ -239,7 +241,7 @@ const Game = {
       pr.update(dt, this);
       if (pr.dead) continue;
       if (pr.hostile) {
-        if (rectsOverlap(pbox, pr) && p.hurt(this, 1, pr.x + pr.w / 2) && pr.type !== 'wave') pr.dead = true;
+        if (!pr.harmless && rectsOverlap(pbox, pr) && p.hurt(this, 1, pr.x + pr.w / 2) && pr.type !== 'wave' && !pr.persist) pr.dead = true;
       } else {
         for (const e of this.enemies) {
           if (!e.dead && !pr.hitSet.has(e) && rectsOverlap(pr, e)) { pr.hitSet.add(e); e.hurt(pr.dmg * p.st.dmg, Math.sign(pr.vx), this); }
@@ -549,7 +551,7 @@ const Game = {
     this.bossDefeated = true; this.bossLock = false; this.world.gateClosed = false; this.world.exitOpen = true; this.projectiles = [];
     this.toast('CHECKMATE! THE LIVING BOARD HAS FALLEN!', 3.5);
     this.shake = 16; Sfx.stopMusic(); Sfx.play('victory');
-    if (b) { for (let i = 0; i < 12; i++) this.pickups.push(new Shard(b.x + b.w / 2, b.floor - 120, { drop: true, big: i < 4 })); this.smoke(b.x + b.w / 2, b.floor - 100, 30); }
+    if (b) { for (let i = 0; i < 4; i++) this.pickups.push(new Shard(b.x + b.w / 2, b.floor - 120, { drop: true, big: i < 1 })); this.smoke(b.x + b.w / 2, b.floor - 100, 30); }
     this.boss = null;
   },
   onBossDefeated(b) {
@@ -563,7 +565,7 @@ const Game = {
     } else this.toast(`${b.name} HAS FALLEN!`, 3);
     this.shake = 12;
     Sfx.stopMusic(); Sfx.play('victory');
-    if (!this.noShards) for (let i = 0; i < 12; i++) this.pickups.push(new Shard(b.x + b.w / 2, b.y + 30, { drop: true, big: i < 4 }));
+    if (!this.noShards) for (let i = 0; i < 4; i++) this.pickups.push(new Shard(b.x + b.w / 2, b.y + 30, { drop: true, big: i < 1 }));   // bosses drop a few
   },
 
   // ---- effects ----
@@ -632,7 +634,14 @@ const Game = {
     for (const pad of this.pads) if (onScreen(pad.x)) pad.draw(ctx, t);
     for (const c of this.pickups) if (onScreen(c.x, 40)) c.draw(ctx, t);
     for (const e of this.enemies) if (onScreen(e.x)) e.draw(ctx, t);
-    if (this.boss) this.boss.draw(ctx, t);
+    if (this.boss) {
+      const b = this.boss;
+      if (b.hidden && b.portX !== undefined) { // the red mark where a teleporting boss will slam down
+        ctx.strokeStyle = `rgba(255,40,30,${0.5 + Math.sin(t * 30) * 0.4})`; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(b.portX, this.def.arena.floorY - 3, 46, 8, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+      if (!b.hidden) { ctx.save(); ctx.globalAlpha = b.fade === undefined ? 1 : Math.max(0.05, b.fade); b.draw(ctx, t); ctx.restore(); }
+    }
     for (const a of this.afterimages) drawPlayer(ctx, Object.assign({}, p, a, { ghost: a.life * 1.2, attackT: 0, invuln: 0, flipT: 0 }), t);
     for (const d of this.droppers) if (onScreen(d.x)) d.draw(ctx, t);
     for (const q of this.geysers) if (onScreen(q.cx)) q.draw(ctx, t, this.time);

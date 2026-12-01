@@ -8,7 +8,18 @@ class GraveWarden {
     this.x = x; this.y = y;
     this.vx = 0; this.vy = 0;
     this.arena = arena;
-    this.maxHp = 40; this.hp = this.maxHp; // 20 slashes (touching the boss kills you, so it's not too long)
+    this.maxHp = 20; this.hp = this.maxHp; // 10 slashes (touching the boss kills you, so it's not too long)
+    // Which attacks this boss uses. Every boss has its own mix (see each boss below), so fights feel different:
+    //   charge, leap, spit  — the classics
+    //   pillars — glowing cracks on the floor, then columns ERUPT out of them
+    //   roller  — something big rolls along the floor at you: jump it!
+    //   orbs    — slow homing orbs that follow you (slash them to pop them)
+    //   sweep   — a warning line flashes along the floor, then a beam fires there: jump!
+    //   port    — the boss vanishes, a red mark appears under you, and it slams down there
+    //   rain    — things fall from the ceiling
+    this.moves = ['charge', 'leap', 'spit'];
+    this.fx = ['#ffffff', '#c8b8ff', '#4a2a8a'];   // colours of this boss's special attacks
+    this.rollSkin = 'boulder'; this.fade = 1; this.hidden = false;
     this.shotType = 'seed'; this.waveType = 'wave';
     this.phase = 1;
     this.state = 'intro'; this.timer = 2.2;
@@ -19,21 +30,55 @@ class GraveWarden {
     this.squash = 0;
     this.name = 'THE GRAVE WARDEN';
   }
-  hitbox() { return { x: this.x + 8, y: this.y + 12, w: this.w - 16, h: this.h - 12 }; }
+  hitbox() { return this.hidden ? { x: -9999, y: -9999, w: 0, h: 0 } : { x: this.x + 8, y: this.y + 12, w: this.w - 16, h: this.h - 12 }; }
   get spd() { return this.phase === 2 ? 1.25 : 1; }
   toIdle() { this.state = 'idle'; this.timer = this.phase === 2 ? 0.5 : 0.85; }
 
   chooseAttack() {
-    const opts = ['charge', 'leap', 'spit'].filter((a) => a !== this.last);
+    const opts = this.moves.filter((a) => a !== this.last);
     const a = opts[Math.floor(Math.random() * opts.length)];
     this.last = a;
     if (a === 'charge') { this.state = 'tele_charge'; this.timer = 0.65 / this.spd; }
-    if (a === 'leap') { this.state = 'tele_leap'; this.timer = 0.45 / this.spd; this.leapsLeft = this.phase === 2 ? 2 : 1; }
-    if (a === 'spit') { this.state = 'tele_spit'; this.timer = 0.55 / this.spd; }
+    else if (a === 'leap') { this.state = 'tele_leap'; this.timer = 0.45 / this.spd; this.leapsLeft = this.phase === 2 ? 2 : 1; }
+    else if (a === 'spit') { this.state = 'tele_spit'; this.timer = 0.55 / this.spd; }
+    else if (a === 'port') { this.state = 'tele_port'; this.timer = 0.4; Sfx.play('bolt'); }
+    else { this.state = 'tele_' + a; this.timer = 0.5 / this.spd; }
+  }
+  // ---- the special attacks ----
+  spawnPillars(g) {
+    const A = this.arena, pc = g.player.x + g.player.w / 2;
+    const n = this.phase === 2 ? 5 : 3, xs = [pc];
+    for (let i = 1; i < n; i++) xs.push(pc + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * rand(140, 200));
+    for (const x of xs) {
+      const cx = clamp(x, A.x1 + 24, A.x2 - 24);
+      const pr = new Projectile('pillar', cx - 20, A.floorY - 210, 0, 0); pr.col = this.fx; pr.floorY = A.floorY; g.projectiles.push(pr);
+    }
+    Sfx.play('rumble');
+  }
+  spawnRoller(g) {
+    const A = this.arena, d = g.player.x + g.player.w / 2 < this.x + this.w / 2 ? -1 : 1;
+    const sx = d > 0 ? this.x + this.w + 2 : this.x - 48;
+    const pr = new Projectile('roller', clamp(sx, A.x1 + 2, A.x2 - 48), A.floorY - 46, d * (this.phase === 2 ? 380 : 310), 0);
+    pr.col = this.fx; pr.skin = this.rollSkin; g.projectiles.push(pr);
+    Sfx.play('rumble');
+  }
+  spawnOrbs(g) {
+    const n = this.phase === 2 ? 4 : 3, bc = this.x + this.w / 2;
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + (i - (n - 1) / 2) * 0.7;
+      const pr = new Projectile('orb', bc - 9 + Math.cos(a) * 50, this.y + 20 + Math.sin(a) * 30, Math.cos(a) * 160, Math.sin(a) * 160);
+      pr.col = this.fx; pr.speed = this.phase === 2 ? 190 : 150; pr.delay = 0.35 + i * 0.12; g.projectiles.push(pr);
+    }
+    Sfx.play('bolt');
+  }
+  spawnSweep(g) {
+    const A = this.arena;
+    const pr = new Projectile('beam', A.x1, A.floorY - 32, 0, 0); pr.w = A.x2 - A.x1; pr.col = this.fx; g.projectiles.push(pr);
+    Sfx.play('aim');
   }
 
   hurt(dmg, g) {
-    if (this.dying || this.state === 'intro') return false;
+    if (this.dying || this.state === 'intro' || this.hidden) return false;
     this.hp -= dmg; this.flash = 0.1;
     g.burst(this.x + this.w / 2 + rand(-20, 20), this.y + this.h / 2 + rand(-20, 20), 8, '#e8e0cc', 220);
     if (this.phase === 1 && this.hp <= this.maxHp / 2) {
@@ -59,6 +104,21 @@ class GraveWarden {
     moveEntity(g.world, this, dt);
 
     switch (this.state) {
+      case 'tele_pillars': if (this.timer <= 0) { this.spawnPillars(g); this.state = 'recover'; this.timer = 1.1; } break;
+      case 'tele_roller': this.facing = pc < bc ? -1 : 1; if (this.timer <= 0) { this.spawnRoller(g); if (this.phase === 2) setTimeout(() => !this.dead && this.spawnRoller(g), 700); this.state = 'recover'; this.timer = 1.0; } break;
+      case 'tele_orbs': if (this.timer <= 0) { this.spawnOrbs(g); this.state = 'recover'; this.timer = 1.2; } break;
+      case 'tele_sweep': if (this.timer <= 0) { this.spawnSweep(g); this.state = 'recover'; this.timer = 1.4; } break;
+      case 'tele_rain': if (this.timer <= 0) { g.spawnDebris(this.phase === 2 ? 7 : 4); g.shake = 10; Sfx.play('rumble'); this.state = 'recover'; this.timer = 1.2; } break;
+      case 'tele_port':
+        this.fade = Math.max(0, this.timer / 0.4);
+        if (this.timer <= 0) { this.hidden = true; this.state = 'port'; this.timer = 0.85; this.portX = clamp(pc, A.x1 + this.w / 2 + 6, A.x2 - this.w / 2 - 6); }
+        break;
+      case 'port':
+        if (this.timer <= 0) {
+          this.hidden = false; this.fade = 1; this.x = this.portX - this.w / 2; this.y = A.ceilY + 6; this.vy = 600; this.vx = 0;
+          this.state = 'leap'; this.leftGround = true; this.leapsLeft = 1; Sfx.play('roar');
+        }
+        break;
       case 'intro':
         if (this.onGround && !this.landedIntro) {
           this.landedIntro = true; this.squash = 1; g.shake = 16; Sfx.play('slam');
@@ -228,8 +288,9 @@ class FrozenWidow extends GraveWarden {
   constructor(x, y, arena) {
     super(x, y, arena);
     this.name = 'THE FROZEN WIDOW';
-    this.maxHp = 50; this.hp = 50;
+    this.maxHp = 25; this.hp = 25;
     this.shotType = 'icicle'; this.waveType = 'frostwave';
+    this.moves = ['spit', 'roller', 'sweep', 'leap']; this.fx = ['#ffffff', '#9fe8ff', '#2a6aa0']; this.rollSkin = 'snowball';
     this.w = 110; this.h = 80;
   }
   hurt(dmg, g) {
@@ -294,7 +355,8 @@ class FrozenWidow extends GraveWarden {
 class Troll extends GraveWarden {
   constructor(x, y, arena) {
     super(x, y, arena);
-    this.name = 'THE TROLL'; this.maxHp = this.hp = 56; this.w = 110; this.h = 124;
+    this.name = 'THE TROLL'; this.maxHp = this.hp = 28; this.w = 110; this.h = 124;
+    this.moves = ['charge', 'roller', 'pillars', 'rain']; this.fx = ['#e8d8c0', '#9a8a70', '#3a3028']; this.rollSkin = 'boulder';
     this.shotSkin = 'rock'; this.waveSkin = 'rock'; this.debrisSkin = 'stalactite';
   }
   hurt(dmg, g) { const p1 = this.phase === 1, r = super.hurt(dmg, g); if (p1 && this.phase === 2) { g.toasts = g.toasts.filter((m) => !m.text.includes('Warden')); g.toast('The Troll is ENRAGED! Watch the ceiling!', 2.4); g.spawnDebris(6); } return r; }
@@ -344,7 +406,8 @@ class Troll extends GraveWarden {
 class ClockBoss extends GraveWarden {
   constructor(x, y, arena) {
     super(x, y, arena);
-    this.name = 'THE GRANDFATHER CLOCK'; this.maxHp = this.hp = 60; this.w = 86; this.h = 132;
+    this.name = 'THE GRANDFATHER CLOCK'; this.maxHp = this.hp = 30; this.w = 86; this.h = 132;
+    this.moves = ['port', 'orbs', 'sweep', 'roller']; this.fx = ['#fff8d0', '#e8c060', '#6a4a10']; this.rollSkin = 'gear';
     this.shotSkin = 'gear'; this.waveSkin = 'gear'; this.debrisSkin = 'gear';
   }
   hurt(dmg, g) { const p1 = this.phase === 1, r = super.hurt(dmg, g); if (p1 && this.phase === 2) { g.toasts = g.toasts.filter((m) => !m.text.includes('Warden')); g.toast('The Clock strikes MIDNIGHT!', 2.4); } return r; }
@@ -384,7 +447,8 @@ class ClockBoss extends GraveWarden {
 class SaintBoss extends GraveWarden {
   constructor(x, y, arena) {
     super(x, y, arena);
-    this.name = 'THE HOLLOW SAINT'; this.maxHp = this.hp = 64; this.w = 80; this.h = 132;
+    this.name = 'THE HOLLOW SAINT'; this.maxHp = this.hp = 32; this.w = 80; this.h = 132;
+    this.moves = ['pillars', 'orbs', 'leap', 'rain']; this.fx = ['#fff8c0', '#ff9a20', '#a02000'];
     this.shotSkin = 'ember'; this.waveSkin = 'fire'; this.debrisSkin = 'chandelier';
   }
   hurt(dmg, g) { const p1 = this.phase === 1, r = super.hurt(dmg, g); if (p1 && this.phase === 2) { g.toasts = g.toasts.filter((m) => !m.text.includes('Warden')); g.toast('The Hollow Saint burns brighter!', 2.4); } return r; }
@@ -426,7 +490,8 @@ class SaintBoss extends GraveWarden {
 class VoidKing extends GraveWarden {
   constructor(x, y, arena) {
     super(x, y, arena);
-    this.name = 'THE VOID KING'; this.maxHp = this.hp = 70; this.w = 116; this.h = 112;
+    this.name = 'THE VOID KING'; this.maxHp = this.hp = 35; this.w = 116; this.h = 112;
+    this.moves = ['port', 'orbs', 'pillars', 'sweep']; this.fx = ['#f8e8ff', '#b060ff', '#3a0a8a'];
     this.shotSkin = 'void'; this.waveSkin = 'void'; this.debrisSkin = 'shard';
   }
   hurt(dmg, g) { const p1 = this.phase === 1, r = super.hurt(dmg, g); if (p1 && this.phase === 2) { g.toasts = g.toasts.filter((m) => !m.text.includes('Warden')); g.toast('The Void King opens its eye...', 2.4); } return r; }
@@ -465,7 +530,8 @@ class VoidKing extends GraveWarden {
 class MireHag extends GraveWarden {
   constructor(x, y, arena) {
     super(x, y, arena);
-    this.name = 'THE MIRE HAG'; this.maxHp = this.hp = 76; this.w = 84; this.h = 120;
+    this.name = 'THE MIRE HAG'; this.maxHp = this.hp = 38; this.w = 84; this.h = 120;
+    this.moves = ['spit', 'pillars', 'roller', 'orbs']; this.fx = ['#f0ffc0', '#8ad83a', '#2a5a10']; this.rollSkin = 'log';
     this.shotSkin = 'bubble'; this.waveSkin = 'mud'; this.debrisSkin = 'bubble';
   }
   hurt(dmg, g) { const p1 = this.phase === 1, r = super.hurt(dmg, g); if (p1 && this.phase === 2) { g.toasts = g.toasts.filter((m) => !m.text.includes('Warden')); g.toast('The Mire Hag boils over!', 2.4); g.spawnDebris(5); } return r; }
@@ -512,7 +578,8 @@ class MireHag extends GraveWarden {
 class MrGiggles extends GraveWarden {
   constructor(x, y, arena) {
     super(x, y, arena);
-    this.name = 'MR. GIGGLES'; this.maxHp = this.hp = 80; this.w = 96; this.h = 128;
+    this.name = 'MR. GIGGLES'; this.maxHp = this.hp = 40; this.w = 96; this.h = 128;
+    this.moves = ['roller', 'port', 'spit', 'sweep']; this.fx = ['#fff0f8', '#ff5a8a', '#8a0a3a']; this.rollSkin = 'barrel';
     this.shotSkin = 'pin'; this.waveSkin = 'fire'; this.debrisSkin = 'chandelier';
   }
   hurt(dmg, g) {
@@ -625,14 +692,16 @@ class ChessKing {
 class IronBeast extends GraveWarden {
   constructor(x, y, arena) {
     super(x, y, arena);
-    this.name = 'THE IRON BEAST'; this.maxHp = this.hp = 100; this.w = 150; this.h = 96;
+    this.name = 'THE IRON BEAST'; this.maxHp = this.hp = 50; this.w = 150; this.h = 96;
+    this.fx = ['#fff0c0', '#ff8a2a', '#5a2a08']; this.rollSkin = 'mine';
     this.shotSkin = 'shell'; this.debrisSkin = 'bomb'; this.tread = 0;
   }
   hitbox() { return { x: this.x + 10, y: this.y + 20, w: this.w - 20, h: this.h - 20 }; }
   chooseAttack() {
-    const opts = ['charge', 'spit', 'raid'].filter((a) => a !== this.last);
+    const opts = ['charge', 'spit', 'raid', 'roller', 'pillars'].filter((a) => a !== this.last);
     const a = opts[Math.floor(Math.random() * opts.length)];
     this.last = a;
+    if (a === 'roller' || a === 'pillars') { this.state = 'tele_' + a; this.timer = 0.6 / this.spd; }
     if (a === 'charge') { this.state = 'tele_charge'; this.timer = 0.8 / this.spd; }
     if (a === 'spit') { this.state = 'tele_spit'; this.timer = 0.6 / this.spd; }
     if (a === 'raid') { this.state = 'raid'; this.timer = 0.7; this.raided = false; Sfx.play('whistle'); }
@@ -684,7 +753,8 @@ class IronBeast extends GraveWarden {
 class LightEater extends GraveWarden {
   constructor(x, y, arena) {
     super(x, y, arena);
-    this.name = 'THE LIGHT EATER'; this.maxHp = this.hp = 80; this.w = 90; this.h = 150;
+    this.name = 'THE LIGHT EATER'; this.maxHp = this.hp = 40; this.w = 90; this.h = 150;
+    this.moves = ['port', 'pillars', 'orbs', 'charge']; this.fx = ['#ffffff', '#9ab0ff', '#14142a'];
     this.shotSkin = 'bubble';
   }
   hurt(dmg, g) {

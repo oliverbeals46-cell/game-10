@@ -71,6 +71,9 @@ const Save = {
     // v2 (one time, already applied for old players): attacks moved to "every 20 levels"
     if (!d.v2) { d.unlocks = {}; d.v2 = true; }
     if (typeof d.shards !== 'number' || !isFinite(d.shards)) d.shards = 0;
+    // Level layouts were rebuilt (harder, different parkour). Only the "continue mid-level" spot is cleared;
+    // beaten levels, best times, heads and shards are all kept.
+    if (d.layoutV !== 2) { d.layoutV = 2; d.resume = null; }
     d.saveVersion = Math.max(d.saveVersion || 0, SAVE_VERSION);
   },
 

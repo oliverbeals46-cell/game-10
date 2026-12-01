@@ -22,6 +22,13 @@ const SIGN_TEXT = {
   bridge: 'The bridge crumbles under you. Do not stop!',
   pillars: 'Jump to the pillar, then DASH across the wide gap to the next one.',
   drop: 'Drop down carefully.',
+  skipStones: 'Tiny stones far apart! Make every jump count. Double jump (↑ twice) if you come up short.',
+  ledgeUp: 'Climb the tall steps! Jump at the very edge to make it up.',
+  dropSteps: 'Hop DOWN the ledges. Do not fall into the spikes!',
+  tunnel: 'Low ceiling! Make small hops over the spikes. You will bonk your head if you jump high.',
+  djGap: 'HUGE gap! Jump, then DOUBLE JUMP (↑ again) in the air to make it across.',
+  crumbleStairs: 'Crumbling stairs going UP! Keep climbing before they fall.',
+  spikeRun: 'A long spike field with tiny safe spots. Jump from spot to spot!',
 };
 
 const BOSSES = {
@@ -241,9 +248,59 @@ function generateLevel(n) {
       const g2 = Math.min(30, g + 4 + Math.floor(r() * 6));
       g = g2; L.route.push({ t: 'walk', to: x + 2 });
     },
+    // ---- newer, harder pieces ----
+    skipStones() {   // tiny stones, wide gaps (1-wide stones in later levels)
+      const k = 4 + (n >= 60 ? 1 : 0), w = n >= 50 ? 1 : 2, gap = 4;
+      const hs = w === 1 ? [0, 0, 0, 0, 0] : [0, -1, 0, -1, 0];
+      const edges = [x]; let sx = x + gap;
+      for (let i = 0; i < k; i++) { const h = g + hs[i]; fill(sx, h, sx + w - 1, h); sh(sx, h - 2); edges.push(sx + w); sx += w + gap; }
+      big(x + 9, g - 7);
+      pit(x, sx - 1, 'spike'); L.route.push({ t: 'edges', xs: edges }); x = sx;
+    },
+    ledgeUp() {     // two tall steps up over spike gaps
+      pit(x, x + 1, 'spike'); fill(x + 2, g - 3, x + 4, H - 1);
+      pit(x + 5, x + 6, 'spike'); fill(x + 7, g - 6, x + 10, H - 1);
+      sh(x + 3, g - 5); sh(x + 8, g - 8); big(x + 6, g - 9);
+      L.route.push({ t: 'edges', xs: [x, x + 5] }); L.route.push({ t: 'walk', to: x + 10 }); x += 11; g -= 6;
+    },
+    dropSteps() {   // hop down ledges over a spike pit
+      const k = Math.min(3, Math.floor((29 - g) / 2));
+      const edges = [x]; let sx = x + 4;
+      for (let i = 1; i <= k; i++) { fill(sx, g + 2 * i, sx + 2, g + 2 * i); sh(sx + 1, g + 2 * i - 2); edges.push(sx + 3); sx += 7; }
+      sx -= 2; pit(x, sx - 1, 'spike'); L.route.push({ t: 'edges', xs: edges }); x = sx; g += 2 * k;
+    },
+    tunnel() {      // a low ceiling with spikes on the floor: small hops only
+      const len = 18 + (n >= 50 ? 5 : 0);
+      ground(x, x + len - 1, g); fill(x, g - 4, x + len - 1, g - 4);
+      const sp = []; for (let dx = 4; dx < len - 2; dx += 5) { fill(x + dx, g, x + dx, g, T.SPIKE); sp.push(x + dx); sh(x + dx + 2, g - 2); }
+      L.route.push({ t: 'edges', xs: sp }); L.route.push({ t: 'walk', to: x + len - 1 }); x += len;
+    },
+    djGap() {       // a pit only a double jump can cross
+      pit(x, x + 6, r() < 0.5 ? 'spike' : 'lava');
+      sh(x + 2, g - 6); sh(x + 4, g - 7); big(x + 3, g - 8);
+      L.route.push({ t: 'djgap', at: x }); x += 7;
+    },
+    crumbleStairs() { // crumbling steps going up
+      pit(x, x + 22, 'lava');
+      const edges = [x];
+      for (let i = 0; i < 4; i++) { L.platforms.push({ kind: 'crumble', x: x + 3 + 5 * i, y: g - 2 - 2 * i, w: 2 }); sh(x + 3 + 5 * i, g - 4 - 2 * i); edges.push(x + 5 + 5 * i); }
+      fill(x + 23, g - 8, x + 25, H - 1);
+      L.route.push({ t: 'edges', xs: edges }); x += 23; g -= 8;
+    },
+    spikeRun() {    // a long spike field with small safe spots between
+      const k = 4 + (n >= 70 ? 1 : 0), len = 5 + k * 6;
+      ground(x, x + len - 1, g);
+      const edges = [];
+      for (let i = 0; i < k; i++) { const sx = x + 2 + i * 6; fill(sx, g, sx + 2, g, T.SPIKE); edges.push(sx); sh(sx + 1, g - 3); }
+      L.route.push({ t: 'edges', xs: edges }); L.route.push({ t: 'walk', to: x + len - 1 }); x += len;
+    },
   };
 
   const canUse = (s) => {
+    if (s === 'ledgeUp') return g >= (under ? 22 : 18);
+    if (s === 'dropSteps') return g <= 25;
+    if (s === 'tunnel') return g >= 14;
+    if (s === 'crumbleStairs') return g >= (under ? 26 : 22);
     if (s === 'padCliff') return g >= 26;
     if (s === 'plankClimb') return g >= 28;
     if (s === 'stairs') return g >= 22 && n >= 4;
@@ -252,7 +309,20 @@ function generateLevel(n) {
     if (s === 'stones2' || s === 'crumble2') return n >= 3;
     return true;
   };
-  const pool = dark ? ['stones3', 'crumble3', 'padCliff', 'stairs', 'plankClimb', 'spikeStrips', 'dashGap', 'bridge'] : ['stones3', 'stones2', 'rafts', 'crumble3', 'crumble2', 'elevator', 'padCliff', 'pillarPad', 'fireRun', 'dashGap', 'stairs', 'plankClimb', 'spikeStrips', 'bridge', 'pillars'];
+  // Every world has its OWN mix of obstacles, so each group of 10 levels plays differently.
+  const POOLS = [
+    ['stones3', 'rafts', 'crumble3', 'padCliff', 'spikeStrips', 'dashGap', 'plankClimb', 'ledgeUp', 'fireRun'],            // 1–10 graveyard
+    ['skipStones', 'crumble2', 'stairs', 'bridge', 'stones2', 'crumbleStairs', 'spikeRun', 'elevator'],                      // 11–20 ice
+    ['tunnel', 'dropSteps', 'stairs', 'pillars', 'elevator', 'crumble2', 'ledgeUp', 'djGap'],                                // 21–30 cave
+    ['ledgeUp', 'djGap', 'fireRun', 'elevator', 'skipStones', 'crumbleStairs', 'stones2', 'tunnel'],                        // 31–40 clockwork
+    ['fireRun', 'stones2', 'crumbleStairs', 'pillarPad', 'djGap', 'tunnel', 'spikeRun', 'bridge'],                           // 41–50 cathedral
+    ['skipStones', 'djGap', 'crumble2', 'pillars', 'dropSteps', 'dashGap', 'crumbleStairs', 'ledgeUp'],                     // 51–60 void
+    ['rafts', 'bridge', 'crumble2', 'skipStones', 'tunnel', 'dropSteps', 'spikeRun', 'djGap'],                               // 61–70 swamp
+    ['padCliff', 'pillarPad', 'elevator', 'stones2', 'djGap', 'ledgeUp', 'spikeRun', 'rafts'],                               // 71–80 carnival
+    ['skipStones', 'pillars', 'crumbleStairs', 'ledgeUp', 'djGap', 'dropSteps', 'spikeRun', 'crumble2'],                     // 81–90 chess
+    ['tunnel', 'spikeRun', 'dashGap', 'bridge', 'crumble3', 'djGap', 'pillars', 'dropSteps'],                                // 91–100 battlefield
+  ];
+  const pool = dark ? ['stones3', 'crumble3', 'padCliff', 'stairs', 'plankClimb', 'spikeStrips', 'dashGap', 'bridge'] : POOLS[Math.min(group, 9)];
 
   const boss = BOSSES[n];
   const segCount = boss ? 4 : dark ? 6 + Math.floor((n - 100) / 3) : Math.min(14, 6 + Math.floor(n / 2));

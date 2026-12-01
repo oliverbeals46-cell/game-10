@@ -1535,6 +1535,10 @@ class Projectile {
     if (type === 'wave') { this.w = 26; this.h = 26; this.grav = 0; this.life = 3.5; }
     if (type === 'debris') { this.w = 18; this.h = 18; this.grav = 0; this.warn = 0.7; }
     if (type === 'wisp') { this.w = 30; this.h = 18; this.grav = 0; this.life = 1.3; this.dmg = 6; }
+    if (type === 'pillar') { this.w = 40; this.h = 210; this.warn = 0.9; this.life = 1.5; this.hostile = true; this.persist = true; this.harmless = true; }
+    if (type === 'roller') { this.w = 46; this.h = 46; this.life = 6; this.hostile = true; this.persist = true; this.rot = 0; }
+    if (type === 'orb') { this.w = 18; this.h = 18; this.life = 4.5; this.hostile = true; this.breakable = true; }
+    if (type === 'beam') { this.h = 16; this.warn = 0.85; this.life = 1.25; this.hostile = true; this.persist = true; this.harmless = true; }
     if (type === 'spirit') { this.w = 16; this.h = 16; this.grav = 0; this.life = 2.2; this.dmg = 3; this.hostile = false; }
     if (type === 'bullet') { this.w = 10; this.h = 4; this.grav = 0; this.life = 2.2; this.hostile = true; this.breakable = true; }
     if (type === 'pwave') { this.w = 26; this.h = 26; this.grav = 0; this.life = 0.75; this.dmg = 4; this.hostile = false; }
@@ -1542,6 +1546,26 @@ class Projectile {
   update(dt, g) {
     this.t += dt; this.life -= dt;
     if (this.life <= 0) { this.dead = true; return; }
+    // ---- boss special attacks ----
+    if (this.type === 'pillar' || this.type === 'beam') {
+      if (this.warn > 0) { this.warn -= dt; if (this.warn <= 0) { this.harmless = false; if (this.type === 'pillar') { g.shake = Math.max(g.shake, 6); Sfx.play('slam'); } else Sfx.play('bolt'); } }
+      return;
+    }
+    if (this.type === 'roller') {
+      this.x += this.vx * dt; this.rot += this.vx * dt / 23;
+      const front = this.vx > 0 ? this.x + this.w + 1 : this.x - 1;
+      if (g.world.solidAt(front, this.y + this.h / 2)) { this.dead = true; g.shake = Math.max(g.shake, 8); Sfx.play('crash'); g.burst(this.x + this.w / 2, this.y + this.h / 2, 16, (this.col || ['#fff', '#aaa'])[1], 260); }
+      if (Math.random() < 0.4) g.dust(this.x + this.w / 2, this.y + this.h, 1);
+      return;
+    }
+    if (this.type === 'orb') {
+      if ((this.delay -= dt) <= 0) {
+        const p = g.player, ax = p.x + p.w / 2 - (this.x + 9), ay = p.y + p.h / 2 - (this.y + 9), L = Math.hypot(ax, ay) || 1;
+        this.vx = approach(this.vx, ax / L * this.speed, 420 * dt); this.vy = approach(this.vy, ay / L * this.speed, 420 * dt);
+      } else { this.vx *= 0.95; this.vy *= 0.95; }
+      this.x += this.vx * dt; this.y += this.vy * dt;
+      return;
+    }
     if (this.type === 'spirit') { // flies out, then homes in on the closest monster
       let best = null, bd = 520 * 520;
       for (const e of g.enemies) { if (e.dead || this.hitSet.has(e)) continue; const d = (e.x - this.x) ** 2 + (e.y - this.y) ** 2; if (d < bd) { bd = d; best = e; } }
@@ -1597,6 +1621,41 @@ class Projectile {
       setGlow(ctx, '#7ae0ff', 10);
       ctx.fillStyle = lin(ctx, -4, 0, 4, 0, ['#ffffff', '#9fe8ff', '#3a8ac0']);
       Draw.poly(ctx, [-4, -8, 4, -8, 0, 10]);
+    } else if (this.type === 'pillar') {
+      const C = this.col || ['#fff', '#ccc', '#555'], fx = this.x + this.w / 2, fy = this.floorY || this.y + this.h;
+      if (this.warn > 0) { // glowing cracks on the floor where it will erupt
+        const k = 1 - this.warn / 0.9;
+        ctx.globalAlpha = 0.4 + Math.sin(t * 30) * 0.25 + k * 0.3; setGlow(ctx, C[1], 14);
+        ctx.fillStyle = C[1]; Draw.ell(ctx, fx, fy - 2, 14 + k * 10, 4);
+        ctx.strokeStyle = C[0]; ctx.lineWidth = 2; for (let i = -2; i <= 2; i++) Draw.line(ctx, fx, fy - 2, fx + i * 9, fy - 2 - Math.abs(i) * 2 - k * 6);
+        clearGlow(ctx);
+      } else {
+        const a = Math.min(1, this.life / 0.3), top = fy - this.h;
+        ctx.globalAlpha = a; setGlow(ctx, C[1], 20);
+        const gg = ctx.createLinearGradient(0, top, 0, fy); gg.addColorStop(0, C[0]); gg.addColorStop(0.4, C[1]); gg.addColorStop(1, C[2]);
+        ctx.fillStyle = gg; ctx.beginPath(); ctx.moveTo(fx - 18, fy);
+        for (let yy = fy; yy > top + 20; yy -= 14) ctx.lineTo(fx - 18 + Math.sin(t * 25 + yy * 0.1) * 3, yy);
+        ctx.lineTo(fx, top); for (let yy = top + 20; yy < fy; yy += 14) ctx.lineTo(fx + 18 + Math.sin(t * 27 + yy * 0.1) * 3, yy);
+        ctx.closePath(); ctx.fill(); clearGlow(ctx);
+      }
+    } else if (this.type === 'roller') {
+      const C = this.col || ['#fff', '#ccc', '#555'], R = this.w / 2, sk = this.skin;
+      ctx.fillStyle = 'rgba(0,0,0,0.35)'; Draw.ell(ctx, cx, this.y + this.h, R, 5);
+      ctx.translate(cx, cy); ctx.rotate(this.rot);
+      if (sk === 'gear') { ctx.fillStyle = shade(ctx, -5, -5, R, '#fff0b0', '#c8a040', '#4a3a10'); for (let k = 0; k < 10; k++) { ctx.rotate(Math.PI / 5); ctx.fillRect(R - 8, -5, 10, 10); } Draw.circ(ctx, 0, 0, R - 5); ctx.fillStyle = '#2a2010'; Draw.circ(ctx, 0, 0, 7); }
+      else if (sk === 'barrel') { ctx.fillStyle = shade(ctx, -5, -5, R, '#ff8a9a', '#e0102a', '#4a0008'); Draw.circ(ctx, 0, 0, R); ctx.fillStyle = '#ffd040'; ctx.fillRect(-R, -4, R * 2, 8); ctx.fillRect(-4, -R, 8, R * 2); }
+      else if (sk === 'snowball') { ctx.fillStyle = shade(ctx, -6, -6, R, '#ffffff', '#cfe8f8', '#6a8aa8'); Draw.circ(ctx, 0, 0, R); ctx.fillStyle = 'rgba(255,255,255,0.7)'; Draw.circ(ctx, -8, -8, 5); }
+      else if (sk === 'log') { ctx.fillStyle = shade(ctx, -5, -5, R, '#8a6a3a', '#5a3a1a', '#1e1008'); Draw.circ(ctx, 0, 0, R); ctx.strokeStyle = '#c8a060'; ctx.lineWidth = 2; for (let k = 6; k < R; k += 6) { ctx.beginPath(); ctx.arc(0, 0, k, 0, Math.PI * 2); ctx.stroke(); } }
+      else if (sk === 'mine') { ctx.fillStyle = shade(ctx, -5, -5, R, '#7a7a6a', '#44463a', '#14140e'); Draw.circ(ctx, 0, 0, R - 6); ctx.fillStyle = '#2a2a22'; for (let k = 0; k < 8; k++) { ctx.rotate(Math.PI / 4); ctx.fillRect(R - 9, -3, 9, 6); } ctx.fillStyle = Math.sin(t * 20) > 0 ? '#ff2a1a' : '#4a0a06'; Draw.circ(ctx, 0, 0, 4); }
+      else { ctx.fillStyle = shade(ctx, -6, -6, R, C[0], C[1], C[2]); Draw.circ(ctx, 0, 0, R); ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 3; for (let k = 0; k < 5; k++) { ctx.rotate(1.25); ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(R * 0.7, 8); ctx.stroke(); } }
+    } else if (this.type === 'orb') {
+      const C = this.col || ['#fff', '#ccc', '#555'];
+      setGlow(ctx, C[1], 16); ctx.fillStyle = shade(ctx, cx - 3, cy - 3, 10, C[0], C[1], C[2]); Draw.circ(ctx, cx, cy, 9); clearGlow(ctx);
+      ctx.fillStyle = 'rgba(255,255,255,0.8)'; Draw.circ(ctx, cx - 3, cy - 3, 2.4);
+    } else if (this.type === 'beam') {
+      const C = this.col || ['#fff', '#ccc', '#555'];
+      if (this.warn > 0) { ctx.globalAlpha = 0.35 + Math.sin(t * 40) * 0.3; ctx.fillStyle = C[1]; for (let xx = this.x; xx < this.x + this.w; xx += 24) ctx.fillRect(xx, this.y + 7, 14, 2); }
+      else { ctx.globalAlpha = Math.min(1, this.life / 0.2); setGlow(ctx, C[1], 22); ctx.fillStyle = C[1]; ctx.fillRect(this.x, this.y, this.w, this.h); ctx.fillStyle = C[0]; ctx.fillRect(this.x, this.y + 5, this.w, 6); clearGlow(ctx); }
     } else if (this.type === 'spirit') {
       ctx.globalAlpha = 0.85; setGlow(ctx, '#9af0ff', 14);
       ctx.fillStyle = '#e8fcff'; Draw.circ(ctx, cx, cy - 2, 7); Draw.poly(ctx, [cx - 7, cy - 2, cx + 7, cy - 2, cx + 5, cy + 8, cx + 2, cy + 5, cx, cy + 9, cx - 2, cy + 5, cx - 5, cy + 8]);
