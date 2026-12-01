@@ -75,10 +75,12 @@ function generateLevel(n) {
   const chaseStyle = ['boulder', 'gears', 'fire', 'void', 'serpent', 'clowncar', 'rook', 'tank'][Math.min(group, 9) - 2];
   const L = { shards: [], bigShards: [], enemies: [], platforms: [], pads: [], firebars: [], signs: [], decor: [], checkpoints: [], route: [], droppers: [], chases: [], geysers: [], pendulums: [] };
   // falling hazards hang from the ceiling over open stretches (never right where you'd stand still)
+  let safeX = 0;
   const vents = (x1, x2) => { if (!geysers) return; if (bombs) x1 += 4; /* never right where you land after a jump */ for (let dx = x1; dx <= x2; dx += 4) if (r() < 0.4 * hz) {
+    const ph = r() * 3; if (dx < safeX) continue;   // (the dice are still rolled, so the level layout never changes)
     if (bombs && !L.mineSign) { L.mineSign = true; L.signs.push({ x: dx - 3, y: g - 1, text: 'LANDMINE! When its red light blinks fast and beeps, it is about to BLOW UP. Wait for the blast, then run past.' }); }
-    L.geysers.push({ x: dx, g, phase: r() * 3 }); } };
-  const swings = (x1, x2) => { if (!blades) return; for (let dx = x1; dx <= x2; dx += 5) if (r() < 0.45 * hz) L.pendulums.push({ x: dx, g, phase: r() * 3 }); };
+    L.geysers.push({ x: dx, g, phase: ph }); } };
+  const swings = (x1, x2) => { if (!blades) return; for (let dx = x1; dx <= x2; dx += 5) if (r() < 0.45 * hz) { const ph = r() * 3; if (dx >= safeX) L.pendulums.push({ x: dx, g, phase: ph }); } };
   const drops = (x1, x2) => { vents(x1, x2); swings(x1, x2); if (!under && !olive && !bombs) return; for (let dx = x1 + (bombs ? 4 : 0); dx <= x2; dx += 3) if (r() < (bombs ? 0.25 : 0.32 + n * 0.006)) (bombs && !L.bombSign && (L.bombSign = true) && L.signs.push({ x: dx - 3, y: g - 1, text: 'Hear a WHISTLE? A bomb is falling! A red circle shows where it will land. Keep moving!' })), L.droppers.push({ x: dx, y: olive || bombs ? 6 : 4, style: olive ? 'olive' : bombs ? 'bomb' : dropStyle, big: !bombs && r() < 0.3 }); };
   // remember where each route step starts (used by the automated playtest)
   L.route.push = (o) => Array.prototype.push.call(L.route, Object.assign({ sx: x, sg: g }, o));
@@ -115,7 +117,7 @@ function generateLevel(n) {
       for (let k = 0; k < count; k++) L.enemies.push({ type: 'screamolive', x: x + 2 + Math.floor(((k + 0.5) / count) * Math.max(1, len - 7)), y: g - 1 });
     }
     if (opts.checkpoint) L.checkpoints.push({ x: x + len - 3, y: g - 1 });
-    if (!opts.noDrops) drops(x + 3, x + len - 6);
+    if (!opts.noDrops) { safeX = x + 6; drops(x + 3, x + len - 6); safeX = 0; }   // nothing within 6 tiles of where you land
     for (let i = 2; i < len - 1; i += 3) sh(x + i, g - 2);
     L.route.push({ t: 'walk', to: x + len - 1 });
     x += len;
