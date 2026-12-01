@@ -30,6 +30,16 @@ const HEADS = [
   { id: 'scarecrow', set: 'thanksgiving', name: 'Harvest Crow',    price: 190, accent: '#c8a050', perk: 'Crumbling stones take twice as long to fall', stats: { crumbleSlow: 2 } },
   { id: 'cornucopia',set: 'thanksgiving', name: 'Horn of Plenty',  price: 210, accent: '#b8803a', perk: 'Wisp Bolt fires two bolts at once', stats: { doubleBolt: 1 } },
   { id: 'gravy',     set: 'thanksgiving', name: 'Gravy Ghoul',     price: 240, accent: '#8a5a2a', perk: 'Much higher double jump', stats: { airJumpPow: 1.3 } },
+
+  // ---- NIGHTMARE COLLECTION (always on sale) ----
+  { id: 'peeper',    set: 'nightmare', name: 'The Peeper',     price: 50,  accent: '#ff3a3a', perk: 'One giant eye: sees much farther in the dark', stats: { light: 1.5 } },
+  { id: 'banshee',   set: 'nightmare', name: 'Banshee',        price: 90,  accent: '#c8f0ff', perk: 'Wisp Bolt recharges faster', stats: { boltCd: 0.7 } },
+  { id: 'tictoc',    set: 'nightmare', name: 'Tick Tock',      price: 110, accent: '#e8c060', perk: 'Crumbling stones fall slower, and you run a bit faster', stats: { crumbleSlow: 1.6, speed: 1.05 } },
+  { id: 'eighteyes', set: 'nightmare', name: 'Eight-Eyes',     price: 130, accent: '#9a3aff', perk: 'Sticky feet: jump late off edges and fall a little slower', stats: { coyote: 2, floaty: 0.65 } },
+  { id: 'plague',    set: 'nightmare', name: 'Plague Doctor',  price: 150, accent: '#7a8a5a', perk: 'Chasers are slower and falling hazards wait longer', stats: { chaseSlow: 0.1, dropDelay: 1.5 } },
+  { id: 'reaper',    set: 'nightmare', name: 'The Reaper',     price: 170, accent: '#6a6a7a', perk: '+25% damage and faster slashes', stats: { dmg: 1.25, atkCd: 0.8 } },
+  { id: 'mothman',   set: 'nightmare', name: 'Moth Man',       price: 190, accent: '#ff5a3a', perk: 'Longer dashes, and two dashes in the air', stats: { dash: 1.2, airDashes: 1 } },
+  { id: 'voidcrown', set: 'nightmare', name: 'Void Crown',     price: 230, accent: '#c890ff', perk: 'TRIPLE jump and a little higher jumps', stats: { airJumps: 1, jump: 1.05 } },
 ];
 
 // Shop pages. Seasonal pages can only be BOUGHT during their season; once owned, a head is yours forever.
@@ -37,6 +47,7 @@ const HEAD_SETS = [
   { id: 'creepy', name: 'Creepy Collection' },
   { id: 'christmas', name: 'Christmas', season: 'Nov 20 – Jan 6' },
   { id: 'thanksgiving', name: 'Thanksgiving', season: 'November' },
+  { id: 'nightmare', name: 'Nightmare Collection' },
 ];
 function setOnSale(setId, date = new Date()) {
   const m = date.getMonth(), d = date.getDate();
@@ -464,6 +475,85 @@ function drawHead(ctx, id, t, opts = {}) {
       ctx.fillStyle = c('#c0203a'); Draw.circ(ctx, 10, -6, 3); ctx.fillStyle = c('#7a2aa0'); Draw.circ(ctx, 12, 0, 2.6); ctx.fillStyle = c('#e8c040'); Draw.circ(ctx, 10, 6, 2.8);
       ctx.fillStyle = c('#1a0a04'); Draw.ell(ctx, -3, -1, 2.4, 3); Draw.ell(ctx, 4, -1, 2.4, 3);
       ctx.fillStyle = c('#7aff6a'); G('#3aff3a', 8); Draw.circ(ctx, -3, -1, 0.9); Draw.circ(ctx, 4, -1, 0.9); clearGlow(ctx);
+      break;
+    }
+    // ---------------- NIGHTMARE COLLECTION ----------------
+    case 'peeper': { // one huge bloodshot eyeball
+      ctx.fillStyle = S('#ffffff', '#f0e8e0', '#8a7a70', -2, -3, 13); Draw.circ(ctx, 0, 0, 12);
+      if (!flash) { ctx.strokeStyle = 'rgba(200,20,30,0.7)'; ctx.lineWidth = 0.8; for (const a of [0.3, 1.2, 2.4, 3.6, 4.7, 5.6]) { ctx.beginPath(); ctx.moveTo(Math.cos(a) * 12, Math.sin(a) * 12); ctx.quadraticCurveTo(Math.cos(a + 0.3) * 8, Math.sin(a + 0.3) * 8, Math.cos(a) * 6, Math.sin(a) * 6); ctx.stroke(); } }
+      const lx = Math.sin(t * 0.8) * 2;
+      ctx.fillStyle = S('#ff8a8a', '#c8102e', '#4a0008', lx + 3, 0, 7); Draw.circ(ctx, 3 + lx, 0, 6);
+      ctx.fillStyle = c('#000'); Draw.circ(ctx, 3.5 + lx, 0, 3);
+      ctx.fillStyle = c('#ffffff'); G('#ffffff', 6); Draw.circ(ctx, 2 + lx, -2, 1); clearGlow(ctx);
+      break;
+    }
+    case 'banshee': { // a pale wailing ghost with long flowing hair
+      ctx.fillStyle = flash ? W : lin(ctx, 0, -14, 0, 16, ['#e8f8ff', '#a8c8d8', 'rgba(120,160,180,0)']);
+      ctx.beginPath(); ctx.moveTo(-12, 14); ctx.quadraticCurveTo(-14, -14, 0, -14); ctx.quadraticCurveTo(14, -14, 12, 14);
+      for (let i = 0; i < 5; i++) ctx.lineTo(12 - i * 6, 14 - (i % 2) * 5 + Math.sin(t * 4 + i) * 1.5); ctx.fill();
+      ctx.fillStyle = S('#ffffff', '#e0eef4', '#8aa8b8', 1, 0, 10); Draw.ell(ctx, 1, 0, 8, 10);
+      ctx.fillStyle = c('#0a1018'); Draw.ell(ctx, -2.5, -2, 2.2, 3); Draw.ell(ctx, 4.5, -2, 2.2, 3);
+      ctx.fillStyle = c('#0a1018'); Draw.ell(ctx, 1, 5, 2.5, 3.5 + Math.abs(Math.sin(t * 3)) * 1.2); // wailing mouth
+      ctx.fillStyle = c('#c8f0ff'); G('#7ae0ff', 8); Draw.circ(ctx, -2.5, -2, 0.7); Draw.circ(ctx, 4.5, -2, 0.7); clearGlow(ctx);
+      break;
+    }
+    case 'tictoc': { // a cracked clock face with a ticking hand
+      ctx.fillStyle = S('#e8c060', '#a07a20', '#3a2808', 0, 0, 13); Draw.circ(ctx, 0, 0, 12);
+      ctx.fillStyle = S('#fffaf0', '#e8e0cc', '#8a8070', 0, 0, 10); Draw.circ(ctx, 0, 0, 9.5);
+      ctx.fillStyle = c('#2a2010'); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; Draw.circ(ctx, Math.cos(a) * 7.5, Math.sin(a) * 7.5, i % 3 ? 0.5 : 0.9); }
+      ctx.strokeStyle = c('#2a2010'); ctx.lineWidth = 1.4; const ha = Math.floor(t) * (Math.PI / 30) - Math.PI / 2;
+      Draw.line(ctx, 0, 0, Math.cos(ha) * 7, Math.sin(ha) * 7); Draw.line(ctx, 0, 0, 3, -3);
+      ctx.strokeStyle = c('#5a4a30'); ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(-8, -5); ctx.lineTo(-4, -1); ctx.lineTo(-6, 3); ctx.stroke();
+      ctx.fillStyle = c('#ff2a1a'); G('#ff0000', 8); Draw.circ(ctx, -3, -3, 1); Draw.circ(ctx, 3.5, -3, 1); clearGlow(ctx);
+      break;
+    }
+    case 'eighteyes': { // a hairy spider head with eight glowing eyes
+      ctx.strokeStyle = c('#2a1a3a'); ctx.lineWidth = 1.6;
+      for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(s * 7, 2 + i * 3); ctx.quadraticCurveTo(s * 14, -4 + i * 4, s * 15, 8 + i * 3 + Math.sin(t * 6 + i) * 1); ctx.stroke(); }
+      ctx.fillStyle = S('#4a3a5a', '#24182e', '#08040c', -2, -2, 12); Draw.ell(ctx, 0, 0, 10.5, 11);
+      if (!flash) { ctx.strokeStyle = 'rgba(120,90,140,0.5)'; ctx.lineWidth = 0.6; for (let i = 0; i < 14; i++) { const a = i * 0.45; Draw.line(ctx, Math.cos(a) * 9, Math.sin(a) * 10, Math.cos(a) * 12, Math.sin(a) * 13); } }
+      ctx.fillStyle = c('#c070ff'); G('#9a3aff', 8);
+      for (const [ex, ey, r] of [[-3, -4, 1.8], [3, -4, 1.8], [-6, -1, 1.2], [6, -1, 1.2], [-2, 0, 1], [2, 0, 1], [-4.5, 2.5, 0.8], [4.5, 2.5, 0.8]]) Draw.circ(ctx, ex + 1, ey, r);
+      clearGlow(ctx);
+      ctx.fillStyle = c('#e8e0f0'); Draw.poly(ctx, [-2, 6, -0.5, 6, -1.2, 10]); Draw.poly(ctx, [2.5, 6, 4, 6, 3.2, 10]); // fangs
+      break;
+    }
+    case 'plague': { // plague doctor: wide hat, round goggles, long beak
+      ctx.fillStyle = S('#4a4a3a', '#22221a', '#080806', 0, -4, 13); Draw.ell(ctx, 0, -1, 11, 12);
+      ctx.fillStyle = S('#d8d0b0', '#a09870', '#3a3420', 10, 4, 10); ctx.beginPath(); ctx.moveTo(4, 0); ctx.quadraticCurveTo(14, 2, 19, 10); ctx.quadraticCurveTo(10, 8, 3, 7); ctx.fill();
+      ctx.fillStyle = c('#1a1a14'); Draw.ell(ctx, 0, -11, 15, 3); ctx.fillRect(-7, -22, 14, 11);
+      ctx.fillStyle = c('#3a3a2a'); ctx.fillRect(-7, -14, 14, 2.5);
+      ctx.fillStyle = c('#6a5a2a'); Draw.circ(ctx, -3, -3, 3.6); Draw.circ(ctx, 4, -3, 3.6);
+      ctx.fillStyle = c('#c8ff8a'); G('#8aff3a', 8); Draw.circ(ctx, -3, -3, 2.4); Draw.circ(ctx, 4, -3, 2.4); clearGlow(ctx);
+      break;
+    }
+    case 'reaper': { // a dark hood with a skull deep inside
+      ctx.fillStyle = S('#4a4a58', '#22222c', '#050508', -3, -5, 15); ctx.beginPath(); ctx.moveTo(-13, 13); ctx.quadraticCurveTo(-15, -14, 2, -16); ctx.quadraticCurveTo(15, -12, 13, 13); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = c('#050508'); Draw.ell(ctx, 1, 1, 8.5, 10);
+      ctx.fillStyle = S('#f0ece0', '#c8c0b0', '#5a5448', 1, 0, 8); Draw.ell(ctx, 1.5, 0, 6, 7); Draw.rr(ctx, -2, 4, 7, 5, 2); ctx.fill();
+      ctx.fillStyle = c('#050508'); Draw.circ(ctx, -1, -1, 1.8); Draw.circ(ctx, 4, -1, 1.8); Draw.poly(ctx, [1.5, 2, 0.5, 4, 2.5, 4]);
+      ctx.fillStyle = c('#7ae8ff'); G('#3ad8ff', 8); Draw.circ(ctx, -1, -1, 0.7); Draw.circ(ctx, 4, -1, 0.7); clearGlow(ctx);
+      ctx.strokeStyle = c('#050508'); ctx.lineWidth = 0.6; for (let x = -1; x <= 4; x += 1.4) Draw.line(ctx, x, 6, x, 8.5);
+      break;
+    }
+    case 'mothman': { // big fuzzy moth head with huge glowing red eyes and antennae
+      ctx.strokeStyle = c('#3a2a1a'); ctx.lineWidth = 1.2;
+      for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * 3, -10); ctx.quadraticCurveTo(s * 8, -20, s * 12 + Math.sin(t * 3) * 1, -22); ctx.stroke();
+        if (!flash) for (let k = 0; k < 5; k++) Draw.line(ctx, s * (5 + k * 1.4), -14 - k * 1.5, s * (6 + k * 1.4), -12 - k * 1.5); }
+      ctx.fillStyle = S('#8a7a6a', '#4a3e32', '#14100c', 0, -2, 13); Draw.ell(ctx, 0, 0, 11, 11.5);
+      if (!flash) { ctx.fillStyle = 'rgba(220,200,170,0.25)'; Draw.ell(ctx, 0, 7, 8, 4); }
+      ctx.fillStyle = c('#ff2a1a'); G('#ff2a1a', 14); Draw.ell(ctx, -4, -2, 4, 5); Draw.ell(ctx, 5, -2, 4, 5); clearGlow(ctx);
+      ctx.fillStyle = c('#ffb0a0'); Draw.circ(ctx, -5, -4, 1); Draw.circ(ctx, 4, -4, 1);
+      break;
+    }
+    case 'voidcrown': { // a hollow purple skull wearing a floating crown of void crystals
+      ctx.fillStyle = S('#3a1a5a', '#1a0a2e', '#05010a', 0, 0, 13); Draw.ell(ctx, 0, 0, 10.5, 11.5);
+      ctx.fillStyle = c('#c890ff'); G('#a050ff', 12);
+      Draw.ell(ctx, -3, -1, 2.6, 3.2); Draw.ell(ctx, 5, -1, 2.6, 3.2); Draw.poly(ctx, [1, 3, -0.5, 6, 2.5, 6]);
+      const fl = Math.sin(t * 2) * 1.5;
+      for (const [cx2, hh] of [[-8, 4], [-4, 6], [0, 8], [4, 6], [8, 4]]) Draw.poly(ctx, [cx2 - 2, -10 + fl, cx2 + 2, -10 + fl, cx2, -10 - hh + fl]);
+      clearGlow(ctx);
+      ctx.fillStyle = c('#f0e0ff'); Draw.circ(ctx, -3, -1, 0.8); Draw.circ(ctx, 5, -1, 0.8);
       break;
     }
     case 'gravy': {

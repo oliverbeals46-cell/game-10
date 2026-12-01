@@ -144,7 +144,7 @@ const UI = {
       tabs.appendChild(b);
     }
     const set = HEAD_SETS.find((s) => s.id === setId);
-    document.querySelector('#screen-shop .season').textContent = set.season ? `Limited: ${set.season}` : 'Creepy Collection';
+    document.querySelector('#screen-shop .season').textContent = set.season ? `Limited: ${set.season}` : set.name;
     const grid = document.getElementById('shop-grid');
     grid.innerHTML = '';
     const canvases = [];

@@ -250,7 +250,7 @@ function generateLevel(n) {
     },
     // ---- newer, harder pieces ----
     skipStones() {   // tiny stones, wide gaps (1-wide stones in later levels)
-      const k = 4 + (n >= 60 ? 1 : 0), w = n >= 50 ? 1 : 2, gap = 4;
+      const k = 4 + (n >= 60 ? 1 : 0), w = 2, gap = 4;
       const hs = w === 1 ? [0, 0, 0, 0, 0] : [0, -1, 0, -1, 0];
       const edges = [x]; let sx = x + gap;
       for (let i = 0; i < k; i++) { const h = g + hs[i]; fill(sx, h, sx + w - 1, h); sh(sx, h - 2); edges.push(sx + w); sx += w + gap; }
