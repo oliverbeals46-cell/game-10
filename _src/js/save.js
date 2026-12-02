@@ -74,6 +74,16 @@ const Save = {
     // Level layouts were rebuilt (harder, different parkour). Only the "continue mid-level" spot is cleared;
     // beaten levels, best times, heads and shards are all kept.
     if (d.layoutV !== 2) { d.layoutV = 2; d.resume = null; }
+    // The secret code was changed. Anyone who used the OLD code loses admin: normal level select,
+    // the 9999 free shards are taken back, and attacks go back to the ones earned by beating levels.
+    // (Heads are left alone, so nobody loses a head they paid for.)
+    if (d.devUnlock && d.codeV !== 2) {
+      d.devUnlock = false;
+      d.shards = Math.max(0, d.shards - 9999);
+      d.unlocks = {};
+      const earned = { wisp: 20, spin: 40, slam: 60, phantom: 80, batswarm: 100 };   // attack -> level that unlocks it
+      for (const [id, lv] of Object.entries(earned)) if (d.levels && d.levels['l' + lv]) d.unlocks[id] = true;
+    }
     d.saveVersion = Math.max(d.saveVersion || 0, SAVE_VERSION);
   },
 

@@ -93,7 +93,7 @@ const UI = {
   },
 
   // Code entry (only a hash is stored).
-  CODE_HASH: 'f5340a20d53171f3dc26dab6d42febc25c1b2d27753879ba6e72e73a6b5b5aed',
+  CODE_HASH: '89bab14b6b4f107498953dae2f6a2942c5d3c9006f7859ab9ad132c8ebca7970',
   openCode() {
     this.show('code');
     const inp = document.getElementById('code-input');
@@ -103,7 +103,7 @@ const UI = {
   },
   async submitCode() {
     const inp = document.getElementById('code-input'), msg = document.getElementById('code-msg');
-    const text = 'hallowheads:' + inp.value.trim();
+    const text = 'hallowheads2:' + inp.value.trim().toLowerCase();   // capital letters don't matter
     let hash = '';
     try {
       const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
@@ -111,7 +111,7 @@ const UI = {
     } catch (e) { msg.textContent = 'Codes need the online version of the game.'; return; }
     if (hash !== this.CODE_HASH) { Sfx.play('deny'); msg.textContent = 'Wrong code.'; inp.value = ''; return; }
     const d = Save.data;
-    d.devUnlock = true;                                   // every level can be picked
+    d.devUnlock = true; d.codeV = 2;                      // every level can be picked
     for (const a of ATTACKS) d.unlocks[a.id] = true;      // every attack
     for (const h of HEADS) if (!d.owned.includes(h.id)) d.owned.push(h.id); // every head
     d.shards += 9999;
