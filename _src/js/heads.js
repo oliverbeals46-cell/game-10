@@ -3,43 +3,53 @@
 // All art is drawn with canvas paths and gradients, so there are no image files.
 const HEADS = [
   { id: 'mask',     name: 'Hollow Mask',   price: 0,   accent: '#d8d0c8', perk: 'Balanced. Always watching.', stats: {} },
-  { id: 'bonesy',   name: 'Bonesy',        price: 40, accent: '#e8e2d0', perk: 'Springy bones: bounces higher off down-slashes', stats: { pogo: 1.25 } },
-  { id: 'shade',    name: 'The Shade',     price: 60, accent: '#7aa0c0', perk: 'Longer dash that recharges faster', stats: { dash: 1.35, dashCd: 0.6 } },
-  { id: 'stitches', name: 'Stitches',      price: 80, accent: '#b08a50', perk: 'Jumps higher and runs faster', stats: { jump: 1.08, speed: 1.1 } },
-  { id: 'fang',     name: 'Count Fang',    price: 100, accent: '#d0213b', perk: 'Wisp Bolt recharges twice as fast', stats: { boltCd: 0.5 } },
-  { id: 'wrapz',    name: 'Wrapz',         price: 130, accent: '#7cf4ff', perk: 'Floaty: hold jump to fall slowly', stats: { floaty: 0.3 } },
-  { id: 'rotter',   name: 'The Rotter',    price: 160, accent: '#8aa070', perk: '+50% attack damage', stats: { dmg: 1.5 } },
-  { id: 'wick',     name: 'Wick',          price: 200, accent: '#ffb347', perk: 'Much longer slash reach', stats: { reach: 1.35 } },
+  { id: 'bonesy',   name: 'Bonesy',        price: 80, accent: '#e8e2d0', perk: 'Springy bones: bounces higher off down-slashes', stats: { pogo: 1.25 } },
+  { id: 'shade',    name: 'The Shade',     price: 120, accent: '#7aa0c0', perk: 'Longer dash that recharges faster', stats: { dash: 1.35, dashCd: 0.6 } },
+  { id: 'stitches', name: 'Stitches',      price: 160, accent: '#b08a50', perk: 'Jumps higher and runs faster', stats: { jump: 1.08, speed: 1.1 } },
+  { id: 'fang',     name: 'Count Fang',    price: 200, accent: '#d0213b', perk: 'Wisp Bolt recharges twice as fast', stats: { boltCd: 0.5 } },
+  { id: 'wrapz',    name: 'Wrapz',         price: 260, accent: '#7cf4ff', perk: 'Floaty: hold jump to fall slowly', stats: { floaty: 0.3 } },
+  { id: 'rotter',   name: 'The Rotter',    price: 320, accent: '#8aa070', perk: '+50% attack damage', stats: { dmg: 1.5 } },
+  { id: 'wick',     name: 'Wick',          price: 400, accent: '#ffb347', perk: 'Much longer slash reach', stats: { reach: 1.35 } },
 
   // ---- CHRISTMAS (creepy holiday heads; on sale Nov 20 – Jan 6, yours forever once bought) ----
-  { id: 'snowman',   set: 'christmas', name: 'Frostbite',      price: 120, accent: '#e8f6ff', perk: 'TRIPLE jump: two jumps in the air', stats: { airJumps: 1 } },
-  { id: 'krampus',   set: 'christmas', name: 'Krampus',        price: 140, accent: '#a0201e', perk: 'Spin Slash recharges twice as fast', stats: { spinCd: 0.5 } },
-  { id: 'ginger',    set: 'christmas', name: 'Gingerdead',     price: 150, accent: '#c87838', perk: 'Shard magnet: pulls in shards from far away', stats: { magnet: 3 } },
-  { id: 'elf',       set: 'christmas', name: 'Wicked Elf',     price: 160, accent: '#2a9a3a', perk: 'Quick hands: slashes much faster', stats: { atkCd: 0.55 } },
-  { id: 'nutcracker',set: 'christmas', name: 'Nutcracker',     price: 180, accent: '#c8102e', perk: 'Iron jaw: survives one monster hit per checkpoint', stats: { shield: 1 } },
-  { id: 'rudolph',   set: 'christmas', name: 'Rudolph Skull',  price: 190, accent: '#ff3a2a', perk: 'Glowing nose lights up the dark much farther', stats: { light: 1.7 } },
-  { id: 'ornament',  set: 'christmas', name: 'Cracked Bauble', price: 210, accent: '#d4af37', perk: 'Two dashes in the air', stats: { airDashes: 1 } },
-  { id: 'darksanta', set: 'christmas', name: 'Dark Santa',     price: 240, accent: '#8a0a14', perk: 'Chasers move 15% slower behind you', stats: { chaseSlow: 0.15 } },
+  { id: 'snowman',   set: 'christmas', name: 'Frostbite',      price: 240, accent: '#e8f6ff', perk: 'TRIPLE jump: two jumps in the air', stats: { airJumps: 1 } },
+  { id: 'krampus',   set: 'christmas', name: 'Krampus',        price: 280, accent: '#a0201e', perk: 'Spin Slash recharges twice as fast', stats: { spinCd: 0.5 } },
+  { id: 'ginger',    set: 'christmas', name: 'Gingerdead',     price: 300, accent: '#c87838', perk: 'Shard magnet: pulls in shards from far away', stats: { magnet: 3 } },
+  { id: 'elf',       set: 'christmas', name: 'Wicked Elf',     price: 320, accent: '#2a9a3a', perk: 'Quick hands: slashes much faster', stats: { atkCd: 0.55 } },
+  { id: 'nutcracker',set: 'christmas', name: 'Nutcracker',     price: 360, accent: '#c8102e', perk: 'Iron jaw: survives one monster hit per checkpoint', stats: { shield: 1 } },
+  { id: 'rudolph',   set: 'christmas', name: 'Rudolph Skull',  price: 380, accent: '#ff3a2a', perk: 'Glowing nose lights up the dark much farther', stats: { light: 1.7 } },
+  { id: 'ornament',  set: 'christmas', name: 'Cracked Bauble', price: 420, accent: '#d4af37', perk: 'Two dashes in the air', stats: { airDashes: 1 } },
+  { id: 'darksanta', set: 'christmas', name: 'Dark Santa',     price: 480, accent: '#8a0a14', perk: 'Chasers move 15% slower behind you', stats: { chaseSlow: 0.15 } },
 
   // ---- THANKSGIVING (creepy harvest heads; on sale all of November, yours forever once bought) ----
-  { id: 'turkey',    set: 'thanksgiving', name: 'Turkey Terror',   price: 120, accent: '#a0522d', perk: 'Bounce mushrooms launch you much higher', stats: { pad: 1.2 } },
-  { id: 'pilgrim',   set: 'thanksgiving', name: 'Pilgrim Skull',   price: 140, accent: '#2a2a2a', perk: 'Falling hazards wait twice as long before dropping', stats: { dropDelay: 2 } },
-  { id: 'pie',       set: 'thanksgiving', name: 'Pie Phantom',     price: 150, accent: '#d88a3a', perk: 'Every small shard is worth 2', stats: { shardMul: 2 } },
-  { id: 'cornhusk',  set: 'thanksgiving', name: 'Corn Husk',       price: 160, accent: '#e8c860', perk: 'Ledge grace: you can still jump a moment after running off an edge', stats: { coyote: 2.5 } },
-  { id: 'cranberry', set: 'thanksgiving', name: 'Cranberry Blob',  price: 180, accent: '#b0123a', perk: 'Squishy: monsters cannot hurt you while you dash', stats: { dashSafe: 1 } },
-  { id: 'scarecrow', set: 'thanksgiving', name: 'Harvest Crow',    price: 190, accent: '#c8a050', perk: 'Crumbling stones take twice as long to fall', stats: { crumbleSlow: 2 } },
-  { id: 'cornucopia',set: 'thanksgiving', name: 'Horn of Plenty',  price: 210, accent: '#b8803a', perk: 'Wisp Bolt fires two bolts at once', stats: { doubleBolt: 1 } },
-  { id: 'gravy',     set: 'thanksgiving', name: 'Gravy Ghoul',     price: 240, accent: '#8a5a2a', perk: 'Much higher double jump', stats: { airJumpPow: 1.3 } },
+  { id: 'turkey',    set: 'thanksgiving', name: 'Turkey Terror',   price: 240, accent: '#a0522d', perk: 'Bounce mushrooms launch you much higher', stats: { pad: 1.2 } },
+  { id: 'pilgrim',   set: 'thanksgiving', name: 'Pilgrim Skull',   price: 280, accent: '#2a2a2a', perk: 'Falling hazards wait twice as long before dropping', stats: { dropDelay: 2 } },
+  { id: 'pie',       set: 'thanksgiving', name: 'Pie Phantom',     price: 300, accent: '#d88a3a', perk: 'Every small shard is worth 2', stats: { shardMul: 2 } },
+  { id: 'cornhusk',  set: 'thanksgiving', name: 'Corn Husk',       price: 320, accent: '#e8c860', perk: 'Ledge grace: you can still jump a moment after running off an edge', stats: { coyote: 2.5 } },
+  { id: 'cranberry', set: 'thanksgiving', name: 'Cranberry Blob',  price: 360, accent: '#b0123a', perk: 'Squishy: monsters cannot hurt you while you dash', stats: { dashSafe: 1 } },
+  { id: 'scarecrow', set: 'thanksgiving', name: 'Harvest Crow',    price: 380, accent: '#c8a050', perk: 'Crumbling stones take twice as long to fall', stats: { crumbleSlow: 2 } },
+  { id: 'cornucopia',set: 'thanksgiving', name: 'Horn of Plenty',  price: 420, accent: '#b8803a', perk: 'Wisp Bolt fires two bolts at once', stats: { doubleBolt: 1 } },
+  { id: 'gravy',     set: 'thanksgiving', name: 'Gravy Ghoul',     price: 480, accent: '#8a5a2a', perk: 'Much higher double jump', stats: { airJumpPow: 1.3 } },
 
   // ---- NIGHTMARE COLLECTION (always on sale) ----
-  { id: 'peeper',    set: 'nightmare', name: 'The Peeper',     price: 50,  accent: '#ff3a3a', perk: 'One giant eye: sees much farther in the dark', stats: { light: 1.5 } },
-  { id: 'banshee',   set: 'nightmare', name: 'Banshee',        price: 90,  accent: '#c8f0ff', perk: 'Wisp Bolt recharges faster', stats: { boltCd: 0.7 } },
-  { id: 'tictoc',    set: 'nightmare', name: 'Tick Tock',      price: 110, accent: '#e8c060', perk: 'Crumbling stones fall slower, and you run a bit faster', stats: { crumbleSlow: 1.6, speed: 1.05 } },
-  { id: 'eighteyes', set: 'nightmare', name: 'Eight-Eyes',     price: 130, accent: '#9a3aff', perk: 'Sticky feet: jump late off edges and fall a little slower', stats: { coyote: 2, floaty: 0.65 } },
-  { id: 'plague',    set: 'nightmare', name: 'Plague Doctor',  price: 150, accent: '#7a8a5a', perk: 'Chasers are slower and falling hazards wait longer', stats: { chaseSlow: 0.1, dropDelay: 1.5 } },
-  { id: 'reaper',    set: 'nightmare', name: 'The Reaper',     price: 170, accent: '#6a6a7a', perk: '+25% damage and faster slashes', stats: { dmg: 1.25, atkCd: 0.8 } },
-  { id: 'mothman',   set: 'nightmare', name: 'Moth Man',       price: 190, accent: '#ff5a3a', perk: 'Longer dashes, and two dashes in the air', stats: { dash: 1.2, airDashes: 1 } },
-  { id: 'voidcrown', set: 'nightmare', name: 'Void Crown',     price: 230, accent: '#c890ff', perk: 'TRIPLE jump and a little higher jumps', stats: { airJumps: 1, jump: 1.05 } },
+  { id: 'peeper',    set: 'nightmare', name: 'The Peeper',     price: 100,  accent: '#ff3a3a', perk: 'One giant eye: sees much farther in the dark', stats: { light: 1.5 } },
+  { id: 'banshee',   set: 'nightmare', name: 'Banshee',        price: 180,  accent: '#c8f0ff', perk: 'Wisp Bolt recharges faster', stats: { boltCd: 0.7 } },
+  { id: 'tictoc',    set: 'nightmare', name: 'Tick Tock',      price: 220, accent: '#e8c060', perk: 'Crumbling stones fall slower, and you run a bit faster', stats: { crumbleSlow: 1.6, speed: 1.05 } },
+  { id: 'eighteyes', set: 'nightmare', name: 'Eight-Eyes',     price: 260, accent: '#9a3aff', perk: 'Sticky feet: jump late off edges and fall a little slower', stats: { coyote: 2, floaty: 0.65 } },
+  { id: 'plague',    set: 'nightmare', name: 'Plague Doctor',  price: 300, accent: '#7a8a5a', perk: 'Chasers are slower and falling hazards wait longer', stats: { chaseSlow: 0.1, dropDelay: 1.5 } },
+  { id: 'reaper',    set: 'nightmare', name: 'The Reaper',     price: 340, accent: '#6a6a7a', perk: '+25% damage and faster slashes', stats: { dmg: 1.25, atkCd: 0.8 } },
+  { id: 'mothman',   set: 'nightmare', name: 'Moth Man',       price: 380, accent: '#ff5a3a', perk: 'Longer dashes, and two dashes in the air', stats: { dash: 1.2, airDashes: 1 } },
+  { id: 'voidcrown', set: 'nightmare', name: 'Void Crown',     price: 460, accent: '#c890ff', perk: 'TRIPLE jump and a little higher jumps', stats: { airJumps: 1, jump: 1.05 } },
+
+  // ---- WORLD COLLECTION (always on sale): one head from each world you have explored ----
+  { id: 'olive',     set: 'world', name: 'Screaming Olive', price: 160, accent: '#8aa83a', perk: 'Screams like a GOAT every time you jump, and runs faster', stats: { speed: 1.1, goat: 1 } },
+  { id: 'lilgiggles',set: 'world', name: "Lil' Giggles",    price: 200, accent: '#ff5a8a', perk: 'Bounce mushrooms launch you higher and Spin Slash recharges faster', stats: { pad: 1.15, spinCd: 0.7 } },
+  { id: 'armypawn',  set: 'world', name: 'Army Pawn',       price: 240, accent: '#6a7a3a', perk: '+15% damage and longer dashes', stats: { dmg: 1.15, dash: 1.15 } },
+  { id: 'gasmask',   set: 'world', name: 'Gas Mask',        price: 280, accent: '#aaff6a', perk: 'Chasers are slower behind you', stats: { chaseSlow: 0.12 } },
+  { id: 'trollface', set: 'world', name: 'Troll Face',      price: 320, accent: '#7aa060', perk: '+40% damage', stats: { dmg: 1.4 } },
+  { id: 'widowhead', set: 'world', name: 'Frost Widow',     price: 360, accent: '#9fe8ff', perk: 'Floaty and a little higher jumps', stats: { floaty: 0.5, jump: 1.04 } },
+  { id: 'voideye',   set: 'world', name: 'Void Eye',        price: 400, accent: '#b060ff', perk: 'Wisp Bolt fires TWO bolts and recharges faster', stats: { doubleBolt: 1, boltCd: 0.8 } },
+  { id: 'eaterhead', set: 'world', name: 'Light Eater',     price: 460, accent: '#9ab0ff', perk: 'Huge light in the dark, and a shard magnet', stats: { light: 2, magnet: 2.5 } },
 ];
 
 // Shop pages. Seasonal pages can only be BOUGHT during their season; once owned, a head is yours forever.
@@ -48,6 +58,7 @@ const HEAD_SETS = [
   { id: 'christmas', name: 'Christmas', season: 'Nov 20 – Jan 6' },
   { id: 'thanksgiving', name: 'Thanksgiving', season: 'November' },
   { id: 'nightmare', name: 'Nightmare Collection' },
+  { id: 'world', name: 'World Collection' },
 ];
 function setOnSale(setId, date = new Date()) {
   const m = date.getMonth(), d = date.getDate();
@@ -60,7 +71,7 @@ function headById(id) { return HEADS.find((h) => h.id === id) || HEADS[0]; }
 function headStats(id) {
   return Object.assign({ dmg: 1, speed: 1, jump: 1, dash: 1, dashCd: 1, reach: 1, pogo: 1, boltCd: 1, floaty: 1,
     airJumps: 0, spinCd: 1, magnet: 1, atkCd: 1, shield: 0, light: 1, airDashes: 0, chaseSlow: 0, pad: 1, dropDelay: 1,
-    shardMul: 1, coyote: 1, dashSafe: 0, crumbleSlow: 1, doubleBolt: 0, airJumpPow: 1 }, headById(id).stats);
+    shardMul: 1, coyote: 1, dashSafe: 0, crumbleSlow: 1, doubleBolt: 0, airJumpPow: 1, goat: 0 }, headById(id).stats);
 }
 
 const Draw = {
@@ -554,6 +565,67 @@ function drawHead(ctx, id, t, opts = {}) {
       for (const [cx2, hh] of [[-8, 4], [-4, 6], [0, 8], [4, 6], [8, 4]]) Draw.poly(ctx, [cx2 - 2, -10 + fl, cx2 + 2, -10 + fl, cx2, -10 - hh + fl]);
       clearGlow(ctx);
       ctx.fillStyle = c('#f0e0ff'); Draw.circ(ctx, -3, -1, 0.8); Draw.circ(ctx, 5, -1, 0.8);
+      break;
+    }
+    // ---------------- WORLD COLLECTION ----------------
+    case 'olive': { // a screaming green olive (from the Olive Grove)
+      ctx.fillStyle = c('#4a3a1a'); ctx.fillRect(-1, -16, 2.4, 5); ctx.fillStyle = c('#7a9a5a'); Draw.ell(ctx, 4, -15, 4, 1.8, -0.4);
+      drawOlive(ctx, 0, 0, 11, 12, t, { flash, scream: Math.sin(t * 2) > 0.6 });
+      break;
+    }
+    case 'lilgiggles': { // a little creepy clown (from the carnival)
+      if (!flash) { ctx.fillStyle = '#ff5a8a'; Draw.circ(ctx, -10, -6, 5); Draw.circ(ctx, 11, -6, 5); ctx.fillStyle = '#5ac8ff'; Draw.circ(ctx, -7, -11, 4); Draw.circ(ctx, 8, -11, 4); }
+      drawClownFace(ctx, 0, 0, 10.5, t, { flash, laugh: Math.sin(t * 3) > 0.3 });
+      ctx.fillStyle = c('#1a1a1a'); ctx.fillRect(-5, -19, 10, 8); ctx.fillRect(-8, -12, 16, 2.5); ctx.fillStyle = c('#c8102e'); ctx.fillRect(-5, -14, 10, 2);
+      break;
+    }
+    case 'armypawn': { // a chess pawn in an army helmet (from the chess hall)
+      ctx.fillStyle = S('#ffffff', '#d8d4cc', '#7a766e', -2, 0, 12); Draw.circ(ctx, 0, 1, 10);
+      ctx.fillStyle = c('#4a5a2a'); ctx.fillRect(-9, 7, 18, 3); ctx.fillStyle = c('#2e3a16'); ctx.fillRect(-6, 7, 3, 3); ctx.fillRect(2, 8, 4, 2);
+      ctx.fillStyle = S('#6a7a3a', '#3e4a1e', '#141a08', -2, -8, 10); ctx.beginPath(); ctx.arc(0, -4, 11, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.fillRect(-13, -5, 26, 3);
+      ctx.fillStyle = c('#1a1a10'); Draw.circ(ctx, -3, 1, 1.6); Draw.circ(ctx, 4, 1, 1.6);
+      ctx.strokeStyle = c('#1a1a10'); ctx.lineWidth = 1; Draw.line(ctx, -2, 5, 4, 5);
+      break;
+    }
+    case 'gasmask': { // a soldier ghost's gas mask (from the battlefield)
+      ctx.fillStyle = S('#6a6a4a', '#3a3a26', '#121208', -2, -8, 12); ctx.beginPath(); ctx.arc(0, -3, 12, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.fillRect(-14, -4, 28, 3);
+      ctx.fillStyle = S('#8a8a78', '#4a4a3c', '#16160e', 0, 2, 11); Draw.ell(ctx, 1, 3, 9.5, 9);
+      ctx.fillStyle = c('#2a2a22'); Draw.circ(ctx, 6, 9, 4.5); ctx.fillRect(2, 8, 4, 6);
+      ctx.fillStyle = c('#5a5a4a'); for (let k = -1; k <= 1; k++) ctx.fillRect(4 + k * 1.8, 7.5, 1, 3);
+      ctx.fillStyle = c('#d8ffb0'); G('#aaff6a', 10); Draw.circ(ctx, -2.5, 1, 2.6); Draw.circ(ctx, 5, 1, 2.6); clearGlow(ctx);
+      break;
+    }
+    case 'trollface': { // a grumpy cave troll (from the caves)
+      ctx.fillStyle = S('#9ac080', '#5a7a4a', '#1a2a12', -3, -3, 14); Draw.ell(ctx, 0, 0, 12, 12);
+      ctx.fillStyle = c('#7a9a62'); Draw.ell(ctx, 2, 3, 5, 4); // big nose
+      ctx.fillStyle = c('#3a4a2a'); Draw.poly(ctx, [-8, -6, -1, -4, -8, -3]); Draw.poly(ctx, [10, -6, 3, -4, 10, -3]); // angry brows
+      ctx.fillStyle = c('#ffd040'); G('#ffa000', 6); Draw.circ(ctx, -4, -2, 1.6); Draw.circ(ctx, 6, -2, 1.6); clearGlow(ctx);
+      ctx.fillStyle = c('#2a1a0a'); Draw.ell(ctx, 1, 8, 6, 2.2);
+      ctx.fillStyle = c('#fffaf0'); Draw.poly(ctx, [-4, 7, -2, 7, -3, 3]); Draw.poly(ctx, [4, 7, 6, 7, 5, 3]); // tusks
+      break;
+    }
+    case 'widowhead': { // an icy spider with frost crystals (from the frozen woods)
+      ctx.strokeStyle = c('#7ac8e8'); ctx.lineWidth = 1.5;
+      for (const s2 of [-1, 1]) for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(s2 * 7, 2 + i * 3); ctx.quadraticCurveTo(s2 * 14, -6 + i * 4, s2 * 15, 8 + i * 3); ctx.stroke(); }
+      ctx.fillStyle = S('#ffffff', '#9fe8ff', '#2a6aa0', -2, -2, 12); Draw.ell(ctx, 0, 0, 10, 10.5);
+      ctx.fillStyle = c('#ffffff'); G('#9fe8ff', 10); for (const [cx2, h] of [[-5, 6], [0, 9], [5, 6]]) Draw.poly(ctx, [cx2 - 2, -8, cx2 + 2, -8, cx2, -8 - h]); clearGlow(ctx);
+      ctx.fillStyle = c('#1a3a5a'); for (const [ex, ey] of [[-3, -1], [4, -1], [-1, 2], [2, 2]]) Draw.circ(ctx, ex, ey, 1.5);
+      break;
+    }
+    case 'voideye': { // a floating void eyeball with a dark crown (from the void)
+      ctx.fillStyle = S('#f0e0ff', '#a080e0', '#2a1060', -3, -3, 13); Draw.circ(ctx, 0, 0, 11.5);
+      ctx.fillStyle = c('#7a3ad8'); Draw.ell(ctx, 1, 0, 7, 8);
+      ctx.fillStyle = c('#08001a'); Draw.ell(ctx, 1 + Math.sin(t) * 1.5, 0, 2.5, 6);
+      ctx.fillStyle = c('#ffffff'); G('#d080ff', 10); Draw.circ(ctx, -2, -3, 1.4); clearGlow(ctx);
+      ctx.fillStyle = c('#3a0a8a'); for (const [cx2, h] of [[-6, 5], [0, 7], [6, 5]]) Draw.poly(ctx, [cx2 - 2.5, -10, cx2 + 2.5, -10, cx2, -10 - h]);
+      break;
+    }
+    case 'eaterhead': { // the Light Eater's grinning shadow face, with stolen lights inside
+      ctx.fillStyle = flash ? W : lin(ctx, 0, -14, 0, 14, ['#1a1a28', '#08080e', '#14141e']); Draw.ell(ctx, 0, 0, 11.5, 13);
+      if (!flash) for (let i = 0; i < 4; i++) { const a = t * 1.5 + i * 1.6; ctx.fillStyle = i % 2 ? '#ffe8a0' : '#c8d4ff'; Draw.circ(ctx, Math.cos(a) * 6, 4 + Math.sin(a) * 4, 1); }
+      ctx.fillStyle = c('#f0f0ff'); G('#ffffff', 10); Draw.ell(ctx, -3.5, -4, 2.4, 3.2); Draw.ell(ctx, 4.5, -4, 2.4, 3.2); clearGlow(ctx);
+      ctx.strokeStyle = c('#d8d8f0'); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(0.5, 1, 6, 0.25, Math.PI - 0.25); ctx.stroke();
+      for (let i = -2; i <= 2; i++) Draw.line(ctx, 0.5 + i * 2.2, 5.5 - Math.abs(i) * 0.6, 0.5 + i * 2.2, 3.5);
       break;
     }
     case 'gravy': {

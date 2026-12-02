@@ -122,6 +122,7 @@ class Player {
         this.vy = -PHYS.JUMP * this.st.jump;
         this.coyote = 0; this.jumpBuf = 0; this.jumping = true; this.platform = null;
         Sfx.play('jump');
+        if (this.st.goat) Sfx.play('scream');   // Screaming Olive: MEEEEH!
         g.dust(this.x + this.w / 2, this.y + this.h, 6);
       } else if (!this.onGround) {
         if (this.airJumps > 0) {

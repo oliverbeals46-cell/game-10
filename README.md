@@ -115,6 +115,14 @@ Each has its own ability. They can only be **bought** during their season, but o
 | Cracked Bauble (210) | Two air dashes | Horn of Plenty (210) | Wisp Bolt fires two bolts |
 | Dark Santa (240) | Chasers move 15% slower | Gravy Ghoul (240) | Much higher double jump |
 
+## More heads (always on sale)
+
+**Nightmare Collection:** The Peeper, Banshee, Tick Tock, Eight-Eyes, Plague Doctor, The Reaper, Moth Man, Void Crown.
+
+**World Collection** (one head from each world): Screaming Olive (screams like a goat when you jump!), Lil' Giggles, Army Pawn, Gas Mask, Troll Face, Frost Widow, Void Eye, Light Eater.
+
+Every head now costs twice as much as before (shards are rarer, so heads are special). Heads you already own stay yours.
+
 ## Code layout
 
 The website only gets a **scrambled** copy of the game (`index.html`, `js/game.min.js`, `css/style.css`).
