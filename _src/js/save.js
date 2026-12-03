@@ -88,7 +88,10 @@ const Save = {
     if (typeof d.shardsEarned !== 'number') d.shardsEarned = Object.values(d.shardBest || {}).reduce((a, b) => a + (+b || 0), 0);
     // Mystery Packs and Make-Your-Own heads
     if (!Array.isArray(d.custom)) d.custom = [];
-    if (typeof d.makerTokens !== 'number') d.makerTokens = 0;
+    // Make-Your-Own tokens became Fusion Tokens (nobody loses a token)
+    if (!Array.isArray(d.fused)) d.fused = [];
+    d.fuseTokens = (typeof d.fuseTokens === 'number' ? d.fuseTokens : 0) + (d.makerTokens || 0);
+    d.makerTokens = 0;
     if (!d.daily) d.daily = { last: '', streak: 0 };
     d.saveVersion = Math.max(d.saveVersion || 0, SAVE_VERSION);
   },

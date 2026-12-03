@@ -7,7 +7,7 @@
   <title>Hallow Heads</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612031312">
+  <link rel="stylesheet" href="css/style.css?v=202612032247">
 </head>
 <body>
   <div id="stage">
@@ -85,20 +85,23 @@
     </div>
 
     
-    <div id="screen-maker" class="screen panel hidden">
+    <div id="screen-fuse" class="screen panel hidden">
       <div class="card wide">
-        <h2>Make Your Own Head</h2>
-        <div class="maker-wrap">
-          <div class="maker-left">
-            <canvas id="maker-cv" width="240" height="220"></canvas>
-            <input id="maker-name" maxlength="16" autocomplete="off" placeholder="Name your head">
-            <nav class="menu row">
-              <button id="maker-save">Create!</button>
-              <button id="maker-cancel">Later</button>
-            </nav>
-          </div>
-          <div class="maker-opts" id="maker-opts"></div>
+        <div class="shop-head">
+          <h2>Fusion Lab</h2>
+          <div class="season">Different every time!</div>
+          <div class="wallet" id="fuse-tokens"></div>
         </div>
+        <div class="fuse-top">
+          <div class="fuse-slot" id="fuse-a"><canvas width="200" height="170"></canvas><span>Pick a head</span></div>
+          <div class="fuse-plus">+</div>
+          <div class="fuse-slot" id="fuse-b"><canvas width="200" height="170"></canvas><span>Pick a head</span></div>
+          <div class="fuse-plus">=</div>
+          <div class="fuse-slot q"><div class="fuse-q">?</div><span>New head!</span></div>
+          <button id="fuse-go">Fuse!</button>
+        </div>
+        <div class="fuse-grid" id="fuse-grid"></div>
+        <button class="back" id="fuse-back">Back</button>
       </div>
     </div>
 
@@ -197,15 +200,17 @@
         <div class="shop-grid" id="shop-grid"></div>
         <button class="back" data-action="menu">Back</button>
       </div>
-      <div id="pack-reveal" class="hidden">
-        <div class="pack-box">
-          <div class="pack-icon" id="pack-icon">?</div>
-          <canvas id="pack-cv" width="240" height="200"></canvas>
-          <div class="pack-rarity" id="pack-rarity"></div>
-          <div class="pack-name" id="pack-name"></div>
-          <div class="pack-note" id="pack-note"></div>
-          <nav class="menu row" id="pack-btns"></nav>
-        </div>
+    </div>
+
+    
+    <div id="pack-reveal" class="hidden">
+      <div class="reel-wrap" id="reel-wrap"><div class="reel" id="reel"></div><div class="reel-mark"></div></div>
+      <div class="pack-box" id="pack-box">
+        <canvas id="pack-cv" width="240" height="200"></canvas>
+        <div class="pack-rarity" id="pack-rarity"></div>
+        <div class="pack-name" id="pack-name"></div>
+        <div class="pack-note" id="pack-note"></div>
+        <nav class="menu row" id="pack-btns"></nav>
       </div>
     </div>
 
@@ -267,6 +272,6 @@
     </div>
   </div>
 
-  <script src="js/game.min.js?v=202612031312"></script>
+  <script src="js/game.min.js?v=202612032247"></script>
 </body>
 </html>

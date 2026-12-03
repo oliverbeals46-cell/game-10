@@ -78,13 +78,108 @@ const MAKER = {
   powers: [['none', 'None', {}], ['fast', 'Fast Feet', { speed: 1.08 }], ['jump', 'Big Jump', { jump: 1.05 }],
     ['dash', 'Long Dash', { dash: 1.2 }], ['strong', 'Strong', { dmg: 1.2 }], ['floaty', 'Floaty', { floaty: 0.6 }]],
 };
-let makerDraft = null;   // the head being designed right now (preview id '__draft')
+// (Make-Your-Own was replaced by Fusion. Heads people already made still work and stay theirs.)
 function customHead(id) {
-  if (id === '__draft') return makerDraft;
   const d = typeof Save !== 'undefined' && Save.data;
-  return d && Array.isArray(d.custom) ? d.custom.find((c) => c.id === id) || null : null;
+  if (!d) return null;
+  return (Array.isArray(d.fused) && d.fused.find((c) => c.id === id)) || (Array.isArray(d.custom) && d.custom.find((c) => c.id === id)) || null;
 }
+
+// ---- FUSION: a rare Fusion Token (from Mystery Packs) combines two of your heads into a brand new one ----
+// Every fusion of the same two heads comes out different: a new way of splitting them, a new colour tint,
+// a swapped base head and a new name, so no two fusions look alike.
+const FUSE_STYLES = ['split', 'top', 'diag', 'core', 'band', 'checker'];
+const FUSE_TINTS = ['#ff3a3a', '#3affd0', '#ffd040', '#9a3aff', '#3a8aff', '#ff6ad0', '#aaff3a', '#ff8a2a', '#ffffff', '#00e0ff'];
+const FUSE_TITLES = ['', 'Cursed', 'Twin', 'Mega', 'Shadow', 'Rotten', 'Feral', 'Ancient', 'Toxic', 'Hollow', 'Ghastly', 'Frenzied'];
+function makeFusion(aId, bId) {
+  const d = Save.data;
+  d.fuseCount = d.fuseCount || {};
+  const key = [aId, bId].sort().join('+');
+  const n = d.fuseCount[key] || 0;   // how many times this pair was already fused
+  d.fuseCount[key] = n + 1;
+  const A = headById(aId), B = headById(bId);
+  const rnd = Math.random;
+  const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
+  // cycle through styles and tints so repeat fusions never match, plus a random start for variety
+  const off = d.fuseCount[key + '#'] !== undefined ? d.fuseCount[key + '#'] : (d.fuseCount[key + '#'] = Math.floor(rnd() * 60));
+  const style = FUSE_STYLES[(off + n) % FUSE_STYLES.length];
+  const tint = FUSE_TINTS[(off * 7 + n * 3) % FUSE_TINTS.length];
+  const swap = (n + off) % 2 === 1;
+  // name: start of one head's name + end of the other's
+  const w1 = (swap ? B : A).name.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean);
+  const w2 = (swap ? A : B).name.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean);
+  const first = w1.length > 1 && rnd() < 0.5 ? w1[1] : w1[0], last = w2[w2.length - 1];
+  const cut1 = Math.max(2, Math.round(first.length * (0.45 + rnd() * 0.25)));
+  const cut2 = Math.min(last.length - 2, Math.round(last.length * (0.3 + rnd() * 0.25)));
+  let word = first.slice(0, cut1) + last.slice(Math.max(0, cut2)).toLowerCase();
+  word = word[0].toUpperCase() + word.slice(1);
+  const title = n === 0 ? '' : FUSE_TITLES[1 + ((off + n) % (FUSE_TITLES.length - 1))];
+  // powers: both heads' powers; if both change the same thing, one is picked at random
+  const stats = Object.assign({}, A.stats);
+  for (const [k, v] of Object.entries(B.stats)) if (!(k in stats) || rnd() < 0.5) stats[k] = v;
+  return {
+    id: 'fz' + Date.now().toString(36) + Math.floor(rnd() * 1000), fuse: 1, a: aId, b: bId, swap, style, tint,
+    name: (title ? title + ' ' : '') + word, gen: n + 1,
+    cut: (rnd() - 0.5) * 6, ang: (rnd() - 0.5) * 1.4 + (rnd() < 0.5 ? 0 : Math.PI), r: 5.5 + rnd() * 3,
+    tintA: 0.18 + rnd() * 0.17, size: 0.94 + rnd() * 0.14, tilt: (rnd() - 0.5) * 0.25, stats,
+  };
+}
+const fuseCanvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
+function fuseRegion(x, f) {   // the part of the head that shows the second head
+  const R = 30;
+  x.beginPath();
+  switch (f.style) {
+    case 'top': x.rect(-R, -R, 2 * R, R + f.cut * 0.6); break;
+    case 'diag': {   // everything on one side of a slanted line
+      const nx = Math.cos(f.ang), ny = Math.sin(f.ang), dx = -ny, dy = nx, L = R * 2, o = f.cut * 0.4;
+      x.moveTo(nx * o - dx * L, ny * o - dy * L); x.lineTo(nx * o + dx * L, ny * o + dy * L);
+      x.lineTo(nx * (o + L) + dx * L, ny * (o + L) + dy * L); x.lineTo(nx * (o + L) - dx * L, ny * (o + L) - dy * L);
+      x.closePath(); break;
+    }
+    case 'core': x.arc(1, -1, f.r, 0, Math.PI * 2); break;
+    case 'band': x.rect(-R, -7 + f.cut * 0.5, 2 * R, 7); break;
+    case 'checker': x.rect(f.cut * 0.4, -R, R, R); x.rect(-R, f.cut * 0.4, R + f.cut * 0.4, R); break;
+    default: x.rect(f.cut * 0.5, -R, R, 2 * R);
+  }
+}
+function drawFusedHead(ctx, f, t, opts) {
+  const m = ctx.getTransform();
+  const sc = Math.min(12, Math.max(1, Math.hypot(m.a, m.b)));
+  const R = 30, px = Math.ceil(2 * R * sc);
+  const cv = fuseCanvas;
+  if (cv.width < px || cv.height < px) { cv.width = px; cv.height = px; }
+  const x = cv.getContext('2d');
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height);
+  x.setTransform(sc, 0, 0, sc, R * sc, R * sc);
+  const base = f.swap ? f.b : f.a, other = f.swap ? f.a : f.b;
+  drawHead(x, base, t, opts);
+  x.save(); fuseRegion(x, f); x.clip();
+  x.clearRect(-R, -R, 2 * R, 2 * R);
+  drawHead(x, other, t + 1.3, opts);
+  x.restore();
+  if (!opts.flash) {
+    // colour tint over the whole fused head
+    x.globalCompositeOperation = 'source-atop'; x.globalAlpha = f.tintA;
+    x.fillStyle = f.tint; x.fillRect(-R, -R, 2 * R, 2 * R);
+    x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+    // glowing stitches where the two heads were joined (only on the head itself)
+    x.globalCompositeOperation = 'source-atop';
+    x.save(); fuseRegion(x, f); x.strokeStyle = f.tint; x.lineWidth = 1.1; x.setLineDash([1.6, 1.4]);
+    x.shadowColor = f.tint; x.shadowBlur = 6 * sc; x.stroke(); x.restore();
+    x.globalCompositeOperation = 'source-over';
+  }
+  ctx.save();
+  ctx.rotate(f.tilt); ctx.scale(f.size, f.size);
+  ctx.drawImage(cv, 0, 0, px, px, -R, -R, 2 * R, 2 * R);
+  ctx.restore();
+}
+
 function customAsHead(c) {
+  if (c.fuse) {
+    const A = headById(c.a), B = headById(c.b);
+    return { id: c.id, set: 'mine', name: c.name, price: 0, accent: c.tint, fused: c, stats: c.stats || {},
+      perk: `Fusion of ${A.name} + ${B.name}: has both their powers!` };
+  }
   const pw = MAKER.powers.find((p) => p[0] === c.power) || MAKER.powers[0];
   return { id: c.id, set: 'mine', name: c.name, price: 0, accent: c.color, custom: c,
     perk: 'Made by you!' + (pw[0] === 'none' ? '' : ' Power: ' + pw[1]), stats: pw[2] };
@@ -217,7 +312,11 @@ function drawHead(ctx, id, t, opts = {}) {
   if (!flash) { ctx.fillStyle = 'rgba(0,0,0,0.35)'; Draw.ell(ctx, 1, 11, 10, 3); }
 
   const mine = customHead(id);
-  if (mine) { drawCustomHead(ctx, mine, t, flash, glowOn); ctx.restore(); return; }
+  if (mine) {
+    if (mine.fuse) drawFusedHead(ctx, mine, t, { flash, glow: opts.glow });
+    else drawCustomHead(ctx, mine, t, flash, glowOn);
+    ctx.restore(); return;
+  }
   switch (id) {
     case 'mask': {
       // hood/hair behind the mask

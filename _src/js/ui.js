@@ -1,6 +1,6 @@
 // Menus, shop and overlays (HTML on top of the canvas).
 const UI = {
-  screens: ['menu', 'code', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'daily', 'records', 'maker'],
+  screens: ['menu', 'code', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'daily', 'records', 'fuse'],
   shopAnim: null,
 
   init() {
@@ -8,11 +8,6 @@ const UI = {
       b.addEventListener('click', () => this.action(b.dataset.action));
     });
     document.getElementById('daily-claim').addEventListener('click', () => this.claimDaily());
-    document.getElementById('maker-save').addEventListener('click', () => this.saveMaker());
-    document.getElementById('maker-cancel').addEventListener('click', () => { Sfx.play('click'); this.openShop('packs'); });
-    const mn = document.getElementById('maker-name');
-    mn.addEventListener('keydown', (e) => e.stopPropagation());
-    mn.addEventListener('input', () => { if (makerDraft) makerDraft.name = mn.value; });
     this.refreshMenu();
     this.show('menu');
     if (!this.dailyInfo().claimed) this.openDaily();   // pop up the daily reward once a day
@@ -83,158 +78,242 @@ const UI = {
       ['Levels cleared', `${cleared} / ${PLANNED_LEVELS}`],
       ['All best times added up', total ? fmtTime(total, true) : '-'],
       ['Heads owned', d.owned.length],
-      ['Heads you made', (d.custom || []).length],
+      ['Fused heads', (d.fused || []).length],
       ['Daily streak', `${(d.daily && d.daily.streak) || 0} days`],
     ];
     document.getElementById('rec-totals').innerHTML = rows.map(([a, b]) => `<div class="rec-row"><span>${a}</span><b>${b}</b></div>`).join('');
     this.show('records');
   },
 
-  // ---------- MYSTERY PACKS ----------
-  PACK_PRICE: 400, PACK_DUP: 100, PACK_MAKER: 0.12,
+  // ---------- MYSTERY PACKS: a spinner that lands on a random head (or a rare Fusion Token) ----------
+  PACK_PRICE: 400, PACK_DUP: 100, PACK_TOKEN: 0.08,
   rarity(h) { return h.price <= 200 ? ['Common', '#b4c8d8', 6] : h.price <= 340 ? ['Rare', '#4aa3ff', 3] : ['Epic', '#c060ff', 1.5]; },
-  rollPack() {
-    if (Math.random() < this.PACK_MAKER) return { maker: true };
+  rollHead() {
     const pool = HEADS.filter((h) => h.price > 0);
     let r = Math.random() * pool.reduce((a, h) => a + this.rarity(h)[2], 0);
-    for (const h of pool) { r -= this.rarity(h)[2]; if (r <= 0) return { head: h }; }
-    return { head: pool[pool.length - 1] };
+    for (const h of pool) { r -= this.rarity(h)[2]; if (r <= 0) return h; }
+    return pool[pool.length - 1];
   },
+  rollPack() { return Math.random() < this.PACK_TOKEN ? { token: true } : { head: this.rollHead() }; },
+
+  // the Fusion Token: a gold coin with two heads melting into one
+  drawToken(ctx, x, y, r, t) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(Math.max(0.15, Math.abs(Math.cos(t * 1.5))), 1);
+    setGlow(ctx, '#ffb000', r * 0.6);
+    ctx.fillStyle = shade(ctx, 0, 0, r, '#fff6b0', '#ffc830', '#8a5a00'); Draw.circ(ctx, 0, 0, r);
+    clearGlow(ctx);
+    ctx.strokeStyle = '#8a5a00'; ctx.lineWidth = r * 0.08; ctx.beginPath(); ctx.arc(0, 0, r * 0.82, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = '#9a3aff'; Draw.circ(ctx, -r * 0.22, 0, r * 0.38);
+    ctx.fillStyle = '#3affd0'; Draw.circ(ctx, r * 0.22, 0, r * 0.38);
+    ctx.globalAlpha = 1; ctx.fillStyle = '#ffffff'; setGlow(ctx, '#ffffff', r * 0.4); Draw.circ(ctx, 0, 0, r * 0.14); clearGlow(ctx);
+    ctx.restore();
+  },
+  // a small still picture of a head (or the token) for the spinner and the Fusion Lab
+  drawIcon(cv, item) {
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+    if (item.token) { this.drawToken(ctx, cv.width / 2, cv.height / 2, cv.width * 0.3, 0); return; }
+    ctx.translate(cv.width / 2, cv.height / 2 + cv.height * 0.04); ctx.scale(cv.width / 30, cv.width / 30);
+    drawHead(ctx, item.id, 0.5);
+  },
+
   openPack() {
     const d = Save.data;
     if (d.shards < this.PACK_PRICE) { Sfx.play('deny'); return; }
     d.shards -= this.PACK_PRICE;
     const res = this.rollPack();
-    // the prize is saved straight away, so closing the game mid-animation never loses it
-    if (res.maker) d.makerTokens = (d.makerTokens || 0) + 1;
+    // the prize is saved straight away, so closing the game mid-spin never loses it
+    if (res.token) d.fuseTokens = (d.fuseTokens || 0) + 1;
     else if (d.owned.includes(res.head.id)) { res.dup = true; d.shards += this.PACK_DUP; }
     else d.owned.push(res.head.id);
     Save.write();
     this.updateShop();
-    const box = document.getElementById('pack-reveal'), icon = document.getElementById('pack-icon'), cv = document.getElementById('pack-cv');
-    box.classList.remove('hidden'); box.className = '';
-    icon.classList.remove('hidden'); icon.classList.add('shake'); cv.classList.add('hidden');
-    for (const id of ['pack-rarity', 'pack-name', 'pack-note']) document.getElementById(id).textContent = '';
-    document.getElementById('pack-btns').innerHTML = '';
+    // build the spinner strip; the prize sits at slot WIN
+    const reel = document.getElementById('reel'), N = 36, WIN = 30, STEP = 96, VIEW = 680;
+    reel.innerHTML = '';
+    for (let i = 0; i < N; i++) {
+      const it = i === WIN ? res : (Math.random() < 0.06 ? { token: true } : { head: this.rollHead() });
+      const cell = document.createElement('div');
+      cell.className = 'reel-item ' + (it.token ? 'legend' : this.rarity(it.head)[0].toLowerCase());
+      const cv = document.createElement('canvas'); cv.width = 80; cv.height = 80;
+      this.drawIcon(cv, it.token ? it : it.head);
+      cell.appendChild(cv); reel.appendChild(cell);
+    }
+    this.openReveal(true);
+    reel.style.transition = 'none'; reel.style.transform = 'translateX(0px)';
+    void reel.offsetWidth;
+    const target = WIN * STEP + 44 - VIEW / 2 + (Math.random() - 0.5) * 64;
+    reel.style.transition = 'transform 4.4s cubic-bezier(0.1, 0.75, 0.16, 1)';
+    reel.style.transform = `translateX(${-target}px)`;
+    let last = -1, done = false;
+    const tick = () => {
+      if (done) return;
+      const m = new DOMMatrixReadOnly(getComputedStyle(reel).transform);
+      const idx = Math.floor((-m.m41 + VIEW / 2) / STEP);
+      if (idx !== last) { last = idx; Sfx.play('click'); }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    setTimeout(() => { done = true; this.revealPack(res); }, 4700);
+  },
+  openReveal(spinner) {
+    const box = document.getElementById('pack-reveal');
+    box.className = '';
+    document.getElementById('reel-wrap').classList.toggle('hidden', !spinner);
+    document.getElementById('pack-box').classList.toggle('hidden', !!spinner);
     this.packHead = null;
-    for (let i = 0; i < 6; i++) setTimeout(() => Sfx.play('beep'), i * 200);
-    setTimeout(() => this.revealPack(res), 1300);
+    if (!this.revealAnim) {
+      const loop = (now) => {
+        if (box.classList.contains('hidden')) { this.revealAnim = null; return; }
+        const t = now / 1000, cv = document.getElementById('pack-cv');
+        if (this.packHead && this.packHead.token) {
+          const ctx = cv.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+          this.drawToken(ctx, 120, 100, 62, t);
+        } else if (this.packHead) this.drawShopHead(cv, this.packHead, t);
+        this.revealAnim = requestAnimationFrame(loop);
+      };
+      this.revealAnim = requestAnimationFrame(loop);
+    }
+  },
+  closeReveal() { document.getElementById('pack-reveal').classList.add('hidden'); this.packHead = null; },
+  showPrize(kind, color, name, note) {
+    document.getElementById('reel-wrap').classList.add('hidden');
+    document.getElementById('pack-box').classList.remove('hidden');
+    const rar = document.getElementById('pack-rarity'); rar.textContent = kind; rar.style.color = color;
+    document.getElementById('pack-name').textContent = name;
+    document.getElementById('pack-note').textContent = note;
+    document.getElementById('pack-btns').innerHTML = '';
+  },
+  prizeButton(txt, fn) {
+    const b = document.createElement('button'); b.textContent = txt;
+    b.onclick = () => { Sfx.play('click'); fn(); };
+    document.getElementById('pack-btns').appendChild(b);
   },
   revealPack(res) {
-    const icon = document.getElementById('pack-icon'), cv = document.getElementById('pack-cv');
-    icon.classList.remove('shake'); icon.classList.add('hidden'); cv.classList.remove('hidden');
-    const btns = document.getElementById('pack-btns');
-    const mk = (txt, fn) => { const b = document.createElement('button'); b.textContent = txt; b.onclick = () => { Sfx.play('click'); fn(); }; btns.appendChild(b); };
-    const close = () => { document.getElementById('pack-reveal').classList.add('hidden'); this.packHead = null; this.openShop('packs'); };
-    const rar = document.getElementById('pack-rarity');
-    if (res.maker) {
-      makerDraft = this.randomDraft();
-      this.packHead = { id: '__draft', accent: '#ffd040', dummy: Game.makeDummy('__draft') };
-      rar.textContent = 'LEGENDARY'; rar.style.color = '#ffd040';
-      document.getElementById('pack-name').textContent = 'Make Your Own Head!';
-      document.getElementById('pack-note').textContent = 'You can design your very own head, with its own power!';
+    const back = () => { this.closeReveal(); this.openShop('packs'); };
+    if (res.token) {
+      this.packHead = { token: true };
+      this.showPrize('LEGENDARY', '#ffd040', 'Fusion Token!', 'Combine two of your heads into a brand new one. It comes out different every time!');
       document.getElementById('pack-reveal').className = 'legend';
       Sfx.play('buy'); setTimeout(() => Sfx.play('buy'), 180);
-      mk('Make it now!', () => { document.getElementById('pack-reveal').classList.add('hidden'); this.packHead = null; this.openMaker(); });
-      mk('Later', close);
+      this.prizeButton('Fuse now!', () => { this.closeReveal(); this.openFuse(); });
+      this.prizeButton('Later', back);
       return;
     }
     const h = res.head, [rname, rcol] = this.rarity(h);
     this.packHead = { id: h.id, accent: h.accent, dummy: Game.makeDummy(h.id) };
-    rar.textContent = rname.toUpperCase(); rar.style.color = rcol;
-    document.getElementById('pack-name').textContent = h.name;
-    document.getElementById('pack-note').textContent = res.dup ? `You already had it, so you get ${this.PACK_DUP} shards back.` : `NEW HEAD! ${h.perk}`;
+    this.showPrize(rname.toUpperCase(), rcol, h.name, res.dup ? `You already had it, so you get ${this.PACK_DUP} shards back.` : `NEW HEAD! ${h.perk}`);
     document.getElementById('pack-reveal').className = rname.toLowerCase();
     Sfx.play('buy');
-    if (!res.dup) mk('Equip', () => { Save.data.equipped = h.id; Save.write(); close(); });
-    mk('OK', close);
-  },
-  randomDraft() {
-    const pick = (a) => a[Math.floor(Math.random() * a.length)];
-    return { id: '__draft', name: '', shape: pick(MAKER.shapes)[0], color: pick(MAKER.colors), eyes: pick(MAKER.eyes)[0],
-      eyeColor: pick(MAKER.eyeColors), mouth: pick(MAKER.mouths)[0], hat: pick(MAKER.hats)[0], power: 'none' };
+    if (!res.dup) this.prizeButton('Equip', () => { Save.data.equipped = h.id; Save.write(); back(); });
+    this.prizeButton('OK', back);
   },
   renderPacks(grid) {
     const d = Save.data;
-    const pack = document.createElement('div'); pack.className = 'shop-card pack-card';
-    const pcv = document.createElement('canvas'); pcv.width = 240; pcv.height = 200;
-    pack.innerHTML = '<div class="name">Mystery Pack</div><div class="perk">A random head! Rare chance (12%) to get a <b>Make Your Own Head</b>. Already have it? 100 shards back.</div>';
-    pack.prepend(pcv);
-    const pb = document.createElement('button'); pb.onclick = () => this.openPack(); pack.appendChild(pb);
-    const maker = document.createElement('div'); maker.className = 'shop-card pack-card';
-    const mcv = document.createElement('canvas'); mcv.width = 240; mcv.height = 200;
-    maker.innerHTML = `<div class="name">Make Your Own</div><div class="perk">Tokens: <b>${d.makerTokens || 0}</b>. Win one from a Mystery Pack to design a head.</div>`;
-    maker.prepend(mcv);
-    const mb = document.createElement('button'); mb.textContent = 'Create a Head';
-    mb.className = d.makerTokens > 0 ? 'buy' : 'locked';
-    mb.onclick = () => { if (Save.data.makerTokens > 0) { Sfx.play('click'); makerDraft = this.randomDraft(); this.openMaker(); } else Sfx.play('deny'); };
-    maker.appendChild(mb);
-    grid.append(pack, maker);
-    this.packBtn = pb;
-    const cards = [{ cv: pcv, kind: 'pack' }, { cv: mcv, kind: 'maker', draft: this.randomDraft(), dummy: Game.makeDummy('__draft') }];
-    for (const c of d.custom || []) cards.push({ h: customAsHead(c) });
+    const card = (title, text, btnText, btnClass, onClick) => {
+      const c = document.createElement('div'); c.className = 'shop-card pack-card';
+      const cv = document.createElement('canvas'); cv.width = 240; cv.height = 200;
+      c.innerHTML = `<div class="name">${title}</div><div class="perk">${text}</div>`;
+      c.prepend(cv);
+      const b = document.createElement('button'); b.textContent = btnText; b.className = btnClass; b.onclick = onClick;
+      c.appendChild(b); grid.appendChild(c);
+      return { cv, b };
+    };
+    const p = card('Mystery Pack', `Spin for a random head! Rare chance (8%) to win a <b>Fusion Token</b>. Already have it? ${this.PACK_DUP} shards back.`, '', '', () => this.openPack());
+    const f = card('Fusion Lab', `Fusion Tokens: <b>${d.fuseTokens || 0}</b>. Combine two of your heads into a new one!`, 'Fuse Heads',
+      d.fuseTokens > 0 ? 'buy' : 'locked', () => { if (Save.data.fuseTokens > 0) { Sfx.play('click'); this.openFuse(); } else Sfx.play('deny'); });
+    this.packBtn = p.b;
+    const cards = [{ cv: p.cv, kind: 'pack' }, { cv: f.cv, kind: 'token' }];
+    for (const c of [...(d.fused || []), ...(d.custom || [])]) if (d.owned.includes(c.id)) cards.push({ h: customAsHead(c) });
     return cards;
   },
 
-  // ---------- MAKE YOUR OWN HEAD ----------
-  openMaker() {
-    if (!makerDraft) makerDraft = this.randomDraft();
-    this.show('maker');
-    const opts = document.getElementById('maker-opts'); opts.innerHTML = '';
-    const row = (label, key, list, swatch) => {
-      const r = document.createElement('div'); r.className = 'maker-row';
-      r.innerHTML = `<span class="lbl">${label}</span>`;
-      for (const it of list) {
-        const val = swatch ? it : it[0];
-        const b = document.createElement('button');
-        if (swatch) { b.className = 'sw'; b.style.background = it; } else b.textContent = it[1];
-        if (makerDraft[key] === val) b.classList.add('on');
-        b.onclick = () => { Sfx.play('click'); makerDraft[key] = val; r.querySelectorAll('button').forEach((x) => x.classList.remove('on')); b.classList.add('on'); };
-        r.appendChild(b);
-      }
-      opts.appendChild(r);
+  // ---------- FUSION LAB ----------
+  openFuse() {
+    this.show('fuse');
+    this.fusePick = [null, null];
+    const d = Save.data, grid = document.getElementById('fuse-grid');
+    grid.innerHTML = '';
+    this.fuseCells = [];
+    for (const h of HEADS.filter((x) => d.owned.includes(x.id))) {
+      const cell = document.createElement('button'); cell.className = 'fuse-cell';
+      const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64; this.drawIcon(cv, h);
+      const nm = document.createElement('span'); nm.textContent = h.name;
+      cell.append(cv, nm);
+      cell.onclick = () => this.fuseSelect(h.id);
+      grid.appendChild(cell); this.fuseCells.push({ cell, id: h.id });
+    }
+    if (this.fuseCells.length < 2) {
+      const msg = document.createElement('p'); msg.className = 'sub'; msg.textContent = 'You need at least 2 heads to fuse. Buy or win another head first!';
+      grid.appendChild(msg);
+    }
+    document.getElementById('fuse-a').onclick = () => { if (this.fusePick[0]) { this.fusePick[0] = null; Sfx.play('click'); this.updateFuse(); } };
+    document.getElementById('fuse-b').onclick = () => { if (this.fusePick[1]) { this.fusePick[1] = null; Sfx.play('click'); this.updateFuse(); } };
+    document.getElementById('fuse-go').onclick = () => this.fuseGo();
+    document.getElementById('fuse-back').onclick = () => { Sfx.play('click'); this.openShop('packs'); };
+    this.updateFuse();
+    const loop = (now) => {
+      const t = now / 1000;
+      ['fuse-a', 'fuse-b'].forEach((sid, i) => {
+        const cv = document.querySelector('#' + sid + ' canvas'), id = this.fusePick[i];
+        if (!id) { cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); return; }
+        if (!this.fuseDummies[i] || this.fuseDummies[i].head !== id) this.fuseDummies[i] = Game.makeDummy(id);
+        this.drawShopHead(cv, { accent: headById(id).accent, dummy: this.fuseDummies[i] }, t + i);
+      });
+      this.fuseAnim = requestAnimationFrame(loop);
     };
-    row('Shape', 'shape', MAKER.shapes);
-    row('Color', 'color', MAKER.colors, true);
-    row('Eyes', 'eyes', MAKER.eyes);
-    row('Eye glow', 'eyeColor', MAKER.eyeColors, true);
-    row('Mouth', 'mouth', MAKER.mouths);
-    row('Hat', 'hat', MAKER.hats);
-    row('Power', 'power', MAKER.powers);
-    document.getElementById('maker-name').value = makerDraft.name || '';
-    const cv = document.getElementById('maker-cv'), dummy = Game.makeDummy('__draft');
-    const tick = (now) => {
-      const t = now / 1000, ctx = cv.getContext('2d');
-      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, 240, 220);
-      const g = ctx.createRadialGradient(120, 120, 10, 120, 120, 110);
-      g.addColorStop(0, makerDraft.color + '55'); g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, 240, 220);
-      ctx.translate(120, 210); ctx.scale(3.9, 3.9);
-      dummy.anim = t; dummy.facing = 1; dummy.x = -dummy.w / 2; dummy.y = -dummy.h;
-      drawPlayer(ctx, dummy, t);
-      this.makerAnim = requestAnimationFrame(tick);
-    };
-    if (this.makerAnim) cancelAnimationFrame(this.makerAnim);
-    this.makerAnim = requestAnimationFrame(tick);
+    this.fuseDummies = [null, null];
+    if (this.fuseAnim) cancelAnimationFrame(this.fuseAnim);
+    this.fuseAnim = requestAnimationFrame(loop);
   },
-  saveMaker() {
-    const d = Save.data;
-    if (!(d.makerTokens > 0) || !makerDraft) { Sfx.play('deny'); return; }
-    const name = (document.getElementById('maker-name').value || '').replace(/[<>&"]/g, '').trim().slice(0, 16) || 'My Head';
-    const c = Object.assign({}, makerDraft, { id: 'my' + Date.now().toString(36), name });
-    d.custom.push(c); d.owned.push(c.id); d.equipped = c.id;
-    d.makerTokens -= 1;
+  fuseSelect(id) {
+    Sfx.play('click');
+    const p = this.fusePick, at = p.indexOf(id);
+    if (at >= 0) p[at] = null;
+    else if (!p[0]) p[0] = id;
+    else p[1] = id;
+    this.updateFuse();
+  },
+  updateFuse() {
+    const d = Save.data, p = this.fusePick;
+    document.getElementById('fuse-tokens').textContent = `Fusion Tokens: ${d.fuseTokens || 0}`;
+    document.querySelector('#fuse-a span').textContent = p[0] ? headById(p[0]).name : 'Pick a head';
+    document.querySelector('#fuse-b span').textContent = p[1] ? headById(p[1]).name : 'Pick a head';
+    for (const c of this.fuseCells) c.cell.classList.toggle('on', p.includes(c.id));
+    const ok = p[0] && p[1] && d.fuseTokens > 0;
+    const go = document.getElementById('fuse-go');
+    go.className = ok ? 'buy' : 'locked';
+    go.textContent = d.fuseTokens > 0 ? 'Fuse! (1 token)' : 'No tokens';
+  },
+  fuseGo() {
+    const d = Save.data, [a, b] = this.fusePick;
+    if (!a || !b || !(d.fuseTokens > 0)) { Sfx.play('deny'); return; }
+    d.fuseTokens -= 1;
+    const f = makeFusion(a, b);
+    d.fused = d.fused || [];
+    d.fused.push(f); d.owned.push(f.id);
     Save.write();
-    makerDraft = null;
-    Sfx.play('buy');
-    this.refreshMenu();
-    this.openShop('packs');
+    // a short "fusing" moment, then the new head appears
+    this.openReveal(false);
+    this.showPrize('FUSING...', '#ffffff', '', '');
+    document.getElementById('pack-reveal').className = 'fusing';
+    for (let i = 0; i < 8; i++) setTimeout(() => Sfx.play('click'), i * 110);
+    setTimeout(() => {
+      const H = customAsHead(f);
+      this.packHead = { id: f.id, accent: f.tint, dummy: Game.makeDummy(f.id) };
+      this.showPrize(f.gen > 1 ? `FUSION #${f.gen}` : 'NEW FUSION', f.tint, f.name, H.perk);
+      document.getElementById('pack-reveal').className = 'legend';
+      Sfx.play('buy'); setTimeout(() => Sfx.play('buy'), 160);
+      this.prizeButton('Equip', () => { Save.data.equipped = f.id; Save.write(); this.closeReveal(); this.openShop('packs'); });
+      this.prizeButton(d.fuseTokens > 0 ? 'Fuse again' : 'OK', () => { this.closeReveal(); if (Save.data.fuseTokens > 0) this.openFuse(); else this.openShop('packs'); });
+    }, 950);
   },
 
   show(id) {
     for (const s of this.screens) document.getElementById('screen-' + s).classList.add('hidden');
     if (id) document.getElementById('screen-' + id).classList.remove('hidden');
-    if (id !== 'maker' && this.makerAnim) { cancelAnimationFrame(this.makerAnim); this.makerAnim = null; }
+    if (id !== 'fuse' && this.fuseAnim) { cancelAnimationFrame(this.fuseAnim); this.fuseAnim = null; }
     if (id !== 'shop' && this.shopAnim) { cancelAnimationFrame(this.shopAnim); this.shopAnim = null; }
     document.getElementById('hud-buttons').classList.toggle('hidden', id !== null || Game.state !== 'playing');
     // secret code only: a button that jumps straight to this level's boss
@@ -338,7 +417,7 @@ const UI = {
     for (const a of ATTACKS) d.unlocks[a.id] = true;      // every attack
     for (const h of HEADS) if (!d.owned.includes(h.id)) d.owned.push(h.id); // every head
     d.shards += 9999;
-    d.makerTokens = (d.makerTokens || 0) + 3;
+    d.fuseTokens = (d.fuseTokens || 0) + 3;
     Save.write();
     Sfx.play('buy');
     msg.textContent = 'Code accepted! All levels, heads and attacks unlocked, +9,999 shards.';
@@ -401,18 +480,12 @@ const UI = {
     this.updateShop();
     const tick = (now) => {
       const t = now / 1000;
-      if (this.packHead) this.drawShopHead(document.getElementById('pack-cv'), this.packHead, t);
       for (const c of this.shopCards) {
         const ctx = c.cv.getContext('2d');
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.clearRect(0, 0, 240, 200);
         if (c.kind === 'pack') { this.drawPackBox(ctx, t); continue; }
-        if (c.kind === 'maker') {
-          if (Math.floor(t / 1.2) !== c.step) { c.step = Math.floor(t / 1.2); c.draft = this.randomDraft(); }
-          const keep = makerDraft; makerDraft = c.draft;
-          this.drawShopHead(c.cv, { accent: c.draft.color, dummy: c.dummy }, t);
-          makerDraft = keep; continue;
-        }
+        if (c.kind === 'token') { this.drawToken(ctx, 120, 100, 54, t); continue; }
         const g = ctx.createRadialGradient(120, 110, 10, 120, 110, 100);
         g.addColorStop(0, c.h.accent + '44'); g.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = g; ctx.fillRect(0, 0, 240, 200);
@@ -429,13 +502,13 @@ const UI = {
   },
 
   drawShopHead(cv, c, t) {
-    const ctx = cv.getContext('2d');
-    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, 240, 200);
-    const g = ctx.createRadialGradient(120, 110, 10, 120, 110, 100);
+    const ctx = cv.getContext('2d'), W = cv.width, H = cv.height, k = H / 50;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
+    const g = ctx.createRadialGradient(W / 2, H * 0.55, 10, W / 2, H * 0.55, H / 2);
     g.addColorStop(0, c.accent + '44'); g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, 240, 200);
-    ctx.fillStyle = 'rgba(0,0,0,0.35)'; Draw.ell(ctx, 120, 182, 46, 8);
-    ctx.translate(120, 182); ctx.scale(4, 4);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(0,0,0,0.35)'; Draw.ell(ctx, W / 2, H - 18 * k / 4, 11.5 * k, 2 * k);
+    ctx.translate(W / 2, H - 18 * k / 4); ctx.scale(k, k);
     const d = c.dummy; d.anim = t; d.facing = 1; d.x = -d.w / 2; d.y = -d.h;
     drawPlayer(ctx, d, t);
   },
