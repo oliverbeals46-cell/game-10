@@ -311,6 +311,7 @@ function drawHead(ctx, id, t, opts = {}) {
   // soft contact shadow under every head (sits on the shoulders)
   if (!flash) { ctx.fillStyle = 'rgba(0,0,0,0.35)'; Draw.ell(ctx, 1, 11, 10, 3); }
 
+  if (typeof id === 'string' && id.startsWith('sr_')) { drawSkullrun(ctx, id, t, flash); ctx.restore(); return; }
   const mine = customHead(id);
   if (mine) {
     if (mine.fuse) drawFusedHead(ctx, mine, t, { flash, glow: opts.glow });

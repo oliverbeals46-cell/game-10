@@ -194,7 +194,7 @@ const UI = {
     const back = () => { this.closeReveal(); this.openShop('packs'); };
     if (res.token) {
       this.packHead = { token: true };
-      this.showPrize('LEGENDARY', '#ffd040', 'Fusion Token!', 'Combine two of your heads into a brand new one. It comes out different every time!');
+      this.showPrize('LEGENDARY', '#ffd040', 'Fusion Token!', 'Pick any 2 skins from Skull Run and fuse them into a brand new head. It comes out different every time!');
       document.getElementById('pack-reveal').className = 'legend';
       Sfx.play('buy'); setTimeout(() => Sfx.play('buy'), 180);
       this.prizeButton('Fuse now!', () => { this.closeReveal(); this.openFuse(); });
@@ -220,8 +220,8 @@ const UI = {
       c.appendChild(b); grid.appendChild(c);
       return { cv, b };
     };
-    const p = card('Mystery Pack', `Spin for a random head! Rare chance (8%) to win a <b>Fusion Token</b>. Already have it? ${this.PACK_DUP} shards back.`, '', '', () => this.openPack());
-    const f = card('Fusion Lab', `Fusion Tokens: <b>${d.fuseTokens || 0}</b>. Combine two of your heads into a new one!`, 'Fuse Heads',
+    const p = card('Mystery Pack', `Spin for a random head! Rare chance (8%) to win a <b>Fusion Token</b> for the Skull Run Fusion Lab. Already have it? ${this.PACK_DUP} shards back.`, '', '', () => this.openPack());
+    const f = card('Fusion Lab', `Fusion Tokens: <b>${d.fuseTokens || 0}</b>. Pick ANY 2 Skull Run skins and fuse them into a new head!`, 'Fuse Heads',
       d.fuseTokens > 0 ? 'buy' : 'locked', () => { if (Save.data.fuseTokens > 0) { Sfx.play('click'); this.openFuse(); } else Sfx.play('deny'); });
     this.packBtn = p.b;
     const cards = [{ cv: p.cv, kind: 'pack' }, { cv: f.cv, kind: 'token' }];
@@ -236,17 +236,16 @@ const UI = {
     const d = Save.data, grid = document.getElementById('fuse-grid');
     grid.innerHTML = '';
     this.fuseCells = [];
-    for (const h of HEADS.filter((x) => d.owned.includes(x.id))) {
+    // every Skull Run skin can be picked (you don't need to own them)
+    for (const h of HEADS.filter((x) => x.set === 'skullrun')) {
       const cell = document.createElement('button'); cell.className = 'fuse-cell';
+      cell.style.borderBottom = `4px solid ${SR_RARITY[h.rarity][1]}`;
+      cell.title = `${SR_RARITY[h.rarity][0]}: ${h.perk}`;
       const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64; this.drawIcon(cv, h);
       const nm = document.createElement('span'); nm.textContent = h.name;
       cell.append(cv, nm);
       cell.onclick = () => this.fuseSelect(h.id);
       grid.appendChild(cell); this.fuseCells.push({ cell, id: h.id });
-    }
-    if (this.fuseCells.length < 2) {
-      const msg = document.createElement('p'); msg.className = 'sub'; msg.textContent = 'You need at least 2 heads to fuse. Buy or win another head first!';
-      grid.appendChild(msg);
     }
     document.getElementById('fuse-a').onclick = () => { if (this.fusePick[0]) { this.fusePick[0] = null; Sfx.play('click'); this.updateFuse(); } };
     document.getElementById('fuse-b').onclick = () => { if (this.fusePick[1]) { this.fusePick[1] = null; Sfx.play('click'); this.updateFuse(); } };
@@ -415,7 +414,7 @@ const UI = {
     const d = Save.data;
     d.devUnlock = true; d.codeV = 2;                      // every level can be picked
     for (const a of ATTACKS) d.unlocks[a.id] = true;      // every attack
-    for (const h of HEADS) if (!d.owned.includes(h.id)) d.owned.push(h.id); // every head
+    for (const h of HEADS) if (h.set !== 'skullrun' && !d.owned.includes(h.id)) d.owned.push(h.id); // every head
     d.shards += 9999;
     d.fuseTokens = (d.fuseTokens || 0) + 3;
     Save.write();
