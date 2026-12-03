@@ -7,7 +7,7 @@
   <title>Hallow Heads</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612021308">
+  <link rel="stylesheet" href="css/style.css?v=202612031312">
 </head>
 <body>
   <div id="stage">
@@ -21,9 +21,15 @@
         <button data-action="play">Play</button>
         <button data-action="shop">Heads Shop</button>
         <button data-action="holiday" class="holiday-btn">Holiday Exclusives</button>
+        <div class="menu-pair">
+          <button data-action="daily" id="btn-daily" class="daily-btn">Daily Reward</button>
+          <button data-action="records">Records</button>
+        </div>
         <button data-action="howto">How to Play</button>
-        <button data-action="controls">Controls</button>
-        <button data-action="credits">Credits</button>
+        <div class="menu-pair">
+          <button data-action="controls">Controls</button>
+          <button data-action="credits">Credits</button>
+        </div>
       </nav>
       <div class="menu-foot">
         <span id="menu-candy"></span>
@@ -47,6 +53,52 @@
         <p class="sub">Special holiday bosses. Anyone can play them, no levels needed!</p>
         <div id="holiday-grid" class="holiday-grid"></div>
         <nav class="menu row"><button data-action="menu">Back</button></nav>
+      </div>
+    </div>
+
+    
+    <div id="screen-daily" class="screen panel hidden">
+      <div class="card center small daily-card">
+        <h2>Daily Reward</h2>
+        <div class="daily-day" id="daily-day"></div>
+        <div class="daily-amt" id="daily-amt"></div>
+        <p class="sub" id="daily-msg"></p>
+        <div class="daily-row" id="daily-row"></div>
+        <nav class="menu row">
+          <button id="daily-claim">Claim!</button>
+          <button data-action="menu">Back</button>
+        </nav>
+      </div>
+    </div>
+
+    
+    <div id="screen-records" class="screen panel hidden">
+      <div class="card wide">
+        <h2>Records</h2>
+        <div class="rec-wrap">
+          <div class="rec-col"><h3>Fastest Times</h3><ol id="rec-times"></ol></div>
+          <div class="rec-col"><h3>Most Shards in a Level</h3><ol id="rec-shards"></ol></div>
+          <div class="rec-col"><h3>Your Totals</h3><div id="rec-totals"></div></div>
+        </div>
+        <button class="back" data-action="menu">Back</button>
+      </div>
+    </div>
+
+    
+    <div id="screen-maker" class="screen panel hidden">
+      <div class="card wide">
+        <h2>Make Your Own Head</h2>
+        <div class="maker-wrap">
+          <div class="maker-left">
+            <canvas id="maker-cv" width="240" height="220"></canvas>
+            <input id="maker-name" maxlength="16" autocomplete="off" placeholder="Name your head">
+            <nav class="menu row">
+              <button id="maker-save">Create!</button>
+              <button id="maker-cancel">Later</button>
+            </nav>
+          </div>
+          <div class="maker-opts" id="maker-opts"></div>
+        </div>
       </div>
     </div>
 
@@ -145,6 +197,16 @@
         <div class="shop-grid" id="shop-grid"></div>
         <button class="back" data-action="menu">Back</button>
       </div>
+      <div id="pack-reveal" class="hidden">
+        <div class="pack-box">
+          <div class="pack-icon" id="pack-icon">?</div>
+          <canvas id="pack-cv" width="240" height="200"></canvas>
+          <div class="pack-rarity" id="pack-rarity"></div>
+          <div class="pack-name" id="pack-name"></div>
+          <div class="pack-note" id="pack-note"></div>
+          <nav class="menu row" id="pack-btns"></nav>
+        </div>
+      </div>
     </div>
 
     
@@ -205,6 +267,6 @@
     </div>
   </div>
 
-  <script src="js/game.min.js?v=202612021308"></script>
+  <script src="js/game.min.js?v=202612031312"></script>
 </body>
 </html>

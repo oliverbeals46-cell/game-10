@@ -67,7 +67,96 @@ function setOnSale(setId, date = new Date()) {
   return true;
 }
 
-function headById(id) { return HEADS.find((h) => h.id === id) || HEADS[0]; }
+// ---- MAKE YOUR OWN heads (rare prize from Mystery Packs). Saved in Save.data.custom ----
+const MAKER = {
+  shapes: [['round', 'Round'], ['skull', 'Skull'], ['box', 'Boxy'], ['ghost', 'Ghost'], ['tall', 'Tall']],
+  colors: ['#e8e2d0', '#8aa83a', '#c8323c', '#3a6ad8', '#9a3aff', '#ff9a3a', '#3a3a4a', '#7cf4ff', '#ff6ab0', '#d4af37'],
+  eyes: [['round', 'Round'], ['angry', 'Angry'], ['x', 'X X'], ['cyclops', 'One Eye'], ['three', 'Three Eyes'], ['hollow', 'Hollow']],
+  eyeColors: ['#ff3a3a', '#ffd040', '#7cf4ff', '#aaff6a', '#ffffff', '#c890ff'],
+  mouths: [['grin', 'Grin'], ['stitch', 'Stitched'], ['fangs', 'Fangs'], ['scream', 'Scream'], ['zigzag', 'Zigzag'], ['none', 'None']],
+  hats: [['none', 'None'], ['horns', 'Horns'], ['crown', 'Crown'], ['tophat', 'Top Hat'], ['antennae', 'Antennae'], ['halo', 'Halo']],
+  powers: [['none', 'None', {}], ['fast', 'Fast Feet', { speed: 1.08 }], ['jump', 'Big Jump', { jump: 1.05 }],
+    ['dash', 'Long Dash', { dash: 1.2 }], ['strong', 'Strong', { dmg: 1.2 }], ['floaty', 'Floaty', { floaty: 0.6 }]],
+};
+let makerDraft = null;   // the head being designed right now (preview id '__draft')
+function customHead(id) {
+  if (id === '__draft') return makerDraft;
+  const d = typeof Save !== 'undefined' && Save.data;
+  return d && Array.isArray(d.custom) ? d.custom.find((c) => c.id === id) || null : null;
+}
+function customAsHead(c) {
+  const pw = MAKER.powers.find((p) => p[0] === c.power) || MAKER.powers[0];
+  return { id: c.id, set: 'mine', name: c.name, price: 0, accent: c.color, custom: c,
+    perk: 'Made by you!' + (pw[0] === 'none' ? '' : ' Power: ' + pw[1]), stats: pw[2] };
+}
+function headById(id) {
+  const h = HEADS.find((x) => x.id === id);
+  if (h) return h;
+  const c = customHead(id);
+  return c ? customAsHead(c) : HEADS[0];
+}
+// mix a #rrggbb colour toward white (amt > 0) or black (amt < 0)
+function tint(hex, amt) {
+  const n = parseInt(hex.slice(1), 16), to = amt > 0 ? 255 : 0, a = Math.abs(amt);
+  const ch = (v) => Math.round(v + (to - v) * a);
+  return `rgb(${ch(n >> 16)},${ch((n >> 8) & 255)},${ch(n & 255)})`;
+}
+function drawCustomHead(ctx, h, t, flash, glowOn) {
+  const W = '#ffffff';
+  const c = (col) => (flash ? W : col);
+  const G = (col, b) => { if (glowOn) setGlow(ctx, col, b); };
+  const S = (cx, cy, r) => (flash ? W : shade(ctx, cx, cy, r, tint(h.color, 0.45), h.color, tint(h.color, -0.6)));
+  const ec = h.eyeColor, dark = '#0a0610';
+  // hats that sit behind the head
+  if (h.hat === 'horns') { ctx.fillStyle = c('#8a0a14'); Draw.poly(ctx, [-9, -6, -5, -9, -12, -18]); Draw.poly(ctx, [7, -9, 11, -6, 14, -18]); }
+  if (h.hat === 'antennae') {
+    ctx.strokeStyle = c(tint(h.color, -0.4)); ctx.lineWidth = 1.2;
+    Draw.line(ctx, -3, -9, -7, -19); Draw.line(ctx, 5, -9, 9, -19);
+    ctx.fillStyle = c(ec); G(ec, 8); Draw.circ(ctx, -7, -19, 1.8); Draw.circ(ctx, 9, -19, 1.8); clearGlow(ctx);
+  }
+  // head shape
+  ctx.fillStyle = S(0, -1, 12);
+  switch (h.shape) {
+    case 'skull': Draw.circ(ctx, 0, -2, 11); Draw.rr(ctx, -6.5, 4, 14, 8, 3); ctx.fill(); break;
+    case 'box': Draw.rr(ctx, -10.5, -11, 21, 21, 4); ctx.fill(); break;
+    case 'tall': Draw.ell(ctx, 0, -3, 9, 14); break;
+    case 'ghost': {
+      ctx.beginPath(); ctx.arc(0, -2, 11, Math.PI, 0);
+      for (let i = 0; i <= 4; i++) ctx.lineTo(11 - i * 5.5, 10 + (i % 2 ? -3 : 0) + Math.sin(t * 4 + i) * 1.2);
+      ctx.closePath(); ctx.fill(); break;
+    }
+    default: Draw.circ(ctx, 0, 0, 11.5);
+  }
+  // eyes
+  const eye = (x, y, r) => {
+    if (h.eyes === 'x') { ctx.strokeStyle = c(ec); ctx.lineWidth = 1.6; G(ec, 8); Draw.line(ctx, x - r, y - r, x + r, y + r); Draw.line(ctx, x - r, y + r, x + r, y - r); clearGlow(ctx); return; }
+    ctx.fillStyle = c(dark); Draw.ell(ctx, x, y, r, h.eyes === 'hollow' ? r * 1.35 : r);
+    ctx.fillStyle = c(ec); G(ec, 9); Draw.circ(ctx, x + 0.4, y, h.eyes === 'hollow' ? r * 0.3 : r * 0.5); clearGlow(ctx);
+  };
+  if (h.eyes === 'cyclops') {
+    ctx.fillStyle = c('#fffaf0'); Draw.circ(ctx, 1, -2, 5.2);
+    ctx.fillStyle = c(ec); G(ec, 8); Draw.circ(ctx, 2 + Math.sin(t) * 0.8, -2, 2.8); clearGlow(ctx);
+    ctx.fillStyle = c(dark); Draw.circ(ctx, 2 + Math.sin(t) * 0.8, -2, 1.3);
+  } else if (h.eyes === 'three') {
+    eye(-3.5, -1, 2.3); eye(5, -1, 2.3); eye(0.8, -6.5, 2);
+  } else {
+    eye(-3.5, -1, 2.9); eye(5, -1, 2.9);
+    if (h.eyes === 'angry') { ctx.fillStyle = c(tint(h.color, -0.7)); Draw.poly(ctx, [-7, -6, -0.5, -3.5, -7, -3.5]); Draw.poly(ctx, [9, -6, 2.5, -3.5, 9, -3.5]); }
+  }
+  // mouth
+  ctx.strokeStyle = c(dark); ctx.fillStyle = c(dark); ctx.lineWidth = 1.2;
+  switch (h.mouth) {
+    case 'grin': ctx.beginPath(); ctx.arc(1, 3, 5, 0.3, Math.PI - 0.3); ctx.stroke(); break;
+    case 'stitch': Draw.line(ctx, -4, 6, 6, 6); for (let i = -3; i <= 5; i += 2) Draw.line(ctx, i, 4.5, i, 7.5); break;
+    case 'fangs': Draw.ell(ctx, 1, 6, 5, 2); ctx.fillStyle = c('#fffaf0'); Draw.poly(ctx, [-2.5, 4.5, -0.5, 4.5, -1.5, 8.5]); Draw.poly(ctx, [2.5, 4.5, 4.5, 4.5, 3.5, 8.5]); break;
+    case 'scream': Draw.ell(ctx, 1, 6, 2.8, 3.8 + Math.sin(t * 6) * 0.6); break;
+    case 'zigzag': ctx.beginPath(); ctx.moveTo(-5, 6); for (let i = 1; i <= 6; i++) ctx.lineTo(-5 + i * 2, i % 2 ? 4 : 7); ctx.stroke(); break;
+  }
+  // hats on top
+  if (h.hat === 'crown') { ctx.fillStyle = c('#ffd040'); G('#ffb000', 6); Draw.poly(ctx, [-7, -9, 9, -9, 9, -17, 5, -12, 1, -18, -3, -12, -7, -17]); clearGlow(ctx); }
+  if (h.hat === 'tophat') { ctx.fillStyle = c('#141018'); Draw.rr(ctx, -10, -12, 21, 3, 1); ctx.fill(); Draw.rr(ctx, -6, -24, 13, 13, 1); ctx.fill(); ctx.fillStyle = c('#c8102e'); ctx.fillRect(-6, -15, 13, 2.5); }
+  if (h.hat === 'halo') { ctx.strokeStyle = c('#ffe880'); ctx.lineWidth = 1.8; G('#ffd040', 10); ctx.beginPath(); ctx.ellipse(1, -17, 8, 2.5, 0, 0, Math.PI * 2); ctx.stroke(); clearGlow(ctx); }
+}
 function headStats(id) {
   return Object.assign({ dmg: 1, speed: 1, jump: 1, dash: 1, dashCd: 1, reach: 1, pogo: 1, boltCd: 1, floaty: 1,
     airJumps: 0, spinCd: 1, magnet: 1, atkCd: 1, shield: 0, light: 1, airDashes: 0, chaseSlow: 0, pad: 1, dropDelay: 1,
@@ -127,6 +216,8 @@ function drawHead(ctx, id, t, opts = {}) {
   // soft contact shadow under every head (sits on the shoulders)
   if (!flash) { ctx.fillStyle = 'rgba(0,0,0,0.35)'; Draw.ell(ctx, 1, 11, 10, 3); }
 
+  const mine = customHead(id);
+  if (mine) { drawCustomHead(ctx, mine, t, flash, glowOn); ctx.restore(); return; }
   switch (id) {
     case 'mask': {
       // hood/hair behind the mask

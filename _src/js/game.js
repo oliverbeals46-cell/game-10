@@ -439,6 +439,7 @@ const Game = {
   collectShard(s) {
     const val = s.small ? s.value * this.player.st.shardMul : s.value;   // Pie Phantom: small shards worth 2
     Save.data.shards += val;
+    Save.data.shardsEarned = (Save.data.shardsEarned || 0) + val;
     this.stats.shards += s.value;
     if (s.id !== undefined) this.taken.push(s.id);
     if (s.big) { Sfx.play('bigshard'); this.popups.push({ x: s.x + s.w / 2, y: s.y - 6, t: 1, text: '+5 shards' }); this.burst(s.x + s.w / 2, s.y + s.h / 2, 14, '#c070ff', 200); }
@@ -561,7 +562,7 @@ const Game = {
     if (b.friendly && H0) {
       this.toast('FUN METER FULL! You won! Happy Thanksgiving!', 3.5);
       Save.data.holiday = Save.data.holiday || {};
-      if (!Save.data.holiday[H0.id]) { Save.data.holiday[H0.id] = true; Save.data.shards += H0.reward; this.toast(`Holiday gift: +${H0.reward} shards!`, 3.5); Save.write(); }
+      if (!Save.data.holiday[H0.id]) { Save.data.holiday[H0.id] = true; Save.data.shards += H0.reward; Save.data.shardsEarned = (Save.data.shardsEarned || 0) + H0.reward; this.toast(`Holiday gift: +${H0.reward} shards!`, 3.5); Save.write(); }
     } else this.toast(`${b.name} HAS FALLEN!`, 3);
     this.shake = 12;
     Sfx.stopMusic(); Sfx.play('victory');
