@@ -50,6 +50,10 @@ const HEADS = [
   { id: 'widowhead', set: 'world', name: 'Frost Widow',     price: 360, accent: '#9fe8ff', perk: 'Floaty and a little higher jumps', stats: { floaty: 0.5, jump: 1.04 } },
   { id: 'voideye',   set: 'world', name: 'Void Eye',        price: 400, accent: '#b060ff', perk: 'Wisp Bolt fires TWO bolts and recharges faster', stats: { doubleBolt: 1, boltCd: 0.8 } },
   { id: 'eaterhead', set: 'world', name: 'Light Eater',     price: 460, accent: '#9ab0ff', perk: 'Huge light in the dark, and a shard magnet', stats: { light: 2, magnet: 2.5 } },
+
+  // ---- DOG COLLECTION ----
+  { id: 'ralph',     set: 'dogs', name: 'Ralph',           price: 500, accent: '#a0663a', perk: 'A super hyper puppy! Runs 3x FASTER and can always Spin Slash', stats: { speed: 3, spinAlways: 1 } },
+  { id: 'rosie',     set: 'dogs', name: 'Rosie',           price: 600, accent: '#e8b04a', perk: 'A golden retriever who can EAT ANYTHING: monsters and their shots get gobbled up', stats: { eatAll: 1 } },
 ];
 
 // Shop pages. Seasonal pages can only be BOUGHT during their season; once owned, a head is yours forever.
@@ -59,6 +63,7 @@ const HEAD_SETS = [
   { id: 'thanksgiving', name: 'Thanksgiving', season: 'November' },
   { id: 'nightmare', name: 'Nightmare Collection' },
   { id: 'world', name: 'World Collection' },
+  { id: 'dogs', name: 'Dog Collection' },
 ];
 function setOnSale(setId, date = new Date()) {
   const m = date.getMonth(), d = date.getDate();
@@ -255,7 +260,7 @@ function drawCustomHead(ctx, h, t, flash, glowOn) {
 function headStats(id) {
   return Object.assign({ dmg: 1, speed: 1, jump: 1, dash: 1, dashCd: 1, reach: 1, pogo: 1, boltCd: 1, floaty: 1,
     airJumps: 0, spinCd: 1, magnet: 1, atkCd: 1, shield: 0, light: 1, airDashes: 0, chaseSlow: 0, pad: 1, dropDelay: 1,
-    shardMul: 1, coyote: 1, dashSafe: 0, crumbleSlow: 1, doubleBolt: 0, airJumpPow: 1, goat: 0 }, headById(id).stats);
+    shardMul: 1, coyote: 1, dashSafe: 0, crumbleSlow: 1, doubleBolt: 0, airJumpPow: 1, goat: 0, spinAlways: 0, eatAll: 0 }, headById(id).stats);
 }
 
 const Draw = {
@@ -311,7 +316,6 @@ function drawHead(ctx, id, t, opts = {}) {
   // soft contact shadow under every head (sits on the shoulders)
   if (!flash) { ctx.fillStyle = 'rgba(0,0,0,0.35)'; Draw.ell(ctx, 1, 11, 10, 3); }
 
-  if (typeof id === 'string' && id.startsWith('sr_')) { drawSkullrun(ctx, id, t, flash); ctx.restore(); return; }
   const mine = customHead(id);
   if (mine) {
     if (mine.fuse) drawFusedHead(ctx, mine, t, { flash, glow: opts.glow });
@@ -817,6 +821,32 @@ function drawHead(ctx, id, t, opts = {}) {
       ctx.fillStyle = c('#f0f0ff'); G('#ffffff', 10); Draw.ell(ctx, -3.5, -4, 2.4, 3.2); Draw.ell(ctx, 4.5, -4, 2.4, 3.2); clearGlow(ctx);
       ctx.strokeStyle = c('#d8d8f0'); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(0.5, 1, 6, 0.25, Math.PI - 0.25); ctx.stroke();
       for (let i = -2; i <= 2; i++) Draw.line(ctx, 0.5 + i * 2.2, 5.5 - Math.abs(i) * 0.6, 0.5 + i * 2.2, 3.5);
+      break;
+    }
+    case 'ralph': { // a brown puppy with big floppy ears that flap when he runs
+      const flap = Math.sin(t * 14) * 0.35;
+      ctx.fillStyle = S('#c08050', '#8a5230', '#2a1408', -3, -4, 14); Draw.ell(ctx, 0, -1, 11, 10.5);
+      ctx.fillStyle = S('#7a4626', '#5a3018', '#1a0a04', 0, 0, 10);
+      Draw.ell(ctx, -10, 3, 4, 8.5, 0.35 + flap); Draw.ell(ctx, 9, 3, 4, 8.5, -0.35 - flap);   // floppy ears
+      ctx.fillStyle = c('#e8c8a0'); Draw.ell(ctx, 3, 5, 6.5, 4.8);                             // light muzzle
+      ctx.fillStyle = c('#e8c8a0'); Draw.ell(ctx, 0, -8, 2.2, 4);                               // little blaze
+      ctx.fillStyle = c('#1a0e08'); Draw.circ(ctx, -3.5, -1.5, 2.4); Draw.circ(ctx, 5, -1.5, 2.4); // big puppy eyes
+      ctx.fillStyle = c('#ffffff'); Draw.circ(ctx, -2.8, -2.3, 0.9); Draw.circ(ctx, 5.7, -2.3, 0.9);
+      ctx.fillStyle = c('#1a0e08'); Draw.ell(ctx, 4, 2.6, 2.6, 1.8);                               // nose
+      ctx.fillStyle = c('#ff6a8a'); Draw.ell(ctx, 4.5, 9.5 + Math.sin(t * 12) * 0.8, 2, 3);     // tongue out (so hyper)
+      break;
+    }
+    case 'rosie': { // a golden retriever with soft feathery ears
+      ctx.fillStyle = S('#f0c060', '#d09a3a', '#4a2a08', -3, -4, 14); Draw.ell(ctx, 0, -1, 11, 10.5);
+      ctx.fillStyle = S('#e0a84a', '#b47a26', '#3a1e04', 0, 0, 10);
+      Draw.ell(ctx, -10.5, 2, 4.5, 8, 0.25); Draw.ell(ctx, 9.5, 2, 4.5, 8, -0.25);              // soft ears
+      ctx.fillStyle = c('#f8dca0'); Draw.ell(ctx, 3, 5, 6.5, 5);                                 // muzzle
+      ctx.fillStyle = c('#1a0e08'); Draw.circ(ctx, -3.5, -2, 2); Draw.circ(ctx, 5, -2, 2);       // kind eyes
+      ctx.fillStyle = c('#ffffff'); Draw.circ(ctx, -2.9, -2.7, 0.7); Draw.circ(ctx, 5.6, -2.7, 0.7);
+      ctx.fillStyle = c('#1a0e08'); Draw.ell(ctx, 4, 2.4, 2.6, 1.8);                              // nose
+      ctx.strokeStyle = c('#1a0e08'); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(4, 5.5, 3.2, 0.3, Math.PI - 0.3); ctx.stroke(); // happy smile
+      const chomp = Math.sin(t * 3) > 0.7;
+      if (chomp) { ctx.fillStyle = c('#7a1a1a'); Draw.ell(ctx, 4, 8, 3.2, 1.8); }
       break;
     }
     case 'gravy': {

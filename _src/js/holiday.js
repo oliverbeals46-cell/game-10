@@ -8,7 +8,16 @@ const HOLIDAY = {
     winText: 'Sir Gobbles: "Gobble gobble! That was the MOST fun! Happy Thanksgiving, friend!"',
     reward: 100,
   },
+  1002: {
+    id: 'mania', season: 'Boss Mania', icon: '💀', title: "Ben's Boss Mania", mania: true,
+    blurb: 'Fight the bosses of Hallow Heads one after another. Sometimes TWO at once! Survive every wave, then face the final boss: COOPA CHOOPA, a giant yellow turtle that shoots rolling turtles. If you die, you restart the wave you were on.',
+    winTitle: 'BOSS MANIA BEATEN!',
+    winText: 'COOPA CHOOPA hides in its shell and rolls away for good. You beat EVERY boss. You are a true champion!',
+    reward: 200,
+  },
 };
+// The waves of Ben's Boss Mania (boss ids from the main game). The last one is the final boss.
+const MANIA_WAVES = [['warden'], ['widow', 'troll'], ['clock'], ['saint', 'hag'], ['voidking'], ['giggles', 'tank'], ['lighteater'], ['coopa']];
 const isHoliday = (n) => !!HOLIDAY[n];
 
 // A cozy autumn evening: orange sky, falling leaves, warm light.
@@ -22,6 +31,17 @@ const HOLIDAY_THEME = {
     leaves: ['#ff7a1a', '#ffb030', '#c8401a', '#ffd060'], dark: [30, 12, 4], ambient: 0.82,
     liquid: ['#ffdc60', '#ff7a10', '#c02a08', '#4a0a04'], bubble: [255, 230, 120], fire: ['#fff8c0', '#ffa020', '#c02800'], fireGlow: '#ff8a20',
     spike: ['#e8d8b0', '#a08050', '#3a2a14', 'rgba(255,160,60,0.4)'], crystal: '#ffb040', cozy: true,
+  },
+  // Boss Mania: a blood-red colosseum under a huge yellow moon
+  1002: {
+    sky: ['#0a0204', '#2a0610', '#5a0c1a', '#8a2a1a'], star: '#ffd8c0', moon: [255, 220, 120],
+    far: ['#3a0a12', '#24060c'], mid: ['#24060c', '#160408'], near: ['#120306', '#0a0204'],
+    castle: '#2a0810', windows: '#ffb040', tree: '#160408', bgTree: '#2a0810',
+    fog: [200, 60, 60], haze: [160, 40, 40],
+    stone: [86, 60, 56], grass: ['#8a3a2a', '#6a2a1a', '#a04a30', '#4a1a10', '#8a3a2a'], grassTop: ['#8a3a2a', '#4a1a10'], moss: [140, 60, 40],
+    leaves: ['#ff3a2a', '#ffb030', '#8a0a0a', '#ffd060'], dark: [20, 4, 6], ambient: 0.8,
+    liquid: ['#ffdc60', '#ff7a10', '#c02a08', '#4a0a04'], bubble: [255, 200, 120], fire: ['#fff8c0', '#ffa020', '#c02800'], fireGlow: '#ff8a20',
+    spike: ['#e8d8d0', '#a08080', '#3a2020', 'rgba(255,80,60,0.4)'], crystal: '#ff6040',
   },
 };
 
@@ -37,20 +57,21 @@ function buildHolidayLevel(n) {
   fill(A + 29, 15, A + 29, 29, T.EXIT);
   fill(A + 4, 25, A + 7, 25, T.ONEWAY); fill(A + 22, 25, A + 25, 25, T.ONEWAY); fill(A + 12, 21, A + 17, 21, T.ONEWAY);
   fill(W - 1, 0, W - 1, H - 1);
-  const H0 = HOLIDAY[n];
+  const L0decor = [], H0 = HOLIDAY[n];
+  if (H0.mania) for (const dx of [5, 10, 19, 24]) L0decor.push({ type: 'skulls', x: A + dx, y: 29 });
   return {
-    number: n, holiday: true, friendly: true, title: H0.title,
+    number: n, holiday: true, friendly: !H0.mania, title: H0.title,
     w: W, h: H, tiles,
     spawn: { x: 2, y: 29 },
     shards: [[4, 28], [5, 28], [6, 28]], bigShards: [], enemies: [], platforms: [], pads: [], firebars: [],
-    signs: [{ x: 4, y: 29, text: 'Happy Thanksgiving! Sir Gobbles wants to play TAG! RUN INTO him to tag him and fill his Fun Meter. Do NOT attack him, that makes him SAD. If he gets too sad, he takes 50 of your shards!' }],
-    decor: [{ type: 'shroom', x: 3, y: 29 }, { type: 'tree', x: 7, y: 29 }, { type: 'shroom', x: 42, y: 29 }, { type: 'tree', x: 45, y: 29 }],
+    signs: [{ x: 4, y: 29, text: H0.mania ? "BEN'S BOSS MANIA! 8 waves of bosses, sometimes TWO at once. Touching a boss hurts! If you die, you start the wave you were on again. The final boss is COOPA CHOOPA. Good luck!" : 'Happy Thanksgiving! Sir Gobbles wants to play TAG! RUN INTO him to tag him and fill his Fun Meter. Do NOT attack him, that makes him SAD. If he gets too sad, he takes 50 of your shards!' }],
+    decor: [{ type: 'shroom', x: 3, y: 29 }, { type: 'tree', x: 7, y: 29 }, { type: 'shroom', x: 42, y: 29 }, { type: 'tree', x: 45, y: 29 }, ...L0decor],
     checkpoints: [], route: [], droppers: [], chases: [], geysers: [], pendulums: [],
     finish: { x: 45, y: 29 },
     arena: {
       gateX: A, triggerX: (A + 3) * TILE, x1: (A + 1) * TILE, x2: (A + 29) * TILE,
       floorY: 30 * TILE, ceilY: 15 * TILE, camX: A * TILE - 16, camY: 14 * TILE + 16,
-      bossSpawn: { x: (A + 19) * TILE, y: 16 * TILE }, boss: 'gobbles', name: 'SIR GOBBLES', cozy: true,
+      bossSpawn: { x: (A + 19) * TILE, y: 16 * TILE }, boss: H0.mania ? 'mania' : 'gobbles', name: H0.mania ? "BEN'S BOSS MANIA" : 'SIR GOBBLES', cozy: !H0.mania, mania: !!H0.mania,
     },
   };
 }
@@ -172,4 +193,146 @@ class SirGobbles extends GraveWarden {
     // speech bubble (always upright)
     if (this.lineT > 0) drawBubble(ctx, bc, this.y - 6, this.line);
   }
+}
+
+
+// COOPA CHOOPA — the final boss of Ben's Boss Mania. A giant, grumpy YELLOW TURTLE.
+// Attacks: shoots baby turtles that roll along the floor (jump them!), hides in its shell and
+// spins wall to wall (your sword just bounces off the shell!), double ground-pounds that send
+// shockwaves, and shakes rocks off the ceiling. Below half health it gets faster and meaner.
+class CoopaChoopa extends GraveWarden {
+  constructor(x, y, arena) {
+    super(x, y, arena);
+    this.name = 'COOPA CHOOPA'; this.maxHp = this.hp = 70; this.w = 140; this.h = 112;
+    this.fx = ['#fff8c0', '#ffd040', '#8a6a00'];
+    this.lines = ['COOPA... CHOOPA!', 'Roll, my babies, ROLL!', 'You cannot crack this shell!', 'Shell-ebrate good times!', 'I am the KING of turtles!'];
+    this.line = 'COOPA... CHOOPA!'; this.lineT = 3; this.sayT = 6; this.bounces = 0; this.shotsLeft = 0; this.spinA = 0;
+  }
+  say(text, dur = 2) { this.line = text; this.lineT = dur; }
+  chooseAttack() {
+    const opts = ['turtles', 'spin', 'leap', 'rain', 'turtles'].filter((a) => a !== this.last);
+    const a = opts[Math.floor(Math.random() * opts.length)];
+    this.last = a;
+    if (a === 'leap') { this.state = 'tele_leap'; this.timer = 0.45 / this.spd; this.leapsLeft = this.phase === 2 ? 3 : 2; }
+    else if (a === 'rain') { this.state = 'tele_rain'; this.timer = 0.5 / this.spd; }
+    else if (a === 'turtles') { this.state = 'tele_turtles'; this.timer = 0.6 / this.spd; this.say('Roll, my babies, ROLL!', 1.4); }
+    else { this.state = 'tele_spin'; this.timer = 0.7 / this.spd; Sfx.play('roar'); }
+  }
+  hurt(dmg, g) {
+    if (this.state === 'spin' || this.state === 'tele_spin') {   // hiding in its shell: CLANK!
+      if (!this.clankT || this.clankT < 0) { this.clankT = 0.2; Sfx.play('deny'); g.sparks(this.x + this.w / 2, this.y + this.h / 2, 8, -Math.PI / 2); }
+      return false;
+    }
+    const p1 = this.phase === 1, r = super.hurt(dmg, g);
+    if (p1 && this.phase === 2) {
+      g.toasts = g.toasts.filter((m) => !m.text.includes('Warden'));
+      g.toast('COOPA CHOOPA is FURIOUS! Its turtles roll faster!', 2.4);
+      this.say('NOW you made me MAD!', 2.2);
+    }
+    return r;
+  }
+  shootTurtle(g) {
+    const A = this.arena, d = this.facing;
+    const pr = new Projectile('roller', 0, 0, 0, 0);
+    pr.w = pr.h = 38; pr.skin = 'turtle'; pr.col = this.fx;
+    pr.x = clamp(d > 0 ? this.x + this.w + 2 : this.x - pr.w - 2, A.x1 + 2, A.x2 - pr.w - 2); pr.y = A.floorY - pr.h;
+    pr.vx = d * rand(this.phase === 2 ? 360 : 290, this.phase === 2 ? 470 : 380);
+    pr.bounces = this.phase === 2 && Math.random() < 0.5 ? 1 : 0;   // some turn around at the wall and come back!
+    pr.life = 8;
+    g.projectiles.push(pr);
+    Sfx.play('spit');
+  }
+  update(dt, g) {
+    if (this.state === 'spin') this.vx = this.facing * 640 * this.spd;
+    super.update(dt, g);
+    this.lineT -= dt; this.sayT -= dt; this.clankT = (this.clankT || 0) - dt;
+    if (this.state === 'spin' || this.state === 'tele_spin') this.spinA += dt * (this.state === 'spin' ? 18 : 6) * this.facing;
+    if (this.sayT <= 0 && !this.dying) { this.sayT = 5 + Math.random() * 3; this.say(this.lines[Math.floor(Math.random() * this.lines.length)]); }
+    const p = g.player, pc = p.x + p.w / 2, bc = this.x + this.w / 2;
+    if (this.state === 'tele_turtles') {
+      this.facing = pc < bc ? -1 : 1;
+      if (this.timer <= 0) { this.state = 'turtles'; this.shotsLeft = this.phase === 2 ? 4 : 3; this.timer = 0; }
+    } else if (this.state === 'turtles') {
+      if (this.timer <= 0 && this.shotsLeft > 0) { this.shootTurtle(g); this.shotsLeft--; this.timer = this.phase === 2 ? 0.5 : 0.7; }
+      if (this.shotsLeft <= 0 && this.timer <= 0) { this.state = 'recover'; this.timer = 0.9; }
+    } else if (this.state === 'tele_spin') {
+      this.facing = pc < bc ? -1 : 1;
+      if (this.timer <= 0) { this.state = 'spin'; this.bounces = this.phase === 2 ? 3 : 2; Sfx.play('rumble'); }
+    } else if (this.state === 'spin') {
+      if (Math.random() < 0.6) g.dust(bc, this.y + this.h, 1);
+      if ((this.facing < 0 && this.hitWallL) || (this.facing > 0 && this.hitWallR)) {
+        g.shake = 12; Sfx.play('slam');
+        g.burst(this.facing > 0 ? this.x + this.w : this.x, this.y + this.h / 2, 14, '#ffd040', 260);
+        if (this.bounces > 0) { this.bounces--; this.facing *= -1; if (this.phase === 2) g.spawnDebris(3); }
+        else { this.state = 'stunned'; this.timer = 1.4; this.vx = -this.facing * 140; this.vy = -320; this.squash = 1; this.say('Ow... dizzy...', 1.3); }
+      }
+    }
+  }
+  draw(ctx, t) {
+    const f = this.flash > 0, c = (col) => (f ? '#ffffff' : col);
+    const bc = this.x + this.w / 2, sq = this.squash, p2 = this.phase === 2;
+    const shakeX = (this.state === 'tele_turtles' || this.state === 'tele_spin' || this.state === 'roar' || this.dying) ? Math.sin(t * 60) * 2.5 : 0;
+    ctx.save(); ctx.translate(bc + shakeX, this.y + this.h); ctx.scale(this.facing * (1 + sq * 0.12), 1 - sq * 0.12);
+    if (this.dying) ctx.globalAlpha = Math.max(0.2, this.timer / 2.6);
+    ctx.fillStyle = 'rgba(0,0,0,0.4)'; Draw.ell(ctx, 0, 0, 66, 9);
+    const shell = (rot) => {
+      ctx.save(); ctx.translate(-4, -50); ctx.rotate(rot);
+      ctx.fillStyle = f ? '#fff' : shade(ctx, -14, -18, 60, '#ffe680', '#f0b020', '#8a5a00');
+      Draw.ell(ctx, 0, 0, 60, 48);
+      if (!f) {
+        // big six-sided plates on the shell
+        ctx.strokeStyle = '#8a5a00'; ctx.lineWidth = 3;
+        const hex = (x, y, r) => { ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } ctx.closePath(); ctx.stroke(); };
+        hex(0, -6, 18); hex(-32, 4, 14); hex(32, 4, 14); hex(-16, -30, 11); hex(16, -30, 11); hex(0, 26, 12);
+        ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(0, 0, 57, 45, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.35)'; Draw.ell(ctx, -18, -24, 16, 8, -0.4);
+      }
+      ctx.restore();
+    };
+    if (this.state === 'spin' || this.state === 'tele_spin') {
+      shell(this.spinA);
+      if (!f && this.state === 'spin') { ctx.strokeStyle = 'rgba(255,230,120,0.5)'; ctx.lineWidth = 3; for (let i = 0; i < 4; i++) Draw.line(ctx, -80 - i * 10, -80 + i * 18, -110 - i * 14, -80 + i * 18); }
+      ctx.restore();
+      if (this.lineT > 0) drawBubble(ctx, bc, this.y - 6, this.line);
+      return;
+    }
+    const walk = (this.state === 'charge' || this.state === 'idle') ? Math.sin(this.anim * 8) * 3 : 0;
+    // stubby legs
+    for (const [lx, ph] of [[-44, 0], [-16, 1], [22, 0], [44, 1]]) {
+      ctx.fillStyle = f ? '#fff' : shade(ctx, lx - 4, -16, 16, '#fff080', '#ffd02a', '#a07a00');
+      Draw.rr(ctx, lx - 11, -26 + (ph ? walk : -walk), 22, 26 - (ph ? walk : -walk), 8); ctx.fill();
+      ctx.fillStyle = c('#fff8d0'); for (const tx of [-6, 0, 6]) Draw.circ(ctx, lx + tx, -2, 2.4);
+    }
+    // cream belly plate peeking under the shell
+    ctx.fillStyle = c('#fff2b0'); Draw.ell(ctx, -4, -22, 54, 10);
+    shell(0);
+    // the head on a thick neck
+    const open = this.state === 'turtles' || this.state === 'tele_turtles' || this.state === 'roar';
+    ctx.fillStyle = f ? '#fff' : shade(ctx, 50, -66, 30, '#fff080', '#ffd02a', '#a07a00');
+    Draw.ell(ctx, 46, -48, 16, 14);
+    Draw.circ(ctx, 64, -64, 24);
+    if (!f) {
+      // angry eyes
+      ctx.fillStyle = '#ffffff'; Draw.ell(ctx, 66, -72, 7, 8); Draw.ell(ctx, 80, -70, 6, 7);
+      ctx.fillStyle = p2 ? '#ff2a1a' : '#c8102e'; if (p2) setGlow(ctx, '#ff2a1a', 10);
+      Draw.circ(ctx, 68, -71, 3.2); Draw.circ(ctx, 82, -69, 2.8); clearGlow(ctx);
+      ctx.fillStyle = '#5a3a00'; Draw.poly(ctx, [56, -84, 76, -78, 74, -74, 56, -79]); Draw.poly(ctx, [76, -78, 88, -79, 88, -75, 78, -75]);
+      // nostrils
+      ctx.fillStyle = '#7a5a00'; Draw.circ(ctx, 84, -60, 1.3); Draw.circ(ctx, 80, -59, 1.3);
+      // mouth: a grumpy line, or WIDE open to shoot turtles
+      if (open) { ctx.fillStyle = '#3a0a0a'; Draw.ell(ctx, 74, -50, 12, 8); ctx.fillStyle = '#ff6a6a'; Draw.ell(ctx, 72, -46, 6, 3); ctx.fillStyle = '#fffaf0'; Draw.poly(ctx, [64, -57, 68, -57, 66, -52]); Draw.poly(ctx, [78, -57, 82, -57, 80, -52]); }
+      else { ctx.strokeStyle = '#5a3a00'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(62, -50); ctx.quadraticCurveTo(74, -56, 86, -52); ctx.stroke(); }
+      if (p2 && Math.random() < 0.3) { ctx.fillStyle = 'rgba(255,255,255,0.4)'; Draw.circ(ctx, 58 + Math.random() * 20, -96 - Math.random() * 10, 4); }   // steam out of its head
+    }
+    // a little tail
+    ctx.fillStyle = c('#ffd02a'); Draw.poly(ctx, [-60, -30, -78, -22, -60, -20]);
+    ctx.restore();
+    if (this.lineT > 0) drawBubble(ctx, bc, this.y - 6, this.line);
+  }
+}
+
+// boss id -> class (used by normal levels and by Boss Mania)
+function bossClass(id) {
+  return { warden: GraveWarden, giggles: MrGiggles, hag: MireHag, widow: FrozenWidow, troll: Troll, clock: ClockBoss, saint: SaintBoss,
+    voidking: VoidKing, tank: IronBeast, lighteater: LightEater, gobbles: SirGobbles, coopa: CoopaChoopa }[id] || GraveWarden;
 }

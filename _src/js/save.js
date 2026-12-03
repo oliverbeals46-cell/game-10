@@ -92,6 +92,15 @@ const Save = {
     if (!Array.isArray(d.fused)) d.fused = [];
     d.fuseTokens = (typeof d.fuseTokens === 'number' ? d.fuseTokens : 0) + (d.makerTokens || 0);
     d.makerTokens = 0;
+    // The Skull Run skins were taken out: heads fused from Skull Run skins go away
+    // (Fusion Tokens are kept: they fuse your own heads again).
+    if (!d.srRemoved) {
+      d.srRemoved = true;
+      const gone = d.fused.filter((f) => String(f.a).startsWith('sr_') || String(f.b).startsWith('sr_')).map((f) => f.id);
+      d.fused = d.fused.filter((f) => !gone.includes(f.id));
+      d.owned = d.owned.filter((h) => !gone.includes(h) && !String(h).startsWith('sr_'));
+      if (!d.owned.includes(d.equipped)) d.equipped = 'mask';
+    }
     if (!d.daily) d.daily = { last: '', streak: 0 };
     d.saveVersion = Math.max(d.saveVersion || 0, SAVE_VERSION);
   },

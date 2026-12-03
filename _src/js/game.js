@@ -94,7 +94,7 @@ const Game = {
     this.checkpoints = def.checkpoints.map((c, i) => ({ x: c.x * TILE + 16, y: (c.y + 1) * TILE, lit: false, n: i + 1 }));
     this.finish = { x: def.finish.x * TILE + 16, y: (def.finish.y + 1) * TILE };
     this.projectiles = []; this.particles = []; this.afterimages = []; this.toasts = [];
-    this.boss = null; this.bossStarted = false; this.bossDefeated = false; this.bossLock = false; this.bossTitleT = 0;
+    this.boss = null; this.boss2 = null; this.maniaWave = 0; this.maniaNext = 0; this.maniaTitle = ''; this.bossStarted = false; this.bossDefeated = false; this.bossLock = false; this.bossTitleT = 0;
     this.finishT = 0; this.deathT = 0; this.titleT = 3.2; this.completed = false;
     this.stats = { shards: 0, deaths: 0, time: 0 };
     this.shake = 0; this.freeze = 0; this.flashRed = 0; this.time = 0; this.popups = []; this.lastShardSfx = 0;
@@ -207,7 +207,10 @@ const Game = {
       if (Math.abs(e.x - p.x) > 1200) continue;
       e.update(dt, this);
       if (!e.dead && p.phantomT > 0 && !p.phantomHits.has(e) && rectsOverlap(pbox, e)) { p.phantomHits.add(e); e.hurt(3 * p.st.dmg, p.dashDir, this); }
-      if (!e.dead && rectsOverlap(pbox, e)) p.hurt(this, e.contact, e.x + e.w / 2);
+      if (!e.dead && rectsOverlap(pbox, e)) {
+        if (p.st.eatAll && !p.dead) this.eat(e);   // Rosie can eat anything!
+        else p.hurt(this, e.contact, e.x + e.w / 2);
+      }
     }
     this.enemies = this.enemies.filter((e) => !e.dead);
 
@@ -222,32 +225,38 @@ const Game = {
     if (A && !this.bossStarted && !this.bossDefeated && p.x > A.triggerX) {
       this.bossStarted = true;
       if (A.chess) { this.startBoss(new ChessKing(0, 0, A)); this.bossTitleT = 3.4; }
+      else if (A.mania) { Sfx.play('gate'); Sfx.startMusic('boss'); this.startManiaWave(); }
       else {
-      const Cls = { giggles: MrGiggles, hag: MireHag, widow: FrozenWidow, troll: Troll, clock: ClockBoss, saint: SaintBoss, voidking: VoidKing, tank: IronBeast, lighteater: LightEater, gobbles: SirGobbles }[A.boss] || GraveWarden;
+      const Cls = bossClass(A.boss);
       this.startBoss(new Cls(A.bossSpawn.x, A.bossSpawn.y, A));
       this.bossTitleT = 3.4;
       }
     }
-    if (this.boss) {
-      this.boss.update(dt, this);
-      const b = this.boss;
+    // Boss Mania: a short breather between waves, then the next bosses drop in
+    if (this.maniaNext > 0 && (this.maniaNext -= dt) <= 0) this.startManiaWave();
+    for (const b of this.bossList()) {
+      b.update(dt, this);
       if (p.phantomT > 0 && !p.phantomHits.has(b) && rectsOverlap(pbox, b.hitbox())) { p.phantomHits.add(b); b.hurt(4 * p.st.dmg, this); }
       if (b.friendly) { if (!b.dead && !b.dying && b.state !== 'intro' && rectsOverlap(pbox, b.hitbox())) b.tag(this); }
       else if (!b.dead && !b.dying && b.state !== 'intro' && rectsOverlap(pbox, b.hitbox())) p.hurt(this, 1, b.x + b.w / 2);
-      if (b.dead) this.boss = null;
+    }
+    if ((this.boss && this.boss.dead) || (this.boss2 && this.boss2.dead)) {
+      const alive = this.bossList().filter((b) => !b.dead);
+      this.boss = alive[0] || null; this.boss2 = alive[1] || null;
     }
 
     for (const pr of this.projectiles) {
       pr.update(dt, this);
       if (pr.dead) continue;
       if (pr.hostile) {
+        if (p.st.eatAll && !p.dead && !pr.harmless && pr.type !== 'wave' && !pr.persist && rectsOverlap(pbox, pr)) { pr.dead = true; this.eat(pr); continue; }
         if (!pr.harmless && rectsOverlap(pbox, pr) && p.hurt(this, 1, pr.x + pr.w / 2) && pr.type !== 'wave' && !pr.persist) pr.dead = true;
       } else {
         for (const e of this.enemies) {
           if (!e.dead && !pr.hitSet.has(e) && rectsOverlap(pr, e)) { pr.hitSet.add(e); e.hurt(pr.dmg * p.st.dmg, Math.sign(pr.vx), this); }
         }
-        if (this.boss && !pr.hitSet.has(this.boss) && rectsOverlap(pr, this.boss.hitbox())) {
-          pr.hitSet.add(this.boss); this.boss.hurt(pr.dmg * p.st.dmg, this); this.freeze = 0.04;
+        for (const b of this.bossList()) if (!pr.hitSet.has(b) && rectsOverlap(pr, b.hitbox())) {
+          pr.hitSet.add(b); b.hurt(pr.dmg * p.st.dmg, this); this.freeze = 0.04;
         }
       }
     }
@@ -378,8 +387,7 @@ const Game = {
       e.hurt(dmg, p.attackDir === 'side' ? p.facing : 0, this);
       hit = true; hitAt = { x: e.x + e.w / 2, y: e.y + e.h / 2 };
     }
-    const b = this.boss;
-    if (b && !b.dying && !p.hitSet.has(b) && rectsOverlap(box, b.hitbox())) {
+    for (const b of this.bossList()) if (!b.dying && !p.hitSet.has(b) && rectsOverlap(box, b.hitbox())) {
       p.hitSet.add(b);
       if (b.hurt(dmg, this)) { hit = true; const hb = b.hitbox(); hitAt = { x: clamp(p.x + p.w / 2 + p.facing * 30, hb.x, hb.x + hb.w), y: clamp(p.y + p.h / 2, hb.y, hb.y + hb.h) }; }
     }
@@ -412,8 +420,7 @@ const Game = {
     const cx = p.x + p.w / 2, cy = p.y + p.h / 2, R = 62, dmg = 3 * p.st.dmg;
     const near = (o) => { const nx = clamp(cx, o.x, o.x + o.w), ny = clamp(cy, o.y, o.y + o.h); return (nx - cx) ** 2 + (ny - cy) ** 2 < R * R; };
     for (const e of this.enemies) if (!e.dead && !p.spinHits.has(e) && near(e)) { p.spinHits.add(e); e.hurt(dmg, Math.sign(e.x - p.x) || 1, this); this.sparks(e.x + e.w / 2, e.y + e.h / 2, 8, Math.atan2(e.y - p.y, e.x - p.x)); }
-    const b = this.boss;
-    if (b && !b.dying && !p.spinHits.has(b) && near(b.hitbox())) { p.spinHits.add(b); if (b.hurt(dmg, this)) { this.sparks(cx + p.facing * 40, cy, 12, 0); this.freeze = 0.05; } }
+    for (const b of this.bossList()) if (!b.dying && !p.spinHits.has(b) && near(b.hitbox())) { p.spinHits.add(b); if (b.hurt(dmg, this)) { this.sparks(cx + p.facing * 40, cy, 12, 0); this.freeze = 0.05; } }
     for (const pr of this.projectiles) if (pr.hostile && pr.breakable && !pr.dead && near(pr)) { pr.dead = true; this.burst(pr.x + pr.w / 2, pr.y + pr.h / 2, 6, '#ffffff', 160); }
   },
 
@@ -424,6 +431,13 @@ const Game = {
     Sfx.play('pogo');
   },
 
+  eat(o) {   // Rosie gobbles it up
+    const x = o.x + o.w / 2, y = o.y + o.h / 2;
+    if (o.hurt && !o.dead) o.hurt(9999, 0, this);
+    o.dead = true;
+    this.burst(x, y, 10, '#f0c060', 180); Sfx.play('pogo');
+    if ((this.eatToastT || 0) < this.time) { this.eatToastT = this.time + 4; this.toast(['CHOMP!', 'Yum!', 'Gulp!', 'Nom nom!'][Math.floor(Math.random() * 4)], 0.8); }
+  },
   killEnemy(e) {
     e.dead = true;
     Sfx.play('kill');
@@ -471,6 +485,8 @@ const Game = {
     for (const d of this.droppers) d.reset();
     for (const c of this.chasers) if (c.state !== 'done') c.reset();
     if (this.boss && !this.bossDefeated) { this.boss = null; this.bossLock = false; this.world.gateClosed = false; Sfx.stopMusic(); }
+    this.boss2 = null; this.maniaNext = 0;   // Boss Mania: dying restarts the wave you were on (not the whole thing)
+    if (this.def.arena && this.def.arena.mania && !this.bossDefeated) { this.bossLock = false; this.world.gateClosed = false; Sfx.stopMusic(); }
     if (!this.bossDefeated) this.bossStarted = false;
     this.updateCamera(1, true);
   },
@@ -505,6 +521,24 @@ const Game = {
   },
 
   // ---- boss support (bosses appear every 10–20 levels; Level 1 has none) ----
+  bossList() { const L = []; if (this.boss) L.push(this.boss); if (this.boss2) L.push(this.boss2); return L; },
+  // Ben's Boss Mania: wave after wave of bosses (sometimes two at once), then COOPA CHOOPA.
+  startManiaWave() {
+    const A = this.def.arena, w = this.maniaWave, ids = MANIA_WAVES[w], last = w === MANIA_WAVES.length - 1;
+    const spots = ids.length > 1 ? [(A.gateX + 21) * TILE, (A.gateX + 6) * TILE] : [A.bossSpawn.x];
+    const made = ids.map((id, i) => {
+      const b = new (bossClass(id))(spots[i], A.bossSpawn.y - i * 40, A);
+      if (!last) b.maxHp = b.hp = Math.round(b.maxHp * (ids.length > 1 ? 0.45 : 0.6));   // shorter fights, so the whole run is not too long
+      if (i === 1) b.timer += 1.2;                                                         // the second boss waits a moment before attacking
+      return b;
+    });
+    this.boss = made[0]; this.boss2 = made[1] || null;
+    this.bossLock = true; this.world.gateClosed = true; this.projectiles = [];
+    this.maniaTitle = made.map((b) => b.name).join('  +  ');
+    this.maniaSub = last ? 'FINAL BOSS' : `Wave ${w + 1} of ${MANIA_WAVES.length}` + (ids.length > 1 ? ' · TWO AT ONCE!' : '');
+    this.bossTitleT = 3.4;
+    if (last) { Sfx.play('roar'); this.shake = 14; }
+  },
   startBoss(boss) {
     this.boss = boss;
     this.bossLock = true;
@@ -556,10 +590,24 @@ const Game = {
     this.boss = null;
   },
   onBossDefeated(b) {
+    const A = this.def.arena;
+    if (A && A.mania && this.maniaWave < MANIA_WAVES.length - 1) {
+      const other = this.bossList().find((o) => o !== b && !o.dead);
+      this.shake = 10; Sfx.play('kill');
+      if (other) { this.toast(`${b.name} HAS FALLEN! One more!`, 2.2); return; }
+      this.maniaWave++; this.maniaNext = 2.6; this.projectiles = [];
+      this.toast(`WAVE CLEARED! ${MANIA_WAVES.length - this.maniaWave} to go...`, 2.4);
+      if (!this.noShards) this.pickups.push(new Shard(b.x + b.w / 2, b.y + 30, { drop: true }));
+      return;
+    }
     this.bossDefeated = true;
     this.bossLock = false; this.world.gateClosed = false; this.world.exitOpen = true; this.projectiles = [];
     const H0 = HOLIDAY[this.def.number];
-    if (b.friendly && H0) {
+    if (A && A.mania && H0) {
+      this.toast('BOSS MANIA BEATEN! COOPA CHOOPA HAS FALLEN!', 3.5);
+      Save.data.holiday = Save.data.holiday || {};
+      if (!Save.data.holiday[H0.id]) { Save.data.holiday[H0.id] = true; Save.data.shards += H0.reward; Save.data.shardsEarned = (Save.data.shardsEarned || 0) + H0.reward; this.toast(`Champion prize: +${H0.reward} shards!`, 3.5); Save.write(); }
+    } else if (b.friendly && H0) {
       this.toast('FUN METER FULL! You won! Happy Thanksgiving!', 3.5);
       Save.data.holiday = Save.data.holiday || {};
       if (!Save.data.holiday[H0.id]) { Save.data.holiday[H0.id] = true; Save.data.shards += H0.reward; Save.data.shardsEarned = (Save.data.shardsEarned || 0) + H0.reward; this.toast(`Holiday gift: +${H0.reward} shards!`, 3.5); Save.write(); }
@@ -635,8 +683,7 @@ const Game = {
     for (const pad of this.pads) if (onScreen(pad.x)) pad.draw(ctx, t);
     for (const c of this.pickups) if (onScreen(c.x, 40)) c.draw(ctx, t);
     for (const e of this.enemies) if (onScreen(e.x)) e.draw(ctx, t);
-    if (this.boss) {
-      const b = this.boss;
+    for (const b of this.bossList()) {
       if (b.hidden && b.portX !== undefined) { // the red mark where a teleporting boss will slam down
         ctx.strokeStyle = `rgba(255,40,30,${0.5 + Math.sin(t * 30) * 0.4})`; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.ellipse(b.portX, this.def.arena.floorY - 3, 46, 8, 0, 0, Math.PI * 2); ctx.stroke();
@@ -758,9 +805,9 @@ const Game = {
 
   drawOverlays(ctx) {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const b = this.boss;
-    if (b && (b.state !== 'intro' || b.landedIntro) && !b.dead) {
-      const w = 520, x = (VIEW_W - w) / 2, y = VIEW_H - 40;
+    const bars = this.bossList().filter((b) => (b.state !== 'intro' || b.landedIntro) && !b.dead);
+    bars.forEach((b, i) => {
+      const w = bars.length > 1 ? 380 : 520, x = bars.length > 1 ? (i === 0 ? VIEW_W / 2 + 20 : VIEW_W / 2 - 20 - w) : (VIEW_W - w) / 2, y = VIEW_H - 40;
       ctx.fillStyle = 'rgba(8,5,16,0.85)'; Draw.rr(ctx, x - 4, y - 4, w + 8, 18, 6); ctx.fill();
       ctx.fillStyle = '#2a0810'; ctx.fillRect(x, y, w, 10);
       const k = b.friendly ? 1 - b.hp / b.maxHp : b.hp / b.maxHp;   // friendly bosses fill a FUN METER instead
@@ -768,7 +815,7 @@ const Game = {
       ctx.fillRect(x, y, w * k, 10);
       ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(x, y, w * k, 3);
       ctx.fillStyle = '#e8e0cc'; ctx.font = '22px Creepster, Nunito, cursive';
-      ctx.fillText(b.friendly ? `${b.name}  ·  FUN METER` : b.name, VIEW_W / 2, y - 16);
+      ctx.fillText(b.friendly ? `${b.name}  ·  FUN METER` : b.name, x + w / 2, y - 16);
       if (b.friendly && b.sad > 0) { // the SAD METER shows up next to the fun meter once you attack him
         const sw = 160, sx = x + w + 14, sy = y - 4;
         ctx.fillStyle = 'rgba(8,5,16,0.85)'; Draw.rr(ctx, sx - 4, sy, sw + 8, 18, 6); ctx.fill();
@@ -776,16 +823,18 @@ const Game = {
         ctx.fillStyle = '#4aa8ff'; ctx.fillRect(sx, sy + 4, sw * b.sad / 100, 10);
         ctx.fillStyle = '#bfe4ff'; ctx.font = '700 12px Nunito, sans-serif'; ctx.fillText(`SAD METER ${b.sad}%`, sx + sw / 2, sy - 8);
       }
-    }
+    });
     if (this.bossTitleT > 0 && this.bossTitleT < 3) {
       const a = Math.min(1, this.bossTitleT, (3 - this.bossTitleT) * 2);
       ctx.globalAlpha = Math.max(0, a);
       ctx.fillStyle = '#e8e0cc'; ctx.font = '64px Creepster, Nunito, cursive';
       setGlow(ctx, '#c8102e', 20);
-      ctx.fillText(this.def.arena.name, VIEW_W / 2, 180);
+      const mania = this.def.arena.mania;
+      if (mania) ctx.font = (this.maniaTitle.length > 24 ? '40px' : '60px') + ' Creepster, Nunito, cursive';
+      ctx.fillText(mania ? this.maniaTitle : this.def.arena.name, VIEW_W / 2, 180);
       clearGlow(ctx);
-      ctx.fillStyle = '#c9b8f0'; ctx.font = '700 15px Nunito, sans-serif';
-      ctx.fillText(this.def.holiday ? 'Holiday Exclusive Boss' : `Boss of Level ${this.def.number}`, VIEW_W / 2, 225);
+      ctx.fillStyle = mania && this.maniaSub === 'FINAL BOSS' ? '#ffd040' : '#c9b8f0'; ctx.font = mania ? '900 20px Nunito, sans-serif' : '700 15px Nunito, sans-serif';
+      ctx.fillText(mania ? this.maniaSub : this.def.holiday ? 'Holiday Exclusive Boss' : `Boss of Level ${this.def.number}`, VIEW_W / 2, 225);
       ctx.globalAlpha = 1;
     }
     if (this.titleT > 0) {

@@ -164,7 +164,7 @@ class Player {
     this.spinCd -= dt;
     if (this.spinT > 0) { this.spinT -= dt; g.resolveSpin(this); }
     if (I.pressed('spin')) {
-      if (!Save.data.unlocks.spin) g.toast('Spin Slash unlocks after Level 40!', 1.8);
+      if (!Save.data.unlocks.spin && !this.st.spinAlways) g.toast('Spin Slash unlocks after Level 40!', 1.8);
       else if (this.spinCd <= 0 && this.dashT <= 0) { this.spinT = 0.32; this.spinCd = 1.4 * this.st.spinCd; this.spinHits = new Set(); Sfx.play('spin'); }
     }
 
@@ -1555,6 +1555,7 @@ class Projectile {
     if (this.type === 'roller') {
       this.x += this.vx * dt; this.rot += this.vx * dt / 23;
       const front = this.vx > 0 ? this.x + this.w + 1 : this.x - 1;
+      if (g.world.solidAt(front, this.y + this.h / 2) && this.bounces > 0) { this.bounces--; this.vx = -this.vx; Sfx.play('slam'); return; }   // bouncy turtles turn around
       if (g.world.solidAt(front, this.y + this.h / 2)) { this.dead = true; g.shake = Math.max(g.shake, 8); Sfx.play('crash'); g.burst(this.x + this.w / 2, this.y + this.h / 2, 16, (this.col || ['#fff', '#aaa'])[1], 260); }
       if (Math.random() < 0.4) g.dust(this.x + this.w / 2, this.y + this.h, 1);
       return;
@@ -1647,6 +1648,14 @@ class Projectile {
       else if (sk === 'barrel') { ctx.fillStyle = shade(ctx, -5, -5, R, '#ff8a9a', '#e0102a', '#4a0008'); Draw.circ(ctx, 0, 0, R); ctx.fillStyle = '#ffd040'; ctx.fillRect(-R, -4, R * 2, 8); ctx.fillRect(-4, -R, 8, R * 2); }
       else if (sk === 'snowball') { ctx.fillStyle = shade(ctx, -6, -6, R, '#ffffff', '#cfe8f8', '#6a8aa8'); Draw.circ(ctx, 0, 0, R); ctx.fillStyle = 'rgba(255,255,255,0.7)'; Draw.circ(ctx, -8, -8, 5); }
       else if (sk === 'log') { ctx.fillStyle = shade(ctx, -5, -5, R, '#8a6a3a', '#5a3a1a', '#1e1008'); Draw.circ(ctx, 0, 0, R); ctx.strokeStyle = '#c8a060'; ctx.lineWidth = 2; for (let k = 6; k < R; k += 6) { ctx.beginPath(); ctx.arc(0, 0, k, 0, Math.PI * 2); ctx.stroke(); } }
+      else if (sk === 'turtle') { // a baby turtle tucked in its green shell
+        ctx.fillStyle = shade(ctx, -5, -5, R, '#c8f080', '#5aa830', '#1e4a10'); Draw.circ(ctx, 0, 0, R);
+        ctx.strokeStyle = '#1e4a10'; ctx.lineWidth = 2;
+        ctx.beginPath(); for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + k * Math.PI / 3; ctx.lineTo(Math.cos(a) * R * 0.42, Math.sin(a) * R * 0.42); } ctx.closePath(); ctx.stroke();
+        for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; Draw.line(ctx, Math.cos(a) * R * 0.42, Math.sin(a) * R * 0.42, Math.cos(a) * R * 0.92, Math.sin(a) * R * 0.92); }
+        ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, R - 1.5, 0, Math.PI * 2); ctx.stroke();
+        if (this.bounces > 0) { ctx.strokeStyle = '#ff3a2a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, R + 3, 0, Math.PI * 2); ctx.stroke(); }
+      }
       else if (sk === 'mine') { ctx.fillStyle = shade(ctx, -5, -5, R, '#7a7a6a', '#44463a', '#14140e'); Draw.circ(ctx, 0, 0, R - 6); ctx.fillStyle = '#2a2a22'; for (let k = 0; k < 8; k++) { ctx.rotate(Math.PI / 4); ctx.fillRect(R - 9, -3, 9, 6); } ctx.fillStyle = Math.sin(t * 20) > 0 ? '#ff2a1a' : '#4a0a06'; Draw.circ(ctx, 0, 0, 4); }
       else { ctx.fillStyle = shade(ctx, -6, -6, R, C[0], C[1], C[2]); Draw.circ(ctx, 0, 0, R); ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 3; for (let k = 0; k < 5; k++) { ctx.rotate(1.25); ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(R * 0.7, 8); ctx.stroke(); } }
     } else if (this.type === 'orb') {
