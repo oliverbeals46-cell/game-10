@@ -52,8 +52,8 @@ const HEADS = [
   { id: 'eaterhead', set: 'world', name: 'Light Eater',     price: 460, accent: '#9ab0ff', perk: 'Huge light in the dark, and a shard magnet', stats: { light: 2, magnet: 2.5 } },
 
   // ---- DOG COLLECTION ----
-  { id: 'ralph',     set: 'dogs', name: 'Ralph',           price: 500, accent: '#a0663a', perk: 'A super hyper puppy! Runs 3x FASTER and can always Spin Slash', stats: { speed: 3, spinAlways: 1 } },
-  { id: 'rosie',     set: 'dogs', name: 'Rosie',           price: 600, accent: '#e8b04a', perk: 'A golden retriever who can EAT ANYTHING: monsters and their shots get gobbled up', stats: { eatAll: 1 } },
+  { id: 'ralph',     set: 'dogs', name: 'Ralph',           price: 1000, accent: '#a0663a', perk: 'A super hyper puppy! Runs 2x FASTER and can always Spin Slash', stats: { speed: 2, spinAlways: 1 } },
+  { id: 'rosie',     set: 'dogs', name: 'Rosie',           price: 1500, accent: '#e8b04a', perk: 'A golden retriever who can EAT ANYTHING: monsters and their shots get gobbled up', stats: { eatAll: 1 } },
 ];
 
 // Shop pages. Seasonal pages can only be BOUGHT during their season; once owned, a head is yours forever.
@@ -828,8 +828,7 @@ function drawHead(ctx, id, t, opts = {}) {
       ctx.fillStyle = S('#c08050', '#8a5230', '#2a1408', -3, -4, 14); Draw.ell(ctx, 0, -1, 11, 10.5);
       ctx.fillStyle = S('#7a4626', '#5a3018', '#1a0a04', 0, 0, 10);
       Draw.ell(ctx, -10, 3, 4, 8.5, 0.35 + flap); Draw.ell(ctx, 9, 3, 4, 8.5, -0.35 - flap);   // floppy ears
-      ctx.fillStyle = c('#e8c8a0'); Draw.ell(ctx, 3, 5, 6.5, 4.8);                             // light muzzle
-      ctx.fillStyle = c('#e8c8a0'); Draw.ell(ctx, 0, -8, 2.2, 4);                               // little blaze
+      ctx.fillStyle = c('#a86c40'); Draw.ell(ctx, 3, 5, 6.5, 4.8);                             // brown muzzle
       ctx.fillStyle = c('#1a0e08'); Draw.circ(ctx, -3.5, -1.5, 2.4); Draw.circ(ctx, 5, -1.5, 2.4); // big puppy eyes
       ctx.fillStyle = c('#ffffff'); Draw.circ(ctx, -2.8, -2.3, 0.9); Draw.circ(ctx, 5.7, -2.3, 0.9);
       ctx.fillStyle = c('#1a0e08'); Draw.ell(ctx, 4, 2.6, 2.6, 1.8);                               // nose
