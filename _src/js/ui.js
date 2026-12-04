@@ -285,12 +285,12 @@ const UI = {
     const ok = p[0] && p[1] && this.hasTokens();
     const go = document.getElementById('fuse-go');
     go.className = ok ? 'buy' : 'locked';
-    go.textContent = this.hasTokens() ? (Save.data.srCode ? 'Fuse! (free)' : 'Fuse! (1 token)') : 'No tokens';
+    go.textContent = this.hasTokens() ? (Save.data.srCode || Save.data.superCode ? 'Fuse! (free)' : 'Fuse! (1 token)') : 'No tokens';
   },
   fuseGo() {
     const d = Save.data, [a, b] = this.fusePick;
     if (!a || !b || !this.hasTokens()) { Sfx.play('deny'); return; }
-    if (!d.srCode) d.fuseTokens -= 1;   // the Collab code gives infinite tokens
+    if (!d.srCode && !d.superCode) d.fuseTokens -= 1;   // the Collab code gives infinite tokens
     const f = makeFusion(a, b); fusionParts(f); fzFixEars(f);   // a whole new head, made from both
     d.fused = d.fused || [];
     d.fused.push(f); d.owned.push(f.id);
@@ -404,7 +404,7 @@ const UI = {
   // COLLAB CODE (made with the Skull Run team): Skull Run skins + infinite Fusion Tokens
   SPECIAL_HASH: '3754265089f95e4c6b12e64341875192dd20c8d8690c181975351f85d23dfb0d',
   hasTokens() { return !!Save.data.srCode || !!Save.data.superCode || Save.data.fuseTokens > 0; },
-  tokenText() { return Save.data.srCode ? '\u221e' : String(Save.data.fuseTokens || 0); },
+  tokenText() { return Save.data.srCode || Save.data.superCode ? '\u221e' : String(Save.data.fuseTokens || 0); },
   // ---------- BACKUP: copy / download / load your whole save ----------
   openBackup() {
     this.show('backup');
@@ -463,8 +463,10 @@ const UI = {
   applySuper() {
     const d = Save.data;
     if (!d.superCode) return;
-    d.srCode = true; d.devUnlock = true; d.codeV = 2; d.revoked = [];
-    for (const h of HEADS) if (!d.owned.includes(h.id)) d.owned.push(h.id);
+    d.devUnlock = true; d.codeV = 2; d.revoked = [];
+    // every head from THIS game. Skull Run heads only ever come from the Collab code.
+    for (const h of HEADS) if (h.set !== 'skullrun' && !d.owned.includes(h.id)) d.owned.push(h.id);
+    // (Skull Run heads someone already has are never taken away.)
     if (d.shards < 1e9) d.shards = 1e9;   // "infinite": it never runs out (shown as ∞)
   },
   coinText(n) { return Save.data.superCode ? '\u221e' : String(n); },
@@ -479,7 +481,7 @@ const UI = {
     const d = Save.data;
     let n = 0;
     for (const h of HEADS) if (h.set === 'skullrun' && !d.owned.includes(h.id)) { d.owned.push(h.id); n++; }
-    d.srCode = true;
+    d.srCode = true; d.collabUsed = true;
     Save.write();
     Sfx.play('buy'); setTimeout(() => Sfx.play('buy'), 180);
     msg.textContent = n ? `Collab code!! You got ${n} Skull Run skins AND infinite Fusion Tokens!` : 'Collab code!! You already have all the Skull Run skins and infinite Fusion Tokens!';
