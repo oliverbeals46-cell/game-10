@@ -126,7 +126,7 @@ const UI = {
     // the prize is saved straight away, so closing the game mid-spin never loses it
     if (res.token) d.fuseTokens = (d.fuseTokens || 0) + 1;
     else if (d.owned.includes(res.head.id)) { res.dup = true; d.shards += this.PACK_DUP; }
-    else d.owned.push(res.head.id);
+    else { d.owned.push(res.head.id); if (Array.isArray(d.revoked)) d.revoked = d.revoked.filter((x) => x !== res.head.id); }
     Save.write();
     this.updateShop();
     // build the spinner strip; the prize sits at slot WIN
@@ -400,7 +400,7 @@ const UI = {
   },
 
   // Code entry (only a hash is stored).
-  CODE_HASHES: ['6304e53ebfed32c754be3aed7bfb1122bde6df3104a12cbc02385facdce142e5', '4ff3c39b4530d005e37fee02e9e2c2859b54a5d64d62eb4fa9c544b386e77a3c'],   // the admin code (only its fingerprint is stored)
+  CODE_HASHES: ['85e87bdcf74aec5e252bf97628cfc231d5660993c9cf59265bc724539610e263'],   // the admin code (only its fingerprint is stored)
   // COLLAB CODE (made with the Skull Run team): Skull Run skins + infinite Fusion Tokens
   SPECIAL_HASH: '3754265089f95e4c6b12e64341875192dd20c8d8690c181975351f85d23dfb0d',
   hasTokens() { return !!Save.data.srCode || Save.data.fuseTokens > 0; },
@@ -618,7 +618,7 @@ const UI = {
     if (d.equipped === h.id) return;
     if (d.owned.includes(h.id)) { d.equipped = h.id; Sfx.play('click'); }
     else if (h.set && !setOnSale(h.set)) { Sfx.play('deny'); return; }
-    else if (d.shards >= h.price) { d.shards -= h.price; d.owned.push(h.id); d.equipped = h.id; Sfx.play('buy'); }
+    else if (d.shards >= h.price) { d.shards -= h.price; d.owned.push(h.id); d.equipped = h.id; if (Array.isArray(d.revoked)) d.revoked = d.revoked.filter((x) => x !== h.id); Sfx.play('buy'); }
     else { Sfx.play('deny'); return; }
     Save.write();
     this.updateShop();

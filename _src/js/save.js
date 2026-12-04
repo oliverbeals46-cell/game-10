@@ -116,6 +116,21 @@ const Save = {
       d.worldGift = true;
       for (const h of ['olive', 'lilgiggles', 'armypawn', 'gasmask', 'trollface', 'widowhead', 'voideye']) if (!d.owned.includes(h)) d.owned.push(h);
     }
+    // ADMIN-CODE HEADS ARE TAKEN BACK: the old admin code gave out every head. Anyone who used it keeps only
+    // Hollow Mask, the 7 World heads, Skull Run skins (Collab code) and heads they fused/made themselves.
+    // (The list is remembered in "revoked" so another copy of the save can't bring them back. Buying one again removes it from the list.)
+    if (!d.adminFix) {
+      d.adminFix = true;
+      if (d.devUnlock) {
+        const keep = new Set(['mask', 'olive', 'lilgiggles', 'armypawn', 'gasmask', 'trollface', 'widowhead', 'voideye',
+          ...d.fused.map((f) => f && f.id), ...d.custom.map((c) => c && c.id)]);
+        d.revoked = d.owned.filter((h) => !keep.has(h) && !String(h).startsWith('sr_'));
+      }
+    }
+    if (Array.isArray(d.revoked) && d.revoked.length) {
+      d.owned = d.owned.filter((h) => !d.revoked.includes(h));
+      if (!d.owned.includes(d.equipped)) d.equipped = 'mask';
+    }
     if (!d.tokensV) { d.tokensV = 1; d.oldShards = d.shards; d.shards = 1000; d.shardsEarned = 0; }   // which "save" this is (a brand new save gets a new one)
     d.saveVersion = Math.max(d.saveVersion || 0, SAVE_VERSION);
   },
@@ -203,6 +218,8 @@ function mergeSaves(a, b) {
   r.fuseCount = Object.assign({}, older.fuseCount || {});
   for (const [k, v] of Object.entries(newer.fuseCount || {})) r.fuseCount[k] = Math.max(r.fuseCount[k] || 0, v);
   r.shardsEarned = Math.max(older.shardsEarned || 0, newer.shardsEarned || 0);
+  r.adminFix = !!(older.adminFix || newer.adminFix);
+  if (!newer.adminFix && older.adminFix) r.revoked = older.revoked;
   for (const k of ['srCode', 'v2', 'srRemoved', 'worldGift']) r[k] = !!(older[k] || newer[k]);
   // money: an old (pre-token) copy never brings shards back
   if (!newer.tokensV && older.tokensV) { r.shards = older.shards; r.shardsEarned = older.shardsEarned; r.oldShards = older.oldShards; }
