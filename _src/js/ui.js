@@ -291,7 +291,7 @@ const UI = {
     const d = Save.data, [a, b] = this.fusePick;
     if (!a || !b || !this.hasTokens()) { Sfx.play('deny'); return; }
     if (!d.srCode) d.fuseTokens -= 1;   // the Collab code gives infinite tokens
-    const f = makeFusion(a, b); fusionParts(f);   // a whole new head, made from both
+    const f = makeFusion(a, b); fusionParts(f); fzFixEars(f);   // a whole new head, made from both
     d.fused = d.fused || [];
     d.fused.push(f); d.owned.push(f.id);
     Save.write();

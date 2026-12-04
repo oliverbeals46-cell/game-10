@@ -185,8 +185,25 @@ function fusionParts(f) {
   f.eye = fzBright(pick([a2, b2, a1, b1, f.tint || '#ff3a3a']));
   f.shape = pick(FZ.shapes); f.eyes = pick(FZ.eyes); f.mouth = pick(FZ.mouths);
   f.top = pick(FZ.tops); f.pattern = pick(FZ.patterns);
+  // ears only when one of the heads really has ears (like the dogs), and then they often keep them
+  if (fzHasEars(f.a) || fzHasEars(f.b)) { if (rnd() < 0.6) f.top = 'floppy'; }
   f.size = 0.95 + rnd() * 0.12; f.tilt = (rnd() - 0.5) * 0.16;
   f.tint = f.eye; f.v = 2;
+}
+const FZ_EARS = ['floppy', 'cat'];
+const EAR_HEADS = ['ralph', 'rosie'];   // heads that really have ears
+function fzHasEars(id) {
+  if (EAR_HEADS.includes(id)) return true;
+  const c = customHead(id);
+  return !!(c && c.fuse && (FZ_EARS.includes(c.top) || ((c.v || 0) < 2 && (fzHasEars(c.a) || fzHasEars(c.b)))));
+}
+function fzFixEars(f) {   // no random ears on heads that have no ears
+  if (FZ_EARS.includes(f.top) && !fzHasEars(f.a) && !fzHasEars(f.b)) {
+    let h = 0; for (const ch of String(f.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const noEars = FZ.tops.filter((x) => !FZ_EARS.includes(x));
+    f.top = noEars[h % noEars.length];
+  }
+  f.v = 3;
 }
 function fzShapePath(ctx, shape, t) {
   ctx.beginPath();
@@ -275,7 +292,11 @@ function drawNewFusion(ctx, f, t, flash, glowOn) {
   ctx.restore();
 }
 function drawFusedHead(ctx, f, t, opts) {
-  if (f.v !== 2) { fusionParts(f); if (typeof Save !== 'undefined') Save.write(); }   // older fusions become new heads too
+  if ((f.v || 0) < 3) {
+    if ((f.v || 0) < 2) fusionParts(f);   // older fusions become new heads too
+    fzFixEars(f);
+    if (typeof Save !== 'undefined') Save.write();
+  }
   drawNewFusion(ctx, f, t, !!opts.flash, opts.glow !== false && !opts.flash);
 }
 
