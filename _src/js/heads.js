@@ -954,25 +954,42 @@ function drawHead(ctx, id, t, opts = {}) {
       // helmet back + rim
       ctx.fillStyle = S('#ffffff', '#d8dde8', '#6a7080', -3, -4, 15); Draw.circ(ctx, 0, -1, 13.5);
       ctx.fillStyle = c('#1a2236'); Draw.circ(ctx, 1, -1, 11);   // dark inside of the helmet
-      // the face
-      const skin = sp ? '#6a3e22' : '#c89070';
-      ctx.fillStyle = S(tint(skin, 0.3), skin, tint(skin, -0.5), -2, -2, 10); Draw.ell(ctx, 1.5, 0, 8, 8.8);
+      // the face (with ears, a nose and eyebrows so it looks more like a real person)
+      const skin = sp ? '#6a3e22' : '#d09878', skinD = tint(skin, -0.35);
+      ctx.fillStyle = c(skinD); Draw.ell(ctx, -6.3, 0.5, 1.6, 2.4); Draw.ell(ctx, 9.3, 0.5, 1.6, 2.4);   // ears
+      ctx.fillStyle = S(tint(skin, 0.3), skin, tint(skin, -0.5), -2, -2, 10); Draw.ell(ctx, 1.5, 0.3, sp ? 7.6 : 8.2, sp ? 8.8 : 8.6);
+      const brow = (x, y, a) => { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillRect(-1.8, -0.5, 3.6, 1.1); ctx.restore(); };
       if (sp) {
-        ctx.fillStyle = c('#120a06'); ctx.beginPath(); ctx.arc(1.5, -2.5, 8.2, Math.PI * 1.05, Math.PI * 1.95); ctx.closePath(); ctx.fill();  // short hair
+        // short lined-up haircut with a sharp hairline
+        ctx.fillStyle = c('#0e0806'); ctx.beginPath(); ctx.moveTo(-6, -2); ctx.quadraticCurveTo(-6, -9.5, 1.5, -9.6); ctx.quadraticCurveTo(9, -9.5, 9, -2);
+        ctx.lineTo(8, -4.2); ctx.lineTo(-5, -4.2); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.12)'; for (let k = -3; k <= 6; k += 2.2) ctx.fillRect(k, -8.4, 1, 0.6);   // waves
         const yell = Math.sin(t * 5) > 0.2;   // always shouting SIUUU
-        ctx.fillStyle = c('#ffffff'); Draw.ell(ctx, -1.5, -1, 1.9, yell ? 2.2 : 1.6); Draw.ell(ctx, 5, -1, 1.9, yell ? 2.2 : 1.6);
-        ctx.fillStyle = c('#1a0e06'); Draw.circ(ctx, -1.2, -1, 1); Draw.circ(ctx, 5.3, -1, 1);
-        ctx.fillStyle = c('#2a0a0a'); Draw.ell(ctx, 2, 4.5, yell ? 3.2 : 2.6, yell ? 3 : 1.4);
-        if (yell) { ctx.fillStyle = c('#ffffff'); ctx.fillRect(0, 2, 4, 1); }
-        ctx.fillStyle = c('#e8202a'); Draw.rr(ctx, -6, 8.3, 15, 3.2, 1.5); ctx.fill();   // red jersey collar
-        ctx.fillStyle = c('#1a8a3a'); ctx.fillRect(-1, 8.3, 4, 3.2);
+        ctx.fillStyle = c('#0e0806'); brow(-1.4, yell ? -3.6 : -3.1, yell ? -0.25 : 0.05); brow(4.9, yell ? -3.6 : -3.1, yell ? 0.25 : -0.05);
+        ctx.fillStyle = c('#ffffff'); Draw.ell(ctx, -1.4, -1, 1.7, yell ? 2 : 1.4); Draw.ell(ctx, 4.9, -1, 1.7, yell ? 2 : 1.4);
+        ctx.fillStyle = c('#1a0e06'); Draw.circ(ctx, -1.1, -0.9, 0.9); Draw.circ(ctx, 5.2, -0.9, 0.9);
+        ctx.fillStyle = c(tint(skin, -0.25)); Draw.ell(ctx, 2, 1.8, 1.8, 1.1);   // nose
+        ctx.fillStyle = c('#0e0806'); ctx.fillRect(0, 3, 4, 0.7);                // thin mustache
+        ctx.fillStyle = c('#2a0a0a'); Draw.ell(ctx, 2, 5.2, yell ? 2.8 : 2.2, yell ? 2.6 : 1);
+        if (yell) { ctx.fillStyle = c('#ffffff'); ctx.fillRect(0.2, 3.1, 3.6, 0.9); }
+        ctx.fillStyle = c('#e8202a'); Draw.rr(ctx, -6, 8.4, 15, 3.2, 1.5); ctx.fill();   // red jersey collar
+        ctx.fillStyle = c('#1a8a3a'); ctx.fillRect(-1, 8.4, 4, 3.2);
       } else {
-        ctx.fillStyle = c('#3a2414'); ctx.beginPath(); ctx.arc(1.5, -2.5, 8.2, Math.PI * 1.05, Math.PI * 1.95); ctx.closePath(); ctx.fill();  // hair
-        ctx.fillStyle = c('#3a2414'); ctx.beginPath(); ctx.ellipse(1.5, 4, 7.4, 4.8, 0, 0, Math.PI); ctx.fill();   // big beard
-        ctx.fillStyle = c('#1a0e06'); Draw.circ(ctx, -1.5, -1, 1.1); Draw.circ(ctx, 5, -1, 1.1);
-        ctx.strokeStyle = c('#2a1a0e'); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(2, 2.4, 2.4, 0.3, Math.PI - 0.3); ctx.stroke();  // smile
-        ctx.fillStyle = c('#222a36'); ctx.fillRect(-7.5, -4, 2.5, 6); ctx.fillRect(8, -4, 2.5, 6);   // headset
-        ctx.strokeStyle = c('#222a36'); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(1.5, -2, 9, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+        // messy dark hair, a big full beard and mustache, and his gaming headset
+        ctx.fillStyle = c('#2a1a10'); ctx.beginPath(); ctx.moveTo(-6.8, -1); ctx.quadraticCurveTo(-7.5, -10, 1.5, -10); ctx.quadraticCurveTo(10.5, -10, 9.8, -1);
+        ctx.lineTo(8.6, -4.5); ctx.lineTo(5, -6); ctx.lineTo(2, -4.6); ctx.lineTo(-1.5, -6); ctx.lineTo(-5.5, -4.5); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = c('#2a1a10'); ctx.beginPath(); ctx.moveTo(-6.6, -0.5); ctx.quadraticCurveTo(-6.4, 10.5, 1.5, 10.6); ctx.quadraticCurveTo(9.4, 10.5, 9.6, -0.5);
+        ctx.quadraticCurveTo(6, 3.4, 1.5, 2.6); ctx.quadraticCurveTo(-3, 3.4, -6.6, -0.5); ctx.fill();   // beard
+        ctx.fillStyle = c(skin); Draw.ell(ctx, 2, 5.2, 2.6, 1.3);                       // mouth area
+        ctx.fillStyle = c('#2a1a10'); Draw.ell(ctx, 2, 3.4, 3.6, 1.2);                  // mustache
+        ctx.strokeStyle = c('#5a1a1a'); ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(2, 4.6, 1.8, 0.4, Math.PI - 0.4); ctx.stroke();   // smile
+        ctx.fillStyle = c('#2a1a10'); brow(-1.4, -3.4, 0.1); brow(5, -3.4, -0.1);
+        ctx.fillStyle = c('#ffffff'); Draw.ell(ctx, -1.4, -1.2, 1.5, 1.2); Draw.ell(ctx, 5, -1.2, 1.5, 1.2);
+        ctx.fillStyle = c('#2a1608'); Draw.circ(ctx, -1.2, -1.1, 0.85); Draw.circ(ctx, 5.2, -1.1, 0.85);
+        ctx.fillStyle = c(tint(skin, -0.2)); Draw.ell(ctx, 2, 1.2, 1.7, 1.3);   // nose
+        ctx.strokeStyle = c('#1c222c'); ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(1.5, -1.5, 9.4, Math.PI * 1.02, Math.PI * 1.98); ctx.stroke();
+        ctx.fillStyle = c('#1c222c'); Draw.rr(ctx, -9, -3.8, 3.4, 6.2, 1.2); ctx.fill(); Draw.rr(ctx, 8.6, -3.8, 3.4, 6.2, 1.2); ctx.fill();   // headset
+        ctx.fillStyle = c('#3aff6a'); Draw.circ(ctx, 10.3, 1.4, 0.6);
       }
       // glass shine and the mission patch
       ctx.fillStyle = 'rgba(255,255,255,0.28)'; Draw.ell(ctx, -4, -6, 3, 5, 0.5);
