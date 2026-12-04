@@ -64,7 +64,7 @@ function buildHolidayLevel(n) {
     w: W, h: H, tiles,
     spawn: { x: 2, y: 29 },
     shards: [[4, 28], [5, 28], [6, 28]], bigShards: [], enemies: [], platforms: [], pads: [], firebars: [],
-    signs: [{ x: 4, y: 29, text: H0.mania ? "BEN'S BOSS MANIA! 8 waves of bosses, sometimes TWO at once. Touching a boss hurts! If you die, you start the wave you were on again. The final boss is COOPA CHOOPA. Good luck!" : 'Happy Thanksgiving! Sir Gobbles wants to play TAG! RUN INTO him to tag him and fill his Fun Meter. Do NOT attack him, that makes him SAD. If he gets too sad, he takes 50 of your shards!' }],
+    signs: [{ x: 4, y: 29, text: H0.mania ? "BEN'S BOSS MANIA! 8 waves of bosses, sometimes TWO at once. Touching a boss hurts! If you die, you start the wave you were on again. The final boss is COOPA CHOOPA. Good luck!" : 'Happy Thanksgiving! Sir Gobbles wants to play TAG! RUN INTO him to tag him and fill his Fun Meter. Do NOT attack him, that makes him SAD. If he gets too sad, he takes 50 of your tokens!' }],
     decor: [{ type: 'shroom', x: 3, y: 29 }, { type: 'tree', x: 7, y: 29 }, { type: 'shroom', x: 42, y: 29 }, { type: 'tree', x: 45, y: 29 }, ...L0decor],
     checkpoints: [], route: [], droppers: [], chases: [], geysers: [], pendulums: [],
     finish: { x: 45, y: 29 },
@@ -110,8 +110,8 @@ class SirGobbles extends GraveWarden {
       const hol = Save.data.holiday = Save.data.holiday || {};
       if (this.owed && this.niceTags >= 4) {
         hol.thanksRefund = true; Save.data.shards += this.owed; Save.write();
-        g.toast(`You were so jolly! Sir Gobbles gave your ${this.owed} shards back!`, 4);
-        this.say('You were SO jolly! Here are your shards back. Gobble gobble!', 3.5);
+        g.toast(`You were so jolly! Sir Gobbles gave your ${this.owed} tokens back!`, 4);
+        this.say('You were SO jolly! Here are your tokens back. Gobble gobble!', 3.5);
         this.owed = 0; return;
       }
       this.say('Gobble gobble! You win! Thank you for playing with me!', 3); return;
@@ -136,13 +136,13 @@ class SirGobbles extends GraveWarden {
       const took = Math.min(50, Save.data.shards);
       Save.data.shards -= took; Save.write();
       this.say('Maybe next time be a bit more jolly.', 3.5); this.sadT = 3.5;
-      g.toast(took ? `Sir Gobbles took ${took} shards. Maybe next time be a bit more jolly.` : 'Maybe next time be a bit more jolly.', 3.5);
+      g.toast(took ? `Sir Gobbles took ${took} tokens. Maybe next time be a bit more jolly.` : 'Maybe next time be a bit more jolly.', 3.5);
       this.sad = 0;
       const hol = Save.data.holiday = Save.data.holiday || {};
       if (took && !hol.thanksOffer) {   // only the FIRST time he ever takes your shards can you win them back
         hol.thanksOffer = true; Save.write();
         this.owed += took; this.niceTags = 0;
-        setTimeout(() => { if (!this.dying) { this.say('Be jolly: tag me 4 more times and fill my Fun Meter, and I will give them back!', 3.5); g.toast('Tag him 4 more times and fill the Fun Meter to get your shards back (only once)!', 3.5); } }, 3600);
+        setTimeout(() => { if (!this.dying) { this.say('Be jolly: tag me 4 more times and fill my Fun Meter, and I will give them back!', 3.5); g.toast('Tag him 4 more times and fill the Fun Meter to get your tokens back (only once)!', 3.5); } }, 3600);
       }
     } else this.say(this.sadLines[Math.floor(Math.random() * this.sadLines.length)], 2);
     return true;

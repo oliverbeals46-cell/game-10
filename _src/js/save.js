@@ -20,7 +20,7 @@ const Save = {
   defaults() {
     return {
       saveVersion: SAVE_VERSION,
-      shards: 0,
+      shards: 1000,    // TOKENS (the money). Everyone starts with 1,000. (Saved as 'shards' so old saves still load.)
       owned: ['mask'],
       equipped: 'mask',
       unlocks: {},     // attacks unlocked: { wisp: true }
@@ -108,7 +108,10 @@ const Save = {
       if (!d.owned.includes(d.equipped)) d.equipped = 'mask';
     }
     if (!d.daily) d.daily = { last: '', streak: 0 };
-    if (!d.created) d.created = Date.now();   // which "save" this is (a brand new save gets a new one)
+    if (!d.created) d.created = Date.now();
+    // SHARDS BECAME TOKENS: one time, everyone's money is reset to 1,000 tokens.
+    // (Heads, levels and everything else are kept. The old shard count is kept in oldShards, just in case.)
+    if (!d.tokensV) { d.tokensV = 1; d.oldShards = d.shards; d.shards = 1000; d.shardsEarned = 0; }   // which "save" this is (a brand new save gets a new one)
     d.saveVersion = Math.max(d.saveVersion || 0, SAVE_VERSION);
   },
 
@@ -144,15 +147,19 @@ const Save = {
   },
 
   // ---- BACKUP CODE: your whole save as text you can copy, download and load back ----
+  // (codes carry a check number, so a changed code - like someone giving themselves tokens - is rejected)
+  sign(str) { let h = 0x811c9dc5; const k = 'hh-tokens-' + str + '-hollow'; for (let i = 0; i < k.length; i++) { h ^= k.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); },
   exportCode() {
-    const json = JSON.stringify(this.data);
-    return 'HH1-' + btoa(unescape(encodeURIComponent(json)));
+    const b = btoa(unescape(encodeURIComponent(JSON.stringify(this.data))));
+    return 'HH2-' + b + '.' + this.sign(b);
   },
   importCode(text) {
     const t = String(text || '').trim().replace(/\s+/g, '');
-    if (!t.startsWith('HH1-')) return false;
+    if (!t.startsWith('HH2-')) return false;
     try {
-      const d = JSON.parse(decodeURIComponent(escape(atob(t.slice(4)))));
+      const [b, sig] = t.slice(4).split('.');
+      if (!b || sig !== this.sign(b)) return false;
+      const d = JSON.parse(decodeURIComponent(escape(atob(b))));
       if (!d || typeof d !== 'object' || !Array.isArray(d.owned)) return false;
       this.absorb(d);
       this.write();
@@ -192,9 +199,12 @@ function mergeSaves(a, b) {
   for (const [k, v] of Object.entries(newer.fuseCount || {})) r.fuseCount[k] = Math.max(r.fuseCount[k] || 0, v);
   r.shardsEarned = Math.max(older.shardsEarned || 0, newer.shardsEarned || 0);
   for (const k of ['srCode', 'v2', 'srRemoved']) r[k] = !!(older[k] || newer[k]);
-  // a DIFFERENT save (e.g. the browser wiped one and a new one started): never lose the bigger shard pile
+  // money: an old (pre-token) copy never brings shards back
+  if (!newer.tokensV && older.tokensV) { r.shards = older.shards; r.shardsEarned = older.shardsEarned; r.oldShards = older.oldShards; }
+  r.tokensV = newer.tokensV || older.tokensV;
+  // a DIFFERENT save (e.g. the browser wiped one and a new one started): never lose the bigger token pile
   if (older.created !== newer.created) {
-    r.shards = Math.max(older.shards || 0, newer.shards || 0);
+    if (older.tokensV && newer.tokensV) r.shards = Math.max(older.shards || 0, newer.shards || 0);
     r.fuseTokens = Math.max(older.fuseTokens || 0, newer.fuseTokens || 0);
     if (Object.keys(older.levels || {}).length > Object.keys(newer.levels || {}).length) { r.created = older.created; r.resume = older.resume || r.resume; }
     if ((older.daily && older.daily.streak || 0) > (r.daily && r.daily.streak || 0)) r.daily = older.daily;

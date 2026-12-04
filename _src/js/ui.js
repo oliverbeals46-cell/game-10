@@ -26,9 +26,9 @@ const UI = {
   openDaily() {
     const info = this.dailyInfo();
     document.getElementById('daily-day').textContent = `Day ${info.day} in a row`;
-    document.getElementById('daily-amt').textContent = info.claimed ? 'Claimed!' : `+${info.amount} shards`;
+    document.getElementById('daily-amt').textContent = info.claimed ? 'Claimed!' : `+${info.amount} tokens`;
     document.getElementById('daily-msg').textContent = info.claimed
-      ? `Come back tomorrow for +${this.dailyAmount(info.day + 1)} shards!`
+      ? `Come back tomorrow for +${this.dailyAmount(info.day + 1)} tokens!`
       : 'It gets bigger every day you come back. Miss a day and it starts over at 10!';
     const row = document.getElementById('daily-row'); row.innerHTML = '';
     const start = Math.max(1, info.day - 2);
@@ -69,12 +69,12 @@ const UI = {
       : '<li class="none">Beat a level to set your first time!</li>';
     document.getElementById('rec-shards').innerHTML = shards.length
       ? shards.map(([k, v], i) => `<li><span class="m">${medal(i)}</span>${nm(lv(k))}<b>${v} ◆</b></li>`).join('')
-      : '<li class="none">Collect shards in a level to get on here!</li>';
+      : '<li class="none">Collect tokens in a level to get on here!</li>';
     const cleared = Object.keys(d.levels).filter((k) => d.levels[k] && inGame(k)).length;
     const total = Object.entries(d.best).filter(([k]) => inGame(k)).reduce((a, [, v]) => a + v, 0);
     const rows = [
-      ['Shards right now', d.shards],
-      ['Shards collected ever', d.shardsEarned || 0],
+      ['Tokens right now', d.shards],
+      ['Tokens collected ever', d.shardsEarned || 0],
       ['Levels cleared', `${cleared} / ${PLANNED_LEVELS}`],
       ['All best times added up', total ? fmtTime(total, true) : '-'],
       ['Heads owned', d.owned.length],
@@ -86,8 +86,8 @@ const UI = {
   },
 
   // ---------- MYSTERY PACKS: a spinner that lands on a random head (or a rare Fusion Token) ----------
-  PACK_PRICE: 400, PACK_DUP: 100, PACK_TOKEN: 0.08,
-  rarity(h) { return h.price <= 200 ? ['Common', '#b4c8d8', 6] : h.price <= 340 ? ['Rare', '#4aa3ff', 3] : ['Epic', '#c060ff', 1.5]; },
+  PACK_PRICE: 800, PACK_DUP: 200, PACK_TOKEN: 0.08,
+  rarity(h) { return h.price <= 1100 ? ['Common', '#b4c8d8', 6] : h.price <= 1400 ? ['Rare', '#4aa3ff', 3] : ['Epic', '#c060ff', 1.5]; },
   rollHead() {
     const pool = HEADS.filter((h) => h.price > 0 && h.id !== 'caseoh');   // CaseOh can only be BOUGHT (15,000)
     let r = Math.random() * pool.reduce((a, h) => a + this.rarity(h)[2], 0);
@@ -203,7 +203,7 @@ const UI = {
     }
     const h = res.head, [rname, rcol] = this.rarity(h);
     this.packHead = { id: h.id, accent: h.accent, dummy: Game.makeDummy(h.id) };
-    this.showPrize(rname.toUpperCase(), rcol, h.name, res.dup ? `You already had it, so you get ${this.PACK_DUP} shards back.` : `NEW HEAD! ${h.perk}`);
+    this.showPrize(rname.toUpperCase(), rcol, h.name, res.dup ? `You already had it, so you get ${this.PACK_DUP} tokens back.` : `NEW HEAD! ${h.perk}`);
     document.getElementById('pack-reveal').className = rname.toLowerCase();
     Sfx.play('buy');
     if (!res.dup) this.prizeButton('Equip', () => { Save.data.equipped = h.id; Save.write(); back(); });
@@ -220,7 +220,7 @@ const UI = {
       c.appendChild(b); grid.appendChild(c);
       return { cv, b };
     };
-    const p = card('Mystery Pack', `Spin for a random head! Rare chance (8%) to win a <b>Fusion Token</b>. Already have it? ${this.PACK_DUP} shards back.`, '', '', () => this.openPack());
+    const p = card('Mystery Pack', `Spin for a random head! Rare chance (8%) to win a <b>Fusion Token</b>. Already have it? ${this.PACK_DUP} tokens back.`, '', '', () => this.openPack());
     const f = card('Fusion Lab', `Fusion Tokens: <b>${this.tokenText()}</b>. Mix 2 of your heads into a whole new one!${Save.data.srCode ? ' Skull Run skins too!' : ''}`, 'Fuse Heads',
       this.hasTokens() ? 'buy' : 'locked', () => { if (this.hasTokens()) { Sfx.play('click'); this.openFuse(); } else Sfx.play('deny'); });
     this.packBtn = p.b;
@@ -358,7 +358,7 @@ const UI = {
     const done = Save.data.holiday || {};
     for (const [n, H] of Object.entries(HOLIDAY)) {
       const card = document.createElement('div'); card.className = 'holiday-card';
-      card.innerHTML = `<div class="hol-icon">${H.icon || '🦃'}</div><h3>${H.title}</h3><p>${H.blurb}</p><p class="hol-gift">${done[H.id] ? 'Beaten! Shards only come the first time, but you can still play for fun.' : `First win: +${H.reward} shard gift (shards only the first time!)`}</p>`;
+      card.innerHTML = `<div class="hol-icon">${H.icon || '🦃'}</div><h3>${H.title}</h3><p>${H.blurb}</p><p class="hol-gift">${done[H.id] ? 'Beaten! Tokens only come the first time, but you can still play for fun.' : `First win: +${H.reward} token gift (tokens only the first time!)`}</p>`;
       const b = document.createElement('button'); b.textContent = 'Play'; b.onclick = () => { Sfx.play('click'); this.show(null); Game.startLevel(+n, true); this.show(null); };
       card.appendChild(b); grid.appendChild(card);
     }
@@ -392,7 +392,7 @@ const UI = {
       b.innerHTML = `<span class="num">${n}</span>` + (levelName(n) ? `<span class="lname">${levelName(n)}</span>` : '') +
         (isBossLevel(n) ? '<span class="tag">BOSS</span>' : '') +
         `<span class="info">${!built ? 'Coming soon' : !unlocked ? 'Locked' : best ? 'Best ' + fmtTime(best, true) : 'Not cleared'}</span>` +
-        (built && unlocked && d.shardBest && d.shardBest['l' + n] !== undefined ? `<span class="info shards">Shards ${d.shardBest['l' + n]}</span>` : '') +
+        (built && unlocked && d.shardBest && d.shardBest['l' + n] !== undefined ? `<span class="info shards">Tokens ${d.shardBest['l' + n]}</span>` : '') +
         (d.resume && d.resume.level === n ? `<span class="info cont">&#9654; Continue${d.resume.checkpoint ? ' · CP ' + d.resume.checkpoint : ''}</span>` : '');
       if (unlocked) b.addEventListener('click', () => { Sfx.play('click'); this.show(null); Game.startLevel(n); this.show(null); });
       grid.appendChild(b);
@@ -400,7 +400,7 @@ const UI = {
   },
 
   // Code entry (only a hash is stored).
-  CODE_HASH: '89bab14b6b4f107498953dae2f6a2942c5d3c9006f7859ab9ad132c8ebca7970',
+  CODE_HASHES: ['6304e53ebfed32c754be3aed7bfb1122bde6df3104a12cbc02385facdce142e5', '4ff3c39b4530d005e37fee02e9e2c2859b54a5d64d62eb4fa9c544b386e77a3c'],   // the admin code (only its fingerprint is stored)
   // COLLAB CODE (made with the Skull Run team): Skull Run skins + infinite Fusion Tokens
   SPECIAL_HASH: '3754265089f95e4c6b12e64341875192dd20c8d8690c181975351f85d23dfb0d',
   hasTokens() { return !!Save.data.srCode || Save.data.fuseTokens > 0; },
@@ -468,33 +468,32 @@ const UI = {
   },
   async submitCode() {
     const inp = document.getElementById('code-input'), msg = document.getElementById('code-msg');
-    const text = 'hallowheads2:' + inp.value.trim().toLowerCase();   // capital letters don't matter
+    const text = 'hallowheads2:' + inp.value.toLowerCase().replace(/[\s,.!]/g, '');   // capitals, spaces and commas don't matter
     let hash = '';
     try {
       const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
       hash = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
     } catch (e) { msg.textContent = 'Codes need the online version of the game.'; return; }
-    if (hash !== this.CODE_HASH) {
+    if (!this.CODE_HASHES.includes(hash)) {
       if (await this.redeemCollab(inp.value, msg)) { inp.value = ''; return; }
       if (Save.importCode(inp.value)) { Sfx.play('buy'); msg.textContent = 'Backup code loaded! Your progress is back.'; inp.value = ''; this.refreshMenu(); return; }
       Sfx.play('deny'); msg.textContent = 'Wrong code.'; inp.value = ''; return;
     }
     const d = Save.data;
     d.devUnlock = true; d.codeV = 2;                      // every level can be picked
-    for (const a of ATTACKS) d.unlocks[a.id] = true;      // every attack
-    for (const h of HEADS) if (h.set !== 'skullrun' && !d.owned.includes(h.id)) d.owned.push(h.id); // every head (Skull Run skins need the Collab code)
-    d.shards += 9999;
-    d.fuseTokens = (d.fuseTokens || 0) + 3;
+    // ONLY the first time: +1,000 tokens. (No free heads or attacks: those are earned / bought.)
+    const first = !d.adminTokens;
+    if (first) { d.adminTokens = true; d.shards += 1000; }
     Save.write();
     Sfx.play('buy');
-    msg.textContent = 'Code accepted! All levels, heads and attacks unlocked, +9,999 shards.';
+    msg.textContent = first ? 'Code accepted! All levels unlocked, and +1,000 tokens!' : 'Code accepted! All levels unlocked. (The 1,000 tokens only come the first time.)';
     inp.value = '';
     this.refreshMenu();
   },
 
   refreshMenu() {
     const d = Save.data;
-    document.getElementById('menu-candy').innerHTML = `Shards: <b>${d.shards}</b>`;
+    document.getElementById('menu-candy').innerHTML = `Tokens: <b>${d.shards}</b>`;
     document.getElementById('menu-equipped').innerHTML = 'Head: <b></b>';
     document.querySelector('#menu-equipped b').textContent = headById(d.equipped).name;
     const cleared = Object.keys(d.levels).filter((k) => d.levels[k]).length;
@@ -592,9 +591,9 @@ const UI = {
 
   updateShop() {
     const d = Save.data;
-    document.getElementById('shop-candy').textContent = `Shards: ${d.shards}`;
+    document.getElementById('shop-candy').textContent = `Tokens: ${d.shards}`;
     if (this.packBtn && this.packBtn.isConnected) {
-      this.packBtn.textContent = `Open - ${this.PACK_PRICE} shards`;
+      this.packBtn.textContent = `Open - ${this.PACK_PRICE} tokens`;
       this.packBtn.className = d.shards >= this.PACK_PRICE ? 'buy' : 'locked';
     }
     for (const c of this.shopCards) {
@@ -608,7 +607,7 @@ const UI = {
         c.btn.textContent = `Back ${HEAD_SETS.find((s) => s.id === c.h.set).season}`;
         c.btn.classList.add('locked');
       } else {
-        c.btn.textContent = `Buy - ${c.h.price} shards`;
+        c.btn.textContent = `Buy - ${c.h.price} tokens`;
         c.btn.classList.add(d.shards >= c.h.price ? 'buy' : 'locked');
       }
     }
@@ -629,7 +628,7 @@ const UI = {
     document.getElementById('victory-stats').innerHTML =
       `<div><b>${fmtTime(stats.time, true)}</b>Your time</div>` +
       `<div><b>${fmtTime(best, true)}</b>${record ? '<span class="rec">NEW BEST!</span>' : 'Best time'}</div>` +
-      `<div><b>${stats.deaths}</b>Deaths</div><div><b>${stats.shards} / ${Game.shardTotal}</b>Shards</div>`;
+      `<div><b>${stats.deaths}</b>Deaths</div><div><b>${stats.shards} / ${Game.shardTotal}</b>Tokens</div>`;
     const na = nextAttack();
     if (newUnlock) {
       document.querySelector('#screen-victory .unlock-title').textContent = 'New Attack Unlocked';

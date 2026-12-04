@@ -1825,21 +1825,7 @@ class Shard {
   }
   draw(ctx, t) {
     const bob = this.physics ? 0 : Math.sin(this.t * 3) * 3;
-    const s = this.big ? 1.6 : 1;
-    ctx.save();
-    ctx.translate(this.x + this.w / 2, this.y + this.h / 2 + bob);
-    ctx.rotate(Math.sin(this.t * 1.5) * 0.15);
-    ctx.scale(s, s);
-    setGlow(ctx, this.big ? '#c070ff' : '#5ae0ff', 12);
-    ctx.fillStyle = this.big ? lin(ctx, -5, -8, 5, 8, ['#f8e8ff', '#c070ff', '#4a1a8a']) : lin(ctx, -5, -8, 5, 8, ['#effdff', '#5ad8f0', '#0e4a6a']);
-    Draw.poly(ctx, [0, -8, 5, -2, 3, 7, -3, 7, -5, -2]);
-    clearGlow(ctx);
-    ctx.fillStyle = 'rgba(255,255,255,0.75)'; Draw.poly(ctx, [0, -8, 1.5, -2, -2, 5, -3.5, -2]);
-    ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 0.6; Draw.line(ctx, 0, -8, 0.5, 7);
-    // sparkle
-    const sp = (Math.sin(this.t * 4) + 1) / 2;
-    ctx.fillStyle = `rgba(255,255,255,${sp})`; Draw.poly(ctx, [4, -6, 4.6, -4.6, 6, -4, 4.6, -3.4, 4, -2, 3.4, -3.4, 2, -4, 3.4, -4.6]);
-    ctx.restore();
+    drawToken(ctx, this.x + this.w / 2, this.y + this.h / 2 + bob, this.big ? 11 : 7, this.big, this.t);
   }
 }
 

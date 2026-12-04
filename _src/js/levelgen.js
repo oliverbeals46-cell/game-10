@@ -107,13 +107,13 @@ function generateLevel(n) {
       const ex = x + Math.floor(len / 2);
       const flying = type === 'bat' || type === 'icewisp';
       L.enemies.push({ type, x: ex, y: flying ? g - 5 : g - 1 });
-      if (firstMonsterSign) { L.signs.push({ x: x + 3, y: g - 1, text: olive ? 'A living olive! It screams like a goat and runs when you get close. Chase it down and slash it (X) for shards, but do not touch it!' : 'Monster ahead! Touching it kills you. Jump over it or slash it (X).' }); firstMonsterSign = false; }
+      if (firstMonsterSign) { L.signs.push({ x: x + 3, y: g - 1, text: olive ? 'A living olive! It screams like a goat and runs when you get close. Chase it down and slash it (X) for tokens, but do not touch it!' : 'Monster ahead! Touching it kills you. Jump over it or slash it (X).' }); firstMonsterSign = false; }
     }
     // Olive Grove: a TON of screaming olives on every flat stretch (never right on a checkpoint)
     if (oliveCrowd && !opts.noOlives) {
       // Level 64 only gets a few olives; Levels 65–69 get a TON
       const count = n === 64 ? (ro() < 0.3 ? 1 : 0) : 2 + Math.floor(ro() * 3);
-      if (count && !L.oliveSign) { L.oliveSign = true; L.signs.push({ x: x + 1, y: g - 1, text: 'Living OLIVES! They scream like goats and run from you. Slash them (X) for shards, but do not touch them!' }); }
+      if (count && !L.oliveSign) { L.oliveSign = true; L.signs.push({ x: x + 1, y: g - 1, text: 'Living OLIVES! They scream like goats and run from you. Slash them (X) for tokens, but do not touch them!' }); }
       for (let k = 0; k < count; k++) L.enemies.push({ type: 'screamolive', x: x + 2 + Math.floor(((k + 0.5) / count) * Math.max(1, len - 7)), y: g - 1 });
     }
     if (opts.checkpoint) L.checkpoints.push({ x: x + len - 3, y: g - 1 });

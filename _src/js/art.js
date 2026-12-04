@@ -449,14 +449,24 @@ function drawVignette(ctx) {
 }
 
 // Shard icon for the HUD.
-function drawShardIcon(ctx, x, y, t) {
-  ctx.save(); ctx.translate(x, y); ctx.scale(1.2, 1.2);
-  setGlow(ctx, '#5ae0ff', 10);
-  ctx.fillStyle = lin(ctx, -5, -8, 5, 8, ['#effdff', '#5ad8f0', '#0e4a6a']);
-  Draw.poly(ctx, [0, -8, 5, -2, 3, 7, -3, 7, -5, -2]);
+function drawShardIcon(ctx, x, y, t) { drawToken(ctx, x, y, 9, false, t, true); }
+// A token (coin). Silver ones are worth 1, big GOLD ones are worth 5. It spins a little and sparkles.
+function drawToken(ctx, x, y, r, gold, t, still) {
+  ctx.save(); ctx.translate(x, y);
+  const spin = still ? 1 : 0.35 + Math.abs(Math.cos(t * 2.2)) * 0.65;   // turning coin
+  ctx.scale(spin, 1);
+  const c = gold ? ['#fff4b0', '#ffc830', '#8a5a08', '#ffb000'] : ['#ffffff', '#c8ccd8', '#5a6070', '#cfe0ff'];
+  setGlow(ctx, c[3], gold ? 14 : 8);
+  ctx.fillStyle = c[2]; Draw.circ(ctx, 0, 0, r);
   clearGlow(ctx);
-  ctx.fillStyle = 'rgba(255,255,255,0.75)'; Draw.poly(ctx, [0, -8, 1.5, -2, -2, 5, -3.5, -2]);
+  ctx.fillStyle = lin(ctx, -r, -r, r, r, [c[0], c[1], c[2]]); Draw.circ(ctx, 0, 0, r * 0.84);
+  ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = Math.max(0.8, r * 0.1); ctx.beginPath(); ctx.arc(0, 0, r * 0.62, 0, Math.PI * 2); ctx.stroke();
+  if (gold) { ctx.fillStyle = '#8a5a08'; ctx.font = `900 ${Math.round(r * 1.05)}px Nunito, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('5', 0, r * 0.06); }
+  else { ctx.fillStyle = 'rgba(90,96,112,0.8)'; Draw.poly(ctx, [0, -r * 0.42, r * 0.3, 0, 0, r * 0.42, -r * 0.3, 0]); }
+  ctx.fillStyle = 'rgba(255,255,255,0.7)'; Draw.ell(ctx, -r * 0.35, -r * 0.4, r * 0.22, r * 0.12, -0.6);
   ctx.restore();
+  if (!still) { const sp = (Math.sin(t * 4) + 1) / 2; ctx.fillStyle = `rgba(255,255,255,${sp})`; const sx = x + r * 0.7, sy = y - r * 0.7, k = r * 0.35;
+    Draw.poly(ctx, [sx, sy - k, sx + k * 0.25, sy, sx, sy + k, sx - k * 0.25, sy]); Draw.poly(ctx, [sx - k, sy, sx, sy - k * 0.25, sx + k, sy, sx, sy + k * 0.25]); }
 }
 
 // Boss arena: a dark crypt hall with arches, chains and torches (colours follow the level's theme).
