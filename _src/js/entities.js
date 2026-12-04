@@ -201,6 +201,17 @@ class Player {
       }
     }
 
+    // CaseOh's MACHINE GUN: hold the Wisp Bolt key to spray fast shots (works from the start)
+    if (this.st.minigun) {
+      if (I.down('spell') && this.boltCd <= 0) {
+        this.boltCd = 0.085;
+        this.gunT = 0.12;
+        g.projectiles.push(new Projectile('gunshot', this.facing > 0 ? this.x + this.w + 6 : this.x - 18, this.y + 15 + rand(-2.5, 2.5), this.facing * 1150, rand(-25, 25)));
+        this.gunShots = (this.gunShots || 0) + 1;
+        if (this.gunShots % 2 === 0) Sfx.play('hit');
+      }
+      this.gunT = (this.gunT || 0) - dt;
+    } else
     // Wisp Bolt (unlocks after Level 20) — runs on a cooldown, no meter
     if (I.pressed('spell')) {
       if (!Save.data.unlocks.wisp) g.toast('Wisp Bolt unlocks after Level 20!', 1.8);
@@ -417,6 +428,17 @@ function drawPlayer(ctx, p, t) {
   drawScarf();
   drawCloak();
   drawLeg(0);
+  if (p.st && p.st.minigun) {   // a chunky cartoon machine gun held at the hip
+    const kick = (p.gunT || 0) > 0 ? -1.2 : 0;
+    ctx.save(); ctx.translate(shX + 2 + kick, shY + 8);
+    ctx.fillStyle = '#2a2a30'; Draw.rr(ctx, -4, -3, 12, 6, 1.5); ctx.fill();          // body
+    ctx.fillStyle = '#4a4a54'; ctx.fillRect(-2, 3, 3, 4);                               // grip
+    ctx.fillStyle = '#c8a040'; Draw.rr(ctx, 0, 2.6, 6, 3, 1); ctx.fill();               // ammo box
+    ctx.fillStyle = '#5a5a66'; for (const dy of [-1.6, 0, 1.6]) ctx.fillRect(8, dy - 0.6, 9, 1.2);   // spinning barrels
+    ctx.fillStyle = '#18181c'; ctx.fillRect(16, -2.4, 2, 4.8);
+    if ((p.gunT || 0) > 0) { ctx.fillStyle = '#ffe680'; setGlow(ctx, '#ff9a00', 10); Draw.poly(ctx, [18, -3, 24, 0, 18, 3, 20, 0]); clearGlow(ctx); }
+    ctx.restore();
+  }
   if (p.attackT > 0) {
     // head first so the slash sweeps in front of it
     ctx.save(); ctx.translate(shX * 0.9, shY - 9 + (running ? -Math.abs(Math.sin(ph)) * 0.6 : 0)); ctx.scale(0.92, 0.92);
@@ -1542,6 +1564,7 @@ class Projectile {
     if (type === 'beam') { this.h = 16; this.warn = 0.85; this.life = 1.25; this.hostile = true; this.persist = true; this.harmless = true; }
     if (type === 'spirit') { this.w = 16; this.h = 16; this.grav = 0; this.life = 2.2; this.dmg = 3; this.hostile = false; }
     if (type === 'bullet') { this.w = 10; this.h = 4; this.grav = 0; this.life = 2.2; this.hostile = true; this.breakable = true; }
+    if (type === 'gunshot') { this.w = 14; this.h = 4; this.grav = 0; this.life = 0.7; this.dmg = 1.6; this.hostile = false; }
     if (type === 'pwave') { this.w = 26; this.h = 26; this.grav = 0; this.life = 0.75; this.dmg = 4; this.hostile = false; }
   }
   update(dt, g) {
@@ -1748,6 +1771,11 @@ class Projectile {
         ctx.translate(cx, cy); ctx.rotate(this.t * 4);
         ctx.fillStyle = shade(ctx, 0, 0, 10, '#7a6c96', '#3a2f4f', '#120c1e'); Draw.poly(ctx, [-9, -6, 0, -10, 9, -4, 7, 8, -6, 9]);
       }
+    } else if (this.type === 'gunshot') {
+      ctx.save(); setGlow(ctx, '#ffb000', 8);
+      ctx.fillStyle = '#ffe680'; Draw.rr(ctx, this.x, this.y, this.w, this.h, 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,170,40,0.5)'; ctx.fillRect(this.vx > 0 ? this.x - 10 : this.x + this.w, this.y + 1, 10, 2);
+      clearGlow(ctx); ctx.restore();
     } else if (this.type === 'wisp') {
       // flowing ghost trail
       const tr = this.trail || [];

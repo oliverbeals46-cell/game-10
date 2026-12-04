@@ -55,7 +55,7 @@ const HEADS = [
   { id: 'ralph',     set: 'dogs', name: 'Ralph',           price: 1000, accent: '#a0663a', perk: 'A super hyper puppy! Runs 2x FASTER and can always Spin Slash', stats: { speed: 2, spinAlways: 1 } },
   // ---- JUPITER CREW: cartoon streamers in space helmets ----
   { id: 'speed',     set: 'jupiter', name: 'IShowSpeed',      price: 800, accent: '#e8202a', perk: 'SIUUU! Runs 1.5x faster with longer dashes', stats: { speed: 1.5, dash: 1.2 } },
-  { id: 'caseoh',    set: 'jupiter', name: 'CaseOh',          price: 800, accent: '#7ac8ff', perk: 'The lone survivor: shrugs off one monster hit per checkpoint, and big shard magnet', stats: { shield: 1, magnet: 2 } },
+  { id: 'caseoh',    set: 'jupiter', name: 'CaseOh',          price: 800, accent: '#7ac8ff', perk: 'Has a MACHINE GUN! Hold the bolt key (L or V) to spray shots. Also shrugs off one monster hit per checkpoint', stats: { shield: 1, minigun: 1 } },
   { id: 'kreek',     set: 'jupiter', name: 'KreekCraft',      price: 800, accent: '#e8402a', perk: 'King of Roblox obbys: TRIPLE jump', stats: { airJumps: 1 } },
   { id: 'joeb',      set: 'jupiter', name: 'Joe Bartolozzi',  price: 800, accent: '#9aa0a8', perk: 'Super strong: +30% damage and faster slashes', stats: { dmg: 1.3, atkCd: 0.85 } },
   { id: 'rosie',     set: 'dogs', name: 'Rosie',           price: 1500, accent: '#e8b04a', perk: 'A golden retriever who can EAT ANYTHING: monsters and their shots get gobbled up', stats: { eatAll: 1 } },
@@ -387,7 +387,7 @@ function drawCustomHead(ctx, h, t, flash, glowOn) {
 function headStats(id) {
   return Object.assign({ dmg: 1, speed: 1, jump: 1, dash: 1, dashCd: 1, reach: 1, pogo: 1, boltCd: 1, floaty: 1,
     airJumps: 0, spinCd: 1, magnet: 1, atkCd: 1, shield: 0, light: 1, airDashes: 0, chaseSlow: 0, pad: 1, dropDelay: 1,
-    shardMul: 1, coyote: 1, dashSafe: 0, crumbleSlow: 1, doubleBolt: 0, airJumpPow: 1, goat: 0, spinAlways: 0, eatAll: 0 }, headById(id).stats);
+    shardMul: 1, coyote: 1, dashSafe: 0, crumbleSlow: 1, doubleBolt: 0, airJumpPow: 1, goat: 0, spinAlways: 0, eatAll: 0, minigun: 0 }, headById(id).stats);
 }
 
 const Draw = {
