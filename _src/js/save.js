@@ -111,6 +111,11 @@ const Save = {
     if (!d.created) d.created = Date.now();
     // SHARDS BECAME TOKENS: one time, everyone's money is reset to 1,000 tokens.
     // (Heads, levels and everything else are kept. The old shard count is kept in oldShards, just in case.)
+    // Everyone gets 7 World Collection heads to start with (only ADDED: nobody loses a head they have)
+    if (!d.worldGift) {
+      d.worldGift = true;
+      for (const h of ['olive', 'lilgiggles', 'armypawn', 'gasmask', 'trollface', 'widowhead', 'voideye']) if (!d.owned.includes(h)) d.owned.push(h);
+    }
     if (!d.tokensV) { d.tokensV = 1; d.oldShards = d.shards; d.shards = 1000; d.shardsEarned = 0; }   // which "save" this is (a brand new save gets a new one)
     d.saveVersion = Math.max(d.saveVersion || 0, SAVE_VERSION);
   },
@@ -198,7 +203,7 @@ function mergeSaves(a, b) {
   r.fuseCount = Object.assign({}, older.fuseCount || {});
   for (const [k, v] of Object.entries(newer.fuseCount || {})) r.fuseCount[k] = Math.max(r.fuseCount[k] || 0, v);
   r.shardsEarned = Math.max(older.shardsEarned || 0, newer.shardsEarned || 0);
-  for (const k of ['srCode', 'v2', 'srRemoved']) r[k] = !!(older[k] || newer[k]);
+  for (const k of ['srCode', 'v2', 'srRemoved', 'worldGift']) r[k] = !!(older[k] || newer[k]);
   // money: an old (pre-token) copy never brings shards back
   if (!newer.tokensV && older.tokensV) { r.shards = older.shards; r.shardsEarned = older.shardsEarned; r.oldShards = older.oldShards; }
   r.tokensV = newer.tokensV || older.tokensV;
