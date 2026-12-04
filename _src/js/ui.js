@@ -516,12 +516,13 @@ const UI = {
     }
     const d = Save.data;
     d.devUnlock = true; d.codeV = 2;                      // every level can be picked
-    // ONLY the first time: +1,000 tokens. (No free heads or attacks: those are earned / bought.)
+    for (const a of ATTACKS) d.unlocks[a.id] = true;      // and every attack
+    // ONLY the first time: +1,000 tokens. (No free heads: those are earned / bought.)
     const first = !d.adminTokens;
     if (first) { d.adminTokens = true; d.shards += 1000; }
     Save.write();
     Sfx.play('buy');
-    msg.textContent = first ? 'Code accepted! All levels unlocked, and +1,000 tokens!' : 'Code accepted! All levels unlocked. (The 1,000 tokens only come the first time.)';
+    msg.textContent = first ? 'Code accepted! All levels and all attacks unlocked, and +1,000 tokens!' : 'Code accepted! All levels and all attacks unlocked. (The 1,000 tokens only come the first time.)';
     inp.value = '';
     this.refreshMenu();
   },
