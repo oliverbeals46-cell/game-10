@@ -64,7 +64,7 @@ const HEAD_SETS = [
   { id: 'nightmare', name: 'Nightmare Collection' },
   { id: 'world', name: 'World Collection' },
   { id: 'dogs', name: 'Dog Collection' },
-  { id: 'skullrun', name: 'Skull Run', secret: true },   // only shows after the Extra Special Code
+  { id: 'skullrun', name: 'Skull Run', secret: true },   // only shows after the Collab code
 ];
 function setOnSale(setId, date = new Date()) {
   const m = date.getMonth(), d = date.getDate();

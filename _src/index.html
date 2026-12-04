@@ -25,10 +25,7 @@
           <button data-action="daily" id="btn-daily" class="daily-btn">Daily Reward</button>
           <button data-action="records">Records</button>
         </div>
-        <div class="menu-pair">
-          <button data-action="howto">How to Play</button>
-          <button data-action="special" class="special-btn">Extra Special Code</button>
-        </div>
+        <button data-action="howto">How to Play</button>
         <div class="menu-pair">
           <button data-action="controls">Controls</button>
           <button data-action="credits">Credits</button>
@@ -112,23 +109,10 @@
     <div id="screen-code" class="screen panel hidden">
       <div class="card center small">
         <h2>Enter Code</h2>
-        <input id="code-input" type="password" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;">
+        <input id="code-input" type="password" autocomplete="off" maxlength="30" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;">
         <p class="sub" id="code-msg">&nbsp;</p>
         <nav class="menu row">
           <button data-action="code-submit">Enter</button>
-          <button data-action="menu">Back</button>
-        </nav>
-      </div>
-    </div>
-
-    <div id="screen-special" class="screen panel hidden">
-      <div class="card center small">
-        <h2>Extra Special Code</h2>
-        <p class="sub">Find the secret link pieces in Hallow Heads and Skull Run, put them together, and get the code!</p>
-        <input id="special-input" type="text" autocomplete="off" spellcheck="false" maxlength="30" placeholder="Type the code">
-        <p class="sub" id="special-msg">&nbsp;</p>
-        <nav class="menu row">
-          <button data-action="special-submit">Enter</button>
           <button data-action="menu">Back</button>
         </nav>
       </div>

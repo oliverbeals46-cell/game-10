@@ -1,5 +1,5 @@
 // SKULL RUN SKINS: skins from the game "Skull Run" by eliascapital, used with permission.
-// You get them with the Extra Special Code (made together with the Skull Run team) on the home screen.
+// You get them with the Collab code (made together with the Skull Run team) in the Code box.
 // The drawing code is a translation of Skull Run's skins.gd, skull_art.gd and pixel_skins.gd.
 // In this game the skull is drawn centred on (0,0), facing right, with a head radius of SR_R.
 

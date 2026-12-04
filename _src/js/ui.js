@@ -1,6 +1,6 @@
 // Menus, shop and overlays (HTML on top of the canvas).
 const UI = {
-  screens: ['menu', 'code', 'special', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'daily', 'records', 'fuse'],
+  screens: ['menu', 'code', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'daily', 'records', 'fuse'],
   shopAnim: null,
 
   init() {
@@ -290,7 +290,7 @@ const UI = {
   fuseGo() {
     const d = Save.data, [a, b] = this.fusePick;
     if (!a || !b || !this.hasTokens()) { Sfx.play('deny'); return; }
-    if (!d.srCode) d.fuseTokens -= 1;   // the Extra Special Code gives infinite tokens
+    if (!d.srCode) d.fuseTokens -= 1;   // the Collab code gives infinite tokens
     const f = makeFusion(a, b); fusionParts(f);   // a whole new head, made from both
     d.fused = d.fused || [];
     d.fused.push(f); d.owned.push(f.id);
@@ -335,8 +335,6 @@ const UI = {
       case 'records': this.openRecords(); break;
       case 'code': this.openCode(); break;
       case 'code-submit': this.submitCode(); break;
-      case 'special': this.openSpecial(); break;
-      case 'special-submit': this.submitSpecial(); break;
       case 'shop':
         if (Game.state !== 'menu') { Game.state = 'menu'; Game.world = null; }
         this.openShop(); break;
@@ -399,35 +397,26 @@ const UI = {
 
   // Code entry (only a hash is stored).
   CODE_HASH: '89bab14b6b4f107498953dae2f6a2942c5d3c9006f7859ab9ad132c8ebca7970',
-  // EXTRA SPECIAL CODE (made with the Skull Run team): unlocks the Skull Run skins
+  // COLLAB CODE (made with the Skull Run team): Skull Run skins + infinite Fusion Tokens
   SPECIAL_HASH: '3754265089f95e4c6b12e64341875192dd20c8d8690c181975351f85d23dfb0d',
   hasTokens() { return !!Save.data.srCode || Save.data.fuseTokens > 0; },
   tokenText() { return Save.data.srCode ? '\u221e' : String(Save.data.fuseTokens || 0); },
-  openSpecial() {
-    this.show('special');
-    const inp = document.getElementById('special-input');
-    inp.value = ''; document.getElementById('special-msg').innerHTML = Save.data.srCode ? 'Already used! You have the Skull Run skins and INFINITE Fusion Tokens.' : '&nbsp;';
-    setTimeout(() => inp.focus(), 50);
-    if (!inp.dataset.bound) { inp.dataset.bound = '1'; inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') this.submitSpecial(); e.stopPropagation(); }); }
-  },
-  async submitSpecial() {
-    const inp = document.getElementById('special-input'), msg = document.getElementById('special-msg');
-    const text = 'hallowheads-collab:' + inp.value.toLowerCase().replace(/\s+/g, '');   // capitals and spaces don't matter
-    let hash = '';
+  // the COLLAB code (made with the Skull Run team) goes in the normal Code box too
+  async redeemCollab(raw, msg) {
     try {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-      hash = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
-    } catch (e) { msg.textContent = 'Codes need the online version of the game.'; return; }
-    if (hash !== this.SPECIAL_HASH) { Sfx.play('deny'); msg.textContent = 'Wrong code.'; inp.value = ''; return; }
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('hallowheads-collab:' + raw.toLowerCase().replace(/\s+/g, '')));
+      const hash = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+      if (hash !== this.SPECIAL_HASH) return false;
+    } catch (e) { return false; }
     const d = Save.data;
     let n = 0;
     for (const h of HEADS) if (h.set === 'skullrun' && !d.owned.includes(h.id)) { d.owned.push(h.id); n++; }
     d.srCode = true;
     Save.write();
     Sfx.play('buy'); setTimeout(() => Sfx.play('buy'), 180);
-    msg.textContent = n ? `Code accepted! You got ${n} Skull Run skins AND infinite Fusion Tokens!` : 'Code accepted! You have all the Skull Run skins and infinite Fusion Tokens!';
-    inp.value = '';
+    msg.textContent = n ? `Collab code!! You got ${n} Skull Run skins AND infinite Fusion Tokens!` : 'Collab code!! You already have all the Skull Run skins and infinite Fusion Tokens!';
     this.refreshMenu();
+    return true;
   },
   openCode() {
     this.show('code');
@@ -444,11 +433,14 @@ const UI = {
       const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
       hash = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
     } catch (e) { msg.textContent = 'Codes need the online version of the game.'; return; }
-    if (hash !== this.CODE_HASH) { Sfx.play('deny'); msg.textContent = 'Wrong code.'; inp.value = ''; return; }
+    if (hash !== this.CODE_HASH) {
+      if (await this.redeemCollab(inp.value, msg)) { inp.value = ''; return; }
+      Sfx.play('deny'); msg.textContent = 'Wrong code.'; inp.value = ''; return;
+    }
     const d = Save.data;
     d.devUnlock = true; d.codeV = 2;                      // every level can be picked
     for (const a of ATTACKS) d.unlocks[a.id] = true;      // every attack
-    for (const h of HEADS) if (h.set !== 'skullrun' && !d.owned.includes(h.id)) d.owned.push(h.id); // every head (Skull Run skins need the Extra Special Code)
+    for (const h of HEADS) if (h.set !== 'skullrun' && !d.owned.includes(h.id)) d.owned.push(h.id); // every head (Skull Run skins need the Collab code)
     d.shards += 9999;
     d.fuseTokens = (d.fuseTokens || 0) + 3;
     Save.write();
