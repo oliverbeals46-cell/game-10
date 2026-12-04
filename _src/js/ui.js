@@ -89,7 +89,7 @@ const UI = {
   PACK_PRICE: 400, PACK_DUP: 100, PACK_TOKEN: 0.08,
   rarity(h) { return h.price <= 200 ? ['Common', '#b4c8d8', 6] : h.price <= 340 ? ['Rare', '#4aa3ff', 3] : ['Epic', '#c060ff', 1.5]; },
   rollHead() {
-    const pool = HEADS.filter((h) => h.price > 0);
+    const pool = HEADS.filter((h) => h.price > 0 && h.id !== 'caseoh');   // CaseOh can only be BOUGHT (15,000)
     let r = Math.random() * pool.reduce((a, h) => a + this.rarity(h)[2], 0);
     for (const h of pool) { r -= this.rarity(h)[2]; if (r <= 0) return h; }
     return pool[pool.length - 1];

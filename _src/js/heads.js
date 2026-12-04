@@ -60,6 +60,7 @@ const HEADS = [
   { id: 'joeb',      set: 'jupiter', name: 'Joe Bartolozzi',  price: 800, accent: '#9aa0a8', perk: 'Super strong: +30% damage and faster slashes', stats: { dmg: 1.3, atkCd: 0.85 } },
   { id: 'cash',      set: 'dogs', name: 'Cash',            price: 1000, accent: '#e8903a', perk: 'A Shiba Inu who loves money: every shard is worth 1.5x', stats: { cash: 1.5 } },
   { id: 'mj',        set: 'dogs', name: 'MJ',              price: 1200, accent: '#5ab8ff', perk: 'A black cat with NINE LIVES: survives one monster hit per checkpoint, and jumps higher', stats: { shield: 1, jump: 1.08 } },
+  { id: 'octokey',   set: 'jupiter', name: 'Octo-Key',        price: 1000, accent: '#b060ff', perk: 'A purple space octopus shaped like a key: floaty tentacle jumps, and its big eye sees far in the dark', stats: { floaty: 0.55, light: 1.8 } },
   { id: 'rosie',     set: 'dogs', name: 'Rosie',           price: 1500, accent: '#e8b04a', perk: 'A golden retriever who can EAT ANYTHING: monsters and their shots get gobbled up', stats: { eatAll: 1 } },
 ];
 
@@ -1063,6 +1064,30 @@ function drawHead(ctx, id, t, opts = {}) {
       ctx.fillStyle = 'rgba(255,255,255,0.28)'; Draw.ell(ctx, -4, -6, 3, 5, 0.5);
       ctx.strokeStyle = c('#a8b0c0'); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(1, -1, 11, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = c('#e88a2a'); Draw.circ(ctx, -9.5, 7, 2.6); ctx.fillStyle = c('#ffd040'); ctx.font = '900 3px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('9', -9.5, 8);
+      break;
+    }
+    case 'octokey': { // a purple key: the round top is an octopus with one big eye, tentacles at the bottom, the key blade on top
+      // key blade sticking up, with teeth
+      ctx.fillStyle = S('#d8b0ff', '#9a5ae0', '#3a1468', -2, -18, 8); ctx.fillRect(-1.8, -23, 3.6, 13);
+      ctx.fillRect(1.8, -22, 3.4, 2.2); ctx.fillRect(1.8, -17.5, 2.4, 2.2);
+      // tentacles (wiggling)
+      for (let i = 0; i < 5; i++) {
+        const bx = -7 + i * 3.6, w = Math.sin(t * 4 + i * 1.3) * 2.2;
+        ctx.strokeStyle = c(i % 2 ? '#7a3ac8' : '#8a48d8'); ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(bx, 3); ctx.quadraticCurveTo(bx + w, 8, bx + w * 0.4 + (i - 2) * 1.2, 12.5); ctx.stroke();
+        ctx.fillStyle = c('#e0b8ff'); Draw.circ(ctx, bx + w * 0.7, 7.5, 0.6); Draw.circ(ctx, bx + w * 0.45 + (i - 2) * 0.9, 10.5, 0.5);   // suckers
+      }
+      // the round octopus head (the key's bow)
+      ctx.fillStyle = S('#c890ff', '#8a40d8', '#2a0a58', -3, -5, 12); Draw.circ(ctx, 0, -2, 10);
+      ctx.fillStyle = c('#a868f0'); Draw.circ(ctx, -6, -7, 1.3); Draw.circ(ctx, 6.5, 2, 1); Draw.circ(ctx, -7, 2.5, 0.9);   // spots
+      // ONE BIG EYE where the key's hole would be
+      ctx.fillStyle = c('#2a0a48'); Draw.circ(ctx, 0.5, -2, 6.6);
+      ctx.fillStyle = c('#fffaf0'); Draw.circ(ctx, 0.5, -2, 5.8);
+      const look = Math.sin(t * 0.9) * 1.2;
+      ctx.fillStyle = c('#ffd040'); G('#ffb000', 6); Draw.circ(ctx, 1.8 + look, -2, 3.3); clearGlow(ctx);
+      ctx.fillStyle = c('#0a0410'); Draw.ell(ctx, 1.9 + look, -2, 1.1, 2.8);
+      ctx.fillStyle = c('#ffffff'); Draw.circ(ctx, 0.3 + look, -3.6, 0.9);
+      if (Math.sin(t * 1.7) > 0.97) { ctx.fillStyle = c('#8a40d8'); Draw.circ(ctx, 0.5, -2, 6); }   // blink
       break;
     }
     case 'cash': { // a Shiba Inu: fox-orange fur, cream cheeks, pointy ears and a happy smile
