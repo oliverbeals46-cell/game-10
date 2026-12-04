@@ -55,7 +55,7 @@ const HEADS = [
   { id: 'ralph',     set: 'dogs', name: 'Ralph',           price: 1000, accent: '#a0663a', perk: 'A super hyper puppy! Runs 2x FASTER and can always Spin Slash', stats: { speed: 2, spinAlways: 1 } },
   // ---- JUPITER CREW: cartoon streamers in space helmets ----
   { id: 'speed',     set: 'jupiter', name: 'IShowSpeed',      price: 800, accent: '#e8202a', perk: 'SIUUU! Runs 1.5x faster with longer dashes', stats: { speed: 1.5, dash: 1.2 } },
-  { id: 'caseoh',    set: 'jupiter', name: 'CaseOh',          price: 3000, accent: '#7ac8ff', perk: 'Has a MACHINE GUN! Hold the bolt key (L or V) to spray shots. Also shrugs off one monster hit per checkpoint', stats: { shield: 1, minigun: 1 } },
+  { id: 'caseoh',    set: 'jupiter', name: 'CaseOh',          price: 15000, accent: '#7ac8ff', perk: 'Has a MACHINE GUN! Hold the bolt key (L or V) to spray shots. Also shrugs off one monster hit per checkpoint', stats: { shield: 1, minigun: 1 } },
   { id: 'kreek',     set: 'jupiter', name: 'KreekCraft',      price: 800, accent: '#e8402a', perk: 'King of Roblox obbys: TRIPLE jump', stats: { airJumps: 1 } },
   { id: 'joeb',      set: 'jupiter', name: 'Joe Bartolozzi',  price: 800, accent: '#9aa0a8', perk: 'Super strong: +30% damage and faster slashes', stats: { dmg: 1.3, atkCd: 0.85 } },
   { id: 'cash',      set: 'dogs', name: 'Cash',            price: 1000, accent: '#e8903a', perk: 'A Shiba Inu who loves money: every shard is worth 1.5x', stats: { cash: 1.5 } },
