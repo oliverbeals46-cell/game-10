@@ -59,7 +59,7 @@ const HEADS = [
   { id: 'kreek',     set: 'jupiter', name: 'KreekCraft',      price: 800, accent: '#e8402a', perk: 'King of Roblox obbys: TRIPLE jump', stats: { airJumps: 1 } },
   { id: 'joeb',      set: 'jupiter', name: 'Joe Bartolozzi',  price: 800, accent: '#9aa0a8', perk: 'Super strong: +30% damage and faster slashes', stats: { dmg: 1.3, atkCd: 0.85 } },
   { id: 'cash',      set: 'dogs', name: 'Cash',            price: 1000, accent: '#e8903a', perk: 'A Shiba Inu who loves money: every shard is worth 1.5x', stats: { cash: 1.5 } },
-  { id: 'mj',        set: 'dogs', name: 'MJ',              price: 1200, accent: '#c8f040', perk: 'A black cat with NINE LIVES: survives one monster hit per checkpoint, and jumps higher', stats: { shield: 1, jump: 1.08 } },
+  { id: 'mj',        set: 'dogs', name: 'MJ',              price: 1200, accent: '#5ab8ff', perk: 'A black cat with NINE LIVES: survives one monster hit per checkpoint, and jumps higher', stats: { shield: 1, jump: 1.08 } },
   { id: 'rosie',     set: 'dogs', name: 'Rosie',           price: 1500, accent: '#e8b04a', perk: 'A golden retriever who can EAT ANYTHING: monsters and their shots get gobbled up', stats: { eatAll: 1 } },
 ];
 
@@ -1070,7 +1070,7 @@ function drawHead(ctx, id, t, opts = {}) {
       Draw.poly(ctx, [-10, -2, -8, -16, -2, -8]); Draw.poly(ctx, [4, -8, 10, -16, 11, -2]);          // pointy ears
       ctx.fillStyle = c('#f8e0c0'); Draw.poly(ctx, [-8.4, -5, -7.6, -12.5, -4, -8]); Draw.poly(ctx, [6, -8, 9.4, -12.5, 9.6, -5]);
       ctx.fillStyle = S('#f0a050', '#d87a2a', '#5a2a08', -3, -4, 14); Draw.ell(ctx, 0.5, -0.5, 11, 10);
-      ctx.fillStyle = c('#fbe8cc'); Draw.ell(ctx, -6, 3.5, 4.5, 4.2); Draw.ell(ctx, 7.5, 3.5, 4.5, 4.2); Draw.ell(ctx, 1, 5, 6, 5);   // cream cheeks + muzzle
+      ctx.fillStyle = c('#fbe8cc'); Draw.ell(ctx, -5, 3.2, 3.2, 3); Draw.ell(ctx, 6.6, 3.2, 3.2, 3); Draw.ell(ctx, 1, 4.6, 5, 4.4);   // cream cheeks + muzzle (not too puffy)
       ctx.fillStyle = c('#fbe8cc'); Draw.ell(ctx, -3.5, -5.2, 1.4, 0.9); Draw.ell(ctx, 5, -5.2, 1.4, 0.9);   // little eyebrow dots
       ctx.fillStyle = c('#1a0e08'); Draw.ell(ctx, -3.5, -2, 1.5, 1.8); Draw.ell(ctx, 5, -2, 1.5, 1.8);
       ctx.fillStyle = c('#ffffff'); Draw.circ(ctx, -3, -2.6, 0.55); Draw.circ(ctx, 5.5, -2.6, 0.55);
@@ -1086,9 +1086,9 @@ function drawHead(ctx, id, t, opts = {}) {
       ctx.fillStyle = c('#c87a8a'); Draw.poly(ctx, [-8.4, -4.5, -7.6, -12.5, -4, -8]); Draw.poly(ctx, [6, -8, 9.4, -12.5, 9.6, -4.5]);
       ctx.fillStyle = S('#3a3640', '#1a181e', '#000000', -3, -4, 14); Draw.ell(ctx, 0.5, -0.5, 11, 10);
       ctx.fillStyle = c('#f4f4f4'); ctx.beginPath(); ctx.moveTo(0.2, -10.4); ctx.lineTo(2.4, -10.4); ctx.lineTo(2.6, 1); ctx.lineTo(4.6, 4); ctx.lineTo(-1.6, 4); ctx.lineTo(0, 1); ctx.closePath(); ctx.fill();   // white stripe
-      ctx.fillStyle = c('#c8f040'); G('#a0e020', 6); Draw.ell(ctx, -3.6, -1.5, 2.2, 2); Draw.ell(ctx, 6.4, -1.5, 2.2, 2); clearGlow(ctx);   // green eyes
+      ctx.fillStyle = c('#5ab8ff'); G('#2a8aff', 6); Draw.ell(ctx, -3.4, -1.5, 1.6, 1.45); Draw.ell(ctx, 6.2, -1.5, 1.6, 1.45); clearGlow(ctx);   // small blue eyes
       const blink = Math.sin(t * 1.3) > 0.97;
-      ctx.fillStyle = c('#000000'); Draw.ell(ctx, -3.4, -1.5, 0.6, blink ? 0.3 : 1.8); Draw.ell(ctx, 6.6, -1.5, 0.6, blink ? 0.3 : 1.8);   // slit pupils
+      ctx.fillStyle = c('#000000'); Draw.ell(ctx, -3.3, -1.5, 0.45, blink ? 0.25 : 1.3); Draw.ell(ctx, 6.3, -1.5, 0.45, blink ? 0.25 : 1.3);   // slit pupils
       ctx.fillStyle = c('#ff9aaa'); Draw.poly(ctx, [0.2, 2.6, 3, 2.6, 1.6, 4]);                         // pink nose
       ctx.strokeStyle = c('#f4f4f4'); ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(1.6, 4); ctx.quadraticCurveTo(0, 6, -1, 5); ctx.moveTo(1.6, 4); ctx.quadraticCurveTo(3, 6, 4.4, 5); ctx.stroke();
       ctx.strokeStyle = 'rgba(240,240,240,0.7)'; ctx.lineWidth = 0.5;
