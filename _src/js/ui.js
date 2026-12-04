@@ -466,7 +466,12 @@ const UI = {
     d.devUnlock = true; d.codeV = 2; d.revoked = [];
     // every head from THIS game. Skull Run heads only ever come from the Collab code.
     for (const h of HEADS) if (h.set !== 'skullrun' && !d.owned.includes(h.id)) d.owned.push(h.id);
-    // (Skull Run heads someone already has are never taken away.)
+    // Skull Run heads NEVER come from this code. If they weren't from the Collab code, they go away.
+    if (!d.collabUsed) {
+      d.srCode = false;
+      d.owned = d.owned.filter((id) => !String(id).startsWith('sr_'));
+      if (!d.owned.includes(d.equipped)) d.equipped = 'mask';
+    }
     if (d.shards < 1e9) d.shards = 1e9;   // "infinite": it never runs out (shown as ∞)
   },
   coinText(n) { return Save.data.superCode ? '\u221e' : String(n); },

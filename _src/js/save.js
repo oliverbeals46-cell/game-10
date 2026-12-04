@@ -119,6 +119,8 @@ const Save = {
     // ADMIN-CODE HEADS ARE TAKEN BACK: the old admin code gave out every head. Anyone who used it keeps only
     // Hollow Mask, the 7 World heads, Skull Run skins (Collab code) and heads they fused/made themselves.
     // (The list is remembered in "revoked" so another copy of the save can't bring them back. Buying one again removes it from the list.)
+    // Skull Run heads from the COLLAB code are kept forever. Anyone who has them without the super code got them from the collab code.
+    if (d.srCode && !d.superCode) d.collabUsed = true;
     if (!d.adminFix) {
       d.adminFix = true;
       if (d.devUnlock) {
