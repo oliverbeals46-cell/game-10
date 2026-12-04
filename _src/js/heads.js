@@ -56,6 +56,8 @@ const HEADS = [
   // ---- JUPITER CREW: cartoon streamers in space helmets ----
   { id: 'speed',     set: 'jupiter', name: 'IShowSpeed',      price: 800, accent: '#e8202a', perk: 'SIUUU! Runs 1.5x faster with longer dashes', stats: { speed: 1.5, dash: 1.2 } },
   { id: 'caseoh',    set: 'jupiter', name: 'CaseOh',          price: 800, accent: '#7ac8ff', perk: 'The lone survivor: shrugs off one monster hit per checkpoint, and big shard magnet', stats: { shield: 1, magnet: 2 } },
+  { id: 'kreek',     set: 'jupiter', name: 'KreekCraft',      price: 800, accent: '#e8402a', perk: 'King of Roblox obbys: TRIPLE jump', stats: { airJumps: 1 } },
+  { id: 'joeb',      set: 'jupiter', name: 'Joe Bartolozzi',  price: 800, accent: '#9aa0a8', perk: 'Super strong: +30% damage and faster slashes', stats: { dmg: 1.3, atkCd: 0.85 } },
   { id: 'rosie',     set: 'dogs', name: 'Rosie',           price: 1500, accent: '#e8b04a', perk: 'A golden retriever who can EAT ANYTHING: monsters and their shots get gobbled up', stats: { eatAll: 1 } },
 ];
 
@@ -949,17 +951,58 @@ function drawHead(ctx, id, t, opts = {}) {
       for (let i = -2; i <= 2; i++) Draw.line(ctx, 0.5 + i * 2.2, 5.5 - Math.abs(i) * 0.6, 0.5 + i * 2.2, 3.5);
       break;
     }
-    case 'speed': case 'caseoh': { // a streamer in an Odyssey 9 space helmet
-      const sp = id === 'speed';
+    case 'speed': case 'caseoh': case 'kreek': case 'joeb': { // a streamer in an Odyssey 9 space helmet
+      const sp = id === 'speed', kr = id === 'kreek', jb = id === 'joeb';
       // helmet back + rim
       ctx.fillStyle = S('#ffffff', '#d8dde8', '#6a7080', -3, -4, 15); Draw.circ(ctx, 0, -1, 13.5);
       ctx.fillStyle = c('#1a2236'); Draw.circ(ctx, 1, -1, 11);   // dark inside of the helmet
       // the face (with ears, a nose and eyebrows so it looks more like a real person)
-      const skin = sp ? '#6a3e22' : '#d09878', skinD = tint(skin, -0.35);
+      const skin = sp ? '#6a3e22' : kr ? '#f2cdb0' : jb ? '#eebc9c' : '#d09878', skinD = tint(skin, -0.35);
       ctx.fillStyle = c(skinD); Draw.ell(ctx, -6.3, 0.5, 1.6, 2.4); Draw.ell(ctx, 9.3, 0.5, 1.6, 2.4);   // ears
       ctx.fillStyle = S(tint(skin, 0.3), skin, tint(skin, -0.5), -2, -2, 10); Draw.ell(ctx, 1.5, 0.3, sp ? 7.6 : 8.2, sp ? 8.8 : 8.6);
       const brow = (x, y, a) => { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillRect(-1.8, -0.5, 3.6, 1.1); ctx.restore(); };
-      if (sp) {
+      if (kr) {
+        // KreekCraft: red-and-black beanie with braided ear flaps, orange-blonde bangs over one eye, headphones, red plaid
+        ctx.fillStyle = c('#1a1418'); Draw.ell(ctx, -6.4, 4, 2.2, 4.2); Draw.ell(ctx, 9.4, 4, 2.2, 4.2);   // ear flaps
+        ctx.strokeStyle = c('#1a1418'); ctx.lineWidth = 1.2; Draw.line(ctx, -6.4, 8, -6.6, 11); Draw.line(ctx, 9.4, 8, 9.6, 11);   // braids
+        ctx.fillStyle = c('#e8202a'); Draw.circ(ctx, -6.6, 11, 0.9); Draw.circ(ctx, 9.6, 11, 0.9);
+        ctx.fillStyle = c('#4aa8e8'); Draw.circ(ctx, 5.2, -0.6, 1.25); ctx.fillStyle = c('#ffffff'); Draw.ell(ctx, 5.2, -0.6, 1.9, 1.4); ctx.fillStyle = c('#3a8ad8'); Draw.circ(ctx, 5.4, -0.6, 1.05); ctx.fillStyle = c('#0e0a08'); Draw.circ(ctx, 5.5, -0.6, 0.5);
+        ctx.fillStyle = c('#8a5a3a'); brow(5, -3, -0.1);
+        ctx.fillStyle = c(tint(skin, -0.18)); Draw.ell(ctx, 2.6, 1.8, 1.6, 1.2);   // nose
+        ctx.strokeStyle = c('#a0504a'); ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(0.5, 5); ctx.quadraticCurveTo(3, 6.3, 5.5, 4.4); ctx.stroke();   // little smirk
+        // the big swoopy bangs
+        ctx.fillStyle = S('#ffd070', '#e8a03a', '#9a5a1a', -2, -4, 9);
+        ctx.beginPath(); ctx.moveTo(-6.5, -4); ctx.quadraticCurveTo(0, -8, 8.5, -4.5); ctx.quadraticCurveTo(6, -2.5, 3.2, -2.6);
+        ctx.quadraticCurveTo(1.5, 1, 0.5, 4); ctx.quadraticCurveTo(-1.5, 1.5, -3.5, 3.5); ctx.quadraticCurveTo(-4.5, 0, -6.5, -1); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = c('#b06a20'); ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(4, -5); ctx.quadraticCurveTo(1, -2, 0.6, 2.5); ctx.moveTo(1, -5.5); ctx.quadraticCurveTo(-1.5, -2, -2.8, 2); ctx.stroke();
+        // beanie
+        ctx.fillStyle = c('#1a1418'); ctx.beginPath(); ctx.arc(1.5, -3.6, 8.4, Math.PI, 0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = c('#c8202a'); ctx.fillRect(-6.9, -6.4, 16.8, 1.6); ctx.fillRect(-5.2, -9.2, 13.4, 1.2);
+        ctx.fillStyle = c('#2a242a'); ctx.fillRect(-7, -4.4, 17, 1.4);
+        // headphones over the beanie
+        ctx.strokeStyle = c('#202026'); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(1.5, -2.5, 9.6, Math.PI * 1.03, Math.PI * 1.97); ctx.stroke();
+        ctx.fillStyle = c('#202026'); Draw.rr(ctx, -9.6, -3, 3, 5, 1.2); ctx.fill(); Draw.rr(ctx, 9.6, -3, 3, 5, 1.2); ctx.fill();
+        // red plaid flannel collar
+        ctx.fillStyle = c('#c8202a'); Draw.rr(ctx, -6, 8.4, 15, 3.2, 1.5); ctx.fill();
+        ctx.fillStyle = c('#1a1418'); ctx.fillRect(-1, 8.4, 4, 3.2); ctx.fillStyle = 'rgba(0,0,0,0.35)'; for (let k = -5; k < 9; k += 2.4) ctx.fillRect(k, 8.4, 0.8, 3.2);
+      } else if (jb) {
+        // Joe Bartolozzi: short light-brown hair, strong brows, big headphones, grey tank top and a chain
+        ctx.fillStyle = S('#b0845a', '#8a6238', '#3a2410', -2, -6, 9);
+        ctx.beginPath(); ctx.moveTo(-6.6, -1.5); ctx.quadraticCurveTo(-7, -10, 1.5, -10); ctx.quadraticCurveTo(10, -10, 9.6, -1.5);
+        ctx.lineTo(8.6, -4); ctx.lineTo(6, -5.2); ctx.lineTo(4.5, -3.8); ctx.lineTo(2, -5.4); ctx.lineTo(0, -4); ctx.lineTo(-2.5, -5.2); ctx.lineTo(-5.4, -4); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = c('#6a4424'); brow(-1.4, -3, 0.15); brow(5, -3, -0.15);
+        ctx.fillStyle = c('#ffffff'); Draw.ell(ctx, -1.4, -0.9, 1.5, 1); Draw.ell(ctx, 5, -0.9, 1.5, 1);
+        ctx.fillStyle = c('#4a6a7a'); Draw.circ(ctx, -1.1, -0.7, 0.8); Draw.circ(ctx, 5.3, -0.7, 0.8);
+        ctx.fillStyle = c(tint(skin, 0.25)); ctx.fillRect(-2.9, -1.95, 3, 0.6); ctx.fillRect(3.5, -1.95, 3, 0.6);   // heavy eyelids
+        ctx.fillStyle = c(tint(skin, -0.2)); Draw.ell(ctx, 2, 1.9, 1.7, 1.3);   // nose
+        ctx.fillStyle = 'rgba(220,90,80,0.25)'; Draw.circ(ctx, -3, 2.4, 1.6); Draw.circ(ctx, 7, 2.4, 1.6);   // rosy cheeks
+        ctx.fillStyle = c('#7a3030'); Draw.ell(ctx, 2, 5, 2.2, 0.9 + Math.max(0, Math.sin(t * 4)) * 0.7);   // talking
+        ctx.strokeStyle = c('#18181c'); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(1.5, -2, 9.6, Math.PI * 1.03, Math.PI * 1.97); ctx.stroke();
+        ctx.fillStyle = c('#18181c'); Draw.rr(ctx, -9.8, -4, 3.6, 7, 1.4); ctx.fill(); Draw.rr(ctx, 9.4, -4, 3.6, 7, 1.4); ctx.fill();   // big headphones
+        ctx.fillStyle = c('#8a8e96'); Draw.rr(ctx, -6, 8.4, 15, 3.2, 1.5); ctx.fill();    // grey tank top
+        ctx.fillStyle = c(skin); ctx.fillRect(-2, 8.4, 7, 3.2);
+        ctx.strokeStyle = c('#d8d8e0'); ctx.lineWidth = 0.7; ctx.beginPath(); ctx.arc(1.5, 7.4, 3.6, 0.3, Math.PI - 0.3); ctx.stroke();   // chain
+      } else if (sp) {
         // short lined-up haircut with a sharp hairline
         ctx.fillStyle = c('#0e0806'); ctx.beginPath(); ctx.moveTo(-6, -2); ctx.quadraticCurveTo(-6, -9.5, 1.5, -9.6); ctx.quadraticCurveTo(9, -9.5, 9, -2);
         ctx.lineTo(8, -4.2); ctx.lineTo(-5, -4.2); ctx.closePath(); ctx.fill();
