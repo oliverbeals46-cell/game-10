@@ -221,8 +221,8 @@ const UI = {
       return { cv, b };
     };
     const p = card('Mystery Pack', `Spin for a random head! Rare chance (8%) to win a <b>Fusion Token</b>. Already have it? ${this.PACK_DUP} shards back.`, '', '', () => this.openPack());
-    const f = card('Fusion Lab', `Fusion Tokens: <b>${d.fuseTokens || 0}</b>. Combine two of your heads into a new one!`, 'Fuse Heads',
-      d.fuseTokens > 0 ? 'buy' : 'locked', () => { if (Save.data.fuseTokens > 0) { Sfx.play('click'); this.openFuse(); } else Sfx.play('deny'); });
+    const f = card('Fusion Lab', `Fusion Tokens: <b>${this.tokenText()}</b>. Combine two of your heads into a new one!`, 'Fuse Heads',
+      this.hasTokens() ? 'buy' : 'locked', () => { if (this.hasTokens()) { Sfx.play('click'); this.openFuse(); } else Sfx.play('deny'); });
     this.packBtn = p.b;
     const cards = [{ cv: p.cv, kind: 'pack' }, { cv: f.cv, kind: 'token' }];
     for (const c of [...(d.fused || []), ...(d.custom || [])]) if (d.owned.includes(c.id)) cards.push({ h: customAsHead(c) });
@@ -277,19 +277,19 @@ const UI = {
   },
   updateFuse() {
     const d = Save.data, p = this.fusePick;
-    document.getElementById('fuse-tokens').textContent = `Fusion Tokens: ${d.fuseTokens || 0}`;
+    document.getElementById('fuse-tokens').textContent = `Fusion Tokens: ${this.tokenText()}`;
     document.querySelector('#fuse-a span').textContent = p[0] ? headById(p[0]).name : 'Pick a head';
     document.querySelector('#fuse-b span').textContent = p[1] ? headById(p[1]).name : 'Pick a head';
     for (const c of this.fuseCells) c.cell.classList.toggle('on', p.includes(c.id));
-    const ok = p[0] && p[1] && d.fuseTokens > 0;
+    const ok = p[0] && p[1] && this.hasTokens();
     const go = document.getElementById('fuse-go');
     go.className = ok ? 'buy' : 'locked';
-    go.textContent = d.fuseTokens > 0 ? 'Fuse! (1 token)' : 'No tokens';
+    go.textContent = this.hasTokens() ? (Save.data.srCode ? 'Fuse! (free)' : 'Fuse! (1 token)') : 'No tokens';
   },
   fuseGo() {
     const d = Save.data, [a, b] = this.fusePick;
-    if (!a || !b || !(d.fuseTokens > 0)) { Sfx.play('deny'); return; }
-    d.fuseTokens -= 1;
+    if (!a || !b || !this.hasTokens()) { Sfx.play('deny'); return; }
+    if (!d.srCode) d.fuseTokens -= 1;   // the Extra Special Code gives infinite tokens
     const f = makeFusion(a, b);
     d.fused = d.fused || [];
     d.fused.push(f); d.owned.push(f.id);
@@ -306,7 +306,7 @@ const UI = {
       document.getElementById('pack-reveal').className = 'legend';
       Sfx.play('buy'); setTimeout(() => Sfx.play('buy'), 160);
       this.prizeButton('Equip', () => { Save.data.equipped = f.id; Save.write(); this.closeReveal(); this.openShop('packs'); });
-      this.prizeButton(d.fuseTokens > 0 ? 'Fuse again' : 'OK', () => { this.closeReveal(); if (Save.data.fuseTokens > 0) this.openFuse(); else this.openShop('packs'); });
+      this.prizeButton(this.hasTokens() ? 'Fuse again' : 'OK', () => { this.closeReveal(); if (this.hasTokens()) this.openFuse(); else this.openShop('packs'); });
     }, 950);
   },
 
@@ -400,10 +400,12 @@ const UI = {
   CODE_HASH: '89bab14b6b4f107498953dae2f6a2942c5d3c9006f7859ab9ad132c8ebca7970',
   // EXTRA SPECIAL CODE (made with the Skull Run team): unlocks the Skull Run skins
   SPECIAL_HASH: '3754265089f95e4c6b12e64341875192dd20c8d8690c181975351f85d23dfb0d',
+  hasTokens() { return !!Save.data.srCode || Save.data.fuseTokens > 0; },
+  tokenText() { return Save.data.srCode ? '\u221e' : String(Save.data.fuseTokens || 0); },
   openSpecial() {
     this.show('special');
     const inp = document.getElementById('special-input');
-    inp.value = ''; document.getElementById('special-msg').innerHTML = Save.data.srCode ? 'You already have the Skull Run skins! Find them in the Heads Shop.' : '&nbsp;';
+    inp.value = ''; document.getElementById('special-msg').innerHTML = Save.data.srCode ? 'Already used! You have the Skull Run skins and INFINITE Fusion Tokens.' : '&nbsp;';
     setTimeout(() => inp.focus(), 50);
     if (!inp.dataset.bound) { inp.dataset.bound = '1'; inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') this.submitSpecial(); e.stopPropagation(); }); }
   },
@@ -422,7 +424,7 @@ const UI = {
     d.srCode = true;
     Save.write();
     Sfx.play('buy'); setTimeout(() => Sfx.play('buy'), 180);
-    msg.textContent = n ? `Code accepted! You got ${n} Skull Run skins! Find them in the Heads Shop.` : 'You already have all the Skull Run skins!';
+    msg.textContent = n ? `Code accepted! You got ${n} Skull Run skins AND infinite Fusion Tokens!` : 'Code accepted! You have all the Skull Run skins and infinite Fusion Tokens!';
     inp.value = '';
     this.refreshMenu();
   },
