@@ -58,6 +58,8 @@ const HEADS = [
   { id: 'caseoh',    set: 'jupiter', name: 'CaseOh',          price: 800, accent: '#7ac8ff', perk: 'Has a MACHINE GUN! Hold the bolt key (L or V) to spray shots. Also shrugs off one monster hit per checkpoint', stats: { shield: 1, minigun: 1 } },
   { id: 'kreek',     set: 'jupiter', name: 'KreekCraft',      price: 800, accent: '#e8402a', perk: 'King of Roblox obbys: TRIPLE jump', stats: { airJumps: 1 } },
   { id: 'joeb',      set: 'jupiter', name: 'Joe Bartolozzi',  price: 800, accent: '#9aa0a8', perk: 'Super strong: +30% damage and faster slashes', stats: { dmg: 1.3, atkCd: 0.85 } },
+  { id: 'cash',      set: 'dogs', name: 'Cash',            price: 1000, accent: '#e8903a', perk: 'A Shiba Inu who loves money: every shard is worth 1.5x', stats: { cash: 1.5 } },
+  { id: 'mj',        set: 'dogs', name: 'MJ',              price: 1200, accent: '#c8f040', perk: 'A black cat with NINE LIVES: survives one monster hit per checkpoint, and jumps higher', stats: { shield: 1, jump: 1.08 } },
   { id: 'rosie',     set: 'dogs', name: 'Rosie',           price: 1500, accent: '#e8b04a', perk: 'A golden retriever who can EAT ANYTHING: monsters and their shots get gobbled up', stats: { eatAll: 1 } },
 ];
 
@@ -68,7 +70,7 @@ const HEAD_SETS = [
   { id: 'thanksgiving', name: 'Thanksgiving', season: 'November' },
   { id: 'nightmare', name: 'Nightmare Collection' },
   { id: 'world', name: 'World Collection' },
-  { id: 'dogs', name: 'Dog Collection' },
+  { id: 'dogs', name: 'Pet Collection' },
   { id: 'jupiter', name: 'Jupiter Crew' },
   { id: 'skullrun', name: 'Skull Run', secret: true },   // only shows after the Collab code
 ];
@@ -192,22 +194,45 @@ function fusionParts(f) {
   f.shape = pick(FZ.shapes); f.eyes = pick(FZ.eyes); f.mouth = pick(FZ.mouths);
   f.top = pick(FZ.tops); f.pattern = pick(FZ.patterns);
   // ears only when one of the heads really has ears (like the dogs), and then they often keep them
-  if (fzHasEars(f.a) || fzHasEars(f.b)) { if (rnd() < 0.6) f.top = 'floppy'; }
+  if (fzHasEars(f.a) || fzHasEars(f.b)) {
+    if (rnd() < 0.6) {
+      const pointy = (id) => POINTY_EARS.includes(id) || (customHead(id) && customHead(id).top === 'cat');
+      const floppy = (id) => ['ralph', 'rosie'].includes(id) || (customHead(id) && customHead(id).top === 'floppy');
+      const opts = [];
+      if (pointy(f.a) || pointy(f.b)) opts.push('cat');
+      if (floppy(f.a) || floppy(f.b)) opts.push('floppy');
+      f.top = opts.length ? pick(opts) : 'floppy';
+    }
+  }
   f.size = 0.95 + rnd() * 0.12; f.tilt = (rnd() - 0.5) * 0.16;
   f.tint = f.eye; f.v = 2;
 }
 const FZ_EARS = ['floppy', 'cat'];
-const EAR_HEADS = ['ralph', 'rosie'];   // heads that really have ears
+const EAR_HEADS = ['ralph', 'rosie', 'cash', 'mj'];   // heads that really have ears
+const POINTY_EARS = ['cash', 'mj'];                 // ... and these have pointy ones
 function fzHasEars(id) {
   if (EAR_HEADS.includes(id)) return true;
   const c = customHead(id);
   return !!(c && c.fuse && (FZ_EARS.includes(c.top) || ((c.v || 0) < 2 && (fzHasEars(c.a) || fzHasEars(c.b)))));
 }
-function fzFixEars(f) {   // no random ears on heads that have no ears
-  if (FZ_EARS.includes(f.top) && !fzHasEars(f.a) && !fzHasEars(f.b)) {
-    let h = 0; for (const ch of String(f.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-    const noEars = FZ.tops.filter((x) => !FZ_EARS.includes(x));
-    f.top = noEars[h % noEars.length];
+function fzEarTypes(id) {   // which kind of ears a head really has: [] / ['floppy'] / ['cat']
+  if (['ralph', 'rosie'].includes(id)) return ['floppy'];
+  if (POINTY_EARS.includes(id)) return ['cat'];
+  const c = customHead(id);
+  if (c && c.fuse) {
+    if (FZ_EARS.includes(c.top)) return [c.top];
+    if ((c.v || 0) < 2) return [...fzEarTypes(c.a), ...fzEarTypes(c.b)];
+  }
+  return [];
+}
+function fzFixEars(f) {   // no random ears, and the right KIND of ears (dogs: floppy, cats/shibas: pointy)
+  if (FZ_EARS.includes(f.top)) {
+    const ok = [...new Set([...fzEarTypes(f.a), ...fzEarTypes(f.b)])];
+    if (!ok.includes(f.top)) {
+      let h = 0; for (const ch of String(f.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      const noEars = FZ.tops.filter((x) => !FZ_EARS.includes(x));
+      f.top = ok.length ? ok[h % ok.length] : noEars[h % noEars.length];
+    }
   }
   f.v = 3;
 }
@@ -387,7 +412,7 @@ function drawCustomHead(ctx, h, t, flash, glowOn) {
 function headStats(id) {
   return Object.assign({ dmg: 1, speed: 1, jump: 1, dash: 1, dashCd: 1, reach: 1, pogo: 1, boltCd: 1, floaty: 1,
     airJumps: 0, spinCd: 1, magnet: 1, atkCd: 1, shield: 0, light: 1, airDashes: 0, chaseSlow: 0, pad: 1, dropDelay: 1,
-    shardMul: 1, coyote: 1, dashSafe: 0, crumbleSlow: 1, doubleBolt: 0, airJumpPow: 1, goat: 0, spinAlways: 0, eatAll: 0, minigun: 0 }, headById(id).stats);
+    shardMul: 1, coyote: 1, dashSafe: 0, crumbleSlow: 1, doubleBolt: 0, airJumpPow: 1, goat: 0, spinAlways: 0, eatAll: 0, minigun: 0, cash: 1 }, headById(id).stats);
 }
 
 const Draw = {
@@ -1038,6 +1063,36 @@ function drawHead(ctx, id, t, opts = {}) {
       ctx.fillStyle = 'rgba(255,255,255,0.28)'; Draw.ell(ctx, -4, -6, 3, 5, 0.5);
       ctx.strokeStyle = c('#a8b0c0'); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(1, -1, 11, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = c('#e88a2a'); Draw.circ(ctx, -9.5, 7, 2.6); ctx.fillStyle = c('#ffd040'); ctx.font = '900 3px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('9', -9.5, 8);
+      break;
+    }
+    case 'cash': { // a Shiba Inu: fox-orange fur, cream cheeks, pointy ears and a happy smile
+      ctx.fillStyle = S('#f0a050', '#d87a2a', '#5a2a08', -3, -4, 14);
+      Draw.poly(ctx, [-10, -2, -8, -16, -2, -8]); Draw.poly(ctx, [4, -8, 10, -16, 11, -2]);          // pointy ears
+      ctx.fillStyle = c('#f8e0c0'); Draw.poly(ctx, [-8.4, -5, -7.6, -12.5, -4, -8]); Draw.poly(ctx, [6, -8, 9.4, -12.5, 9.6, -5]);
+      ctx.fillStyle = S('#f0a050', '#d87a2a', '#5a2a08', -3, -4, 14); Draw.ell(ctx, 0.5, -0.5, 11, 10);
+      ctx.fillStyle = c('#fbe8cc'); Draw.ell(ctx, -6, 3.5, 4.5, 4.2); Draw.ell(ctx, 7.5, 3.5, 4.5, 4.2); Draw.ell(ctx, 1, 5, 6, 5);   // cream cheeks + muzzle
+      ctx.fillStyle = c('#fbe8cc'); Draw.ell(ctx, -3.5, -5.2, 1.4, 0.9); Draw.ell(ctx, 5, -5.2, 1.4, 0.9);   // little eyebrow dots
+      ctx.fillStyle = c('#1a0e08'); Draw.ell(ctx, -3.5, -2, 1.5, 1.8); Draw.ell(ctx, 5, -2, 1.5, 1.8);
+      ctx.fillStyle = c('#ffffff'); Draw.circ(ctx, -3, -2.6, 0.55); Draw.circ(ctx, 5.5, -2.6, 0.55);
+      ctx.fillStyle = c('#1a0e08'); Draw.ell(ctx, 1.5, 2.2, 2.2, 1.5);                                  // nose
+      ctx.strokeStyle = c('#1a0e08'); ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.moveTo(1.5, 3.6); ctx.lineTo(1.5, 4.8); ctx.moveTo(-2, 5); ctx.quadraticCurveTo(1.5, 7.8, 5, 5); ctx.stroke();   // shiba smile
+      if (Math.sin(t * 2) > 0.5) { ctx.fillStyle = c('#ff8a9a'); Draw.ell(ctx, 1.5, 7, 1.4, 1.6); }
+      break;
+    }
+    case 'mj': { // a black cat with a white stripe down her face
+      ctx.fillStyle = S('#3a3640', '#1a181e', '#000000', -3, -4, 14);
+      Draw.poly(ctx, [-10, -1, -8, -16, -2, -8]); Draw.poly(ctx, [4, -8, 10, -16, 11, -1]);          // pointy ears
+      ctx.fillStyle = c('#c87a8a'); Draw.poly(ctx, [-8.4, -4.5, -7.6, -12.5, -4, -8]); Draw.poly(ctx, [6, -8, 9.4, -12.5, 9.6, -4.5]);
+      ctx.fillStyle = S('#3a3640', '#1a181e', '#000000', -3, -4, 14); Draw.ell(ctx, 0.5, -0.5, 11, 10);
+      ctx.fillStyle = c('#f4f4f4'); ctx.beginPath(); ctx.moveTo(0.2, -10.4); ctx.lineTo(2.4, -10.4); ctx.lineTo(2.6, 1); ctx.lineTo(4.6, 4); ctx.lineTo(-1.6, 4); ctx.lineTo(0, 1); ctx.closePath(); ctx.fill();   // white stripe
+      ctx.fillStyle = c('#c8f040'); G('#a0e020', 6); Draw.ell(ctx, -3.6, -1.5, 2.2, 2); Draw.ell(ctx, 6.4, -1.5, 2.2, 2); clearGlow(ctx);   // green eyes
+      const blink = Math.sin(t * 1.3) > 0.97;
+      ctx.fillStyle = c('#000000'); Draw.ell(ctx, -3.4, -1.5, 0.6, blink ? 0.3 : 1.8); Draw.ell(ctx, 6.6, -1.5, 0.6, blink ? 0.3 : 1.8);   // slit pupils
+      ctx.fillStyle = c('#ff9aaa'); Draw.poly(ctx, [0.2, 2.6, 3, 2.6, 1.6, 4]);                         // pink nose
+      ctx.strokeStyle = c('#f4f4f4'); ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(1.6, 4); ctx.quadraticCurveTo(0, 6, -1, 5); ctx.moveTo(1.6, 4); ctx.quadraticCurveTo(3, 6, 4.4, 5); ctx.stroke();
+      ctx.strokeStyle = 'rgba(240,240,240,0.7)'; ctx.lineWidth = 0.5;
+      for (const [y, d] of [[3.5, -0.5], [5, 0], [6.5, 0.5]]) { Draw.line(ctx, -2.5, y, -12, y + d * 3); Draw.line(ctx, 5.5, y, 14, y + d * 3); }   // whiskers
       break;
     }
     case 'ralph': { // a brown puppy with big floppy ears that flap when he runs

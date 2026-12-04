@@ -452,7 +452,8 @@ const Game = {
 
   // Shards are collected in levels (and dropped by monsters). They buy heads in the shop.
   collectShard(s) {
-    const val = s.small ? s.value * this.player.st.shardMul : s.value;   // Pie Phantom: small shards worth 2
+    let val = (s.small ? s.value * this.player.st.shardMul : s.value) * this.player.st.cash;   // Pie Phantom: small shards worth 2; Cash: all shards x1.5
+    this.shardCarry = (this.shardCarry || 0) + val; val = Math.floor(this.shardCarry + 1e-9); this.shardCarry -= val;   // only whole shards (the leftover half is kept for the next one)
     Save.data.shards += val;
     Save.data.shardsEarned = (Save.data.shardsEarned || 0) + val;
     this.stats.shards += s.value;
