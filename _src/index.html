@@ -35,6 +35,7 @@
         <span id="menu-candy"></span>
         <span id="menu-equipped"></span>
         <span id="menu-progress"></span>
+        <button class="code-btn" data-action="backup">Backup</button>
         <button class="code-btn" data-action="code">Code</button>
       </div>
     </div>
@@ -109,12 +110,30 @@
     <div id="screen-code" class="screen panel hidden">
       <div class="card center small">
         <h2>Enter Code</h2>
-        <input id="code-input" type="password" autocomplete="off" maxlength="30" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;">
+        <input id="code-input" type="password" autocomplete="off" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;">
         <p class="sub" id="code-msg">&nbsp;</p>
         <nav class="menu row">
           <button data-action="code-submit">Enter</button>
           <button data-action="menu">Back</button>
         </nav>
+      </div>
+    </div>
+
+    <div id="screen-backup" class="screen panel hidden">
+      <div class="card center">
+        <h2>Backup Your Progress</h2>
+        <p class="sub">Your game saves by itself in 3 places in this browser, so it is very hard to lose. For extra safety, keep a backup:
+          <b>Download</b> a backup file or <b>Copy</b> the backup code and keep it somewhere safe (like an email or a note).
+          To get your progress back, <b>Load</b> the file or paste the code into the <b>Code</b> box. Loading a backup only ADDS progress, it never takes any away.</p>
+        <textarea id="backup-text" readonly spellcheck="false"></textarea>
+        <p class="sub" id="backup-msg">&nbsp;</p>
+        <nav class="menu row">
+          <button data-action="backup-copy">Copy</button>
+          <button data-action="backup-download">Download</button>
+          <button data-action="backup-load">Load</button>
+          <button data-action="menu">Back</button>
+        </nav>
+        <input id="backup-file" type="file" accept=".txt,text/plain" hidden>
       </div>
     </div>
 

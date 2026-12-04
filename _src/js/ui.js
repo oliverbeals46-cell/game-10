@@ -1,6 +1,6 @@
 // Menus, shop and overlays (HTML on top of the canvas).
 const UI = {
-  screens: ['menu', 'code', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'daily', 'records', 'fuse'],
+  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'daily', 'records', 'fuse'],
   shopAnim: null,
 
   init() {
@@ -335,6 +335,10 @@ const UI = {
       case 'records': this.openRecords(); break;
       case 'code': this.openCode(); break;
       case 'code-submit': this.submitCode(); break;
+      case 'backup': this.openBackup(); break;
+      case 'backup-copy': this.backupCopy(); break;
+      case 'backup-download': this.backupDownload(); break;
+      case 'backup-load': document.getElementById('backup-file').click(); break;
       case 'shop':
         if (Game.state !== 'menu') { Game.state = 'menu'; Game.world = null; }
         this.openShop(); break;
@@ -401,6 +405,43 @@ const UI = {
   SPECIAL_HASH: '3754265089f95e4c6b12e64341875192dd20c8d8690c181975351f85d23dfb0d',
   hasTokens() { return !!Save.data.srCode || Save.data.fuseTokens > 0; },
   tokenText() { return Save.data.srCode ? '\u221e' : String(Save.data.fuseTokens || 0); },
+  // ---------- BACKUP: copy / download / load your whole save ----------
+  openBackup() {
+    this.show('backup');
+    document.getElementById('backup-text').value = Save.exportCode();
+    document.getElementById('backup-msg').innerHTML = '&nbsp;';
+    const f = document.getElementById('backup-file');
+    if (!f.dataset.bound) {
+      f.dataset.bound = '1';
+      f.addEventListener('change', () => {
+        const file = f.files && f.files[0]; if (!file) return;
+        file.text().then((txt) => {
+          const ok = Save.importCode(txt);
+          Sfx.play(ok ? 'buy' : 'deny');
+          document.getElementById('backup-msg').textContent = ok ? 'Backup loaded! Your progress is back.' : 'That file is not a Hallow Heads backup.';
+          document.getElementById('backup-text').value = Save.exportCode();
+          this.refreshMenu();
+        });
+        f.value = '';
+      });
+    }
+  },
+  backupCopy() {
+    const ta = document.getElementById('backup-text'), msg = document.getElementById('backup-msg');
+    ta.value = Save.exportCode();
+    const done = () => { Sfx.play('click'); msg.textContent = 'Copied! Paste it somewhere safe.'; };
+    try { navigator.clipboard.writeText(ta.value).then(done, () => { ta.select(); document.execCommand('copy'); done(); }); }
+    catch (e) { ta.select(); try { document.execCommand('copy'); done(); } catch (e2) { msg.textContent = 'Select the code and copy it.'; } }
+  },
+  backupDownload() {
+    const text = Save.exportCode(), d = new Date();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+    a.download = `hallow-heads-backup-${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}.txt`;
+    document.body.appendChild(a); a.click(); a.remove();
+    Sfx.play('click'); document.getElementById('backup-msg').textContent = 'Backup file downloaded!';
+  },
+
   // the COLLAB code (made with the Skull Run team) goes in the normal Code box too
   async redeemCollab(raw, msg) {
     try {
@@ -435,6 +476,7 @@ const UI = {
     } catch (e) { msg.textContent = 'Codes need the online version of the game.'; return; }
     if (hash !== this.CODE_HASH) {
       if (await this.redeemCollab(inp.value, msg)) { inp.value = ''; return; }
+      if (Save.importCode(inp.value)) { Sfx.play('buy'); msg.textContent = 'Backup code loaded! Your progress is back.'; inp.value = ''; this.refreshMenu(); return; }
       Sfx.play('deny'); msg.textContent = 'Wrong code.'; inp.value = ''; return;
     }
     const d = Save.data;

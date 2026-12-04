@@ -6,6 +6,10 @@
 //  3. Unknown fields from newer/older versions are kept as-is.
 //  4. Every write also updates a backup copy. If the main save is damaged, the backup is used.
 //  5. If both are unreadable, the damaged text is set aside (never overwritten) and a fresh save starts.
+//  6. A THIRD copy lives in IndexedDB. If the browser wipes one copy, the others bring everything back.
+//  7. Copies are MERGED, never replaced: heads, levels, attacks and fused heads from ANY copy are kept.
+//  8. Two tabs open at once? Each tab merges the other's progress before saving, so neither wipes the other.
+//  9. Backup code: the player can copy/download their whole save and load it back anywhere.
 const SAVE_VERSION = 4;
 
 const Save = {
@@ -39,13 +43,11 @@ const Save = {
 
   load() {
     const main = this.read(this.key);
-    let d = main.data;
-    if (!d) {
-      const backup = this.read(this.backupKey);
-      if (backup.ok && backup.data) d = backup.data;
-      if (!main.ok && main.raw) {
-        try { localStorage.setItem(this.key + '_damaged_' + Date.now(), main.raw); } catch (e) { /* ignore */ }
-      }
+    const backup = this.read(this.backupKey);
+    // use BOTH copies: anything in either one is kept
+    let d = mergeSaves(main.data, backup.ok ? backup.data : null);
+    if (!main.ok && main.raw) {
+      try { localStorage.setItem(this.key + '_damaged_' + Date.now(), main.raw); } catch (e) { /* ignore */ }
     }
     // Merge: keep everything the player has, fill in anything new with defaults.
     const base = this.defaults();
@@ -69,7 +71,11 @@ const Save = {
     if (!d.owned.includes('mask')) d.owned.push('mask');
     if (!d.owned.includes(d.equipped)) d.equipped = 'mask';
     // v2 (one time, already applied for old players): attacks moved to "every 20 levels"
-    if (!d.v2) { d.unlocks = {}; d.v2 = true; }
+    if (!d.v2) {   // (attacks you earned by beating levels are never taken away)
+      d.v2 = true;
+      const earned = { wisp: 20, spin: 40, slam: 60, phantom: 80, batswarm: 100 };
+      for (const [id, lv] of Object.entries(earned)) if (d.levels && d.levels['l' + lv]) d.unlocks[id] = true;
+    }
     if (typeof d.shards !== 'number' || !isFinite(d.shards)) d.shards = 0;
     // Level layouts were rebuilt (harder, different parkour). Only the "continue mid-level" spot is cleared;
     // beaten levels, best times, heads and shards are all kept.
@@ -102,15 +108,56 @@ const Save = {
       if (!d.owned.includes(d.equipped)) d.equipped = 'mask';
     }
     if (!d.daily) d.daily = { last: '', streak: 0 };
+    if (!d.created) d.created = Date.now();   // which "save" this is (a brand new save gets a new one)
     d.saveVersion = Math.max(d.saveVersion || 0, SAVE_VERSION);
   },
 
   write() {
     try {
+      // another tab saved since we last looked? take its progress too, so nothing gets overwritten
+      const now = this.read(this.key).data;
+      if (now && (now.savedAt || 0) > (this.seen || 0)) this.absorb(now, false);
+    } catch (e) { /* ignore */ }
+    this.data.savedAt = Math.max(Date.now(), (this.data.savedAt || 0) + 1);
+    this.seen = this.data.savedAt;
+    try {
       const json = JSON.stringify(this.data);
       localStorage.setItem(this.key, json);
       localStorage.setItem(this.backupKey, json);
     } catch (e) { /* private browsing or storage full: the game still runs */ }
+    SaveDB.put(this.data);
+  },
+  // merge another copy of the save into this one (nothing you have is ever lost)
+  absorb(other, save = true) {
+    if (!other || typeof other !== 'object') return false;
+    const before = JSON.stringify(this.data);
+    const keep = this.data;
+    this.data = mergeSaves(keep, other);
+    for (const k of ['unlocks', 'levels', 'best', 'shardBest']) this.data[k] = Object.assign({}, this.data[k] || {});
+    this.migrate();
+    const changed = JSON.stringify(this.data) !== before;
+    if (changed) {
+      if (save) this.write();
+      try { if (typeof UI !== 'undefined' && UI.refreshMenu && (typeof Game === 'undefined' || !Game.world)) UI.refreshMenu(); } catch (e) { /* ignore */ }
+    }
+    return changed;
+  },
+
+  // ---- BACKUP CODE: your whole save as text you can copy, download and load back ----
+  exportCode() {
+    const json = JSON.stringify(this.data);
+    return 'HH1-' + btoa(unescape(encodeURIComponent(json)));
+  },
+  importCode(text) {
+    const t = String(text || '').trim().replace(/\s+/g, '');
+    if (!t.startsWith('HH1-')) return false;
+    try {
+      const d = JSON.parse(decodeURIComponent(escape(atob(t.slice(4)))));
+      if (!d || typeof d !== 'object' || !Array.isArray(d.owned)) return false;
+      this.absorb(d);
+      this.write();
+      return true;
+    } catch (e) { return false; }
   },
 
   // Remember where the player is inside a level so they can continue after closing the tab.
@@ -118,7 +165,82 @@ const Save = {
   clearResume() { this.data.resume = null; this.write(); },
 };
 
+// Join two copies of a save. The newest copy decides things like your shard count and equipped head,
+// but everything you OWN or have DONE (heads, fused heads, beaten levels, attacks, best times) is kept from both.
+function mergeSaves(a, b) {
+  const okA = a && typeof a === 'object', okB = b && typeof b === 'object';
+  if (!okA) return okB ? b : null;
+  if (!okB) return a;
+  const newer = (b.savedAt || 0) > (a.savedAt || 0) ? b : a, older = newer === a ? b : a;
+  const r = JSON.parse(JSON.stringify(newer));
+  const arr = (x) => (Array.isArray(x) ? x : []);
+  r.owned = [...new Set([...arr(newer.owned), ...arr(older.owned)])];
+  for (const k of ['levels', 'unlocks', 'holiday']) {
+    const o = Object.assign({}, older[k] || {});
+    for (const [kk, v] of Object.entries(newer[k] || {})) if (v || !(kk in o)) o[kk] = v;
+    r[k] = o;
+  }
+  r.best = Object.assign({}, older.best || {});
+  for (const [k, v] of Object.entries(newer.best || {})) r.best[k] = r.best[k] ? Math.min(r.best[k], v) : v;
+  r.shardBest = Object.assign({}, older.shardBest || {});
+  for (const [k, v] of Object.entries(newer.shardBest || {})) r.shardBest[k] = Math.max(r.shardBest[k] || 0, v);
+  for (const k of ['fused', 'custom']) {
+    const seen = new Set(arr(newer[k]).map((x) => x && x.id));
+    r[k] = [...arr(newer[k]), ...arr(older[k]).filter((x) => x && !seen.has(x.id))];
+  }
+  r.fuseCount = Object.assign({}, older.fuseCount || {});
+  for (const [k, v] of Object.entries(newer.fuseCount || {})) r.fuseCount[k] = Math.max(r.fuseCount[k] || 0, v);
+  r.shardsEarned = Math.max(older.shardsEarned || 0, newer.shardsEarned || 0);
+  for (const k of ['srCode', 'v2', 'srRemoved']) r[k] = !!(older[k] || newer[k]);
+  // a DIFFERENT save (e.g. the browser wiped one and a new one started): never lose the bigger shard pile
+  if (older.created !== newer.created) {
+    r.shards = Math.max(older.shards || 0, newer.shards || 0);
+    r.fuseTokens = Math.max(older.fuseTokens || 0, newer.fuseTokens || 0);
+    if (Object.keys(older.levels || {}).length > Object.keys(newer.levels || {}).length) { r.created = older.created; r.resume = older.resume || r.resume; }
+    if ((older.daily && older.daily.streak || 0) > (r.daily && r.daily.streak || 0)) r.daily = older.daily;
+  }
+  return r;
+}
+
+// The third copy, in IndexedDB (a separate browser storage)
+const SaveDB = {
+  db: null,
+  open() {
+    if (this.db) return this.db;
+    this.db = new Promise((res) => {
+      try {
+        const rq = indexedDB.open('hallowheads', 1);
+        rq.onupgradeneeded = () => rq.result.createObjectStore('save');
+        rq.onsuccess = () => res(rq.result);
+        rq.onerror = () => res(null);
+      } catch (e) { res(null); }
+    });
+    return this.db;
+  },
+  put(data) {
+    const json = JSON.stringify(data);
+    this.open().then((db) => { try { if (db) db.transaction('save', 'readwrite').objectStore('save').put(json, 'main'); } catch (e) { /* ignore */ } });
+  },
+  get() {
+    return this.open().then((db) => new Promise((res) => {
+      try {
+        if (!db) return res(null);
+        const rq = db.transaction('save', 'readonly').objectStore('save').get('main');
+        rq.onsuccess = () => { try { res(rq.result ? JSON.parse(rq.result) : null); } catch (e) { res(null); } };
+        rq.onerror = () => res(null);
+      } catch (e) { res(null); }
+    }));
+  },
+};
+
 Save.load();
+// bring back anything the IndexedDB copy has that the other copies lost
+SaveDB.get().then((d) => { if (d) Save.absorb(d); });
+// another tab saved: merge its progress in right away
+addEventListener('storage', (e) => {
+  if (e.key !== Save.key || !e.newValue) return;
+  try { const d = JSON.parse(e.newValue); if ((d.savedAt || 0) > (Save.seen || 0)) { Save.absorb(d, false); Save.seen = Math.max(Save.seen || 0, d.savedAt || 0); } } catch (err) { /* ignore */ }
+});
 // Ask the browser to keep our storage instead of clearing it when space runs low.
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* ignore */ }
 // Save whenever the player leaves or switches tabs.
