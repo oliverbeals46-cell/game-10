@@ -1,4 +1,4 @@
-const BOSS_HP_BOOST = 1.25;   // all bosses: a bit more health
+const BOSS_HP_BOOST = 1.5;   // all bosses: more health (+50%)
 // Main game: state, loop, camera, obby obstacles, combat, HUD.
 const VIEW_W = 960, VIEW_H = 540;
 const STEP = 1 / 60;
@@ -541,7 +541,7 @@ const Game = {
     this.bossTitleT = 3.4;
     if (last) { Sfx.play('roar'); this.shake = 14; }
   },
-  // every boss gets a bit more health (+25%)
+  // every boss gets more health (+50%)
   toughen(b) { if (b && b.maxHp > 1) b.maxHp = b.hp = Math.round(b.maxHp * BOSS_HP_BOOST); return b; },
   startBoss(boss) {
     this.boss = this.toughen(boss);
