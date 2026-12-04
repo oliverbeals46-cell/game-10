@@ -53,6 +53,9 @@ const HEADS = [
 
   // ---- DOG COLLECTION ----
   { id: 'ralph',     set: 'dogs', name: 'Ralph',           price: 1000, accent: '#a0663a', perk: 'A super hyper puppy! Runs 2x FASTER and can always Spin Slash', stats: { speed: 2, spinAlways: 1 } },
+  // ---- JUPITER CREW: cartoon streamers in space helmets ----
+  { id: 'speed',     set: 'jupiter', name: 'IShowSpeed',      price: 800, accent: '#e8202a', perk: 'SIUUU! Runs 1.5x faster with longer dashes', stats: { speed: 1.5, dash: 1.2 } },
+  { id: 'caseoh',    set: 'jupiter', name: 'CaseOh',          price: 800, accent: '#7ac8ff', perk: 'The lone survivor: shrugs off one monster hit per checkpoint, and big shard magnet', stats: { shield: 1, magnet: 2 } },
   { id: 'rosie',     set: 'dogs', name: 'Rosie',           price: 1500, accent: '#e8b04a', perk: 'A golden retriever who can EAT ANYTHING: monsters and their shots get gobbled up', stats: { eatAll: 1 } },
 ];
 
@@ -64,6 +67,7 @@ const HEAD_SETS = [
   { id: 'nightmare', name: 'Nightmare Collection' },
   { id: 'world', name: 'World Collection' },
   { id: 'dogs', name: 'Dog Collection' },
+  { id: 'jupiter', name: 'Jupiter Crew' },
   { id: 'skullrun', name: 'Skull Run', secret: true },   // only shows after the Collab code
 ];
 function setOnSale(setId, date = new Date()) {
@@ -943,6 +947,37 @@ function drawHead(ctx, id, t, opts = {}) {
       ctx.fillStyle = c('#f0f0ff'); G('#ffffff', 10); Draw.ell(ctx, -3.5, -4, 2.4, 3.2); Draw.ell(ctx, 4.5, -4, 2.4, 3.2); clearGlow(ctx);
       ctx.strokeStyle = c('#d8d8f0'); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(0.5, 1, 6, 0.25, Math.PI - 0.25); ctx.stroke();
       for (let i = -2; i <= 2; i++) Draw.line(ctx, 0.5 + i * 2.2, 5.5 - Math.abs(i) * 0.6, 0.5 + i * 2.2, 3.5);
+      break;
+    }
+    case 'speed': case 'caseoh': { // a streamer in an Odyssey 9 space helmet
+      const sp = id === 'speed';
+      // helmet back + rim
+      ctx.fillStyle = S('#ffffff', '#d8dde8', '#6a7080', -3, -4, 15); Draw.circ(ctx, 0, -1, 13.5);
+      ctx.fillStyle = c('#1a2236'); Draw.circ(ctx, 1, -1, 11);   // dark inside of the helmet
+      // the face
+      const skin = sp ? '#6a3e22' : '#c89070';
+      ctx.fillStyle = S(tint(skin, 0.3), skin, tint(skin, -0.5), -2, -2, 10); Draw.ell(ctx, 1.5, 0, 8, 8.8);
+      if (sp) {
+        ctx.fillStyle = c('#120a06'); ctx.beginPath(); ctx.arc(1.5, -2.5, 8.2, Math.PI * 1.05, Math.PI * 1.95); ctx.closePath(); ctx.fill();  // short hair
+        const yell = Math.sin(t * 5) > 0.2;   // always shouting SIUUU
+        ctx.fillStyle = c('#ffffff'); Draw.ell(ctx, -1.5, -1, 1.9, yell ? 2.2 : 1.6); Draw.ell(ctx, 5, -1, 1.9, yell ? 2.2 : 1.6);
+        ctx.fillStyle = c('#1a0e06'); Draw.circ(ctx, -1.2, -1, 1); Draw.circ(ctx, 5.3, -1, 1);
+        ctx.fillStyle = c('#2a0a0a'); Draw.ell(ctx, 2, 4.5, yell ? 3.2 : 2.6, yell ? 3 : 1.4);
+        if (yell) { ctx.fillStyle = c('#ffffff'); ctx.fillRect(0, 2, 4, 1); }
+        ctx.fillStyle = c('#e8202a'); Draw.rr(ctx, -6, 8.3, 15, 3.2, 1.5); ctx.fill();   // red jersey collar
+        ctx.fillStyle = c('#1a8a3a'); ctx.fillRect(-1, 8.3, 4, 3.2);
+      } else {
+        ctx.fillStyle = c('#3a2414'); ctx.beginPath(); ctx.arc(1.5, -2.5, 8.2, Math.PI * 1.05, Math.PI * 1.95); ctx.closePath(); ctx.fill();  // hair
+        ctx.fillStyle = c('#3a2414'); ctx.beginPath(); ctx.ellipse(1.5, 4, 7.4, 4.8, 0, 0, Math.PI); ctx.fill();   // big beard
+        ctx.fillStyle = c('#1a0e06'); Draw.circ(ctx, -1.5, -1, 1.1); Draw.circ(ctx, 5, -1, 1.1);
+        ctx.strokeStyle = c('#2a1a0e'); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(2, 2.4, 2.4, 0.3, Math.PI - 0.3); ctx.stroke();  // smile
+        ctx.fillStyle = c('#222a36'); ctx.fillRect(-7.5, -4, 2.5, 6); ctx.fillRect(8, -4, 2.5, 6);   // headset
+        ctx.strokeStyle = c('#222a36'); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(1.5, -2, 9, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+      }
+      // glass shine and the mission patch
+      ctx.fillStyle = 'rgba(255,255,255,0.28)'; Draw.ell(ctx, -4, -6, 3, 5, 0.5);
+      ctx.strokeStyle = c('#a8b0c0'); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(1, -1, 11, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = c('#e88a2a'); Draw.circ(ctx, -9.5, 7, 2.6); ctx.fillStyle = c('#ffd040'); ctx.font = '900 3px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('9', -9.5, 8);
       break;
     }
     case 'ralph': { // a brown puppy with big floppy ears that flap when he runs
