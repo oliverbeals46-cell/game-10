@@ -73,7 +73,7 @@ const UI = {
     const cleared = Object.keys(d.levels).filter((k) => d.levels[k] && inGame(k)).length;
     const total = Object.entries(d.best).filter(([k]) => inGame(k)).reduce((a, [, v]) => a + v, 0);
     const rows = [
-      ['Tokens right now', d.shards],
+      ['Tokens right now', this.coinText(d.shards)],
       ['Tokens collected ever', d.shardsEarned || 0],
       ['Levels cleared', `${cleared} / ${PLANNED_LEVELS}`],
       ['All best times added up', total ? fmtTime(total, true) : '-'],
@@ -403,7 +403,7 @@ const UI = {
   CODE_HASHES: ['85e87bdcf74aec5e252bf97628cfc231d5660993c9cf59265bc724539610e263'],   // the admin code (only its fingerprint is stored)
   // COLLAB CODE (made with the Skull Run team): Skull Run skins + infinite Fusion Tokens
   SPECIAL_HASH: '3754265089f95e4c6b12e64341875192dd20c8d8690c181975351f85d23dfb0d',
-  hasTokens() { return !!Save.data.srCode || Save.data.fuseTokens > 0; },
+  hasTokens() { return !!Save.data.srCode || !!Save.data.superCode || Save.data.fuseTokens > 0; },
   tokenText() { return Save.data.srCode ? '\u221e' : String(Save.data.fuseTokens || 0); },
   // ---------- BACKUP: copy / download / load your whole save ----------
   openBackup() {
@@ -442,6 +442,33 @@ const UI = {
     Sfx.play('click'); document.getElementById('backup-msg').textContent = 'Backup file downloaded!';
   },
 
+  // the SUPER SECRET code: every level, every head, infinite tokens and infinite Fusion Tokens.
+  // (Only its fingerprint is stored, so nobody can read the code out of the game files.)
+  SUPER_HASH: 'a28f84ab0fad6b51f016a7a4d48bad21ab291ee4b6fb6a4e36cd691df0a0656e',
+  async redeemSuper(raw, msg) {
+    try {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('hallowheads-super:' + raw.toLowerCase().replace(/[^a-z0-9]/g, '')));
+      const hash = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+      if (hash !== this.SUPER_HASH) return false;
+    } catch (e) { return false; }
+    Save.data.superCode = true;
+    this.applySuper();
+    Save.write();
+    Sfx.play('buy'); setTimeout(() => Sfx.play('buy'), 180); setTimeout(() => Sfx.play('buy'), 360);
+    msg.textContent = 'SUPER SECRET CODE!! Every level, every head, infinite tokens and infinite Fusion Tokens!';
+    this.refreshMenu();
+    return true;
+  },
+  // keeps a super-code save topped up (runs every time the menu is shown)
+  applySuper() {
+    const d = Save.data;
+    if (!d.superCode) return;
+    d.srCode = true; d.devUnlock = true; d.codeV = 2; d.revoked = [];
+    for (const h of HEADS) if (!d.owned.includes(h.id)) d.owned.push(h.id);
+    if (d.shards < 1e9) d.shards = 1e9;   // "infinite": it never runs out (shown as ∞)
+  },
+  coinText(n) { return Save.data.superCode ? '\u221e' : String(n); },
+
   // the COLLAB code (made with the Skull Run team) goes in the normal Code box too
   async redeemCollab(raw, msg) {
     try {
@@ -475,6 +502,7 @@ const UI = {
       hash = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
     } catch (e) { msg.textContent = 'Codes need the online version of the game.'; return; }
     if (!this.CODE_HASHES.includes(hash)) {
+      if (await this.redeemSuper(inp.value, msg)) { inp.value = ''; return; }
       if (await this.redeemCollab(inp.value, msg)) { inp.value = ''; return; }
       if (Save.importCode(inp.value)) { Sfx.play('buy'); msg.textContent = 'Backup code loaded! Your progress is back.'; inp.value = ''; this.refreshMenu(); return; }
       Sfx.play('deny'); msg.textContent = 'Wrong code.'; inp.value = ''; return;
@@ -492,8 +520,9 @@ const UI = {
   },
 
   refreshMenu() {
+    this.applySuper();
     const d = Save.data;
-    document.getElementById('menu-candy').innerHTML = `Tokens: <b>${d.shards}</b>`;
+    document.getElementById('menu-candy').innerHTML = `Tokens: <b>${this.coinText(d.shards)}</b>`;
     document.getElementById('menu-equipped').innerHTML = 'Head: <b></b>';
     document.querySelector('#menu-equipped b').textContent = headById(d.equipped).name;
     const cleared = Object.keys(d.levels).filter((k) => d.levels[k]).length;
@@ -591,7 +620,7 @@ const UI = {
 
   updateShop() {
     const d = Save.data;
-    document.getElementById('shop-candy').textContent = `Tokens: ${d.shards}`;
+    document.getElementById('shop-candy').textContent = `Tokens: ${this.coinText(d.shards)}`;
     if (this.packBtn && this.packBtn.isConnected) {
       this.packBtn.textContent = `Open - ${this.PACK_PRICE} tokens`;
       this.packBtn.className = d.shards >= this.PACK_PRICE ? 'buy' : 'locked';
