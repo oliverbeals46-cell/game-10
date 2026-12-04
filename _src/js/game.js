@@ -1,3 +1,4 @@
+const BOSS_HP_BOOST = 1.25;   // all bosses: a bit more health
 // Main game: state, loop, camera, obby obstacles, combat, HUD.
 const VIEW_W = 960, VIEW_H = 540;
 const STEP = 1 / 60;
@@ -527,7 +528,7 @@ const Game = {
     const A = this.def.arena, w = this.maniaWave, ids = MANIA_WAVES[w], last = w === MANIA_WAVES.length - 1;
     const spots = ids.length > 1 ? [(A.gateX + 21) * TILE, (A.gateX + 6) * TILE] : [A.bossSpawn.x];
     const made = ids.map((id, i) => {
-      const b = new (bossClass(id))(spots[i], A.bossSpawn.y - i * 40, A);
+      const b = this.toughen(new (bossClass(id))(spots[i], A.bossSpawn.y - i * 40, A));
       if (!last) b.maxHp = b.hp = Math.round(b.maxHp * (ids.length > 1 ? 0.45 : 0.6));   // shorter fights, so the whole run is not too long
       if (i === 1) b.timer += 1.2;                                                         // the second boss waits a moment before attacking
       return b;
@@ -539,8 +540,10 @@ const Game = {
     this.bossTitleT = 3.4;
     if (last) { Sfx.play('roar'); this.shake = 14; }
   },
+  // every boss gets a bit more health (+25%)
+  toughen(b) { if (b && b.maxHp > 1) b.maxHp = b.hp = Math.round(b.maxHp * BOSS_HP_BOOST); return b; },
   startBoss(boss) {
-    this.boss = boss;
+    this.boss = this.toughen(boss);
     this.bossLock = true;
     this.world.gateClosed = true;
     Sfx.play('gate');
