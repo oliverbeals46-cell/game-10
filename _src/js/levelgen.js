@@ -345,6 +345,16 @@ function generateLevel(n) {
     61: 'You climb out of the Void into open air... but the moon has turned blood red, and the swamp is alive. Watch the bubbling geysers!',
   };
   rest(12, { sign: STORY[n] || `Level ${n}! Reach the portal at the end.`, noDrops: true, noOlives: true });
+  // Level 11 SECRET (made with the Skull Run team): invisible steps zig-zag up from the start
+  // to a hidden ledge with the RIGHT half of a diamond and the second half of a secret link.
+  if (n === 11) {
+    for (const [sx, sy] of [[4, 27], [8, 24], [4, 21], [8, 18], [4, 15], [8, 12]]) {
+      fill(sx, sy, sx + 1, sy, T.HIDDEN);
+      L.decor.push({ type: 'glint', x: sx, y: sy - 1, seed: sx * 13 + sy });
+    }
+    fill(1, 9, 5, 9, T.HIDDEN);
+    L.decor.push({ type: 'srsecret', x: 1, y: 8 });
+  }
 
   let last = null;
   for (let i = 0; i < segCount; i++) {

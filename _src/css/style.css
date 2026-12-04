@@ -153,6 +153,9 @@ kbd {
 .lvl .info.shards { color: #7ae8ff; }
 .lvl .info.cont { color: #ffd0d0; font-weight: 900; }
 
+.special-btn { background: linear-gradient(180deg, #3a2a6a, #24184a) !important; border-color: #9a7aff !important; color: #e8dcff !important; }
+.menu-pair .special-btn { font-size: 12.5px !important; letter-spacing: 0 !important; padding-left: 4px !important; padding-right: 4px !important; white-space: nowrap; }
+#special-input { text-transform: uppercase; letter-spacing: 2px; }
 .code-btn { background: none; border: none; color: #4a3e66; font: inherit; font-size: 12px; cursor: pointer; padding: 0; }
 .code-btn:hover { color: #8a7aaa; }
 #code-input {

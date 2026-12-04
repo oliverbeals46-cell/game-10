@@ -1,5 +1,5 @@
 // SKULL RUN SKINS: skins from the game "Skull Run" by eliascapital, used with permission.
-// They come out of the Mystery Pack spinner, and Fusion Tokens combine two of them into a new head.
+// You get them with the Extra Special Code (made together with the Skull Run team) on the home screen.
 // The drawing code is a translation of Skull Run's skins.gd, skull_art.gd and pixel_skins.gd.
 // In this game the skull is drawn centred on (0,0), facing right, with a head radius of SR_R.
 

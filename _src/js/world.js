@@ -1,7 +1,7 @@
 // Tile world: collision + rendering.
 // Static tiles are painted once into cached "chunks" so we can afford detailed, textured art.
 const TILE = 32;
-const T = { EMPTY: 0, SOLID: 1, ONEWAY: 2, SPIKE: 3, GATE: 4, LAVA: 5, EXIT: 6 };
+const T = { EMPTY: 0, SOLID: 1, ONEWAY: 2, SPIKE: 3, GATE: 4, LAVA: 5, EXIT: 6, HIDDEN: 7 };   // HIDDEN: an invisible block you can stand on (secret steps)
 const CHUNK = 16; // tiles per chunk side
 
 function hash2(x, y) {
@@ -32,8 +32,8 @@ class World {
     if (ty >= this.h) return T.SOLID;
     return this.tiles[ty * this.w + tx];
   }
-  solid(tx, ty) { const t = this.get(tx, ty); return t === T.SOLID || (t === T.GATE && this.gateClosed) || (t === T.EXIT && !this.exitOpen); }
-  standable(tx, ty) { const t = this.get(tx, ty); return t === T.SOLID || t === T.ONEWAY || (t === T.GATE && this.gateClosed); }
+  solid(tx, ty) { const t = this.get(tx, ty); return t === T.SOLID || t === T.HIDDEN || (t === T.GATE && this.gateClosed) || (t === T.EXIT && !this.exitOpen); }
+  standable(tx, ty) { const t = this.get(tx, ty); return t === T.SOLID || t === T.HIDDEN || t === T.ONEWAY || (t === T.GATE && this.gateClosed); }
   isSpike(tx, ty) { return this.get(tx, ty) === T.SPIKE; }
   isHazard(tx, ty) { const t = this.get(tx, ty); return t === T.SPIKE || t === T.LAVA; }
   solidAt(px, py) { return this.solid(Math.floor(px / TILE), Math.floor(py / TILE)); }

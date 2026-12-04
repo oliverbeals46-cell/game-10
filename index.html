@@ -7,7 +7,7 @@
   <title>Hallow Heads</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612032319">
+  <link rel="stylesheet" href="css/style.css?v=202612040006">
 </head>
 <body>
   <div id="stage">
@@ -25,7 +25,10 @@
           <button data-action="daily" id="btn-daily" class="daily-btn">Daily Reward</button>
           <button data-action="records">Records</button>
         </div>
-        <button data-action="howto">How to Play</button>
+        <div class="menu-pair">
+          <button data-action="howto">How to Play</button>
+          <button data-action="special" class="special-btn">Extra Special Code</button>
+        </div>
         <div class="menu-pair">
           <button data-action="controls">Controls</button>
           <button data-action="credits">Credits</button>
@@ -113,6 +116,19 @@
         <p class="sub" id="code-msg">&nbsp;</p>
         <nav class="menu row">
           <button data-action="code-submit">Enter</button>
+          <button data-action="menu">Back</button>
+        </nav>
+      </div>
+    </div>
+
+    <div id="screen-special" class="screen panel hidden">
+      <div class="card center small">
+        <h2>Extra Special Code</h2>
+        <p class="sub">Find the secret link pieces in Hallow Heads and Skull Run, put them together, and get the code!</p>
+        <input id="special-input" type="text" autocomplete="off" spellcheck="false" maxlength="30" placeholder="Type the code">
+        <p class="sub" id="special-msg">&nbsp;</p>
+        <nav class="menu row">
+          <button data-action="special-submit">Enter</button>
           <button data-action="menu">Back</button>
         </nav>
       </div>
@@ -272,6 +288,6 @@
     </div>
   </div>
 
-  <script src="js/game.min.js?v=202612032319"></script>
+  <script src="js/game.min.js?v=202612040006"></script>
 </body>
 </html>

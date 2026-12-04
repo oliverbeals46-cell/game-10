@@ -245,6 +245,15 @@ function drawLeaves(ctx, dt, t) {
 function drawDecor(ctx, d, t) {
   const x = d.px !== undefined ? d.px : d.x * TILE + 16;
   const y = d.py !== undefined ? d.py : (d.y + 1) * TILE;
+  if (d.type === 'glint') { // a tiny sparkle now and then on an invisible step
+    const k = Math.max(0, Math.sin(t * 1.3 + d.seed) - 0.85) / 0.15;
+    if (k > 0) { ctx.save(); ctx.globalAlpha = 0.7 * k; ctx.fillStyle = '#e8f4ff'; setGlow(ctx, '#bfe0ff', 8);
+      const sx = x + 16 + Math.sin(d.seed) * 10, sy = y + 3, r = 5 * k;
+      Draw.poly(ctx, [sx, sy - r, sx + r * 0.25, sy, sx, sy + r, sx - r * 0.25, sy]); Draw.poly(ctx, [sx - r, sy, sx, sy - r * 0.25, sx + r, sy, sx, sy + r * 0.25]);
+      clearGlow(ctx); ctx.restore(); }
+    return;
+  }
+  if (d.type === 'srsecret') { drawSecretDiamond(ctx, d.x * TILE, y, t); return; }
   // a fixed number per decoration, so its look never changes while it moves across the screen
   const seed = d.seed !== undefined ? d.seed : (d.x || 0) * 7 + (d.y || 0);
   if (THEME && THEME.cozy && d.type === 'shroom') { // a pumpkin
@@ -726,4 +735,48 @@ function drawCarnivalBack(ctx, x, base, t, TH) {
   ctx.strokeStyle = 'rgba(40,20,30,0.9)'; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(x - 60, base - 60); ctx.quadraticCurveTo(x + 105, base - 20, x + 270, base - 70); ctx.stroke();
   for (let i = 0; i <= 12; i++) { const k = i / 12, lx = x - 60 + k * 330, ly = base - 60 + Math.sin(k * Math.PI) * 30 - k * 10; const on = (Math.floor(t * 4) + i) % 4 !== 0; ctx.fillStyle = on ? ['#ff5a7a', '#ffd060', '#5ac8ff'][i % 3] : '#2a1a20'; Draw.circ(ctx, lx, ly, 2.4); }
+}
+
+// Level 11 secret: the RIGHT half of a diamond and the second half of the secret link (.io/tester-skullrun).
+// (The left half is hidden in Skull Run. Put them together!)
+function drawSecretDiamond(ctx, x0, floorY, t) {
+  ctx.save();
+  // the ledge itself: a faint glassy outline so you know you made it
+  ctx.strokeStyle = 'rgba(200,230,255,0.35)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+  ctx.strokeRect(x0 + 2, floorY + 2, 5 * TILE - 4, TILE - 4); ctx.setLineDash([]);
+  // the diamond is cut down the middle: the cut edge is on the left
+  const cx = x0 + 18, top = floorY - 170 + Math.sin(t * 1.5) * 3, W = 150, gird = top + 40, tip = top + 150;
+  setGlow(ctx, '#bfe0ff', 18);
+  ctx.fillStyle = '#eef4f8';
+  Draw.poly(ctx, [cx, top, cx + W * 0.62, top, cx + W, gird, cx, tip]);
+  clearGlow(ctx);
+  // grey shading like the picture
+  ctx.fillStyle = '#a8b8c0';
+  Draw.poly(ctx, [cx + W * 0.2, top, cx + W * 0.32, top, cx + W * 0.22, gird]);
+  Draw.poly(ctx, [cx + W * 0.62, top, cx + W * 0.72, top + 12, cx + W * 0.66, gird]);
+  Draw.poly(ctx, [cx + W * 0.2, gird, cx + W * 0.3, gird, cx + 6, tip - 8]);
+  Draw.poly(ctx, [cx + W * 0.78, gird, cx + W * 0.88, gird, cx + 10, tip - 4]);
+  // thick dark outlines and facet lines
+  ctx.strokeStyle = '#141428'; ctx.lineWidth = 4; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(cx, top); ctx.lineTo(cx + W * 0.62, top); ctx.lineTo(cx + W, gird); ctx.lineTo(cx, tip); ctx.stroke();
+  ctx.lineWidth = 3;
+  const L = (a, b, c, d) => { ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); };
+  L(cx, gird, cx + W, gird);                                   // girdle
+  L(cx, top + 22, cx + W * 0.16, top); L(cx + W * 0.16, top, cx + W * 0.36, top + 22);
+  L(cx, top + 22, cx + W * 0.36, top + 22); L(cx + W * 0.36, top + 22, cx + W * 0.62, top);
+  L(cx + W * 0.36, top + 22, cx + W * 0.42, gird); L(cx, top + 22, cx + W * 0.12, gird);
+  L(cx + W * 0.62, top, cx + W * 0.7, gird); L(cx + W * 0.36, top + 22, cx + W * 0.7, gird);
+  L(cx + W * 0.12, gird, cx, tip); L(cx + W * 0.42, gird, cx, tip); L(cx + W * 0.7, gird, cx, tip);
+  L(cx + W * 0.88, gird, cx, tip);
+  // the jagged cut on the left
+  ctx.strokeStyle = 'rgba(200,230,255,0.7)'; ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
+  L(cx, top - 6, cx, tip + 6); ctx.setLineDash([]);
+  // the second half of the secret link (.io/tester-skullrun)
+  ctx.font = '900 20px Nunito, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#e8f4ff'; setGlow(ctx, '#7cc8ff', 12);
+  ctx.fillText('.io/tester-skullrun', cx + 4, floorY + TILE + 22);
+  clearGlow(ctx);
+  ctx.font = '700 12px Nunito, sans-serif'; ctx.fillStyle = 'rgba(220,235,255,0.8)';
+  ctx.fillText('The other half is hidden in Skull Run...', cx + 4, floorY + TILE + 44);
+  ctx.restore();
 }

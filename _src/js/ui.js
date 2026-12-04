@@ -1,6 +1,6 @@
 // Menus, shop and overlays (HTML on top of the canvas).
 const UI = {
-  screens: ['menu', 'code', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'daily', 'records', 'fuse'],
+  screens: ['menu', 'code', 'special', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'daily', 'records', 'fuse'],
   shopAnim: null,
 
   init() {
@@ -334,6 +334,8 @@ const UI = {
       case 'records': this.openRecords(); break;
       case 'code': this.openCode(); break;
       case 'code-submit': this.submitCode(); break;
+      case 'special': this.openSpecial(); break;
+      case 'special-submit': this.submitSpecial(); break;
       case 'shop':
         if (Game.state !== 'menu') { Game.state = 'menu'; Game.world = null; }
         this.openShop(); break;
@@ -396,6 +398,34 @@ const UI = {
 
   // Code entry (only a hash is stored).
   CODE_HASH: '89bab14b6b4f107498953dae2f6a2942c5d3c9006f7859ab9ad132c8ebca7970',
+  // EXTRA SPECIAL CODE (made with the Skull Run team): unlocks the Skull Run skins
+  SPECIAL_HASH: '3754265089f95e4c6b12e64341875192dd20c8d8690c181975351f85d23dfb0d',
+  openSpecial() {
+    this.show('special');
+    const inp = document.getElementById('special-input');
+    inp.value = ''; document.getElementById('special-msg').innerHTML = Save.data.srCode ? 'You already have the Skull Run skins! Find them in the Heads Shop.' : '&nbsp;';
+    setTimeout(() => inp.focus(), 50);
+    if (!inp.dataset.bound) { inp.dataset.bound = '1'; inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') this.submitSpecial(); e.stopPropagation(); }); }
+  },
+  async submitSpecial() {
+    const inp = document.getElementById('special-input'), msg = document.getElementById('special-msg');
+    const text = 'hallowheads-collab:' + inp.value.toLowerCase().replace(/\s+/g, '');   // capitals and spaces don't matter
+    let hash = '';
+    try {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      hash = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    } catch (e) { msg.textContent = 'Codes need the online version of the game.'; return; }
+    if (hash !== this.SPECIAL_HASH) { Sfx.play('deny'); msg.textContent = 'Wrong code.'; inp.value = ''; return; }
+    const d = Save.data;
+    let n = 0;
+    for (const h of HEADS) if (h.set === 'skullrun' && !d.owned.includes(h.id)) { d.owned.push(h.id); n++; }
+    d.srCode = true;
+    Save.write();
+    Sfx.play('buy'); setTimeout(() => Sfx.play('buy'), 180);
+    msg.textContent = n ? `Code accepted! You got ${n} Skull Run skins! Find them in the Heads Shop.` : 'You already have all the Skull Run skins!';
+    inp.value = '';
+    this.refreshMenu();
+  },
   openCode() {
     this.show('code');
     const inp = document.getElementById('code-input');
@@ -415,7 +445,7 @@ const UI = {
     const d = Save.data;
     d.devUnlock = true; d.codeV = 2;                      // every level can be picked
     for (const a of ATTACKS) d.unlocks[a.id] = true;      // every attack
-    for (const h of HEADS) if (!d.owned.includes(h.id)) d.owned.push(h.id); // every head
+    for (const h of HEADS) if (h.set !== 'skullrun' && !d.owned.includes(h.id)) d.owned.push(h.id); // every head (Skull Run skins need the Extra Special Code)
     d.shards += 9999;
     d.fuseTokens = (d.fuseTokens || 0) + 3;
     Save.write();
@@ -441,7 +471,7 @@ const UI = {
     // page tabs: Creepy Collection / Christmas / Thanksgiving
     const tabs = document.getElementById('shop-tabs');
     tabs.innerHTML = '';
-    for (const s of [...HEAD_SETS, { id: 'packs', name: 'Mystery Packs' }]) {
+    for (const s of [...HEAD_SETS.filter((x) => !x.secret || Save.data.srCode), { id: 'packs', name: 'Mystery Packs' }]) {
       const b = document.createElement('button');
       b.textContent = s.name + (s.season ? (setOnSale(s.id) ? ' · ON SALE' : '') : '');
       b.className = (s.id === setId ? 'on ' : '') + 'set-' + s.id;
