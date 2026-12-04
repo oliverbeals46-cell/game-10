@@ -221,7 +221,7 @@ const UI = {
       return { cv, b };
     };
     const p = card('Mystery Pack', `Spin for a random head! Rare chance (8%) to win a <b>Fusion Token</b>. Already have it? ${this.PACK_DUP} shards back.`, '', '', () => this.openPack());
-    const f = card('Fusion Lab', `Fusion Tokens: <b>${this.tokenText()}</b>. Combine two of your heads into a new one!`, 'Fuse Heads',
+    const f = card('Fusion Lab', `Fusion Tokens: <b>${this.tokenText()}</b>. Mix any 2 heads (even Skull Run skins!) into a whole new one!`, 'Fuse Heads',
       this.hasTokens() ? 'buy' : 'locked', () => { if (this.hasTokens()) { Sfx.play('click'); this.openFuse(); } else Sfx.play('deny'); });
     this.packBtn = p.b;
     const cards = [{ cv: p.cv, kind: 'pack' }, { cv: f.cv, kind: 'token' }];
@@ -236,7 +236,8 @@ const UI = {
     const d = Save.data, grid = document.getElementById('fuse-grid');
     grid.innerHTML = '';
     this.fuseCells = [];
-    for (const h of HEADS.filter((x) => d.owned.includes(x.id))) {
+    // your own heads, plus EVERY Skull Run skin (you don't need to own those)
+    for (const h of HEADS.filter((x) => d.owned.includes(x.id) || x.set === 'skullrun')) {
       const cell = document.createElement('button'); cell.className = 'fuse-cell';
       const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64; this.drawIcon(cv, h);
       const nm = document.createElement('span'); nm.textContent = h.name;
@@ -290,7 +291,7 @@ const UI = {
     const d = Save.data, [a, b] = this.fusePick;
     if (!a || !b || !this.hasTokens()) { Sfx.play('deny'); return; }
     if (!d.srCode) d.fuseTokens -= 1;   // the Extra Special Code gives infinite tokens
-    const f = makeFusion(a, b);
+    const f = makeFusion(a, b); fusionParts(f);   // a whole new head, made from both
     d.fused = d.fused || [];
     d.fused.push(f); d.owned.push(f.id);
     Save.write();

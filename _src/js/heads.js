@@ -130,54 +130,153 @@ function makeFusion(aId, bId) {
     tintA: 0.18 + rnd() * 0.17, size: 0.94 + rnd() * 0.14, tilt: (rnd() - 0.5) * 0.25, stats,
   };
 }
-const fuseCanvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
-function fuseRegion(x, f) {   // the part of the head that shows the second head
-  const R = 30;
-  x.beginPath();
-  switch (f.style) {
-    case 'top': x.rect(-R, -R, 2 * R, R + f.cut * 0.6); break;
-    case 'diag': {   // everything on one side of a slanted line
-      const nx = Math.cos(f.ang), ny = Math.sin(f.ang), dx = -ny, dy = nx, L = R * 2, o = f.cut * 0.4;
-      x.moveTo(nx * o - dx * L, ny * o - dy * L); x.lineTo(nx * o + dx * L, ny * o + dy * L);
-      x.lineTo(nx * (o + L) + dx * L, ny * (o + L) + dy * L); x.lineTo(nx * (o + L) - dx * L, ny * (o + L) - dy * L);
-      x.closePath(); break;
+// ---- A fusion is ONE brand new head: it takes its colours from both heads,
+// then gets its own new shape, eyes, mouth, pattern and hat/ears. ----
+const FZ = {
+  shapes: ['round', 'skull', 'box', 'ghost', 'tall', 'wide', 'egg', 'blob'],
+  eyes: ['round', 'angry', 'x', 'cyclops', 'three', 'hollow', 'puppy', 'sleepy', 'spiral'],
+  mouths: ['grin', 'stitch', 'fangs', 'scream', 'zigzag', 'none', 'tongue', 'teeth'],
+  tops: ['none', 'horns', 'floppy', 'cat', 'crown', 'tophat', 'antennae', 'halo', 'spikes', 'antlers', 'sprout', 'flame', 'beanie', 'wizard'],
+  patterns: ['none', 'cracks', 'stripes', 'spots', 'stitches', 'freckles', 'bandit', 'swirl'],
+};
+const fzColorCache = {};
+function fzColors(id) {   // the 2 main colours a head is drawn with (read straight from its picture)
+  if (fzColorCache[id]) return fzColorCache[id];
+  const out = ['#a0a0a0', '#606060'];
+  try {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 56;
+    const x = cv.getContext('2d'); x.translate(28, 28); x.scale(2, 2); drawHead(x, id, 0, { glow: false });
+    const px = x.getImageData(0, 0, 56, 56).data, count = {};
+    for (let i = 0; i < px.length; i += 4) {
+      if (px[i + 3] < 220) continue;
+      const r = px[i], g = px[i + 1], b = px[i + 2];
+      if (r + g + b < 70) continue;   // skip the black outlines and shadows
+      const k = ((r >> 5) << 6) | ((g >> 5) << 3) | (b >> 5);
+      const c = count[k] || (count[k] = [0, 0, 0, 0]); c[0]++; c[1] += r; c[2] += g; c[3] += b;
     }
-    case 'core': x.arc(1, -1, f.r, 0, Math.PI * 2); break;
-    case 'band': x.rect(-R, -7 + f.cut * 0.5, 2 * R, 7); break;
-    case 'checker': x.rect(f.cut * 0.4, -R, R, R); x.rect(-R, f.cut * 0.4, R + f.cut * 0.4, R); break;
-    default: x.rect(f.cut * 0.5, -R, R, 2 * R);
+    const list = Object.values(count).sort((a, b) => b[0] - a[0]).map((c) => [c[1] / c[0], c[2] / c[0], c[3] / c[0]]);
+    const hex = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+    if (list[0]) {
+      out[0] = hex(list[0]);
+      const second = list.find((c) => Math.abs(c[0] - list[0][0]) + Math.abs(c[1] - list[0][1]) + Math.abs(c[2] - list[0][2]) > 90);
+      out[1] = hex(second || list[0].map((v) => v * 0.55));
+    }
+  } catch (e) { /* no canvas: keep grey */ }
+  return (fzColorCache[id] = out);
+}
+function fzMix(a, b, k) {
+  const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16);
+  const ch = (s) => Math.round(((A >> s) & 255) * (1 - k) + ((B >> s) & 255) * k);
+  return '#' + [16, 8, 0].map((s) => ch(s).toString(16).padStart(2, '0')).join('');
+}
+function fzBright(hex) {   // make an eye colour bright enough to glow
+  const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, m = Math.max(r, g, b, 1), k = 255 / m;
+  return '#' + [r, g, b].map((v) => Math.min(255, Math.round(v * k * 0.9 + 25)).toString(16).padStart(2, '0')).join('');
+}
+// picks every part of the new head. Each fusion gets its own random seed, so no two come out the same.
+function fusionParts(f) {
+  let sd = 0; for (const ch of String(f.id)) sd = (sd * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => { sd = (sd + 0x6d2b79f5) >>> 0; let t = sd; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const pick = (a) => a[Math.floor(rnd() * a.length)];
+  const [a1, a2] = fzColors(f.a), [b1, b2] = fzColors(f.b);
+  const mixK = 0.3 + rnd() * 0.4;
+  f.body = fzMix(a1, b1, mixK);                       // a brand new colour made from both heads
+  f.second = rnd() < 0.5 ? fzMix(a2, b1, 0.35) : fzMix(b2, a1, 0.35);
+  f.eye = fzBright(pick([a2, b2, a1, b1, f.tint || '#ff3a3a']));
+  f.shape = pick(FZ.shapes); f.eyes = pick(FZ.eyes); f.mouth = pick(FZ.mouths);
+  f.top = pick(FZ.tops); f.pattern = pick(FZ.patterns);
+  f.size = 0.95 + rnd() * 0.12; f.tilt = (rnd() - 0.5) * 0.16;
+  f.tint = f.eye; f.v = 2;
+}
+function fzShapePath(ctx, shape, t) {
+  ctx.beginPath();
+  switch (shape) {
+    case 'skull': ctx.arc(0, -2, 11, 0, Math.PI * 2); ctx.moveTo(7.5, 5); ctx.arcTo(7.5, 12, 0, 12, 3); ctx.arcTo(-6.5, 12, -6.5, 4, 3); ctx.lineTo(-6.5, 5); break;
+    case 'box': Draw.rr(ctx, -10.5, -11, 21, 21, 4); return;
+    case 'tall': ctx.ellipse(0, -3, 9, 14, 0, 0, Math.PI * 2); break;
+    case 'wide': ctx.ellipse(0, 0, 13.5, 10, 0, 0, Math.PI * 2); break;
+    case 'egg': ctx.ellipse(0, -1.5, 10.5, 12.5, 0, 0, Math.PI * 2); break;
+    case 'blob': for (let i = 0; i <= 24; i++) { const a = (i / 24) * Math.PI * 2, r = 11 + Math.sin(a * 5 + t * 2) * 1.1; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r * 0.95); } break;
+    case 'ghost':
+      ctx.arc(0, -2, 11, Math.PI, 0);
+      for (let i = 0; i <= 4; i++) ctx.lineTo(11 - i * 5.5, 10 + (i % 2 ? -3 : 0) + Math.sin(t * 4 + i) * 1.2);
+      break;
+    default: ctx.arc(0, 0, 11.5, 0, Math.PI * 2);
   }
+  ctx.closePath();
+}
+function drawNewFusion(ctx, f, t, flash, glowOn) {
+  const W = '#ffffff', c = (col) => (flash ? W : col), dark = '#0a0610';
+  const G = (col, b) => { if (glowOn) setGlow(ctx, col, b); };
+  const body = f.body, sec = f.second, ec = f.eye;
+  ctx.save(); ctx.rotate(f.tilt || 0); ctx.scale(f.size || 1, f.size || 1);
+  // things behind the head
+  if (f.top === 'horns') { ctx.fillStyle = c(tint(sec, -0.3)); Draw.poly(ctx, [-9, -6, -5, -9, -12, -19]); Draw.poly(ctx, [7, -9, 11, -6, 14, -19]); }
+  if (f.top === 'antlers') { ctx.strokeStyle = c('#8a5a2a'); ctx.lineWidth = 1.8; for (const s of [-1, 1]) { const bx = s < 0 ? -5 : 7; Draw.line(ctx, bx, -9, bx + s * 4, -20); Draw.line(ctx, bx + s * 2, -14, bx + s * 7, -16); Draw.line(ctx, bx + s * 3, -18, bx + s * 1, -23); } }
+  if (f.top === 'antennae') { ctx.strokeStyle = c(tint(body, -0.4)); ctx.lineWidth = 1.2; Draw.line(ctx, -3, -9, -7, -19); Draw.line(ctx, 5, -9, 9, -19); ctx.fillStyle = c(ec); G(ec, 8); Draw.circ(ctx, -7, -19, 1.8); Draw.circ(ctx, 9, -19, 1.8); clearGlow(ctx); }
+  if (f.top === 'cat') { ctx.fillStyle = c(tint(body, -0.15)); Draw.poly(ctx, [-10, -4, -3, -9, -10, -17]); Draw.poly(ctx, [5, -9, 11, -4, 12, -17]); ctx.fillStyle = c(tint(sec, 0.3)); Draw.poly(ctx, [-8.5, -6, -5, -8.5, -9, -13.5]); Draw.poly(ctx, [7, -8.5, 10, -6, 10.5, -13.5]); }
+  if (f.top === 'flame') { const fl = Math.sin(t * 10) * 1.5; ctx.fillStyle = c('#ff7a1a'); G('#ff5a00', 12); Draw.poly(ctx, [-8, -6, -5, -18 - fl, -1, -11, 2, -22 + fl, 5, -11, 9, -17 - fl, 9, -6]); ctx.fillStyle = c('#ffd040'); Draw.poly(ctx, [-4, -7, -1, -14, 2, -16 + fl, 4, -9, 6, -7]); clearGlow(ctx); }
+  // the head itself, in its new colour
+  ctx.fillStyle = flash ? W : shade(ctx, 0, -1, 12, tint(body, 0.45), body, tint(body, -0.6));
+  fzShapePath(ctx, f.shape, t); ctx.fill();
+  // a pattern in the second colour, kept inside the head
+  if (f.pattern !== 'none' && !flash) {
+    ctx.save(); fzShapePath(ctx, f.shape, t); ctx.clip();
+    ctx.fillStyle = sec; ctx.strokeStyle = sec;
+    switch (f.pattern) {
+      case 'stripes': for (let i = -16; i < 16; i += 6) { ctx.save(); ctx.translate(i, 0); ctx.rotate(0.5); ctx.fillRect(-1.3, -18, 2.6, 36); ctx.restore(); } break;
+      case 'spots': for (const [x, y, r] of [[-6, -6, 2.6], [6, -8, 2], [-8, 4, 2.2], [8, 3, 1.8], [0, 8, 1.6]]) Draw.circ(ctx, x, y, r); break;
+      case 'cracks': ctx.lineWidth = 1; ctx.strokeStyle = tint(body, -0.55); ctx.beginPath(); ctx.moveTo(-2, -12); ctx.lineTo(-4, -7); ctx.lineTo(-1, -4); ctx.lineTo(-3, 0); ctx.moveTo(8, -9); ctx.lineTo(6, -5); ctx.lineTo(9, -2); ctx.stroke(); break;
+      case 'stitches': ctx.lineWidth = 1; ctx.strokeStyle = tint(sec, -0.3); ctx.beginPath(); ctx.moveTo(-11, -6); ctx.quadraticCurveTo(0, -11, 11, -5); ctx.stroke(); for (let i = -8; i <= 8; i += 3) Draw.line(ctx, i, -10 + Math.abs(i) * 0.35, i, -6 + Math.abs(i) * 0.35); break;
+      case 'freckles': for (const [x, y] of [[-6, 2], [-4, 3.5], [-7, 4], [7, 2], [9, 3.5], [6, 4]]) Draw.circ(ctx, x, y, 0.9); break;
+      case 'bandit': ctx.fillRect(-14, -5, 28, 6.5); break;
+      case 'swirl': ctx.lineWidth = 1.6; ctx.beginPath(); for (let a = 0; a < 14; a += 0.2) ctx.lineTo(-5 + Math.cos(a) * a * 0.55, -6 + Math.sin(a) * a * 0.55); ctx.stroke(); break;
+    }
+    ctx.restore();
+  }
+  if (f.top === 'floppy') { const flap = Math.sin(t * 6) * 0.15; ctx.fillStyle = c(tint(sec, -0.2)); Draw.ell(ctx, -10, 3, 4, 8.5, 0.35 + flap); Draw.ell(ctx, 9.5, 3, 4, 8.5, -0.35 - flap); }
+  // eyes
+  const eye = (x, y, r) => {
+    if (f.eyes === 'x') { ctx.strokeStyle = c(ec); ctx.lineWidth = 1.6; G(ec, 8); Draw.line(ctx, x - r, y - r, x + r, y + r); Draw.line(ctx, x - r, y + r, x + r, y - r); clearGlow(ctx); return; }
+    if (f.eyes === 'puppy') { ctx.fillStyle = c(dark); Draw.circ(ctx, x, y, r * 1.05); ctx.fillStyle = c('#ffffff'); Draw.circ(ctx, x + r * 0.3, y - r * 0.35, r * 0.38); return; }
+    if (f.eyes === 'sleepy') { ctx.fillStyle = c(dark); Draw.ell(ctx, x, y, r, r * 0.9); ctx.fillStyle = c(ec); G(ec, 8); Draw.circ(ctx, x + 0.4, y + 0.6, r * 0.45); clearGlow(ctx); ctx.fillStyle = c(tint(body, -0.25)); ctx.fillRect(x - r - 0.5, y - r - 0.5, 2 * r + 1, r + 0.3); return; }
+    if (f.eyes === 'spiral') { ctx.fillStyle = c('#fffaf0'); Draw.circ(ctx, x, y, r * 1.05); ctx.strokeStyle = c(ec); ctx.lineWidth = 0.8; ctx.beginPath(); for (let a = 0; a < 11; a += 0.3) ctx.lineTo(x + Math.cos(a + t * 3) * a * 0.24, y + Math.sin(a + t * 3) * a * 0.24); ctx.stroke(); return; }
+    ctx.fillStyle = c(dark); Draw.ell(ctx, x, y, r, f.eyes === 'hollow' ? r * 1.35 : r);
+    ctx.fillStyle = c(ec); G(ec, 9); Draw.circ(ctx, x + 0.4, y, f.eyes === 'hollow' ? r * 0.3 : r * 0.5); clearGlow(ctx);
+  };
+  if (f.eyes === 'cyclops') {
+    ctx.fillStyle = c('#fffaf0'); Draw.circ(ctx, 1, -2, 5.2);
+    ctx.fillStyle = c(ec); G(ec, 8); Draw.circ(ctx, 2 + Math.sin(t) * 0.8, -2, 2.8); clearGlow(ctx);
+    ctx.fillStyle = c(dark); Draw.circ(ctx, 2 + Math.sin(t) * 0.8, -2, 1.3);
+  } else if (f.eyes === 'three') { eye(-3.5, -1, 2.3); eye(5, -1, 2.3); eye(0.8, -6.5, 2); }
+  else {
+    eye(-3.5, -1, 2.9); eye(5, -1, 2.9);
+    if (f.eyes === 'angry') { ctx.fillStyle = c(tint(body, -0.7)); Draw.poly(ctx, [-7, -6, -0.5, -3.5, -7, -3.5]); Draw.poly(ctx, [9, -6, 2.5, -3.5, 9, -3.5]); }
+  }
+  // mouth
+  ctx.strokeStyle = c(dark); ctx.fillStyle = c(dark); ctx.lineWidth = 1.2;
+  switch (f.mouth) {
+    case 'grin': ctx.beginPath(); ctx.arc(1, 3, 5, 0.3, Math.PI - 0.3); ctx.stroke(); break;
+    case 'stitch': Draw.line(ctx, -4, 6, 6, 6); for (let i = -3; i <= 5; i += 2) Draw.line(ctx, i, 4.5, i, 7.5); break;
+    case 'fangs': Draw.ell(ctx, 1, 6, 5, 2); ctx.fillStyle = c('#fffaf0'); Draw.poly(ctx, [-2.5, 4.5, -0.5, 4.5, -1.5, 8.5]); Draw.poly(ctx, [2.5, 4.5, 4.5, 4.5, 3.5, 8.5]); break;
+    case 'scream': Draw.ell(ctx, 1, 6, 2.8, 3.8 + Math.sin(t * 6) * 0.6); break;
+    case 'zigzag': ctx.beginPath(); ctx.moveTo(-5, 6); for (let i = 1; i <= 6; i++) ctx.lineTo(-5 + i * 2, i % 2 ? 4 : 7); ctx.stroke(); break;
+    case 'tongue': ctx.beginPath(); ctx.arc(1, 4, 4, 0.2, Math.PI - 0.2); ctx.stroke(); ctx.fillStyle = c('#ff6a8a'); Draw.ell(ctx, 2, 8.5 + Math.sin(t * 8) * 0.5, 1.8, 2.6); break;
+    case 'teeth': Draw.rr(ctx, -4, 4, 10, 4.5, 2); ctx.fill(); ctx.fillStyle = c('#fffaf0'); for (let i = -3; i < 6; i += 2.2) ctx.fillRect(i, 4.2, 1.5, 1.8); break;
+  }
+  // hats on top
+  if (f.top === 'crown') { ctx.fillStyle = c('#ffd040'); G('#ffb000', 6); Draw.poly(ctx, [-7, -9, 9, -9, 9, -17, 5, -12, 1, -18, -3, -12, -7, -17]); clearGlow(ctx); }
+  if (f.top === 'tophat') { ctx.fillStyle = c('#141018'); Draw.rr(ctx, -10, -12, 21, 3, 1); ctx.fill(); Draw.rr(ctx, -6, -24, 13, 13, 1); ctx.fill(); ctx.fillStyle = c(sec); ctx.fillRect(-6, -15, 13, 2.5); }
+  if (f.top === 'halo') { ctx.strokeStyle = c('#ffe880'); ctx.lineWidth = 1.8; G('#ffd040', 10); ctx.beginPath(); ctx.ellipse(1, -17, 8, 2.5, 0, 0, Math.PI * 2); ctx.stroke(); clearGlow(ctx); }
+  if (f.top === 'spikes') { ctx.fillStyle = c(sec); Draw.poly(ctx, [-6, -8, -3, -17, 0, -9, 2, -19, 4, -9, 7, -16, 8, -7]); }
+  if (f.top === 'sprout') { ctx.strokeStyle = c('#3a7a2a'); ctx.lineWidth = 1.4; Draw.line(ctx, 1, -10, 1, -17); ctx.fillStyle = c('#6ac83a'); Draw.ell(ctx, -2.5, -17, 3.5, 1.8, -0.4); Draw.ell(ctx, 4.5, -18, 3.5, 1.8, 0.4); }
+  if (f.top === 'beanie') { ctx.fillStyle = c(sec); ctx.beginPath(); ctx.arc(0, -6, 11.5, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.fillStyle = c(tint(sec, -0.3)); ctx.fillRect(-12, -7.5, 24, 3); ctx.fillStyle = c(tint(sec, 0.4)); Draw.circ(ctx, 0, -18, 3); }
+  if (f.top === 'wizard') { ctx.fillStyle = c(tint(sec, -0.35)); Draw.poly(ctx, [-12, -7, 13, -7, 4, -12, 8, -27, -3, -12]); ctx.fillStyle = c('#ffd040'); Draw.circ(ctx, 2, -16, 1.2); Draw.circ(ctx, 5, -21, 0.9); }
+  ctx.restore();
 }
 function drawFusedHead(ctx, f, t, opts) {
-  const m = ctx.getTransform();
-  const sc = Math.min(12, Math.max(1, Math.hypot(m.a, m.b)));
-  const R = 30, px = Math.ceil(2 * R * sc);
-  const cv = fuseCanvas;
-  if (cv.width < px || cv.height < px) { cv.width = px; cv.height = px; }
-  const x = cv.getContext('2d');
-  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height);
-  x.setTransform(sc, 0, 0, sc, R * sc, R * sc);
-  const base = f.swap ? f.b : f.a, other = f.swap ? f.a : f.b;
-  drawHead(x, base, t, opts);
-  x.save(); fuseRegion(x, f); x.clip();
-  x.clearRect(-R, -R, 2 * R, 2 * R);
-  drawHead(x, other, t + 1.3, opts);
-  x.restore();
-  if (!opts.flash) {
-    // colour tint over the whole fused head
-    x.globalCompositeOperation = 'source-atop'; x.globalAlpha = f.tintA;
-    x.fillStyle = f.tint; x.fillRect(-R, -R, 2 * R, 2 * R);
-    x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
-    // glowing stitches where the two heads were joined (only on the head itself)
-    x.globalCompositeOperation = 'source-atop';
-    x.save(); fuseRegion(x, f); x.strokeStyle = f.tint; x.lineWidth = 1.1; x.setLineDash([1.6, 1.4]);
-    x.shadowColor = f.tint; x.shadowBlur = 6 * sc; x.stroke(); x.restore();
-    x.globalCompositeOperation = 'source-over';
-  }
-  ctx.save();
-  ctx.rotate(f.tilt); ctx.scale(f.size, f.size);
-  ctx.drawImage(cv, 0, 0, px, px, -R, -R, 2 * R, 2 * R);
-  ctx.restore();
+  if (f.v !== 2) { fusionParts(f); if (typeof Save !== 'undefined') Save.write(); }   // older fusions become new heads too
+  drawNewFusion(ctx, f, t, !!opts.flash, opts.glow !== false && !opts.flash);
 }
 
 function customAsHead(c) {
