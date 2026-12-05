@@ -455,7 +455,7 @@ const UI = {
     this.applySuper();
     Save.write();
     Sfx.play('buy'); setTimeout(() => Sfx.play('buy'), 180); setTimeout(() => Sfx.play('buy'), 360);
-    msg.textContent = 'SUPER SECRET CODE!! Every level, every head, infinite tokens and infinite Fusion Tokens!';
+    msg.textContent = 'SUPER SECRET CODE!! Every level, every head, every attack, infinite tokens and infinite Fusion Tokens!';
     this.refreshMenu();
     return true;
   },
@@ -464,6 +464,7 @@ const UI = {
     const d = Save.data;
     if (!d.superCode) return;
     d.devUnlock = true; d.codeV = 2; d.revoked = [];
+    d.unlocks = d.unlocks || {}; for (const a of ATTACKS) d.unlocks[a.id] = true;   // every attack
     // every head from THIS game. Skull Run heads only ever come from the Collab code.
     for (const h of HEADS) if (h.set !== 'skullrun' && !d.owned.includes(h.id)) d.owned.push(h.id);
     // Skull Run heads NEVER come from this code. If they weren't from the Collab code, they go away.
@@ -516,13 +517,12 @@ const UI = {
     }
     const d = Save.data;
     d.devUnlock = true; d.codeV = 2;                      // every level can be picked
-    for (const a of ATTACKS) d.unlocks[a.id] = true;      // and every attack
     // ONLY the first time: +1,000 tokens. (No free heads: those are earned / bought.)
     const first = !d.adminTokens;
     if (first) { d.adminTokens = true; d.shards += 1000; }
     Save.write();
     Sfx.play('buy');
-    msg.textContent = first ? 'Code accepted! All levels and all attacks unlocked, and +1,000 tokens!' : 'Code accepted! All levels and all attacks unlocked. (The 1,000 tokens only come the first time.)';
+    msg.textContent = first ? 'Code accepted! All levels unlocked, and +1,000 tokens!' : 'Code accepted! All levels unlocked. (The 1,000 tokens only come the first time.)';
     inp.value = '';
     this.refreshMenu();
   },

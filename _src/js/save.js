@@ -90,6 +90,13 @@ const Save = {
       const earned = { wisp: 20, spin: 40, slam: 60, phantom: 80, batswarm: 100 };   // attack -> level that unlocks it
       for (const [id, lv] of Object.entries(earned)) if (d.levels && d.levels['l' + lv]) d.unlocks[id] = true;
     }
+    // The level-unlock code does NOT give attacks (only the super code does). Code users keep only the
+    // attacks they earned by beating levels. Checked every load, so an old copy of the save can't bring them back.
+    if (d.devUnlock && !d.superCode) {
+      d.unlocks = {};
+      const earned = { wisp: 20, spin: 40, slam: 60, phantom: 80, batswarm: 100 };
+      for (const [id, lv] of Object.entries(earned)) if (d.levels && d.levels['l' + lv]) d.unlocks[id] = true;
+    }
     // Records: total shards ever collected. Old saves start from their best shards per level.
     if (typeof d.shardsEarned !== 'number') d.shardsEarned = Object.values(d.shardBest || {}).reduce((a, b) => a + (+b || 0), 0);
     // Mystery Packs and Make-Your-Own heads
