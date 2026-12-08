@@ -8,10 +8,12 @@
 // When a new week starts, the old winner disappears by itself.
 const IDEAS = {
   // 1) Your Google Form's link, ending in /formResponse (see README: "Idea of the Week").
-  formUrl: '',
+  formUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSfVdziQ27KyvA2As0ElFRvxhZp0QHWCduK4qgt4sS5YIpbnaA/formResponse',
   // 2) The ID of the form's question boxes (from a pre-filled link), like 'entry.123456789'.
-  ideaEntry: '',
-  nameEntry: '',
+  ideaEntry: 'entry.1615361919',
+  nameEntry: 'entry.247927664',
+  // the form also has a third choice question ("Option 1"); answer it so the form never refuses an idea
+  extra: { 'entry.1750070864': 'Option 1' },
   // 3) The "Approved" tab of the form's Google Sheet, published as CSV (see README). It only has the
   //    ideas you ticked, so ideas you did not approve are never shown or published.
   listUrl: '',
@@ -102,6 +104,7 @@ const IDEAS = {
     const body = new URLSearchParams();
     body.append(this.ideaEntry, idea);
     if (this.nameEntry) body.append(this.nameEntry, nick || '(no name)');
+    for (const k in this.extra || {}) body.append(k, this.extra[k]);
     msg.textContent = 'Sending...';
     try {
       await fetch(this.formUrl, { method: 'POST', mode: 'no-cors', body });   // Google Forms takes it without a reply
