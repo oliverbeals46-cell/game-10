@@ -62,17 +62,19 @@ function generateLevel(n) {
     ['bogleech', 'croakskull', 'swamplantern'], ['clown', 'jackclown', 'clownballoon'], ['milpawn', 'milknight', 'milbishop'],
     ['gasghost', 'warcrow', 'helmetskull'],
     ['shadowcrawler', 'shadowbat', 'shadowskull'],
-  ][Math.min(group, 10)];
+    ['creepinghand', 'dollhead', 'ghostcandle'],
+  ][Math.min(group, 11)];
   const dark = group === 10;               // Levels 101–110: memorize the map, then play with a tiny light
   if (olive) enemyTypes.splice(0, 3, 'screamolive', 'screamolive', 'oliveskitter', 'olivebat');
-  const under = (group >= 2 && group <= 5) || group === 8;  // Levels 21–60 and 81–90: a ceiling and falling droppers
+  const mansion = group === 11;             // Levels 111–120: the Haunted Mansion
+  const under = (group >= 2 && group <= 5) || group === 8 || mansion;  // Levels 21–60, 81–90 and 111+: a ceiling and falling droppers
   const hunted = group >= 2 && !dark;               // Levels 21+: something chases you once per level
   const geysers = group === 6 || group === 9;   // Levels 61–70: toxic bog geysers; 91–100: buried landmines
   const blades = group === 7;                   // Levels 71–80: swinging pendulum blades
   const bombs = group === 9;                    // Levels 91–100: bombs whistle down from the sky
   const hz = group === 9 ? 0.7 : 1;
-  const dropStyle = group === 8 ? 'piece' : ['stalactite', 'gear', 'chandelier', 'shard'][Math.min(group, 5) - 2];
-  const chaseStyle = ['boulder', 'gears', 'fire', 'void', 'serpent', 'clowncar', 'rook', 'tank'][Math.min(group, 9) - 2];
+  const dropStyle = mansion ? 'chandelier' : group === 8 ? 'piece' : ['stalactite', 'gear', 'chandelier', 'shard'][Math.min(group, 5) - 2];
+  const chaseStyle = mansion ? 'ghost' : ['boulder', 'gears', 'fire', 'void', 'serpent', 'clowncar', 'rook', 'tank'][Math.min(group, 9) - 2];
   const L = { shards: [], bigShards: [], enemies: [], platforms: [], pads: [], firebars: [], signs: [], decor: [], checkpoints: [], route: [], droppers: [], chases: [], geysers: [], pendulums: [] };
   // falling hazards hang from the ceiling over open stretches (never right where you'd stand still)
   let safeX = 0;
@@ -323,8 +325,10 @@ function generateLevel(n) {
     ['padCliff', 'pillarPad', 'elevator', 'stones2', 'djGap', 'ledgeUp', 'spikeRun', 'rafts'],                               // 71–80 carnival
     ['skipStones', 'pillars', 'crumbleStairs', 'ledgeUp', 'djGap', 'dropSteps', 'spikeRun', 'crumble2'],                     // 81–90 chess
     ['tunnel', 'spikeRun', 'dashGap', 'bridge', 'crumble3', 'djGap', 'pillars', 'dropSteps'],                                // 91–100 battlefield
+    [],                                                                                                                      // 101–110 blackout (uses its own list)
+    ['crumbleStairs', 'stones2', 'fireRun', 'pillarPad', 'bridge', 'tunnel', 'djGap', 'skipStones'],                         // 111–120 mansion
   ];
-  const pool = dark ? ['stones3', 'crumble3', 'padCliff', 'stairs', 'plankClimb', 'spikeStrips', 'dashGap', 'bridge'] : POOLS[Math.min(group, 9)];
+  const pool = dark ? ['stones3', 'crumble3', 'padCliff', 'stairs', 'plankClimb', 'spikeStrips', 'dashGap', 'bridge'] : POOLS[Math.min(group, 11)];
 
   const boss = BOSSES[n];
   const segCount = boss ? 4 : dark ? 6 + Math.floor((n - 100) / 3) : Math.min(14, 6 + Math.floor(n / 2));
@@ -338,6 +342,7 @@ function generateLevel(n) {
     41: 'A burning cathedral, deep underground. Chandeliers fall, and a wall of fire will chase you.',
     51: 'The Void. Nothing down here is real... except the darkness that chases you.',
     65: 'The Olive Grove... the olives here are ALIVE. They waddle, they scream like GOATS, and they run from you. Watch out for falling olives!',
+    111: 'The lights are back... and they lead you up a hill to an old MANSION. The doors creak open by themselves. Chandeliers hang by a thread, the portraits are watching you, and something in a butler suit is waiting to chase you out.',
     101: 'The Iron Beast is gone... and so is the light. Watch closely: you will see the whole map ONCE, then the lights go out. Remember where the jumps are!',
     91: 'The chess board cracks open... and you land in the mud of an old WW2 battlefield. The war ended long ago, but the ghosts never left. Watch the sky for falling BOMBS, and do not step on a blinking LANDMINE!',
     81: 'Through the funhouse mirror... a giant marble chess hall. The pieces wear army gear and march back and forth. Touching one kills you! Jump over them or slash them.',
@@ -431,4 +436,4 @@ function generateLevel(n) {
   };
 }
 
-for (let n = 3; n <= 110; n++) LEVELS[n] = () => generateLevel(n);
+for (let n = 3; n <= 111; n++) LEVELS[n] = () => generateLevel(n);

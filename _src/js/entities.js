@@ -759,6 +759,37 @@ const ENEMY_SKINS = {
   helmetskull: { base: 'skitter', name: 'Helmet Skull', skull: ['#e8e0c8', '#a89a78', '#2e2818'], eye: '#ffb040', glow: '#ff7a00', hop: 640,
     extra: (ctx, e, t) => { ctx.fillStyle = shade(ctx, -2, -22, 10, '#6a6a4a', '#3a3a26', '#121208'); ctx.beginPath(); ctx.arc(0, -15, 10, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.fillRect(-12, -16, 24, 2.5); } },
   voidskull: { base: 'skitter', name: 'Void Skull', skull: ['#f0e0ff', '#9a7ad8', '#20084a'], eye: '#d080ff', glow: '#a040ff', hop: 660 },
+  // Levels 111–120: the Haunted Mansion
+  creepinghand: { base: 'crawler', name: 'Creeping Hand', shell: ['#e8dcd0', '#a8968a', '#3a2c28'], face: ['#f0e4d8', '#b0a094', '#4a3a34'], eye: '#ff3a2a', glow: '#ff0000', speed: 105,
+    extra: (ctx, e, t) => { // bony fingers tapping along the top
+      for (let i = 0; i < 4; i++) {
+        const fx = -10 + i * 5.5, tap = Math.max(0, Math.sin(t * 14 + i * 1.4)) * 3, h = 9 + (i === 1 || i === 2 ? 3 : 0);
+        ctx.fillStyle = shade(ctx, fx, -18, 6, '#f4eae0', '#b8a89a', '#4a3a34'); Draw.rr(ctx, fx - 2, -16 - h + tap, 4, h, 2); ctx.fill();
+        ctx.fillStyle = '#5a3a3a'; ctx.fillRect(fx - 1.6, -16 - h + tap, 3.2, 1.6); // dirty nail
+      }
+      ctx.fillStyle = '#d4af37'; ctx.fillRect(-5, -13, 4, 1.6); // an old gold ring
+    } },
+  dollhead: { base: 'skitter', name: 'Porcelain Doll Head', replaceFace: true, skull: ['#fff8f4', '#e0cfc8', '#6a5048'], eye: '#000000', glow: '#ffffff', hop: 720,
+    extra: (ctx, e, t) => {
+      ctx.fillStyle = '#3a2418'; ctx.beginPath(); ctx.arc(0, -13, 8.6, Math.PI * 1.05, Math.PI * 1.95); ctx.fill(); // painted hair
+      ctx.fillStyle = '#8a1020'; Draw.poly(ctx, [2, -19, 8, -23, 8, -16]); Draw.poly(ctx, [2, -19, -3, -24, -3, -16]); Draw.circ(ctx, 2, -19, 1.6); // bow
+      ctx.fillStyle = '#05030a'; Draw.ell(ctx, -2, -11, 2.2, 2.6); Draw.ell(ctx, 4, -11, 2.2, 2.6); // big glossy eyes
+      ctx.fillStyle = '#ffffff'; Draw.circ(ctx, -1.3, -11.8, 0.7); Draw.circ(ctx, 4.7, -11.8, 0.7);
+      ctx.fillStyle = 'rgba(230,90,110,0.45)'; Draw.circ(ctx, -4.5, -7.5, 1.8); Draw.circ(ctx, 6.5, -7.5, 1.8); // rosy cheeks
+      ctx.fillStyle = '#9a1a2a'; Draw.ell(ctx, 1, -5.5, 1.6, 0.9); // tiny red mouth
+      ctx.strokeStyle = 'rgba(40,20,20,0.8)'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(5, -18); ctx.lineTo(3, -14); ctx.lineTo(5, -12); ctx.lineTo(3.5, -9); ctx.stroke(); // crack
+    } },
+  ghostcandle: { base: 'bat', name: 'Haunted Candle', replaceFace: true, wing: ['rgba(0,0,0,0)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0)'], body: ['rgba(0,0,0,0)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0)'], eye: '#000', glow: '#ffa030',
+    extra: (ctx, e, t) => {
+      ctx.fillStyle = lin(ctx, -6, 0, 6, 0, ['#fff4e0', '#e0d0b0', '#8a7a60']); Draw.rr(ctx, -5, -6, 10, 16, 2); ctx.fill();
+      ctx.fillStyle = '#f4ead0'; Draw.ell(ctx, -3, -5, 2, 4); Draw.ell(ctx, 3.5, -4, 1.5, 3); // wax drips
+      ctx.fillStyle = '#c0a880'; Draw.rr(ctx, -8, 9, 16, 3, 1.5); ctx.fill(); // holder
+      ctx.fillStyle = '#1a0a04'; Draw.circ(ctx, -2, 0, 1.3); Draw.circ(ctx, 2.5, 0, 1.3); Draw.ell(ctx, 0.3, 4, 1.6, 2 + (e.state === 'chase' ? 1 : 0)); // face in the wax
+      const fl = Math.sin(t * 22) * 1.2;
+      setGlow(ctx, '#ffa030', 14); ctx.fillStyle = '#ffb040';
+      ctx.beginPath(); ctx.moveTo(-3, -6); ctx.quadraticCurveTo(-3 + fl, -14, 0 + fl, -17); ctx.quadraticCurveTo(3 + fl, -12, 3, -6); ctx.fill();
+      ctx.fillStyle = '#fff4c0'; Draw.ell(ctx, fl * 0.5, -9, 1.3, 2.6); clearGlow(ctx);
+    } },
 };
 function makeSkinnedEnemy(type, x, y) {
   const k = ENEMY_SKINS[type];
@@ -1497,6 +1528,35 @@ class Chaser {
       for (const wx of [-70, 70]) { ctx.save(); ctx.translate(wx, 34 + bump); ctx.rotate(this.rot); ctx.fillStyle = '#1a1a1a'; Draw.circ(ctx, 0, 0, 26); ctx.fillStyle = '#ffd040'; Draw.circ(ctx, 0, 0, 10); ctx.fillStyle = '#1a1a1a'; ctx.fillRect(-2, -10, 4, 20); ctx.restore(); }
       ctx.restore();
       if (Math.sin(t * 3) > 0.95) { ctx.fillStyle = '#fff'; ctx.font = '900 22px Nunito, sans-serif'; ctx.fillText('HONK!', fx - 10, fy - 140); }
+    } else if (this.style === 'ghost') {
+      // a giant ghost BUTLER floating after you, reaching out with long white gloves
+      const bob = Math.sin(t * 4) * 8, hx = fx - 80, hy = fy - 190 + bob;
+      ctx.save(); ctx.globalAlpha *= 0.88;
+      setGlow(ctx, '#c8e0ff', 30);
+      // wispy tail trailing back
+      const tg = ctx.createLinearGradient(fx - 600, 0, fx - 60, 0); tg.addColorStop(0, 'rgba(200,220,255,0)'); tg.addColorStop(1, 'rgba(210,225,255,0.75)');
+      ctx.fillStyle = tg; ctx.beginPath(); ctx.moveTo(fx - 600, fy - 120 + bob);
+      for (let i = 0; i <= 8; i++) ctx.lineTo(fx - 600 + i * 64, fy - 40 - Math.sin(t * 5 + i) * 26 + bob * 0.5);
+      ctx.lineTo(hx + 40, hy + 120); ctx.lineTo(hx - 30, hy + 40); ctx.closePath(); ctx.fill();
+      // tailcoat body
+      ctx.fillStyle = 'rgba(30,30,44,0.9)'; Draw.poly(ctx, [hx - 52, hy + 40, hx + 52, hy + 40, hx + 64, hy + 150, hx + 20, hy + 130, hx - 10, hy + 160, hx - 40, hy + 132, hx - 70, hy + 150]);
+      ctx.fillStyle = 'rgba(240,244,255,0.95)'; Draw.poly(ctx, [hx - 14, hy + 40, hx + 14, hy + 40, hx + 6, hy + 110, hx - 6, hy + 110]); // shirt front
+      ctx.fillStyle = '#1a1a24'; Draw.poly(ctx, [hx - 14, hy + 46, hx, hy + 52, hx - 14, hy + 58]); Draw.poly(ctx, [hx + 14, hy + 46, hx, hy + 52, hx + 14, hy + 58]); // bow tie
+      // long reaching arms and white gloves
+      const reach = Math.sin(t * 6) * 10;
+      ctx.strokeStyle = 'rgba(30,30,44,0.9)'; ctx.lineWidth = 16; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(hx + 40, hy + 60); ctx.quadraticCurveTo(hx + 110, hy + 50, fx + 20 + reach, hy + 90); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(hx + 30, hy + 90); ctx.quadraticCurveTo(hx + 100, hy + 120, fx + 10 + reach, hy + 150); ctx.stroke();
+      ctx.lineCap = 'butt'; ctx.fillStyle = '#f4f6ff';
+      for (const gy of [hy + 90, hy + 150]) { Draw.circ(ctx, fx + 22 + reach, gy, 12); for (let k = 0; k < 4; k++) Draw.rr(ctx, fx + 26 + reach, gy - 12 + k * 6, 16, 5, 2.5), ctx.fill(); }
+      // pale head, hollow eyes, neat hair
+      ctx.fillStyle = shade(ctx, hx - 10, hy - 20, 50, '#ffffff', '#d8e0f0', '#8a94b0'); Draw.ell(ctx, hx, hy, 38, 46);
+      ctx.fillStyle = '#20202c'; ctx.beginPath(); ctx.ellipse(hx, hy - 24, 38, 24, 0, Math.PI, 0); ctx.fill();
+      clearGlow(ctx);
+      ctx.fillStyle = '#05050a'; Draw.ell(ctx, hx - 12, hy - 2, 8, 11); Draw.ell(ctx, hx + 16, hy - 2, 8, 11);
+      setGlow(ctx, '#8ab0ff', 12); ctx.fillStyle = '#c8dcff'; Draw.circ(ctx, hx - 11, hy, 2.2); Draw.circ(ctx, hx + 17, hy, 2.2); clearGlow(ctx);
+      ctx.fillStyle = '#05050a'; Draw.ell(ctx, hx + 4, hy + 26, 10, 7 + Math.abs(Math.sin(t * 7)) * 6); // moaning mouth
+      ctx.restore();
     } else if (this.style === 'olive') {
       // a GIANT rolling olive, screaming its head off
       const R = 86, cx = fx - R, cy = fy - R;

@@ -163,6 +163,21 @@ const WORLDS = [
       leaves: ['#4a4a6a', '#2a2a40', '#6a6a8a', '#1a1a2a'], dark: [1, 1, 3], ambient: 0.5,
     },
   },
+  // ---- Levels 111–120: The Haunted Mansion. Dusty halls, portraits whose eyes follow you, falling chandeliers. ----
+  {
+    id: 12, levels: [111, 120],
+    look: 'An old haunted mansion: rotting wallpaper, portraits whose eyes follow you, lightning in the tall windows, chandeliers hanging by a thread.',
+    enemies: ['Porcelain Doll Head', 'Creeping Hand', 'Haunted Candle'],
+    boss: '(Level 120, coming soon)',
+    pal: {
+      sky: ['#07040a', '#140a14', '#2a1420', '#1a0a10'], star: '#f0e0d0', moon: [230, 220, 200],
+      far: ['#1c1016', '#140a10'], mid: ['#140a10', '#0c060a'], near: ['#080406', '#040203'],
+      castle: '#120a0e', windows: '#ffcc70', tree: '#0a0608', bgTree: '#160c10',
+      fog: [170, 150, 160], haze: [120, 80, 100],
+      stone: [58, 40, 44], grass: ['#4a2a30', '#321c20', '#5e3a40', '#22121a', '#3e2228'], grassTop: ['#5a3038', '#22121a'], moss: [110, 70, 80],
+      leaves: ['#5a3a40', '#3a2228', '#6a4a50', '#22141a'], dark: [3, 2, 3], ambient: 0.52,
+    },
+  },
 ];
 
 function worldForLevel(n) { return WORLDS.find((w) => n >= w.levels[0] && n <= w.levels[1]) || WORLDS[WORLDS.length - 1]; }
@@ -192,6 +207,8 @@ const HAZARD_LOOK = {
        spike: ['#a8a8a8', '#5a5a5a', '#1e1e1e', 'rgba(80,70,50,0.4)'], chase: 'tank', geysers: true, war: true, crystal: '#ffb040' },
   11: { liquid: ['#c0c8ff', '#5a6ad0', '#1a2060', '#05061a'], bubble: [190, 200, 255], fire: ['#ffffff', '#9ab0ff', '#3a4ad0'], fireGlow: '#7a8aff',
        spike: ['#d8d8f0', '#8a8aa8', '#24243a', 'rgba(140,150,255,0.4)'], blackout: true, crystal: '#9ab0ff' },
+  12: { liquid: ['#ffe0a0', '#c87a2a', '#5a1a10', '#1a0604'], bubble: [255, 220, 160], fire: ['#fffbe0', '#ffc860', '#c05a10'], fireGlow: '#ffa030',
+       spike: ['#e8e0d8', '#a8988a', '#3a2a24', 'rgba(140,80,90,0.4)'], under: 'mansion', drop: 'chandelier', chase: 'ghost', mansion: true, crystal: '#ffcc70' },
   6: { liquid: ['#f0d0ff', '#a050ff', '#40108a', '#10022a'], bubble: [230, 190, 255], fire: ['#ffffff', '#d080ff', '#6a1ad0'], fireGlow: '#b050ff',
        spike: ['#e8d8ff', '#9a7ad8', '#2e1a5a', 'rgba(180,120,255,0.4)'], under: 'void', drop: 'shard', chase: 'void', crystal: '#d080ff' },
 };
@@ -259,5 +276,6 @@ const LEVEL_NAMES = [null,
   'Opening Move', 'Pawn Storm', "Knight's Leap", "Bishop's Diagonal", 'Castle Walls', 'En Passant', 'Fork in the Road', 'Discovered Attack', 'Endgame', 'The Living Board',
   'No Man\'s Land', 'The Trenches', 'Barbed Wire Ridge', 'Searchlight Alley', 'Minefield', 'Ruined Town', 'Bomb Shelter', 'The Foggy Front', 'Tank Graveyard', 'The Iron Beast',
   'Lights Out', 'Remember the Way', 'Blind Steps', 'The Long Dark', 'Tiny Light', 'Whispering Black', 'No Moon', 'Pitch Black Path', 'The Last Candle', 'The Light Eater',
+  'Creaking Halls',
 ];
 function levelName(n) { return LEVEL_NAMES[n] || ''; }

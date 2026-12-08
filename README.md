@@ -75,6 +75,7 @@ New attack after Level 40: **Spin Slash** (B), the sword spins all the way aroun
 | 81–90 | **Marble chess hall**: checkerboard floors, giant pieces, falling chess pieces, a **giant Rook chase** | Army Pawn, Army Knight, Army Bishop (they march back and forth; touching one kills you) | **The Living Board** (L90): a huge King challenges you to a REAL game of chess. Get checkmate to win! |
 | 91–100 | **Haunted WW2 battlefield**: muddy trenches, barbed wire, a ruined town, sweeping searchlights, **bombs falling from the sky** (a red target shows where), blinking **landmines**, and a **ghost tank chase** | Gas Mask Ghost, War Crow, Helmet Skull (none of them shoot) | **The Iron Beast** (L100): a haunted tank with nobody inside |
 | 101–110 | **The Blackout**: you see the whole level ONCE in a flyover, then the lights go out and you only have a tiny light around you. Easy jumps, but you have to remember them! Checkpoints and the portal glow faintly. | Shadow Crawler, Shadow Bat, Shadow Skull (you only see their glowing eyes) | **The Light Eater** (L110), and the lights come back on for the fight |
+| 111–120 | **The Haunted Mansion**: striped wallpaper, portraits whose eyes follow you, lightning in the tall windows, candelabras, suits of armor, **falling chandeliers**, and a **ghost butler chase**. Level 111 (Creaking Halls) is built; 112–120 coming soon. | Creeping Hand, Porcelain Doll Head, Haunted Candle | Coming soon (L120) |
 
 ### Levels 3–20
 Built by `js/levelgen.js` from the obstacle pieces that were tested in Levels 1–2 (floating stones, small stones under fire, moving rafts, crumbling stones, elevator rafts, bounce-mushroom cliffs and pillars, fire runs, dash gaps, lava staircases, plank climbs, spike strips, crumbling bridges, dash pillars). Each level number gives its own layout, gets longer and faster as numbers go up, and has signs before every obstacle, checkpoints, shards, and the mini enemies of its group. Levels 10 and 20 end in a boss arena: the gate shuts behind you, boss music plays, and the exit opens when the boss falls.
@@ -145,7 +146,7 @@ _src/js/art.js         sky, moon, clouds, castle, forest, fog, lighting, checkpo
 _src/js/world.js       tile map, collision and textured tile art (cached in chunks)
 _src/js/level1.js      Level 1 layout (+ the LEVELS list)
 _src/js/level2.js      Level 2 layout
-_src/js/levelgen.js    Levels 3–110 (each world has its own mix of obstacle pieces) + chases, hazards, boss arenas
+_src/js/levelgen.js    Levels 3–111 (each world has its own mix of obstacle pieces) + chases, hazards, boss arenas
 _src/js/entities.js    player, mini enemies, obby obstacles, boss attacks (eruptions, rollers, orbs, beams)
 _src/js/chess.js       Real chess for the Level 90 boss (all the rules, easy computer opponent)
 _src/js/boss.js        Bosses (each has its own mix of attacks)

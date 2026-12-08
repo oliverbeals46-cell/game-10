@@ -274,6 +274,25 @@ function drawDecor(ctx, d, t) {
     }
     return;
   }
+  if (THEME && THEME.mansion && (d.type === 'grave' || d.type === 'tree')) {
+    if (d.type === 'grave') { // a tall candelabra with three flickering candles
+      ctx.fillStyle = lin(ctx, x - 10, 0, x + 10, 0, ['#e8c860', '#9a7a2a', '#3a2a08']);
+      Draw.rr(ctx, x - 10, y - 4, 20, 4, 2); ctx.fill(); ctx.fillRect(x - 1.5, y - 40, 3, 36); ctx.fillRect(x - 14, y - 40, 28, 3);
+      for (const ox of [-13, 0, 13]) {
+        ctx.fillStyle = '#f0e6d0'; ctx.fillRect(x + ox - 2, y - 52, 4, 12);
+        setGlow(ctx, '#ffa030', 12); ctx.fillStyle = '#ffc060'; Draw.ell(ctx, x + ox + Math.sin(t * 9 + ox) * 0.8, y - 56, 2, 4); clearGlow(ctx);
+      }
+    } else { // an empty suit of armor (it seems to turn its head now and then...)
+      const turn = Math.sin(t * 0.7 + seed) > 0.95 ? 3 : 0;
+      ctx.fillStyle = lin(ctx, x - 12, 0, x + 12, 0, ['#c8ccd4', '#7a808a', '#2a2e34']);
+      ctx.fillRect(x - 9, y - 26, 7, 26); ctx.fillRect(x + 2, y - 26, 7, 26); // legs
+      Draw.rr(ctx, x - 13, y - 56, 26, 32, 5); ctx.fill(); // chest
+      Draw.circ(ctx, x + turn, y - 66, 10); // helmet
+      ctx.fillStyle = '#0a0a0e'; ctx.fillRect(x - 6 + turn, y - 68, 12, 2.5);
+      ctx.fillStyle = '#5a5e66'; ctx.fillRect(x + 15, y - 80, 3, 80); Draw.poly(ctx, [x + 11, y - 80, x + 22, y - 80, x + 16.5, y - 94]); // spear
+    }
+    return;
+  }
   if (THEME && THEME.under && (d.type === 'grave' || d.type === 'tree')) {
     if (d.type === 'grave') { // glowing crystal cluster
       setGlow(ctx, THEME.crystal, 14);
@@ -651,6 +670,31 @@ function drawUnderground(ctx, camX, camY, t, TH) {
         const lx = ((i * 460 - camX * 0.12) % 1840 + 1840) % 1840 - 200;
         const lg = ctx.createLinearGradient(lx, 0, lx + 60, VIEW_H); lg.addColorStop(0, 'rgba(255,240,200,0.12)'); lg.addColorStop(1, 'rgba(255,240,200,0)');
         ctx.fillStyle = lg; Draw.poly(ctx, [lx - 20, 0, lx + 40, 0, lx + 140, VIEW_H, lx + 40, VIEW_H]);
+      }
+    } else if (style === 'mansion') {
+      // faded striped wallpaper
+      ctx.fillStyle = 'rgba(90,40,60,0.12)';
+      for (let i = 0; i < 40; i++) { const wx = ((i * 36 - camX * 0.08) % 1440 + 1440) % 1440 - 100; ctx.fillRect(wx, 0, 14, VIEW_H); }
+      // tall windows with lightning flashing outside
+      const flash = Math.max(0, Math.sin(t * 0.9) * Math.sin(t * 7.3)) > 0.85 ? 1 : 0;
+      for (let i = 0; i < 3; i++) {
+        const wx = ((i * 560 + 120 - camX * 0.12) % 1680 + 1680) % 1680 - 200, wy = 70 - camY * 0.08;
+        ctx.fillStyle = flash ? 'rgba(220,230,255,0.75)' : 'rgba(40,50,90,0.55)';
+        ctx.beginPath(); ctx.moveTo(wx - 40, wy + 220); ctx.lineTo(wx - 40, wy + 40); ctx.arc(wx, wy + 40, 40, Math.PI, 0); ctx.lineTo(wx + 40, wy + 220); ctx.fill();
+        if (flash) { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(wx + 10, wy + 10); ctx.lineTo(wx - 6, wy + 70); ctx.lineTo(wx + 8, wy + 80); ctx.lineTo(wx - 10, wy + 150); ctx.stroke(); }
+        ctx.strokeStyle = 'rgba(10,4,8,0.9)'; ctx.lineWidth = 4; Draw.line(ctx, wx, wy, wx, wy + 220); Draw.line(ctx, wx - 40, wy + 110, wx + 40, wy + 110);
+        ctx.fillStyle = 'rgba(80,10,20,0.6)'; ctx.fillRect(wx - 58, wy - 10, 20, 240); ctx.fillRect(wx + 38, wy - 10, 20, 240); // torn curtains
+      }
+      if (flash) { ctx.fillStyle = 'rgba(200,210,255,0.06)'; ctx.fillRect(0, 0, VIEW_W, VIEW_H); }
+      // portraits whose eyes follow you
+      for (let i = 0; i < 4; i++) {
+        const px = ((i * 430 + 330 - camX * 0.16) % 1720 + 1720) % 1720 - 200, py = 130 + (i % 2) * 40 - camY * 0.1;
+        ctx.fillStyle = 'rgba(120,90,40,0.55)'; ctx.fillRect(px - 34, py - 44, 68, 88);
+        ctx.fillStyle = 'rgba(20,12,16,0.9)'; ctx.fillRect(px - 27, py - 37, 54, 74);
+        ctx.fillStyle = 'rgba(150,130,120,0.35)'; Draw.ell(ctx, px, py - 6, 14, 18); ctx.fillRect(px - 22, py + 14, 44, 23);
+        const look = Math.max(-2.5, Math.min(2.5, (VIEW_W * 0.4 - px) / 120));
+        ctx.fillStyle = '#e8e0d0'; Draw.ell(ctx, px - 6, py - 8, 3.2, 2); Draw.ell(ctx, px + 6, py - 8, 3.2, 2);
+        ctx.fillStyle = '#100808'; Draw.circ(ctx, px - 6 + look, py - 8, 1.4); Draw.circ(ctx, px + 6 + look, py - 8, 1.4);
       }
     } else if (style === 'cathedral') {
       for (let i = 0; i < 4; i++) { // glowing stained-glass windows
