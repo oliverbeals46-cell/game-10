@@ -75,6 +75,7 @@ New attack after Level 40: **Spin Slash** (B), the sword spins all the way aroun
 | 81–90 | **Marble chess hall**: checkerboard floors, giant pieces, falling chess pieces, a **giant Rook chase** | Army Pawn, Army Knight, Army Bishop (they march back and forth; touching one kills you) | **The Living Board** (L90): a huge King challenges you to a REAL game of chess. Get checkmate to win! |
 | 91–100 | **Haunted WW2 battlefield**: muddy trenches, barbed wire, a ruined town, sweeping searchlights, **bombs falling from the sky** (a red target shows where), blinking **landmines**, and a **ghost tank chase** | Gas Mask Ghost, War Crow, Helmet Skull (none of them shoot) | **The Iron Beast** (L100): a haunted tank with nobody inside |
 | 101–110 | **The Blackout**: you see the whole level ONCE in a flyover, then the lights go out and you only have a tiny light around you. Easy jumps, but you have to remember them! Checkpoints and the portal glow faintly. | Shadow Crawler, Shadow Bat, Shadow Skull (you only see their glowing eyes) | **The Light Eater** (L110), and the lights come back on for the fight |
+| 111–120 | **The Haunted Mansion**: striped wallpaper, portraits whose eyes follow you, lightning in the tall windows, candelabras, suits of armor, **falling chandeliers**, and a **ghost butler chase**. Level 111 (Creaking Halls) is built; 112–120 coming soon. | Creeping Hand, Porcelain Doll Head, Haunted Candle | Coming soon (L120) |
 
 ### Levels 3–20
 Built by `js/levelgen.js` from the obstacle pieces that were tested in Levels 1–2 (floating stones, small stones under fire, moving rafts, crumbling stones, elevator rafts, bounce-mushroom cliffs and pillars, fire runs, dash gaps, lava staircases, plank climbs, spike strips, crumbling bridges, dash pillars). Each level number gives its own layout, gets longer and faster as numbers go up, and has signs before every obstacle, checkpoints, shards, and the mini enemies of its group. Levels 10 and 20 end in a boss arena: the gate shuts behind you, boss music plays, and the exit opens when the boss falls.
@@ -123,6 +124,30 @@ Each has its own ability. They can only be **bought** during their season, but o
 
 Every head now costs twice as much as before (shards are rarer, so heads are special). Heads you already own stay yours.
 
+## Idea of the Week
+
+A green **Idea of the Week** button on the home screen lets players type an idea for the game (plus an optional nickname). Each player can send **one idea per week**, and the box opens again every **Monday**. Ideas go to a Google Form, so **only you** can read them. Nothing players type is shown in the game unless you approve it: the winner you pick, and (optional) the ideas you tick in your sheet.
+
+**Set it up once (about 2 minutes):**
+1. Make a Google Form with two **Short answer / Paragraph** questions: "Your idea" and "Nickname".
+2. In the form, click the **⋮** menu → **Get pre-filled link**, type `IDEA` and `NAME` in the boxes, click **Get link**, and copy it.
+3. In that link, the part after `entry.` next to `IDEA` is the idea box (like `entry.123456789`), and the one next to `NAME` is the name box.
+4. Open `_src/js/ideas.js` and fill in `formUrl` (your form link, with `/viewform...` changed to `/formResponse`), `ideaEntry` and `nameEntry`. Then rebuild.
+
+**Show approved ideas to everyone (optional):**
+1. In the form's **Responses** tab, click **Link to Sheets** to make its Google Sheet.
+2. In that sheet, add a column called `Show` and make it checkboxes (**Insert → Checkbox**).
+3. Add a new tab called `Approved`, and in cell A1 type:
+   `=QUERY('Form Responses 1'!A:D, "select A, B, C where D = TRUE", 1)`
+4. **File → Share → Publish to web**, pick only the **Approved** tab and **Comma-separated values (.csv)**, click **Publish**, and copy the link.
+5. Put that link in `listUrl` in `_src/js/ideas.js` and rebuild.
+
+Now tick **Show** next to any idea that's OK, and it appears in the game's **Ideas this week** list. Unticked ideas are never shown or published. The list only shows ideas sent this week, so it empties every Monday.
+
+**Every week:** read the ideas in the form's **Responses** tab, pick the best one, and put it in `WINNER` in `_src/js/ideas.js` with that week's Monday date, for example:
+`WINNER: { week: '2026-12-07', idea: 'A level where gravity flips!', by: 'SkullKid' },`
+When the next Monday comes, the old winner disappears by itself.
+
 ## Code layout
 
 The website only gets a **scrambled** copy of the game (`index.html`, `js/game.min.js`, `css/style.css`).
@@ -145,7 +170,7 @@ _src/js/art.js         sky, moon, clouds, castle, forest, fog, lighting, checkpo
 _src/js/world.js       tile map, collision and textured tile art (cached in chunks)
 _src/js/level1.js      Level 1 layout (+ the LEVELS list)
 _src/js/level2.js      Level 2 layout
-_src/js/levelgen.js    Levels 3–110 (each world has its own mix of obstacle pieces) + chases, hazards, boss arenas
+_src/js/levelgen.js    Levels 3–111 (each world has its own mix of obstacle pieces) + chases, hazards, boss arenas
 _src/js/entities.js    player, mini enemies, obby obstacles, boss attacks (eruptions, rollers, orbs, beams)
 _src/js/chess.js       Real chess for the Level 90 boss (all the rules, easy computer opponent)
 _src/js/boss.js        Bosses (each has its own mix of attacks)
@@ -153,6 +178,7 @@ _src/js/holiday.js     Holiday Exclusives (Sir Gobbles, the Thanksgiving boss)
 _src/js/game.js        game loop, camera, checkpoints, deaths/timer, HUD
 _src/js/heads.js       head art and perks
 _src/js/audio.js       synthesized sound effects + boss-only music
+_src/js/ideas.js       Idea of the Week (your Google Form link + this week's winner)
 _src/js/ui.js          menus and shop
 _tools/build.js        makes the scrambled website copy
 ```

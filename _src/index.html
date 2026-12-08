@@ -25,6 +25,7 @@
           <button data-action="daily" id="btn-daily" class="daily-btn">Daily Reward</button>
           <button data-action="records">Records</button>
         </div>
+        <button data-action="ideas" class="idea-btn">Idea of the Week</button>
         <button data-action="howto">How to Play</button>
         <div class="menu-pair">
           <button data-action="controls">Controls</button>
@@ -207,6 +208,28 @@
       </div>
     </div>
 
+    <!-- IDEA OF THE WEEK -->
+    <div id="screen-ideas" class="screen panel hidden">
+      <div class="card center">
+        <h2>Idea of the Week</h2>
+        <p class="idea-caption">Levels, ideas, skin ideas, and bug fixes</p>
+        <p class="credit-role">This week's winner</p>
+        <div id="idea-winner"></div>
+        <div id="idea-list-wrap" class="hidden">
+          <p class="credit-role">Ideas this week</p>
+          <div id="idea-list"></div>
+        </div>
+        <p class="credit-role">Your idea for the game</p>
+        <textarea id="idea-text" maxlength="300" placeholder="A new level, a head, a boss, a monster..."></textarea>
+        <div class="idea-row"><input id="idea-name" maxlength="20" autocomplete="off" placeholder="Nickname (not your real name)"><span id="idea-count" class="sub"></span></div>
+        <p class="sub" id="idea-msg">&nbsp;</p>
+        <nav class="menu row">
+          <button id="idea-send" data-action="idea-send">Send Idea</button>
+          <button data-action="menu">Back</button>
+        </nav>
+      </div>
+    </div>
+
     <!-- SHOP -->
     <div id="screen-shop" class="screen panel hidden">
       <div class="card wide">
@@ -307,6 +330,7 @@
   <script src="js/holiday.js?v=202611261746"></script>
   <script src="js/game.js?v=202611261746"></script>
   <script src="js/chess.js?v=202611261746"></script>
+  <script src="js/ideas.js"></script>
   <script src="js/ui.js?v=202611261746"></script>
 </body>
 </html>

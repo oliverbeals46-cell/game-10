@@ -1,6 +1,6 @@
 // Menus, shop and overlays (HTML on top of the canvas).
 const UI = {
-  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'daily', 'records', 'fuse'],
+  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'daily', 'records', 'fuse', 'ideas'],
   shopAnim: null,
 
   init() {
@@ -345,6 +345,8 @@ const UI = {
       case 'howto': this.show('howto'); break;
       case 'controls': this.show('controls'); break;
       case 'credits': this.show('credits'); break;
+      case 'ideas': IDEAS.show(); break;
+      case 'idea-send': IDEAS.send(); break;
       case 'menu': Game.menuDummy = Game.makeDummy(Save.data.equipped); this.refreshMenu(); this.show('menu'); break;
       case 'resume': Game.resume(); break;
       case 'restart': this.show(null); Game.startLevel(Game.levelNum, true); this.show(null); break;
@@ -690,6 +692,7 @@ const UI = {
       70: 'The Mire Hag sinks into the bog. Somewhere ahead, carnival music starts to play...',
       80: 'Mr. Giggles stops laughing. The tents fold into darkness... but the blood moon is still watching.',
       110: 'The Light Eater bursts, and every light it ever swallowed flies back into the world. You can see again.',
+      111: 'The ghost butler slams into the wall and fades away... but the mansion is huge, and the halls go on and on. More rooms coming soon!',
       100: 'The Iron Beast rolls to a stop, and its red light goes out. The fog lifts... for the first time, you can see the sun coming up. LEVEL 100! You are a legend.',
       90: 'CHECKMATE. The giant King topples over and cracks in half. The board goes dark... for now.',
     };

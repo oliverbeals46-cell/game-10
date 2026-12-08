@@ -755,6 +755,7 @@ const Game = {
     for (const f of this.firebars) if (inView(f.cx, f.cy, 200)) L.push({ x: f.cx, y: f.cy, r: 190, i: 0.9, c: THEME.snow ? 'rgba(60,170,255,0.3)' : 'rgba(255,110,20,0.3)' });
     for (const q of this.geysers) { const st = q.stateAt(this.time); if (st.s !== 'idle' && inView(q.cx, q.base, 200)) L.push({ x: q.cx, y: q.base - (st.s === 'erupt' ? 70 : 10), r: st.s === 'erupt' ? 200 : 80, i: 0.8, c: 'rgba(140,255,60,0.22)' }); }
     for (const d of this.droppers) if (d.style === 'chandelier' && d.state !== 'gone' && inView(d.x, d.y, 160)) L.push({ x: d.x + 10, y: d.y + d.h - 16, r: 150, i: 0.8, c: 'rgba(255,170,60,0.2)' });
+    for (const c of this.chasers) if (c.state === 'chase' && c.style === 'ghost') L.push({ x: c.front - 80, y: c.floor - 160, r: 320, i: 0.9, c: 'rgba(180,210,255,0.22)' });
     for (const c of this.chasers) if (c.state === 'chase' && (c.style === 'fire' || c.style === 'void')) L.push({ x: c.front - 40, y: c.floor - 120, r: 360, i: 0.9, c: c.style === 'fire' ? 'rgba(255,100,20,0.3)' : 'rgba(160,60,255,0.2)' });
     for (const pad of this.pads) if (inView(pad.x, pad.y, 120)) L.push({ x: pad.x + 14, y: pad.y - 10, r: 100, i: 0.7, c: 'rgba(255,150,40,0.2)' });
     for (const lt of this.world.lavaTiles) {
