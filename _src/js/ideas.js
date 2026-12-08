@@ -17,6 +17,11 @@ const IDEAS = {
   // 3) The "Approved" tab of the form's Google Sheet, published as CSV (see README). It only has the
   //    ideas you ticked, so ideas you did not approve are never shown or published.
   listUrl: '',
+  // 3b) Or list the approved ideas right here (Claude adds them when you say which ones to show).
+  //     They show for everyone, only during the week written in "week" (that week's Monday).
+  SHOWN: { week: '', list: [
+    // { idea: 'A giant haunted piano boss', by: 'Ollie' },
+  ] },
   // 4) This week's winner.
   WINNER: { week: '', idea: '', by: '' },
 
@@ -75,8 +80,12 @@ const IDEAS = {
   },
   async loadList() {
     const wrap = document.getElementById('idea-list-wrap'), list = document.getElementById('idea-list');
-    wrap.classList.toggle('hidden', !this.listUrl);
-    if (!this.listUrl) return;
+    wrap.classList.remove('hidden');
+    if (!this.listUrl) {   // ideas listed in SHOWN above
+      const ideas = this.SHOWN.week === this.weekKey() ? this.SHOWN.list : [];
+      this.renderList(ideas.map((x) => [x.idea || '', x.by || '']));
+      return;
+    }
     list.innerHTML = '<p class="sub">Loading ideas...</p>';
     try {
       const res = await fetch(this.listUrl + (this.listUrl.includes('?') ? '&' : '?') + 't=' + Date.now());
@@ -85,15 +94,19 @@ const IDEAS = {
       const col = (word, fallback) => { const i = head.findIndex((h) => h.includes(word)); return i >= 0 ? i : fallback; };
       const ti = col('time', 0), ii = col('idea', 1), ni = col('name', 2), week = this.weekKey();
       const ideas = rows.filter((r) => { const d = new Date(r[ti]); return !isNaN(d) && this.weekKey(d) === week && (r[ii] || '').trim(); }).reverse().slice(0, 30);
-      list.innerHTML = '';
-      if (!ideas.length) { list.innerHTML = '<p class="sub">No ideas shown yet this week.</p>'; return; }
-      for (const r of ideas) {
-        const item = document.createElement('div'); item.className = 'idea-item';
-        const q = document.createElement('span'); q.textContent = (r[ii] || '').trim().slice(0, this.MAX);    // text only, never HTML
-        const by = document.createElement('span'); by.className = 'idea-by'; by.textContent = (r[ni] || '').trim().slice(0, 20) ? ' - ' + r[ni].trim().slice(0, 20) : '';
-        item.append(q, by); list.appendChild(item);
-      }
+      this.renderList(ideas.map((r) => [r[ii] || '', r[ni] || '']));
     } catch (e) { list.innerHTML = '<p class="sub">Could not load the ideas right now.</p>'; }
+  },
+  renderList(ideas) {
+    const list = document.getElementById('idea-list');
+    list.innerHTML = '';
+    if (!ideas.length) { list.innerHTML = '<p class="sub">No ideas shown yet this week.</p>'; return; }
+    for (const [idea, name] of ideas) {
+      const item = document.createElement('div'); item.className = 'idea-item';
+      const q = document.createElement('span'); q.textContent = idea.trim().slice(0, this.MAX);    // text only, never HTML
+      const by = document.createElement('span'); by.className = 'idea-by'; by.textContent = name.trim() ? ' - ' + name.trim().slice(0, 20) : '';
+      item.append(q, by); list.appendChild(item);
+    }
   },
 
   async send() {
