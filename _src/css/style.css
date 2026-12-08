@@ -305,3 +305,14 @@ kbd {
 .fuse-cell canvas { width: 56px; height: 56px; }
 .fuse-cell span { font: 700 10.5px Nunito, sans-serif; color: #d8ccf0; line-height: 1.1; min-height: 23px; }
 .fuse-cell.on { border-color: #ffd040; background: #3a2a08; box-shadow: 0 0 10px rgba(255, 200, 40, 0.5); }
+
+/* Idea of the Week */
+.idea-btn { background: linear-gradient(180deg, #3a8a6a, #1e5a44) !important; color: #effff6 !important; }
+#screen-ideas .card { max-width: 560px; }
+#idea-winner { min-height: 40px; margin-bottom: 6px; }
+.idea-quote { font: 800 18px Nunito, sans-serif; color: #ffe9a8; margin: 4px 0 0; }
+#idea-text { width: 100%; height: 96px; margin-top: 6px; padding: 10px; font: 15px/1.35 Nunito, sans-serif; color: #fff; background: #120a20; border: 2px solid #5b3f8c; border-radius: 10px; resize: none; outline: none; }
+#idea-text:focus, #idea-name:focus { border-color: #3a8a6a; }
+.idea-row { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+#idea-name { flex: 1; padding: 8px 10px; font: 14px Nunito, sans-serif; color: #fff; background: #120a20; border: 2px solid #5b3f8c; border-radius: 10px; outline: none; }
+#idea-text:disabled, #idea-name:disabled, #idea-send:disabled { opacity: 0.5; }

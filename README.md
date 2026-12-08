@@ -124,6 +124,20 @@ Each has its own ability. They can only be **bought** during their season, but o
 
 Every head now costs twice as much as before (shards are rarer, so heads are special). Heads you already own stay yours.
 
+## Idea of the Week
+
+A green **Idea of the Week** button on the home screen lets players type an idea for the game (plus an optional nickname). Each player can send **one idea per week**, and the box opens again every **Monday**. Ideas go to a Google Form, so **only you** can read them. Nothing players type is shown in the game except the winner you pick.
+
+**Set it up once (about 2 minutes):**
+1. Make a Google Form with two **Short answer / Paragraph** questions: "Your idea" and "Nickname".
+2. In the form, click the **⋮** menu → **Get pre-filled link**, type `IDEA` and `NAME` in the boxes, click **Get link**, and copy it.
+3. In that link, the part after `entry.` next to `IDEA` is the idea box (like `entry.123456789`), and the one next to `NAME` is the name box.
+4. Open `_src/js/ideas.js` and fill in `formUrl` (your form link, with `/viewform...` changed to `/formResponse`), `ideaEntry` and `nameEntry`. Then rebuild.
+
+**Every week:** read the ideas in the form's **Responses** tab, pick the best one, and put it in `WINNER` in `_src/js/ideas.js` with that week's Monday date, for example:
+`WINNER: { week: '2026-12-07', idea: 'A level where gravity flips!', by: 'SkullKid' },`
+When the next Monday comes, the old winner disappears by itself.
+
 ## Code layout
 
 The website only gets a **scrambled** copy of the game (`index.html`, `js/game.min.js`, `css/style.css`).
@@ -154,6 +168,7 @@ _src/js/holiday.js     Holiday Exclusives (Sir Gobbles, the Thanksgiving boss)
 _src/js/game.js        game loop, camera, checkpoints, deaths/timer, HUD
 _src/js/heads.js       head art and perks
 _src/js/audio.js       synthesized sound effects + boss-only music
+_src/js/ideas.js       Idea of the Week (your Google Form link + this week's winner)
 _src/js/ui.js          menus and shop
 _tools/build.js        makes the scrambled website copy
 ```

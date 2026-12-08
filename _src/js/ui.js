@@ -1,6 +1,6 @@
 // Menus, shop and overlays (HTML on top of the canvas).
 const UI = {
-  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'daily', 'records', 'fuse'],
+  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'daily', 'records', 'fuse', 'ideas'],
   shopAnim: null,
 
   init() {
@@ -345,6 +345,8 @@ const UI = {
       case 'howto': this.show('howto'); break;
       case 'controls': this.show('controls'); break;
       case 'credits': this.show('credits'); break;
+      case 'ideas': IDEAS.show(); break;
+      case 'idea-send': IDEAS.send(); break;
       case 'menu': Game.menuDummy = Game.makeDummy(Save.data.equipped); this.refreshMenu(); this.show('menu'); break;
       case 'resume': Game.resume(); break;
       case 'restart': this.show(null); Game.startLevel(Game.levelNum, true); this.show(null); break;
