@@ -1,7 +1,7 @@
 // IDEA OF THE WEEK
 // Players type an idea for the game and send it. Ideas go to YOUR Google Form, so only you can read
-// them (in the form's Responses tab / Google Sheet). Nothing players type is shown in the game unless
-// you approve it: the winner you pick below, and the ideas you tick "Show" for in your sheet.
+// them in the form's Responses tab. Everyone's ideas from this week also show in the game for all
+// players (read from the form's Google Sheet), with a filter that hides rude words, links and numbers.
 //
 // Every week starts on Monday. Each player can send one idea per week, and the box opens again
 // every Monday. To crown a winner, fill in WINNER with this week's Monday date (like '2026-12-07').
@@ -16,7 +16,7 @@ const IDEAS = {
   extra: { 'entry.1750070864': 'Option 1' },
   // 3) The "Approved" tab of the form's Google Sheet, published as CSV (see README). It only has the
   //    ideas you ticked, so ideas you did not approve are never shown or published.
-  listUrl: '',
+  listUrl: 'https://docs.google.com/spreadsheets/d/1ggzu9Uk9YE7nxTEeJp2WK-bNZe5wyD7J6rWJhSZyBLc/gviz/tq?tqx=out:csv&sheet=Form%20Responses%201',
   // 3b) Or list the approved ideas right here (Claude adds them when you say which ones to show).
   //     They show for everyone, only during the week written in "week" (that week's Monday).
   SHOWN: { week: '', list: [
@@ -65,6 +65,19 @@ const IDEAS = {
   },
 
   // a tiny CSV reader (handles quotes and commas inside ideas)
+  parseTime(v) {
+    const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/.exec((v || '').trim());
+    if (m) return new Date(+m[3], +m[1] - 1, +m[2], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+    return new Date(v);
+  },
+  // hides ideas with rude words, links, emails or phone numbers (not perfect!)
+  BAD: ['fuck', 'shit', 'bitch', 'dick', 'cock', 'pussy', 'cunt', 'nigg', 'fag', 'retard', 'whore', 'slut', 'porn', 'sex', 'nude', 'naked', 'penis', 'vagina', 'boob', 'kill yourself', 'kys', 'rape', 'nazi', 'hitler', 'asshole', 'bastard', 'damn', 'crap'],
+  okay(text) {
+    const t = (text || '').toLowerCase(), squish = t.replace(/[^a-z]/g, '');
+    if (/https?:|www\.|\.(com|net|org|gg|io|ly|me|tv|xyz)\b|@|discord/.test(t)) return false;
+    if ((t.match(/\d/g) || []).length >= 7) return false;
+    return !this.BAD.some((w) => squish.includes(w.replace(/[^a-z]/g, '')));
+  },
   parseCSV(text) {
     const rows = []; let row = [], cell = '', q = false;
     for (let i = 0; i < text.length; i++) {
@@ -93,8 +106,11 @@ const IDEAS = {
       const head = (rows.shift() || []).map((h) => h.toLowerCase());
       const col = (word, fallback) => { const i = head.findIndex((h) => h.includes(word)); return i >= 0 ? i : fallback; };
       const ti = col('time', 0), ii = col('idea', 1), ni = col('name', 2), week = this.weekKey();
-      const ideas = rows.filter((r) => { const d = new Date(r[ti]); return !isNaN(d) && this.weekKey(d) === week && (r[ii] || '').trim(); }).reverse().slice(0, 30);
-      this.renderList(ideas.map((r) => [r[ii] || '', r[ni] || '']));
+      const ideas = rows.filter((r) => { const d = this.parseTime(r[ti]); return !isNaN(d) && this.weekKey(d) === week && (r[ii] || '').trim() && this.okay(r[ii]) && this.okay(r[ni]); }).reverse().slice(0, 40);
+      const shown = ideas.map((r) => [r[ii] || '', r[ni] || '']);
+      const mine = this.myIdea();   // your own idea shows right away, even before Google updates the sheet
+      if (mine && !shown.some(([i]) => i.trim() === mine.idea.trim())) shown.unshift([mine.idea, (mine.by ? mine.by + ' ' : '') + '(you)']);
+      this.renderList(shown);
     } catch (e) { list.innerHTML = '<p class="sub">Could not load the ideas right now.</p>'; }
   },
   renderList(ideas) {
@@ -109,6 +125,8 @@ const IDEAS = {
     }
   },
 
+  myIdea() { try { const m = JSON.parse(localStorage.getItem(this.KEY + '-mine') || 'null'); return m && m.week === this.weekKey() ? m : null; } catch (e) { return null; } },
+
   async send() {
     const txt = document.getElementById('idea-text'), name = document.getElementById('idea-name'), msg = document.getElementById('idea-msg');
     const idea = txt.value.trim().slice(0, this.MAX), nick = name.value.trim().slice(0, 20);
@@ -121,7 +139,7 @@ const IDEAS = {
     msg.textContent = 'Sending...';
     try {
       await fetch(this.formUrl, { method: 'POST', mode: 'no-cors', body });   // Google Forms takes it without a reply
-      try { localStorage.setItem(this.KEY, this.weekKey()); } catch (e) { /* private window: fine */ }
+      try { localStorage.setItem(this.KEY, this.weekKey()); localStorage.setItem(this.KEY + '-mine', JSON.stringify({ week: this.weekKey(), idea, by: nick })); } catch (e) { /* private window: fine */ }
       txt.value = ''; Sfx.play('bigshard'); this.show();
     } catch (e) { msg.textContent = 'Could not send. Check your internet and try again.'; }
   },
