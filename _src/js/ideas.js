@@ -41,11 +41,13 @@ const IDEAS = {
     const txt = document.getElementById('idea-text'), name = document.getElementById('idea-name'), msg = document.getElementById('idea-msg'), btn = document.getElementById('idea-send');
     const d = this.daysLeft();
     const again = `You can send a new idea in ${d} day${d === 1 ? '' : 's'} (every Monday).`;
-    let lock = '';
-    if (!this.open()) lock = 'The idea box opens soon!';
-    else if (this.sentThisWeek()) lock = 'Thanks! Your idea for this week was sent. ' + again;
-    txt.disabled = name.disabled = btn.disabled = !!lock;
-    msg.textContent = lock || `One idea per week. ${d} day${d === 1 ? '' : 's'} left this week.`;
+    const sent = this.open() && this.sentThisWeek();
+    txt.disabled = name.disabled = sent;            // you can always type, unless you already sent this week's idea
+    btn.disabled = sent || !this.open();             // sending waits until the Google Form is hooked up
+    btn.textContent = this.open() ? 'Send Idea' : 'Sending opens soon';
+    msg.textContent = sent ? 'Thanks! Your idea for this week was sent. ' + again
+      : !this.open() ? 'You can type your idea now. Sending opens soon!'
+      : `One idea per week. ${d} day${d === 1 ? '' : 's'} left this week.`;
     if (!txt.dataset.bound) {
       txt.dataset.bound = '1';
       for (const el of [txt, name]) el.addEventListener('keydown', (e) => e.stopPropagation());   // typing never moves the player
