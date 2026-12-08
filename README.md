@@ -126,13 +126,23 @@ Every head now costs twice as much as before (shards are rarer, so heads are spe
 
 ## Idea of the Week
 
-A green **Idea of the Week** button on the home screen lets players type an idea for the game (plus an optional nickname). Each player can send **one idea per week**, and the box opens again every **Monday**. Ideas go to a Google Form, so **only you** can read them. Nothing players type is shown in the game except the winner you pick.
+A green **Idea of the Week** button on the home screen lets players type an idea for the game (plus an optional nickname). Each player can send **one idea per week**, and the box opens again every **Monday**. Ideas go to a Google Form, so **only you** can read them. Nothing players type is shown in the game unless you approve it: the winner you pick, and (optional) the ideas you tick in your sheet.
 
 **Set it up once (about 2 minutes):**
 1. Make a Google Form with two **Short answer / Paragraph** questions: "Your idea" and "Nickname".
 2. In the form, click the **⋮** menu → **Get pre-filled link**, type `IDEA` and `NAME` in the boxes, click **Get link**, and copy it.
 3. In that link, the part after `entry.` next to `IDEA` is the idea box (like `entry.123456789`), and the one next to `NAME` is the name box.
 4. Open `_src/js/ideas.js` and fill in `formUrl` (your form link, with `/viewform...` changed to `/formResponse`), `ideaEntry` and `nameEntry`. Then rebuild.
+
+**Show approved ideas to everyone (optional):**
+1. In the form's **Responses** tab, click **Link to Sheets** to make its Google Sheet.
+2. In that sheet, add a column called `Show` and make it checkboxes (**Insert → Checkbox**).
+3. Add a new tab called `Approved`, and in cell A1 type:
+   `=QUERY('Form Responses 1'!A:D, "select A, B, C where D = TRUE", 1)`
+4. **File → Share → Publish to web**, pick only the **Approved** tab and **Comma-separated values (.csv)**, click **Publish**, and copy the link.
+5. Put that link in `listUrl` in `_src/js/ideas.js` and rebuild.
+
+Now tick **Show** next to any idea that's OK, and it appears in the game's **Ideas this week** list. Unticked ideas are never shown or published. The list only shows ideas sent this week, so it empties every Monday.
 
 **Every week:** read the ideas in the form's **Responses** tab, pick the best one, and put it in `WINNER` in `_src/js/ideas.js` with that week's Monday date, for example:
 `WINNER: { week: '2026-12-07', idea: 'A level where gravity flips!', by: 'SkullKid' },`

@@ -267,11 +267,18 @@ color: #fff; background: #120a20; border: 2px solid #5b3f8c; border-radius: 10px
 .fuse-cell span { font: 700 10.5px Nunito, sans-serif; color: #d8ccf0; line-height: 1.1; min-height: 23px; }
 .fuse-cell.on { border-color: #ffd040; background: #3a2a08; box-shadow: 0 0 10px rgba(255, 200, 40, 0.5); }
 .idea-btn { background: linear-gradient(180deg, #3a8a6a, #1e5a44) !important; color: #effff6 !important; }
-#screen-ideas .card { max-width: 560px; }
-#idea-winner { min-height: 40px; margin-bottom: 6px; }
+#screen-ideas .card { max-width: 560px; max-height: 96vh; overflow-y: auto; padding-top: 14px; padding-bottom: 14px; }
+#screen-ideas h2 { margin: 0 0 4px; }
+#screen-ideas .credit-role { margin: 6px 0 2px; }
+#idea-winner { min-height: 30px; margin-bottom: 2px; }
+#idea-winner p { margin: 2px 0; }
 .idea-quote { font: 800 18px Nunito, sans-serif; color: #ffe9a8; margin: 4px 0 0; }
-#idea-text { width: 100%; height: 96px; margin-top: 6px; padding: 10px; font: 15px/1.35 Nunito, sans-serif; color: #fff; background: #120a20; border: 2px solid #5b3f8c; border-radius: 10px; resize: none; outline: none; }
+#idea-text { width: 100%; height: 64px; margin-top: 6px; padding: 10px; font: 15px/1.35 Nunito, sans-serif; color: #fff; background: #120a20; border: 2px solid #5b3f8c; border-radius: 10px; resize: none; outline: none; }
 #idea-text:focus, #idea-name:focus { border-color: #3a8a6a; }
 .idea-row { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
 #idea-name { flex: 1; padding: 8px 10px; font: 14px Nunito, sans-serif; color: #fff; background: #120a20; border: 2px solid #5b3f8c; border-radius: 10px; outline: none; }
 #idea-text:disabled, #idea-name:disabled, #idea-send:disabled { opacity: 0.5; }
+#idea-list { max-height: 100px; overflow-y: auto; text-align: left; margin: 4px 0 6px; padding: 4px 8px; background: rgba(18,10,32,0.6); border-radius: 10px; }
+.idea-item { padding: 5px 2px; font: 14px/1.3 Nunito, sans-serif; color: #e8e0ff; border-bottom: 1px solid rgba(91,63,140,0.35); word-break: break-word; }
+.idea-item:last-child { border-bottom: none; }
+.idea-by { color: #9a8ac0; font-size: 12px; }
