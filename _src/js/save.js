@@ -140,8 +140,19 @@ const Save = {
       d.owned = d.owned.filter((h) => !d.revoked.includes(h));
       if (!d.owned.includes(d.equipped)) d.equipped = 'mask';
     }
+    this.applySold();
     if (!d.tokensV) { d.tokensV = 1; d.oldShards = d.shards; d.shards = 1000; d.shardsEarned = 0; }   // which "save" this is (a brand new save gets a new one)
     d.saveVersion = Math.max(d.saveVersion || 0, SAVE_VERSION);
+  },
+
+  // a head you SOLD stays gone, even if an older copy or backup still has it (unless you got it again later)
+  gotHead(id) { const d = this.data; d.gotAt = d.gotAt || {}; d.gotAt[id] = Date.now(); },
+  applySold() {
+    const d = this.data;
+    if (!d.sold || typeof d.sold !== 'object') return;
+    const got = d.gotAt || {};
+    d.owned = d.owned.filter((h) => !(d.sold[h] && d.sold[h] > (got[h] || 0)));
+    if (!d.owned.includes(d.equipped)) d.equipped = 'mask';
   },
 
   write() {
@@ -223,6 +234,10 @@ function mergeSaves(a, b) {
   for (const k of ['fused', 'custom']) {
     const seen = new Set(arr(newer[k]).map((x) => x && x.id));
     r[k] = [...arr(newer[k]), ...arr(older[k]).filter((x) => x && !seen.has(x.id))];
+  }
+  for (const k of ['sold', 'gotAt']) {   // keep the LATEST time for each head from both copies
+    r[k] = Object.assign({}, older[k] || {});
+    for (const [kk, v] of Object.entries(newer[k] || {})) r[k][kk] = Math.max(r[k][kk] || 0, v || 0);
   }
   r.fuseCount = Object.assign({}, older.fuseCount || {});
   for (const [k, v] of Object.entries(newer.fuseCount || {})) r.fuseCount[k] = Math.max(r.fuseCount[k] || 0, v);
