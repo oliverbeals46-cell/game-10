@@ -121,7 +121,7 @@ class Player {
       if (this.coyote > 0) {
         this.vy = -PHYS.JUMP * this.st.jump;
         this.coyote = 0; this.jumpBuf = 0; this.jumping = true; this.platform = null;
-        Sfx.play('jump');
+        Sfx.play('jump'); QUESTS.track('jump');
         if (this.st.goat) Sfx.play('scream');   // Screaming Olive: MEEEEH!
         g.dust(this.x + this.w / 2, this.y + this.h, 6);
       } else if (!this.onGround) {
@@ -148,7 +148,7 @@ class Player {
       this.dashCd = 0.45 * this.st.dashCd;
       if (!this.onGround) { this.airDashLeft--; if (this.airDashLeft <= 0) this.canDash = false; }
       this.jumping = false; this.ctrlLock = 0; this.platform = null;
-      Sfx.play('dash');
+      Sfx.play('dash'); QUESTS.track('dash');
     }
 
     // Attack
@@ -165,7 +165,7 @@ class Player {
     if (this.spinT > 0) { this.spinT -= dt; g.resolveSpin(this); }
     if (I.pressed('spin')) {
       if (!Save.data.unlocks.spin && !this.st.spinAlways) g.toast('Spin Slash unlocks after Level 40!', 1.8);
-      else if (this.spinCd <= 0 && this.dashT <= 0) { this.spinT = 0.32; this.spinCd = 1.4 * this.st.spinCd; this.spinHits = new Set(); Sfx.play('spin'); QUESTS.track('spin'); }
+      else if (this.spinCd <= 0 && this.dashT <= 0) { this.spinT = 0.32; this.spinCd = 1.4 * this.st.spinCd; this.spinHits = new Set(); Sfx.play('spin'); }
     }
 
     // Spirit Swarm (unlocks after Level 100): five ghostly spirits that hunt the closest monsters

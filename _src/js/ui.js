@@ -47,6 +47,7 @@ const UI = {
     if (info.claimed) return;
     const d = Save.data;
     d.daily = { last: this.dayKey(new Date()), streak: info.day };
+    QUESTS.track('dailyclaim');
     d.shards += info.amount;
     d.shardsEarned = (d.shardsEarned || 0) + info.amount;
     Save.write();
@@ -741,7 +742,7 @@ const UI = {
     if (d.equipped === h.id) return;
     if (d.owned.includes(h.id)) { d.equipped = h.id; Sfx.play('click'); }
     else if (h.set && !setOnSale(h.set)) { Sfx.play('deny'); return; }
-    else if (d.shards >= h.price) { d.shards -= h.price; d.owned.push(h.id); d.equipped = h.id; if (Array.isArray(d.revoked)) d.revoked = d.revoked.filter((x) => x !== h.id); Save.gotHead(h.id); Sfx.play('buy'); }
+    else if (d.shards >= h.price) { d.shards -= h.price; d.owned.push(h.id); d.equipped = h.id; if (Array.isArray(d.revoked)) d.revoked = d.revoked.filter((x) => x !== h.id); Save.gotHead(h.id); QUESTS.track('buyhead'); Sfx.play('buy'); }
     else { Sfx.play('deny'); return; }
     Save.write();
     this.updateShop();
