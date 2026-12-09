@@ -19,7 +19,10 @@
       <p class="tagline">A hollow wanderer. A cursed graveyard. Something is always watching.</p>
       <nav class="menu">
         <button data-action="play">Play</button>
-        <button data-action="shop">Heads Shop</button>
+        <div class="menu-pair">
+          <button data-action="shop">Heads Shop</button>
+          <button data-action="sellheads" class="sell-menu-btn">Sell Heads</button>
+        </div>
         <button data-action="holiday" class="holiday-btn">Holiday Exclusives</button>
         <div class="menu-pair">
           <button data-action="daily" id="btn-daily" class="daily-btn">Daily Reward</button>
@@ -240,6 +243,20 @@
         </div>
         <div class="level-tabs shop-tabs" id="shop-tabs"></div>
         <div class="shop-grid" id="shop-grid"></div>
+        <button class="back" data-action="menu">Back</button>
+      </div>
+    </div>
+
+    <!-- SELL HEADS -->
+    <div id="screen-sellheads" class="screen panel hidden">
+      <div class="card wide">
+        <div class="shop-head">
+          <h2>Sell Heads</h2>
+          <div class="season">Heads sell for half of their price</div>
+          <div class="wallet" id="sell-candy"></div>
+        </div>
+        <p class="sub sell-rules">Fusion heads, custom heads, Hollow Mask and the free World Collection heads can't be sold.</p>
+        <div class="shop-grid" id="sell-grid"></div>
         <button class="back" data-action="menu">Back</button>
       </div>
     </div>

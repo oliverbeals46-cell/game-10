@@ -1,6 +1,6 @@
 // Menus, shop and overlays (HTML on top of the canvas).
 const UI = {
-  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'daily', 'records', 'fuse', 'ideas'],
+  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'daily', 'records', 'fuse', 'ideas', 'sellheads'],
   shopAnim: null,
 
   init() {
@@ -346,6 +346,7 @@ const UI = {
       case 'controls': this.show('controls'); break;
       case 'credits': this.show('credits'); break;
       case 'ideas': IDEAS.show(); break;
+      case 'sellheads': Sfx.play('click'); this.openSell(); break;
       case 'idea-send': IDEAS.send(); break;
       case 'menu': Game.menuDummy = Game.makeDummy(Save.data.equipped); this.refreshMenu(); this.show('menu'); break;
       case 'resume': Game.resume(); break;
@@ -670,7 +671,7 @@ const UI = {
   },
   addSellBtn(card, h) {
     const b = document.createElement('button'); b.className = 'sell-btn hidden';
-    b.addEventListener('click', (e) => { e.stopPropagation(); this.askSell(h); });
+    b.addEventListener('click', (e) => { e.stopPropagation(); this.sellFrom = 'shop'; this.askSell(h); });
     card.appendChild(b);
     return b;
   },
@@ -684,9 +685,42 @@ const UI = {
       `You get ${price} tokens, but this head and its power will be GONE. ` +
       `To get it back you would have to buy it again for ${h.price} tokens.`);
     document.getElementById('pack-reveal').className = 'sell';
-    const back = () => { this.closeReveal(); this.openShop(this.shopSet); };
+    const back = () => { this.closeReveal(); if (this.sellFrom === 'sell') this.openSell(); else this.openShop(this.shopSet); };
     this.prizeButton(`Sell for ${price}`, () => { this.sellHead(h); back(); });
     this.prizeButton('Keep it', back);
+  },
+  // the Sell Heads screen (from the home menu): every head you can sell, in one place
+  openSell() {
+    this.show('sellheads');
+    const d = Save.data, grid = document.getElementById('sell-grid');
+    document.getElementById('sell-candy').textContent = `Tokens: ${this.coinText(d.shards)}`;
+    grid.innerHTML = '';
+    const heads = HEADS.filter((h) => this.canSell(h)).sort((a, b) => b.price - a.price);
+    this.sellCards = [];
+    if (!heads.length) {
+      const p = document.createElement('p'); p.className = 'sub sell-empty';
+      p.textContent = d.superCode ? 'The super secret code already gives you every head, so there is nothing to sell.'
+        : 'You have no heads to sell yet. Buy heads in the Heads Shop or win them in Mystery Packs!';
+      grid.appendChild(p);
+    }
+    for (const h of heads) {
+      const card = document.createElement('div'); card.className = 'shop-card' + (d.equipped === h.id ? ' equipped' : '');
+      const cv = document.createElement('canvas'); cv.width = 240; cv.height = 200;
+      const name = document.createElement('div'); name.className = 'name'; name.textContent = h.name;
+      const info = document.createElement('div'); info.className = 'perk';
+      info.textContent = `Bought for ${h.price}` + (d.equipped === h.id ? ' (wearing now)' : '');
+      const btn = document.createElement('button'); btn.className = 'buy'; btn.textContent = `Sell - ${this.sellPrice(h)}`;
+      btn.addEventListener('click', () => { this.sellFrom = 'sell'; this.askSell(h); });
+      card.append(cv, name, info, btn); grid.appendChild(card);
+      this.sellCards.push({ cv, h, dummy: Game.makeDummy(h.id), accent: h.accent });
+    }
+    const tick = (now) => {
+      if (document.getElementById('screen-sellheads').classList.contains('hidden')) { this.sellAnim = null; return; }
+      for (const c of this.sellCards) this.drawShopHead(c.cv, { accent: c.accent, dummy: c.dummy }, now / 1000);
+      this.sellAnim = requestAnimationFrame(tick);
+    };
+    if (this.sellAnim) cancelAnimationFrame(this.sellAnim);
+    this.sellAnim = requestAnimationFrame(tick);
   },
   sellHead(h) {
     if (!this.canSell(h)) return;
