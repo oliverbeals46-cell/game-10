@@ -5,6 +5,7 @@ const PHYS = {
   DASH_SPEED: 640, DASH_T: 0.16, POGO: 640, PAD: 1100,
 };
 const BOLT_CD = 1.1;
+const BARK_LOAD = 5;   // Emma: seconds to load her bark before she can pounce
 
 const approach = (v, t, a) => (v < t ? Math.min(v + a, t) : Math.max(v - a, t));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -21,7 +22,7 @@ class Player {
     this.onGround = false; this.coyote = 0; this.jumpBuf = 0; this.jumping = false;
     this.dashT = 0; this.dashCd = 0; this.canDash = true; this.dashDir = 1;
     this.attackT = 0; this.attackCd = 0; this.attackDir = 'side'; this.hitSet = new Set(); this.pogoDone = false;
-    this.invuln = 0; this.ctrlLock = 0; this.wallSlide = 0; this.boltCd = 0;
+    this.invuln = 0; this.ctrlLock = 0; this.wallSlide = 0; this.boltCd = 0; this.barkLoad = 0; this.pounceT = 0;
     this.dropT = 0; this.hazardT = 0; this.anim = 0; this.landT = 0; this.spinT = 0; this.spinCd = 0; this.slamCd = 0;
     this.platform = null; this.airJumps = 1 + this.st.airJumps; this.airDashLeft = 1 + this.st.airDashes; this.shield = this.st.shield;
     this.lastSafe = { x, y };
@@ -201,6 +202,25 @@ class Player {
       }
     }
 
+    // Emma's BARK POUNCE: press L or V to start loading her bark (it takes 5 seconds and loads while you play).
+    // When it's loaded she barks, then press L or V again to POUNCE forward and crash into monsters. (Works from the start.)
+    this.pounceT = (this.pounceT || 0) - dt;
+    if (this.st.pounce) {
+      if (this.barkLoad > 0 && this.barkLoad < BARK_LOAD) {
+        this.barkLoad += dt;
+        if (this.barkLoad >= BARK_LOAD) { this.barkLoad = BARK_LOAD; Sfx.play('bark'); g.toast('WOOF! Emma is ready to POUNCE! [L / V]', 1.4); }
+      }
+      if (I.pressed('spell')) {
+        if (!this.barkLoad) { this.barkLoad = 0.0001; Sfx.play('growl'); }
+        else if (this.barkLoad >= BARK_LOAD) {
+          this.barkLoad = 0; this.pounceT = 0.5; this.pounceHits = new Set(); this.invuln = Math.max(this.invuln, 0.55);
+          this.dashDir = ix || this.facing; this.facing = this.dashDir;
+          this.vx = this.facing * 780; this.vy = -330; this.ctrlLock = 0.4; this.jumping = false; this.platform = null;
+          Sfx.play('bark'); g.shake = Math.max(g.shake, 5); g.ring(this.x + this.w / 2, this.y + this.h / 2, '#ffc830', 60);
+        }
+      }
+      if (this.pounceT > 0) g.afterimages.push({ x: this.x, y: this.y, facing: this.facing, head: this.head, life: 0.2 });
+    } else
     // CaseOh's MACHINE GUN: hold the Wisp Bolt key to spray fast shots (works from the start)
     if (this.st.minigun) {
       if (I.down('spell') && this.boltCd <= 0) {

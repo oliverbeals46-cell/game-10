@@ -114,6 +114,8 @@ const Sfx = (() => {
     slam() { tone(70, 0.4, 'square', 0.35, -30); noise(0.35, 0.45, 200); },
     spit() { tone(300, 0.08, 'square', 0.15, -150); },
     gate() { tone(110, 0.5, 'square', 0.25, -40); noise(0.5, 0.3, 250); },
+    bark() { tone(640, 0.09, 'square', 0.22, -330); noise(0.08, 0.2, 1400); tone(560, 0.11, 'square', 0.2, -300, 0.14); noise(0.09, 0.18, 1300, 0.14); },
+    growl() { tone(105, 0.5, 'sawtooth', 0.12, 25); noise(0.45, 0.08, 380); },
     bolt() { tone(700, 0.25, 'sine', 0.2, -400); noise(0.2, 0.15, 2500); },
     die() { tone(300, 1.0, 'sawtooth', 0.25, -260); },
     victory() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.35, 'triangle', 0.2, 0, i * 0.15)); },

@@ -62,7 +62,9 @@ const HEADS = [
   { id: 'mj',        set: 'dogs', name: 'MJ',              price: 1200, accent: '#5ab8ff', perk: 'A black cat with NINE LIVES: survives one monster hit per checkpoint, and jumps higher', stats: { shield: 1, jump: 1.08 } },
   { id: 'octokey',   set: 'jupiter', name: 'Octo-Key',        price: 1000, accent: '#b060ff', perk: 'A purple space octopus shaped like a key: floaty tentacle jumps, and its big eye sees far in the dark', stats: { floaty: 0.55, light: 1.8 } },
   { id: 'rosie',     set: 'dogs', name: 'Rosie',           price: 1500, accent: '#e8b04a', perk: 'A golden retriever who can EAT ANYTHING: monsters and their shots get gobbled up', stats: { eatAll: 1 } },
+  { id: 'emma',      set: 'dogs', name: 'Emma',            price: 5000, accent: '#c8a070', perk: 'Wise old dog! Press L or V to load her BARK (5 sec), then press again to POUNCE!', stats: { pounce: 1 } },
 ];
+
 
 // Shop pages. Seasonal pages can only be BOUGHT during their season; once owned, a head is yours forever.
 const HEAD_SETS = [
@@ -198,7 +200,7 @@ function fusionParts(f) {
   if (fzHasEars(f.a) || fzHasEars(f.b)) {
     if (rnd() < 0.6) {
       const pointy = (id) => POINTY_EARS.includes(id) || (customHead(id) && customHead(id).top === 'cat');
-      const floppy = (id) => ['ralph', 'rosie'].includes(id) || (customHead(id) && customHead(id).top === 'floppy');
+      const floppy = (id) => ['ralph', 'rosie', 'emma'].includes(id) || (customHead(id) && customHead(id).top === 'floppy');
       const opts = [];
       if (pointy(f.a) || pointy(f.b)) opts.push('cat');
       if (floppy(f.a) || floppy(f.b)) opts.push('floppy');
@@ -209,7 +211,7 @@ function fusionParts(f) {
   f.tint = f.eye; f.v = 2;
 }
 const FZ_EARS = ['floppy', 'cat'];
-const EAR_HEADS = ['ralph', 'rosie', 'cash', 'mj'];   // heads that really have ears
+const EAR_HEADS = ['ralph', 'rosie', 'emma', 'cash', 'mj'];   // heads that really have ears
 const POINTY_EARS = ['cash', 'mj'];                 // ... and these have pointy ones
 function fzHasEars(id) {
   if (EAR_HEADS.includes(id)) return true;
@@ -217,7 +219,7 @@ function fzHasEars(id) {
   return !!(c && c.fuse && (FZ_EARS.includes(c.top) || ((c.v || 0) < 2 && (fzHasEars(c.a) || fzHasEars(c.b)))));
 }
 function fzEarTypes(id) {   // which kind of ears a head really has: [] / ['floppy'] / ['cat']
-  if (['ralph', 'rosie'].includes(id)) return ['floppy'];
+  if (['ralph', 'rosie', 'emma'].includes(id)) return ['floppy'];
   if (POINTY_EARS.includes(id)) return ['cat'];
   const c = customHead(id);
   if (c && c.fuse) {
@@ -413,7 +415,7 @@ function drawCustomHead(ctx, h, t, flash, glowOn) {
 function headStats(id) {
   return Object.assign({ dmg: 1, speed: 1, jump: 1, dash: 1, dashCd: 1, reach: 1, pogo: 1, boltCd: 1, floaty: 1,
     airJumps: 0, spinCd: 1, magnet: 1, atkCd: 1, shield: 0, light: 1, airDashes: 0, chaseSlow: 0, pad: 1, dropDelay: 1,
-    shardMul: 1, coyote: 1, dashSafe: 0, crumbleSlow: 1, doubleBolt: 0, airJumpPow: 1, goat: 0, spinAlways: 0, eatAll: 0, minigun: 0, cash: 1 }, headById(id).stats);
+    shardMul: 1, coyote: 1, dashSafe: 0, crumbleSlow: 1, doubleBolt: 0, airJumpPow: 1, goat: 0, spinAlways: 0, eatAll: 0, minigun: 0, cash: 1, pounce: 0 }, headById(id).stats);
 }
 
 const Draw = {
@@ -1130,6 +1132,24 @@ function drawHead(ctx, id, t, opts = {}) {
       ctx.fillStyle = c('#ffffff'); Draw.circ(ctx, -2.8, -2.3, 0.9); Draw.circ(ctx, 5.7, -2.3, 0.9);
       ctx.fillStyle = c('#1a0e08'); Draw.ell(ctx, 4, 2.6, 2.6, 1.8);                               // nose
       ctx.fillStyle = c('#ff6a8a'); Draw.ell(ctx, 4.5, 9.5 + Math.sin(t * 12) * 0.8, 2, 3);     // tongue out (so hyper)
+      break;
+    }
+    case 'emma': { // a scruffy old dog: wiry tan-and-gray fur, dark floppy ears, a gray-white beard and a red collar
+      const flap = Math.sin(t * 6) * 0.12;
+      ctx.fillStyle = c('#c8202a'); Draw.rr(ctx, -9, 8.5, 19, 3.2, 1.4); ctx.fill();                 // red collar
+      ctx.fillStyle = S('#c8a878', '#9a7a50', '#2a1a0a', -3, -4, 14); Draw.ell(ctx, 0, -1, 11, 10.5);  // wiry tan head
+      ctx.fillStyle = c('#8a8478'); Draw.ell(ctx, -4, -6, 4, 2.6, -0.4); Draw.ell(ctx, 5, -6.5, 3.2, 2.2, 0.3); Draw.ell(ctx, -7, 1, 2.6, 3.4);   // gray brindle patches
+      ctx.fillStyle = c('#a8885c');                                                                   // scruffy tufts on top of her head
+      Draw.poly(ctx, [-7.5, -7.5, -6.6, -11, -4, -9]); Draw.poly(ctx, [-4.5, -9.4, -2.6, -12, -0.5, -10]); Draw.poly(ctx, [-0.5, -10.2, 1.6, -12.4, 3.2, -10]); Draw.poly(ctx, [3, -9.8, 5.6, -11.6, 6.8, -8.6]);
+      ctx.fillStyle = S('#4a2e1a', '#2e1a0c', '#0a0402', 0, 0, 10);
+      Draw.ell(ctx, -10, 1, 3.8, 7.5, 0.4 + flap); Draw.ell(ctx, 9.5, 1, 3.8, 7.5, -0.4 - flap);     // dark brown floppy ears
+      ctx.fillStyle = S('#f0f0ec', '#c8c8c4', '#6a6a68', 3, 3, 9);                                      // shaggy gray-white beard
+      Draw.poly(ctx, [-4, 2, -3.5, 7, -2.5, 10.5, -1, 8.5, 0.5, 12, 2, 9.5, 3.5, 12.5, 5, 9.5, 6.5, 12, 8, 9, 9.5, 10.5, 10, 6, 9.5, 2, 5, 0, 0, 0.5]);
+      ctx.fillStyle = c('#1a0e08'); Draw.circ(ctx, -3.5, -2, 1.9); Draw.circ(ctx, 5, -2, 1.9);        // wise dark eyes
+      ctx.fillStyle = c('#ffffff'); Draw.circ(ctx, -2.9, -2.6, 0.65); Draw.circ(ctx, 5.6, -2.6, 0.65);
+      ctx.strokeStyle = c('#dcdcd8'); ctx.lineWidth = 0.9; Draw.line(ctx, -5.5, -4.6, -1.8, -4.2); Draw.line(ctx, 3.2, -4.2, 6.8, -4.6);   // bushy gray eyebrows
+      ctx.fillStyle = c('#0a0604'); Draw.ell(ctx, 5, 2.2, 2.6, 1.9);                                  // big black nose
+      ctx.fillStyle = c('#ffffff'); Draw.circ(ctx, 4.2, 1.6, 0.5);
       break;
     }
     case 'rosie': { // a golden retriever with soft feathery ears

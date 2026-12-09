@@ -212,6 +212,7 @@ const Game = {
       if (Math.abs(e.x - p.x) > 1200) continue;
       e.update(dt, this);
       if (!e.dead && p.phantomT > 0 && !p.phantomHits.has(e) && rectsOverlap(pbox, e)) { p.phantomHits.add(e); e.hurt(3 * p.st.dmg, p.dashDir, this); }
+      if (!e.dead && p.pounceT > 0 && !p.pounceHits.has(e) && rectsOverlap(pbox, e)) { p.pounceHits.add(e); e.hurt(8 * p.st.dmg, p.facing, this); this.sparks(e.x + e.w / 2, e.y + e.h / 2, 10, 0); }   // Emma's POUNCE
       if (!e.dead && rectsOverlap(pbox, e)) {
         if (p.st.eatAll && !p.dead) this.eat(e);   // Rosie can eat anything!
         else p.hurt(this, e.contact, e.x + e.w / 2);
@@ -242,6 +243,7 @@ const Game = {
     for (const b of this.bossList()) {
       b.update(dt, this);
       if (p.phantomT > 0 && !p.phantomHits.has(b) && rectsOverlap(pbox, b.hitbox())) { p.phantomHits.add(b); b.hurt(4 * p.st.dmg, this); }
+      if (p.pounceT > 0 && !p.pounceHits.has(b) && rectsOverlap(pbox, b.hitbox())) { p.pounceHits.add(b); b.hurt(6 * p.st.dmg, this); }
       if (b.friendly) { if (!b.dead && !b.dying && b.state !== 'intro' && rectsOverlap(pbox, b.hitbox())) b.tag(this); }
       else if (!b.dead && !b.dying && b.state !== 'intro' && rectsOverlap(pbox, b.hitbox())) p.hurt(this, 1, b.x + b.w / 2);
     }
@@ -793,7 +795,16 @@ const Game = {
     drawShardIcon(ctx, 31, 31, this.t);
     ctx.font = '900 18px Nunito, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillStyle = '#e8ecf8'; ctx.fillText(Save.data.shards, 46, 32);
-    if (Save.data.unlocks.wisp) {
+    if (p.st.pounce) {   // Emma's bark meter
+      const L = p.barkLoad || 0, full = L >= BARK_LOAD;
+      const mx = VIEW_W / 2 - 70, my = 46;   // under the level label, away from the pause buttons
+      ctx.fillStyle = 'rgba(8,5,16,0.55)'; Draw.rr(ctx, mx, my, 140, 30, 9); ctx.fill();
+      ctx.font = '700 12px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = full ? '#ffc830' : L > 0 ? '#e0c890' : '#c8b8a0';
+      ctx.fillText(full ? 'POUNCE ready! [V]' : L > 0 ? `Bark loading... ${Math.ceil(BARK_LOAD - L)}s` : 'Press V to load Bark', mx + 70, my + 11);
+      ctx.fillStyle = 'rgba(255,255,255,0.12)'; Draw.rr(ctx, mx + 10, my + 20, 120, 5, 2.5); ctx.fill();
+      ctx.fillStyle = full ? '#ffc830' : '#b08a50'; Draw.rr(ctx, mx + 10, my + 20, Math.max(5, 120 * L / BARK_LOAD), 5, 2.5); ctx.fill();
+      ctx.textAlign = 'left';
+    } else if (Save.data.unlocks.wisp) {
       const ready = p.boltCd <= 0;
       ctx.font = '700 12px Nunito, sans-serif'; ctx.fillStyle = ready ? '#9ff4ff' : '#5a7a80';
       ctx.fillText(ready ? 'Wisp Bolt ready [V]' : 'Wisp Bolt recharging...', 18, 62);
