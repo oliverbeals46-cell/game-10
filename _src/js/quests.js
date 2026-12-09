@@ -6,30 +6,33 @@
 const QUESTS = {
   DAILY_REWARD: 50,
   WEEKLY_REWARD: 200,
-  // kind = what the game counts: level (beat a level), kill (defeat a monster), tokens (collect tokens
-  // in levels), nodeath (beat a level without dying), fast (beat a level in under 75 seconds),
-  // spin (use Spin Slash), boss (beat a boss level), alltokens (grab every token in a level), pack (open a Mystery Pack)
+  // DAILY and WEEKLY quests count DIFFERENT things, so they never feel the same.
+  // DAILY kinds: level, kill, tokens, nodeath, pack, jump, dash, checkpoint
   DAILY: [
-    { id: 'd_beat2',    kind: 'level',     goal: 4,   text: 'Beat 4 levels' },
-    { id: 'd_beat3',    kind: 'level',     goal: 6,   text: 'Beat 6 levels' },
-    { id: 'd_kill15',   kind: 'kill',      goal: 35,  text: 'Defeat 35 monsters' },
-    { id: 'd_kill25',   kind: 'kill',      goal: 60,  text: 'Defeat 60 monsters' },
-    { id: 'd_tok100',   kind: 'tokens',    goal: 300, text: 'Collect 300 tokens in levels' },
-    { id: 'd_nodeath',  kind: 'nodeath',   goal: 2,   text: 'Beat 2 levels without dying' },
-    { id: 'd_spin20',   kind: 'spin',      goal: 60,  text: 'Use Spin Slash 60 times' },
-    { id: 'd_fast',     kind: 'fast',      goal: 2,   text: 'Beat 2 levels in under 75 seconds each' },
-    { id: 'd_alltok',   kind: 'alltokens', goal: 2,   text: 'Collect every token in 2 levels' },
-    { id: 'd_pack',     kind: 'pack',      goal: 1,   text: 'Open a Mystery Pack' },
+    { id: 'd_beat2',    kind: 'level',      goal: 4,   text: 'Beat 4 levels' },
+    { id: 'd_beat3',    kind: 'level',      goal: 6,   text: 'Beat 6 levels' },
+    { id: 'd_kill15',   kind: 'kill',       goal: 35,  text: 'Defeat 35 monsters' },
+    { id: 'd_kill25',   kind: 'kill',       goal: 60,  text: 'Defeat 60 monsters' },
+    { id: 'd_tok100',   kind: 'tokens',     goal: 300, text: 'Collect 300 tokens in levels' },
+    { id: 'd_nodeath',  kind: 'nodeath',    goal: 2,   text: 'Beat 2 levels without dying' },
+    { id: 'd_pack',     kind: 'pack',       goal: 1,   text: 'Open a Mystery Pack' },
+    { id: 'd_jump',     kind: 'jump',       goal: 300, text: 'Jump 300 times' },
+    { id: 'd_dash',     kind: 'dash',       goal: 120, text: 'Dash 120 times' },
+    { id: 'd_cp',       kind: 'checkpoint', goal: 20,  text: 'Reach 20 checkpoints' },
   ],
+  // WEEKLY kinds (none of them are daily kinds). A new week never repeats last week's quests.
   WEEKLY: [
-    { id: 'w_beat15',   kind: 'level',     goal: 30,   text: 'Beat 30 levels' },
-    { id: 'w_kill150',  kind: 'kill',      goal: 400,  text: 'Defeat 400 monsters' },
-    { id: 'w_tok1000',  kind: 'tokens',    goal: 3000, text: 'Collect 3,000 tokens in levels' },
-    { id: 'w_nodeath5', kind: 'nodeath',   goal: 12,   text: 'Beat 12 levels without dying' },
-    { id: 'w_boss2',    kind: 'boss',      goal: 4,    text: 'Beat 4 boss levels' },
-    { id: 'w_alltok5',  kind: 'alltokens', goal: 12,   text: 'Collect every token in 12 levels' },
-    { id: 'w_spin150',  kind: 'spin',      goal: 500,  text: 'Use Spin Slash 500 times' },
-    { id: 'w_fast5',    kind: 'fast',      goal: 10,   text: 'Beat 10 levels in under 75 seconds each' },
+    { id: 'w_boss2',    kind: 'boss',        goal: 4,  text: 'Beat 4 boss levels' },
+    { id: 'w_alltok5',  kind: 'alltokens',   goal: 12, text: 'Collect every token in 12 levels' },
+    { id: 'w_fast5',    kind: 'fast',        goal: 10, text: 'Beat 10 levels in under 75 seconds each' },
+    { id: 'w_new',      kind: 'newlevel',    goal: 5,  text: "Beat 5 levels you've never beaten before" },
+    { id: 'w_bossnd',   kind: 'bossnodeath', goal: 1,  text: 'Beat a boss level without dying' },
+    { id: 'w_buy',      kind: 'buyhead',     goal: 1,  text: 'Buy a head from the Heads Shop' },
+    { id: 'w_daily',    kind: 'dailyclaim',  goal: 5,  text: 'Claim the Daily Reward on 5 days' },
+    { id: 'w_streak',   kind: 'streak',      goal: 6,  text: 'Beat 6 levels in a row without dying' },
+    { id: 'w_minutes',  kind: 'minutes',     goal: 90, text: 'Play levels for 90 minutes' },
+    { id: 'w_killrun',  kind: 'killrun',     goal: 3,  text: 'Defeat 15+ monsters in one level, 3 times' },
+    { id: 'w_heads',    kind: 'headvariety', goal: 4,  text: 'Beat levels wearing 4 different heads' },
   ],
 
   dayKey(dt = new Date()) { return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`; },
@@ -50,27 +53,59 @@ const QUESTS = {
     const q = s.quests && typeof s.quests === 'object' ? s.quests : (s.quests = {});
     const day = this.dayKey(), week = this.weekKey();
     if (q.day !== day) { q.day = day; q.dp = {}; q.dc = {}; }
-    if (q.week !== week) { q.week = week; q.wp = {}; q.wc = {}; }
+    if (q.week !== week) { q.week = week; q.wp = {}; q.wc = {}; q.wu = {}; }
     return q;
   },
   daily() { return this.pick(this.DAILY, 'd' + this.dayKey()); },
-  weekly() { return this.pick(this.WEEKLY, 'w' + this.weekKey()); },
+  weekly(dt = new Date()) {
+    // Walk week by week from a fixed start, so each week's 5 quests are picked from the ones
+    // that were NOT in the week before. (Same answer for everyone, every time.)
+    const wk = this.weekKey(dt);
+    this.weekCache = this.weekCache || {};
+    if (this.weekCache[wk]) return this.weekCache[wk];
+    const start = new Date(2026, 10, 30);   // a Monday
+    let cur = new Date(start), list = [];
+    while (this.weekKey(cur) <= wk) {
+      const key = this.weekKey(cur);
+      if (this.weekCache[key]) list = this.weekCache[key];
+      else {
+        const last = list.map((q) => q.id);
+        list = this.pick(this.WEEKLY.filter((q) => !last.includes(q.id)), 'w' + key);
+        this.weekCache[key] = list;
+      }
+      cur.setDate(cur.getDate() + 7);
+    }
+    return list;
+  },
 
   // the game calls this when something happens (e.g. QUESTS.track('kill'))
-  track(kind, amount = 1) {
+  track(kind, amount = 1, uniq) {
     try {
       const q = this.data();
+      q.wu = q.wu || {};
       const sets = [[this.daily(), q.dp, q.dc], [this.weekly(), q.wp, q.wc]];
       for (const [list, prog, claimed] of sets) {
         for (const quest of list) {
           if (quest.kind !== kind || claimed[quest.id]) continue;
           const before = prog[quest.id] || 0;
           if (before >= quest.goal) continue;
-          prog[quest.id] = Math.min(quest.goal, before + amount);
+          if (uniq !== undefined) {   // counts DIFFERENT things only (e.g. different heads)
+            const seen = q.wu[quest.id] = q.wu[quest.id] || [];
+            if (seen.includes(uniq)) continue;
+            seen.push(uniq); prog[quest.id] = Math.min(quest.goal, seen.length);
+          } else prog[quest.id] = Math.min(quest.goal, before + amount);
           if (prog[quest.id] >= quest.goal && typeof Game !== 'undefined' && Game.world && Game.toast) Game.toast(`Quest done: ${quest.text}! Claim it in Quests.`, 3);
         }
       }
     } catch (e) { /* quests must never break the game */ }
+  },
+  // a streak quest starts over (unless it is already finished)
+  resetKind(kind) {
+    try {
+      const q = this.data();
+      for (const [list, prog] of [[this.daily(), q.dp], [this.weekly(), q.wp]])
+        for (const quest of list) if (quest.kind === kind && (prog[quest.id] || 0) < quest.goal) prog[quest.id] = 0;
+    } catch (e) { /* ignore */ }
   },
   // claim a finished quest ONCE: gives the tokens and marks it claimed until the reset
   claim(id) {

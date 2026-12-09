@@ -178,7 +178,11 @@ const Game = {
       if (this.deathT <= 0) this.respawn();
       return;
     }
-    if (!this.completed) this.stats.time += dt;
+    if (!this.completed) {
+      this.stats.time += dt;
+      this.questClock = (this.questClock || 0) + dt;   // "play for X minutes" quest
+      if (this.questClock >= 60) { this.questClock -= 60; QUESTS.track('minutes'); }
+    }
     // WW2 levels: a far-off battle keeps going in the background
     if (THEME.war && !this.bossLock) {
       this.warT = (this.warT || 0) - dt;
@@ -275,7 +279,7 @@ const Game = {
         c.lit = true;
         this.checkpoint = { x: c.x - 10, y: c.y - 30 };
         p.shield = p.st.shield;
-        Sfx.play('checkpoint');
+        Sfx.play('checkpoint'); QUESTS.track('checkpoint');
         this.burst(c.x, c.y - 30, 26, '#7dffb0', 220);
         this.toast(`Checkpoint ${c.n} / ${this.checkpoints.length}!`, 2);
         this.saveResume();
@@ -441,7 +445,7 @@ const Game = {
   },
   killEnemy(e) {
     e.dead = true;
-    QUESTS.track('kill');
+    QUESTS.track('kill'); this.stats.kills = (this.stats.kills || 0) + 1;
     Sfx.play('kill');
     // the monster shatters into pieces, with a puff of ash and a shock ring
     const col = e.skin ? (e.skin.shell || e.skin.body || e.skin.skull)[1] : (ENEMY_COLORS[e.constructor.name] || (e instanceof ScreamingOlive ? '#6a8a2a' : e instanceof CreepyClown ? '#9a5aff' : e instanceof GasGhost ? '#c8e8c0' : e instanceof ChessSoldier ? (e.white ? '#e8e4dc' : '#2a2a32') : '#a99cc8'));
@@ -507,6 +511,7 @@ const Game = {
     const atk = ATTACKS.find((a) => a.level === this.def.number && !Save.data.unlocks[a.id]);
     this.newUnlock = atk || null;
     if (atk) Save.data.unlocks[atk.id] = true;
+    this.wasBeaten = !!Save.data.levels[this.key];
     Save.data.levels[this.key] = true;
     const best = Save.data.best[this.key];
     this.newRecord = !best || this.stats.time < best;
@@ -517,10 +522,13 @@ const Game = {
     Save.data.resume = null;
     // quests
     QUESTS.track('level');
-    if (this.stats.deaths === 0) QUESTS.track('nodeath');
+    if (this.stats.deaths === 0) { QUESTS.track('nodeath'); QUESTS.track('streak'); } else QUESTS.resetKind('streak');
     if (this.stats.time < 75) QUESTS.track('fast');
-    if (this.bossDefeated) QUESTS.track('boss');
+    if (this.bossDefeated) { QUESTS.track('boss'); if (this.stats.deaths === 0) QUESTS.track('bossnodeath'); }
     if (this.shardTotal > 0 && this.stats.shards >= this.shardTotal) QUESTS.track('alltokens');
+    if (!this.wasBeaten) QUESTS.track('newlevel');
+    if ((this.stats.kills || 0) >= 15) QUESTS.track('killrun');
+    QUESTS.track('headvariety', 1, Save.data.equipped);
     Save.write();
     this.finishT = 1.8;
   },
