@@ -1145,9 +1145,9 @@ function drawHead(ctx, id, t, opts = {}) {
       Draw.ell(ctx, -10, 1, 3.8, 7.5, 0.4 + flap); Draw.ell(ctx, 9.5, 1, 3.8, 7.5, -0.4 - flap);     // dark brown floppy ears
       ctx.fillStyle = S('#f0f0ec', '#c8c8c4', '#6a6a68', 3, 3, 9);                                      // shaggy gray-white beard
       Draw.poly(ctx, [-4, 2, -3.5, 7, -2.5, 10.5, -1, 8.5, 0.5, 12, 2, 9.5, 3.5, 12.5, 5, 9.5, 6.5, 12, 8, 9, 9.5, 10.5, 10, 6, 9.5, 2, 5, 0, 0, 0.5]);
-      ctx.fillStyle = c('#1a0e08'); Draw.circ(ctx, -3.5, -2, 1.9); Draw.circ(ctx, 5, -2, 1.9);        // bright dark eyes
-      ctx.fillStyle = c('#ffffff'); Draw.circ(ctx, -2.9, -2.6, 0.65); Draw.circ(ctx, 5.6, -2.6, 0.65);
-      ctx.strokeStyle = c('#dcdcd8'); ctx.lineWidth = 0.9; Draw.line(ctx, -5.5, -4.6, -1.8, -4.2); Draw.line(ctx, 3.2, -4.2, 6.8, -4.6);   // bushy gray eyebrows
+      ctx.fillStyle = c('#1a0e08'); Draw.circ(ctx, -3.5, -2, 2.3); Draw.circ(ctx, 5, -2, 2.3);        // big bright puppy eyes
+      ctx.fillStyle = c('#ffffff'); Draw.circ(ctx, -2.8, -2.8, 0.9); Draw.circ(ctx, 5.7, -2.8, 0.9); Draw.circ(ctx, -4.1, -1.3, 0.4); Draw.circ(ctx, 4.4, -1.3, 0.4);
+      ctx.strokeStyle = c('#d8c098'); ctx.lineWidth = 0.7; Draw.line(ctx, -5.4, -5.2, -2, -5); Draw.line(ctx, 3.4, -5, 6.6, -5.2);   // soft tan eyebrows
       ctx.fillStyle = c('#0a0604'); Draw.ell(ctx, 5, 2.2, 2.6, 1.9);                                  // big black nose
       ctx.fillStyle = c('#ffffff'); Draw.circ(ctx, 4.2, 1.6, 0.5);
       break;
