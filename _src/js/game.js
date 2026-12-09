@@ -441,6 +441,7 @@ const Game = {
   },
   killEnemy(e) {
     e.dead = true;
+    QUESTS.track('kill');
     Sfx.play('kill');
     // the monster shatters into pieces, with a puff of ash and a shock ring
     const col = e.skin ? (e.skin.shell || e.skin.body || e.skin.skull)[1] : (ENEMY_COLORS[e.constructor.name] || (e instanceof ScreamingOlive ? '#6a8a2a' : e instanceof CreepyClown ? '#9a5aff' : e instanceof GasGhost ? '#c8e8c0' : e instanceof ChessSoldier ? (e.white ? '#e8e4dc' : '#2a2a32') : '#a99cc8'));
@@ -456,6 +457,7 @@ const Game = {
     this.shardCarry = (this.shardCarry || 0) + val; val = Math.floor(this.shardCarry + 1e-9); this.shardCarry -= val;   // only whole shards (the leftover half is kept for the next one)
     Save.data.shards += val;
     Save.data.shardsEarned = (Save.data.shardsEarned || 0) + val;
+    if (val > 0) QUESTS.track('tokens', val);
     this.stats.shards += s.value;
     if (s.id !== undefined) this.taken.push(s.id);
     if (s.big) { Sfx.play('bigshard'); this.popups.push({ x: s.x + s.w / 2, y: s.y - 6, t: 1, text: '+5 tokens' }); this.burst(s.x + s.w / 2, s.y + s.h / 2, 14, '#ffc830', 200); }
@@ -513,6 +515,12 @@ const Game = {
     Save.data.shardBest = Save.data.shardBest || {};
     Save.data.shardBest[this.key] = Math.max(Save.data.shardBest[this.key] || 0, this.stats.shards);
     Save.data.resume = null;
+    // quests
+    QUESTS.track('level');
+    if (this.stats.deaths === 0) QUESTS.track('nodeath');
+    if (this.stats.time < 90) QUESTS.track('fast');
+    if (this.bossDefeated) QUESTS.track('boss');
+    if (this.shardTotal > 0 && this.stats.shards >= this.shardTotal) QUESTS.track('alltokens');
     Save.write();
     this.finishT = 1.8;
   },

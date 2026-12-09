@@ -290,3 +290,28 @@ color: #fff; background: #120a20; border: 2px solid #5b3f8c; border-radius: 10px
 .sell-rules { margin: 0 0 8px; }
 .sell-empty { grid-column: 1 / -1; padding: 30px 0; }
 #sell-grid { max-height: calc(100vh - 230px); overflow-y: auto; padding-right: 4px; }
+.quest-btn { background: linear-gradient(180deg, #2a6aa8, #183e6a) !important; color: #e8f4ff !important; }
+.quest-btn.ready { border-color: #ffd040 !important; box-shadow: 0 0 14px rgba(255, 200, 40, 0.6); animation: dailyPulse 1.2s ease-in-out infinite; }
+.quest-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 10px; }
+.quest-col { background: rgba(18, 10, 32, 0.55); border: 2px solid #3a2a60; border-radius: 12px; padding: 10px 12px; }
+.quest-col.weekly { border-color: #6a4a20; }
+.quest-title { font: 900 18px Nunito, sans-serif; color: #e8e0ff; }
+.quest-col.weekly .quest-title { color: #ffd890; }
+.quest-title span { font-size: 13px; font-weight: 700; color: #9a8ac0; margin-left: 6px; }
+.quest-time { font-size: 12px; color: #9a8ac0; margin: 2px 0 8px; }
+.quest-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid rgba(91, 63, 140, 0.35); }
+.quest-info { flex: 1; min-width: 0; }
+.quest-name { font: 700 14px Nunito, sans-serif; color: #f0eaff; }
+.quest-bar { height: 7px; margin: 4px 0 2px; background: #120a20; border-radius: 4px; overflow: hidden; }
+.quest-bar div { height: 100%; background: linear-gradient(90deg, #6a3ad8, #b070ff); border-radius: 4px; }
+.quest-col.weekly .quest-bar div { background: linear-gradient(90deg, #c87a20, #ffc850); }
+.quest-num { font-size: 11px; color: #9a8ac0; }
+.quest-row button { min-width: 104px; padding: 6px 10px; font-size: 13px; }
+.quest-row.done .quest-name { color: #ffe9a8; }
+.quest-row.claimed { opacity: 0.55; }
+.quest-row.claimed .quest-name { text-decoration: line-through; }
+@media (max-width: 860px) { .quest-cols { grid-template-columns: 1fr; } }
+.quest-row button { border: 2px solid #5b3f8c; border-radius: 10px; font-family: Nunito, sans-serif; font-weight: 800; color: #cfc4e8; background: #1e1430; cursor: default; }
+.quest-row button.buy { cursor: pointer; color: #2a1800; border-color: #ffd040; background: linear-gradient(180deg, #ffe070, #e8a020); box-shadow: 0 0 10px rgba(255, 200, 40, 0.45); }
+.quest-row button.buy:hover { filter: brightness(1.1); }
+.quest-row button:disabled { opacity: 0.8; }
