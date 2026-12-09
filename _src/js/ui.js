@@ -1,6 +1,6 @@
 // Menus, shop and overlays (HTML on top of the canvas).
 const UI = {
-  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'daily', 'records', 'fuse', 'ideas', 'sellheads'],
+  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'daily', 'records', 'fuse', 'ideas', 'sellheads', 'quests'],
   shopAnim: null,
 
   init() {
@@ -122,6 +122,7 @@ const UI = {
     const d = Save.data;
     if (d.shards < this.PACK_PRICE) { Sfx.play('deny'); return; }
     d.shards -= this.PACK_PRICE;
+    QUESTS.track('pack');
     const res = this.rollPack();
     // the prize is saved straight away, so closing the game mid-spin never loses it
     if (res.token) d.fuseTokens = (d.fuseTokens || 0) + 1;
@@ -347,6 +348,7 @@ const UI = {
       case 'credits': this.show('credits'); break;
       case 'ideas': IDEAS.show(); break;
       case 'sellheads': Sfx.play('click'); this.openSell(); break;
+      case 'quests': Sfx.play('click'); QUESTS.show(); break;
       case 'idea-send': IDEAS.send(); break;
       case 'menu': Game.menuDummy = Game.makeDummy(Save.data.equipped); this.refreshMenu(); this.show('menu'); break;
       case 'resume': Game.resume(); break;
@@ -539,6 +541,7 @@ const UI = {
     const cleared = Object.keys(d.levels).filter((k) => d.levels[k]).length;
     document.getElementById('menu-progress').innerHTML = `Levels cleared: <b>${cleared}</b>`;
     document.getElementById('btn-daily').classList.toggle('ready', !this.dailyInfo().claimed);
+    try { document.getElementById('btn-quests').classList.toggle('ready', QUESTS.anyReady()); } catch (e) { /* ignore */ }
   },
 
   openShop(setId = this.shopSet || 'creepy') {

@@ -165,7 +165,7 @@ class Player {
     if (this.spinT > 0) { this.spinT -= dt; g.resolveSpin(this); }
     if (I.pressed('spin')) {
       if (!Save.data.unlocks.spin && !this.st.spinAlways) g.toast('Spin Slash unlocks after Level 40!', 1.8);
-      else if (this.spinCd <= 0 && this.dashT <= 0) { this.spinT = 0.32; this.spinCd = 1.4 * this.st.spinCd; this.spinHits = new Set(); Sfx.play('spin'); }
+      else if (this.spinCd <= 0 && this.dashT <= 0) { this.spinT = 0.32; this.spinCd = 1.4 * this.st.spinCd; this.spinHits = new Set(); Sfx.play('spin'); QUESTS.track('spin'); }
     }
 
     // Spirit Swarm (unlocks after Level 100): five ghostly spirits that hunt the closest monsters

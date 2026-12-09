@@ -7,7 +7,7 @@
   <title>Hallow Heads</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612090120">
+  <link rel="stylesheet" href="css/style.css?v=202612090130">
 </head>
 <body>
   <div id="stage">
@@ -26,10 +26,13 @@
         <button data-action="holiday" class="holiday-btn">Holiday Exclusives</button>
         <div class="menu-pair">
           <button data-action="daily" id="btn-daily" class="daily-btn">Daily Reward</button>
-          <button data-action="records">Records</button>
+          <button data-action="quests" id="btn-quests" class="quest-btn">Quests</button>
         </div>
         <button data-action="ideas" class="idea-btn">Idea of the Week</button>
-        <button data-action="howto">How to Play</button>
+        <div class="menu-pair">
+          <button data-action="howto">How to Play</button>
+          <button data-action="records">Records</button>
+        </div>
         <div class="menu-pair">
           <button data-action="controls">Controls</button>
           <button data-action="credits">Credits</button>
@@ -248,6 +251,30 @@
     </div>
 
     
+    <div id="screen-quests" class="screen panel hidden">
+      <div class="card wide">
+        <div class="shop-head">
+          <h2>Quests</h2>
+          <div class="season">Finish quests, then claim your tokens</div>
+          <div class="wallet" id="quests-candy"></div>
+        </div>
+        <div class="quest-cols">
+          <div class="quest-col">
+            <div class="quest-title">Daily Quests <span>+50 tokens each</span></div>
+            <div class="quest-time" id="quests-daily-time"></div>
+            <div id="quests-daily"></div>
+          </div>
+          <div class="quest-col weekly">
+            <div class="quest-title">Weekly Quests <span>+200 tokens each</span></div>
+            <div class="quest-time" id="quests-weekly-time"></div>
+            <div id="quests-weekly"></div>
+          </div>
+        </div>
+        <button class="back" data-action="menu">Back</button>
+      </div>
+    </div>
+
+    
     <div id="screen-sellheads" class="screen panel hidden">
       <div class="card wide">
         <div class="shop-head">
@@ -331,6 +358,6 @@
     </div>
   </div>
 
-  <script src="js/game.min.js?v=202612090120"></script>
+  <script src="js/game.min.js?v=202612090130"></script>
 </body>
 </html>
