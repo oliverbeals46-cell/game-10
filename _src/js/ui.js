@@ -126,7 +126,7 @@ const UI = {
     // the prize is saved straight away, so closing the game mid-spin never loses it
     if (res.token) d.fuseTokens = (d.fuseTokens || 0) + 1;
     else if (d.owned.includes(res.head.id)) { res.dup = true; d.shards += this.PACK_DUP; }
-    else { d.owned.push(res.head.id); if (Array.isArray(d.revoked)) d.revoked = d.revoked.filter((x) => x !== res.head.id); }
+    else { d.owned.push(res.head.id); if (Array.isArray(d.revoked)) d.revoked = d.revoked.filter((x) => x !== res.head.id); Save.gotHead(res.head.id); }
     Save.write();
     this.updateShop();
     // build the spinner strip; the prize sits at slot WIN
@@ -566,7 +566,7 @@ const UI = {
       const perk = document.createElement('div'); perk.className = 'perk'; perk.textContent = h.perk;
       const btn = document.createElement('button'); btn.addEventListener('click', () => this.shopClick(h));
       card.append(cv, name, perk, btn); grid.appendChild(card);
-      canvases.push({ cv, h, card, btn, dummy: Game.makeDummy(h.id) });
+      canvases.push({ cv, h, card, btn, sell: this.addSellBtn(card, h), dummy: Game.makeDummy(h.id) });
     } else canvases.push(c);
     for (const h of HEADS.filter((x) => (x.set || 'creepy') === setId)) {
       const card = document.createElement('div');
@@ -579,7 +579,7 @@ const UI = {
       btn.addEventListener('click', () => this.shopClick(h));
       card.append(cv, name, perk, btn);
       grid.appendChild(card);
-      canvases.push({ cv, h, card, btn, dummy: Game.makeDummy(h.id) });
+      canvases.push({ cv, h, card, btn, sell: this.addSellBtn(card, h), dummy: Game.makeDummy(h.id) });
     }
     this.shopCards = canvases;
     this.updateShop();
@@ -638,6 +638,11 @@ const UI = {
     for (const c of this.shopCards) {
       if (!c.h) continue;
       const owned = d.owned.includes(c.h.id), eq = d.equipped === c.h.id;
+      if (c.sell) {
+        const can = owned && this.canSell(c.h);
+        c.sell.classList.toggle('hidden', !can);
+        c.sell.textContent = `Sell - ${this.sellPrice(c.h)}`;
+      }
       c.card.classList.toggle('equipped', eq);
       c.btn.className = '';
       if (eq) { c.btn.textContent = 'Equipped'; c.btn.classList.add('on'); }
@@ -652,12 +657,54 @@ const UI = {
     }
   },
 
+  // ---------- SELLING HEADS ----------
+  // Every head sells for HALF of its price.
+  // You can NOT sell: fusion / custom heads, the free World Collection heads, Hollow Mask, or Skull Run skins.
+  sellPrice(h) { return Math.floor((h.price || 0) / 2); },
+  canSell(h) {
+    const d = Save.data;
+    if (d.superCode) return false;                                   // super code already has every head and infinite tokens
+    if (!HEADS.includes(h)) return false;                            // fused and custom heads are not in HEADS
+    if (!(h.price > 0) || h.set === 'world' || String(h.id).startsWith('sr_')) return false;
+    return d.owned.includes(h.id);
+  },
+  addSellBtn(card, h) {
+    const b = document.createElement('button'); b.className = 'sell-btn hidden';
+    b.addEventListener('click', (e) => { e.stopPropagation(); this.askSell(h); });
+    card.appendChild(b);
+    return b;
+  },
+  askSell(h) {
+    if (!this.canSell(h)) { Sfx.play('deny'); return; }
+    const price = this.sellPrice(h);
+    Sfx.play('click');
+    this.openReveal(false);
+    this.packHead = { id: h.id, accent: h.accent, dummy: Game.makeDummy(h.id) };
+    this.showPrize('SELL THIS HEAD?', '#ff8a5a', h.name,
+      `You get ${price} tokens, but this head and its power will be GONE. ` +
+      `To get it back you would have to buy it again for ${h.price} tokens.`);
+    document.getElementById('pack-reveal').className = 'sell';
+    const back = () => { this.closeReveal(); this.openShop(this.shopSet); };
+    this.prizeButton(`Sell for ${price}`, () => { this.sellHead(h); back(); });
+    this.prizeButton('Keep it', back);
+  },
+  sellHead(h) {
+    if (!this.canSell(h)) return;
+    const d = Save.data;
+    d.owned = d.owned.filter((x) => x !== h.id);
+    if (d.equipped === h.id) d.equipped = 'mask';
+    d.sold = d.sold || {}; d.sold[h.id] = Date.now();                // remembered so an old backup can't bring it back
+    d.shards += this.sellPrice(h);
+    Save.write();
+    Sfx.play('buy');
+  },
+
   shopClick(h) {
     const d = Save.data;
     if (d.equipped === h.id) return;
     if (d.owned.includes(h.id)) { d.equipped = h.id; Sfx.play('click'); }
     else if (h.set && !setOnSale(h.set)) { Sfx.play('deny'); return; }
-    else if (d.shards >= h.price) { d.shards -= h.price; d.owned.push(h.id); d.equipped = h.id; if (Array.isArray(d.revoked)) d.revoked = d.revoked.filter((x) => x !== h.id); Sfx.play('buy'); }
+    else if (d.shards >= h.price) { d.shards -= h.price; d.owned.push(h.id); d.equipped = h.id; if (Array.isArray(d.revoked)) d.revoked = d.revoked.filter((x) => x !== h.id); Save.gotHead(h.id); Sfx.play('buy'); }
     else { Sfx.play('deny'); return; }
     Save.write();
     this.updateShop();
