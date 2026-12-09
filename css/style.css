@@ -286,3 +286,7 @@ color: #fff; background: #120a20; border: 2px solid #5b3f8c; border-radius: 10px
 .shop-card .sell-btn { margin-top: 6px; padding: 5px 10px; font-size: 13px; background: linear-gradient(180deg, #7a3a2a, #4a1e14); color: #ffd8c8; }
 .shop-card .sell-btn.hidden { display: none; }
 #pack-reveal.sell .pack-rarity { letter-spacing: 1px; }
+.sell-menu-btn { background: linear-gradient(180deg, #8a4a2a, #5a2a14) !important; color: #ffe0cc !important; }
+.sell-rules { margin: 0 0 8px; }
+.sell-empty { grid-column: 1 / -1; padding: 30px 0; }
+#sell-grid { max-height: calc(100vh - 230px); overflow-y: auto; padding-right: 4px; }
