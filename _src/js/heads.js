@@ -62,7 +62,7 @@ const HEADS = [
   { id: 'mj',        set: 'dogs', name: 'MJ',              price: 1200, accent: '#5ab8ff', perk: 'A black cat with NINE LIVES: survives one monster hit per checkpoint, and jumps higher', stats: { shield: 1, jump: 1.08 } },
   { id: 'octokey',   set: 'jupiter', name: 'Octo-Key',        price: 1000, accent: '#b060ff', perk: 'A purple space octopus shaped like a key: floaty tentacle jumps, and its big eye sees far in the dark', stats: { floaty: 0.55, light: 1.8 } },
   { id: 'rosie',     set: 'dogs', name: 'Rosie',           price: 1500, accent: '#e8b04a', perk: 'A golden retriever who can EAT ANYTHING: monsters and their shots get gobbled up', stats: { eatAll: 1 } },
-  { id: 'emma',      set: 'dogs', name: 'Emma',            price: 5000, accent: '#c8a070', perk: 'Wise old dog! Press L or V to load her BARK (5 sec), then press again to POUNCE!', stats: { pounce: 1 } },
+  { id: 'emma',      set: 'dogs', name: 'Emma',            price: 5000, accent: '#c8a070', perk: 'A wild 2-year-old pup! Press L or V to load her BARK (5 sec), then press again to POUNCE!', stats: { pounce: 1 } },
 ];
 
 
@@ -1134,7 +1134,7 @@ function drawHead(ctx, id, t, opts = {}) {
       ctx.fillStyle = c('#ff6a8a'); Draw.ell(ctx, 4.5, 9.5 + Math.sin(t * 12) * 0.8, 2, 3);     // tongue out (so hyper)
       break;
     }
-    case 'emma': { // a scruffy old dog: wiry tan-and-gray fur, dark floppy ears, a gray-white beard and a red collar
+    case 'emma': { // a wild, scruffy 2-year-old pup: wiry tan-and-gray fur, dark floppy ears, a gray-white beard and a red collar
       const flap = Math.sin(t * 6) * 0.12;
       ctx.fillStyle = c('#c8202a'); Draw.rr(ctx, -9, 8.5, 19, 3.2, 1.4); ctx.fill();                 // red collar
       ctx.fillStyle = S('#c8a878', '#9a7a50', '#2a1a0a', -3, -4, 14); Draw.ell(ctx, 0, -1, 11, 10.5);  // wiry tan head
@@ -1145,7 +1145,7 @@ function drawHead(ctx, id, t, opts = {}) {
       Draw.ell(ctx, -10, 1, 3.8, 7.5, 0.4 + flap); Draw.ell(ctx, 9.5, 1, 3.8, 7.5, -0.4 - flap);     // dark brown floppy ears
       ctx.fillStyle = S('#f0f0ec', '#c8c8c4', '#6a6a68', 3, 3, 9);                                      // shaggy gray-white beard
       Draw.poly(ctx, [-4, 2, -3.5, 7, -2.5, 10.5, -1, 8.5, 0.5, 12, 2, 9.5, 3.5, 12.5, 5, 9.5, 6.5, 12, 8, 9, 9.5, 10.5, 10, 6, 9.5, 2, 5, 0, 0, 0.5]);
-      ctx.fillStyle = c('#1a0e08'); Draw.circ(ctx, -3.5, -2, 1.9); Draw.circ(ctx, 5, -2, 1.9);        // wise dark eyes
+      ctx.fillStyle = c('#1a0e08'); Draw.circ(ctx, -3.5, -2, 1.9); Draw.circ(ctx, 5, -2, 1.9);        // bright dark eyes
       ctx.fillStyle = c('#ffffff'); Draw.circ(ctx, -2.9, -2.6, 0.65); Draw.circ(ctx, 5.6, -2.6, 0.65);
       ctx.strokeStyle = c('#dcdcd8'); ctx.lineWidth = 0.9; Draw.line(ctx, -5.5, -4.6, -1.8, -4.2); Draw.line(ctx, 3.2, -4.2, 6.8, -4.6);   // bushy gray eyebrows
       ctx.fillStyle = c('#0a0604'); Draw.ell(ctx, 5, 2.2, 2.6, 1.9);                                  // big black nose
