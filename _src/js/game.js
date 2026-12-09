@@ -518,7 +518,7 @@ const Game = {
     // quests
     QUESTS.track('level');
     if (this.stats.deaths === 0) QUESTS.track('nodeath');
-    if (this.stats.time < 90) QUESTS.track('fast');
+    if (this.stats.time < 75) QUESTS.track('fast');
     if (this.bossDefeated) QUESTS.track('boss');
     if (this.shardTotal > 0 && this.stats.shards >= this.shardTotal) QUESTS.track('alltokens');
     Save.write();
