@@ -859,7 +859,7 @@ class FriendBoss extends GraveWarden {
     ctx.fillStyle = c(tint(L.skin, -0.12)); ctx.fillRect(-6, -108 + bob, 12, 10);
     const hy0 = -124 + bob;
     ctx.fillStyle = f ? '#fff' : shade(ctx, -4, hy0 - 6, 24, tint(L.skin, 0.18), L.skin, tint(L.skin, -0.4));
-    Draw.ell(ctx, 0, hy0, 19, 21);
+    Draw.ell(ctx, 0, hy0 + (L.longFace ? 1.5 : 0), L.longFace ? 17.5 : 19, L.longFace ? 22.5 : 21);
     ctx.fillStyle = c(tint(L.skin, -0.1)); Draw.ell(ctx, -18, hy0 + 2, 3.6, 5.5); Draw.ell(ctx, 19.5, hy0 + 2, 3.2, 5.5);   // ears
     drawFriendHair(ctx, L, hy0, t, f);
     // face: looking mostly forward, turned a little the way he faces
@@ -873,12 +873,14 @@ class FriendBoss extends GraveWarden {
     }
     ctx.strokeStyle = c(L.brows || tint(L.hair, -0.1)); ctx.lineWidth = L.thickBrows ? 2.6 : 1.8; ctx.lineCap = 'round';   // eyebrows
     if (p2) { Draw.line(ctx, -10 + ex, hy0 - 7, -3 + ex, hy0 - 5); Draw.line(ctx, 4 + ex, hy0 - 5, 11 + ex, hy0 - 7); }
+    else if (L.archBrows) { ctx.beginPath(); ctx.moveTo(-10 + ex, hy0 - 5); ctx.quadraticCurveTo(-6.5 + ex, hy0 - 8, -2.5 + ex, hy0 - 6); ctx.moveTo(4 + ex, hy0 - 6); ctx.quadraticCurveTo(7.5 + ex, hy0 - 8, 11 + ex, hy0 - 5); ctx.stroke(); }
     else { Draw.line(ctx, -10 + ex, hy0 - 5.6, -3 + ex, hy0 - 6.2); Draw.line(ctx, 4 + ex, hy0 - 6.2, 11 + ex, hy0 - 5.6); }
     ctx.strokeStyle = c(tint(L.skin, -0.3)); ctx.lineWidth = 1.1;                             // nose
     ctx.beginPath(); ctx.moveTo(1 + ex, hy0); ctx.quadraticCurveTo(3 + ex, hy0 + 5, 0 + ex, hy0 + 5.5); ctx.stroke();
     if (!f) { ctx.fillStyle = 'rgba(230,120,110,0.18)'; Draw.ell(ctx, -9 + ex, hy0 + 5, 3.5, 2); Draw.ell(ctx, 11 + ex, hy0 + 5, 3.5, 2); }   // cheeks
     ctx.strokeStyle = c(tint(L.skin, -0.5)); ctx.lineWidth = 1.3;                             // closed-mouth smile
-    ctx.beginPath(); ctx.moveTo(-3.5 + ex, hy0 + 9.5); ctx.quadraticCurveTo(0.5 + ex, hy0 + (p2 ? 9.5 : 11.5), 4.5 + ex, hy0 + 9.5); ctx.stroke();
+    if (L.smallMouth && !p2) { ctx.fillStyle = c(tint(L.skin, -0.28)); Draw.ell(ctx, 0.5 + ex, hy0 + 10.5, 2.6, 1.6); ctx.fillStyle = c(tint(L.skin, -0.5)); Draw.ell(ctx, 0.5 + ex, hy0 + 10.3, 1.4, 0.7); }   // small round mouth
+    else { ctx.beginPath(); ctx.moveTo(-3.5 + ex, hy0 + 9.5); ctx.quadraticCurveTo(0.5 + ex, hy0 + (p2 ? 9.5 : 11.5), 4.5 + ex, hy0 + 9.5); ctx.stroke(); }
     ctx.restore();
     if (this.lineT > 0 && !this.dying) drawBubble(ctx, bc, this.y - 8, this.line);
   }
@@ -902,7 +904,7 @@ function drawFriendHair(ctx, L, hy, t, f) {
   for (let i = 0; i < n; i++) { const a = Math.PI * (1.0 + i / (n - 1)); top.push([Math.cos(a) * R, hy - 3 + Math.sin(a) * R]); }
   if (L.hairStyle === 'mop') {
     ctx.fillStyle = D; ctx.beginPath(); ctx.ellipse(-1, hy - 10, 24, 17, 0, Math.PI * 0.95, Math.PI * 2.05); ctx.fill();
-    curls([[-20, hy - 2], [-19, hy + 6], [18, hy - 9]], 6.2);                                                     // sides, short at the back
+    curls([[-20, hy - 2], [-20, hy + 6], [-17, hy + 11], [19, hy - 8], [20, hy - 1], [21, hy + 5]], 6);           // down over the ears, short at the back
     curls([[-20, hy - 13], [-13, hy - 21], [-4, hy - 25], [6, hy - 25], [15, hy - 20], [21, hy - 13], [-10, hy - 15], [0, hy - 17], [10, hy - 16]], 7);   // big puffy top
     curls([[-3, hy - 31], [8, hy - 30], [-12, hy - 28]], 6.4);
     curls([[2, hy - 12], [11, hy - 11], [-6, hy - 11]], 4.6);                                                       // curls falling on the forehead
@@ -939,7 +941,7 @@ class EditGod extends FriendBoss {
 // BEN: curly brown hair, gray t-shirt, khaki shorts and bright green shoes. He's great with animals, so he CALLS MONSTERS from the game to attack.
 class BenBoss extends FriendBoss {
   constructor(x, y, arena) {
-    super(x, y, arena, { height: 124, build: 0.78, skin: '#e2b48c', hair: '#5a3418', hairStyle: 'mop', thickBrows: true, brows: '#2a1608', shirt: '#8a9096', print: '#2e7a5a', shortSleeves: true, trim: null, pants: '#c8b48a', shorts: true, shoes: '#7ae03a', eyes: '#2a1408', prop: 'whistle', fx: ['#ffffff', '#8aff6a', '#1a5a2a'] });
+    super(x, y, arena, { height: 124, build: 0.78, skin: '#e2b48c', hair: '#7a4422', hairStyle: 'mop', thickBrows: true, archBrows: true, longFace: true, smallMouth: true, brows: '#3a1e0c', shirt: '#8a9096', print: '#2e7a5a', shortSleeves: true, trim: null, pants: '#c8b48a', shorts: true, shoes: '#7ae03a', eyes: '#2a1408', prop: 'whistle', fx: ['#ffffff', '#8aff6a', '#1a5a2a'] });
     this.name = 'BEN';
     this.moves = ['summon', 'charge', 'leap', 'summon'];
   }
