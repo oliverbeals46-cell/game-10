@@ -192,7 +192,9 @@ const Game = {
     // ride moving platforms
     const plat = p.platform;
     if (plat) {
-      if (!plat.active || plat.state === 'falling') p.platform = null;
+      // walked off the edge? then let go, so you fall instead of floating in the air (the old floating glitch)
+      const offEdge = p.x + p.w <= plat.x + 2 || p.x >= plat.x + plat.w - 2;
+      if (!plat.active || plat.state === 'falling' || plat.state === 'gone' || offEdge) { p.platform = null; if (offEdge) p.onGround = false; }
       else {
         const svx = p.vx, svy = p.vy;
         p.vx = plat.dx / dt; p.vy = 0;
@@ -211,8 +213,8 @@ const Game = {
       if (e.dead) continue;
       if (Math.abs(e.x - p.x) > 1200) continue;
       e.update(dt, this);
-      if (!e.dead && p.phantomT > 0 && !p.phantomHits.has(e) && rectsOverlap(pbox, e)) { p.phantomHits.add(e); e.hurt(3 * p.st.dmg, p.dashDir, this); }
-      if (!e.dead && p.pounceT > 0 && !p.pounceHits.has(e) && rectsOverlap(pbox, e)) { p.pounceHits.add(e); e.hurt(8 * p.st.dmg, p.facing, this); this.sparks(e.x + e.w / 2, e.y + e.h / 2, 10, 0); }   // Emma's POUNCE
+      if (!e.dead && p.phantomT > 0 && !p.phantomHits.has(e) && rectsOverlap(pbox, e)) { p.phantomHits.add(e); e.hurt(1.5 * p.st.dmg, p.dashDir, this); }   // Phantom Dash (was 3)
+      if (!e.dead && p.pounceT > 0 && !p.pounceHits.has(e) && rectsOverlap(pbox, e)) { p.pounceHits.add(e); e.hurt(3 * p.st.dmg, p.facing, this); this.sparks(e.x + e.w / 2, e.y + e.h / 2, 10, 0); }   // Emma's POUNCE
       if (!e.dead && rectsOverlap(pbox, e)) {
         if (p.st.eatAll && !p.dead) this.eat(e);   // Rosie can eat anything!
         else p.hurt(this, e.contact, e.x + e.w / 2);
@@ -242,8 +244,8 @@ const Game = {
     if (this.maniaNext > 0 && (this.maniaNext -= dt) <= 0) this.startManiaWave();
     for (const b of this.bossList()) {
       b.update(dt, this);
-      if (p.phantomT > 0 && !p.phantomHits.has(b) && rectsOverlap(pbox, b.hitbox())) { p.phantomHits.add(b); b.hurt(4 * p.st.dmg, this); }
-      if (p.pounceT > 0 && !p.pounceHits.has(b) && rectsOverlap(pbox, b.hitbox())) { p.pounceHits.add(b); b.hurt(6 * p.st.dmg, this); }
+      if (p.phantomT > 0 && !p.phantomHits.has(b) && rectsOverlap(pbox, b.hitbox())) { p.phantomHits.add(b); b.hurt(1.5 * p.st.dmg, this); }
+      if (p.pounceT > 0 && !p.pounceHits.has(b) && rectsOverlap(pbox, b.hitbox())) { p.pounceHits.add(b); b.hurt(2.5 * p.st.dmg, this); }
       if (b.friendly) { if (!b.dead && !b.dying && b.state !== 'intro' && rectsOverlap(pbox, b.hitbox())) b.tag(this); }
       else if (!b.dead && !b.dying && b.state !== 'intro' && rectsOverlap(pbox, b.hitbox())) p.hurt(this, 1, b.x + b.w / 2);
     }
@@ -454,7 +456,7 @@ const Game = {
     this.shatter(e.x + e.w / 2, e.y + e.h / 2, col, 9, e.y + e.h);
     this.smoke(e.x + e.w / 2, e.y + e.h / 2, 7, 'rgba(60,50,80,0.5)');
     this.ring(e.x + e.w / 2, e.y + e.h / 2, '#ffffff', 34);
-    for (let i = 0; i < (e.shards || 3); i++) this.pickups.push(new Shard(e.x + e.w / 2, e.y, { drop: true }));
+    for (let i = 0; i < (e.shards ?? 3); i++) this.pickups.push(new Shard(e.x + e.w / 2, e.y, { drop: true }));
   },
 
   // Shards are collected in levels (and dropped by monsters). They buy heads in the shop.
@@ -495,7 +497,7 @@ const Game = {
     for (const d of this.droppers) d.reset();
     for (const c of this.chasers) if (c.state !== 'done') c.reset();
     if (this.boss && !this.bossDefeated) { this.boss = null; this.bossLock = false; this.world.gateClosed = false; Sfx.stopMusic(); }
-    this.boss2 = null; this.maniaNext = 0;   // Boss Mania: dying restarts the wave you were on (not the whole thing)
+    this.boss2 = null; this.maniaNext = 0; this.enemies = this.enemies.filter((e) => !e.summoned);   // Boss Mania: dying restarts the wave you were on (not the whole thing)
     if (this.def.arena && this.def.arena.mania && !this.bossDefeated) { this.bossLock = false; this.world.gateClosed = false; Sfx.stopMusic(); }
     if (!this.bossDefeated) this.bossStarted = false;
     this.updateCamera(1, true);
@@ -544,7 +546,8 @@ const Game = {
   bossList() { const L = []; if (this.boss) L.push(this.boss); if (this.boss2) L.push(this.boss2); return L; },
   // Ben's Boss Mania: wave after wave of bosses (sometimes two at once), then COOPA CHOOPA.
   startManiaWave() {
-    const A = this.def.arena, w = this.maniaWave, ids = MANIA_WAVES[w], last = w === MANIA_WAVES.length - 1;
+    const WAVES = this.maniaWaves(), H0 = HOLIDAY[this.def.number] || {};
+    const A = this.def.arena, w = this.maniaWave, ids = WAVES[w], last = w === WAVES.length - 1;
     const spots = ids.length > 1 ? [(A.gateX + 21) * TILE, (A.gateX + 6) * TILE] : [A.bossSpawn.x];
     const made = ids.map((id, i) => {
       const b = this.toughen(new (bossClass(id))(spots[i], A.bossSpawn.y - i * 40, A));
@@ -555,10 +558,13 @@ const Game = {
     this.boss = made[0]; this.boss2 = made[1] || null;
     this.bossLock = true; this.world.gateClosed = true; this.projectiles = [];
     this.maniaTitle = made.map((b) => b.name).join('  +  ');
-    this.maniaSub = last ? 'FINAL BOSS' : `Wave ${w + 1} of ${MANIA_WAVES.length}` + (ids.length > 1 ? ' · TWO AT ONCE!' : '');
+    this.maniaSub = last ? (H0.finalTitle || 'FINAL BOSS') : `Wave ${w + 1} of ${WAVES.length}` + (ids.length > 1 ? ' · TWO AT ONCE!' : '');
     this.bossTitleT = 3.4;
+    const tune = (made.find((b) => b.music) || {}).music || 'boss';   // Edit God brings his own epic music
+    if (Sfx.musicName !== tune) { Sfx.stopMusic(); Sfx.startMusic(tune); }
     if (last) { Sfx.play('roar'); this.shake = 14; }
   },
+  maniaWaves() { const H = HOLIDAY[this.def.number]; return (H && H.waves) || MANIA_WAVES; },
   // every boss gets more health (+50%)
   toughen(b) { if (b && b.maxHp > 1) b.maxHp = b.hp = Math.round(b.maxHp * BOSS_HP_BOOST); return b; },
   startBoss(boss) {
@@ -613,12 +619,13 @@ const Game = {
   },
   onBossDefeated(b) {
     const A = this.def.arena;
-    if (A && A.mania && this.maniaWave < MANIA_WAVES.length - 1) {
+    this.enemies = this.enemies.filter((e) => !e.summoned);   // monsters and pups a boss called in go away
+    if (A && A.mania && this.maniaWave < this.maniaWaves().length - 1) {
       const other = this.bossList().find((o) => o !== b && !o.dead);
       this.shake = 10; Sfx.play('kill');
       if (other) { this.toast(`${b.name} HAS FALLEN! One more!`, 2.2); return; }
       this.maniaWave++; this.maniaNext = 2.6; this.projectiles = [];
-      this.toast(`WAVE CLEARED! ${MANIA_WAVES.length - this.maniaWave} to go...`, 2.4);
+      this.toast(`WAVE CLEARED! ${this.maniaWaves().length - this.maniaWave} to go...`, 2.4);
       if (!this.noShards) this.pickups.push(new Shard(b.x + b.w / 2, b.y + 30, { drop: true }));
       return;
     }
@@ -626,7 +633,7 @@ const Game = {
     this.bossLock = false; this.world.gateClosed = false; this.world.exitOpen = true; this.projectiles = [];
     const H0 = HOLIDAY[this.def.number];
     if (A && A.mania && H0) {
-      this.toast('BOSS MANIA BEATEN! COOPA CHOOPA HAS FALLEN!', 3.5);
+      this.toast(H0.winToast || 'BOSS MANIA BEATEN! COOPA CHOOPA HAS FALLEN!', 3.5);
       Save.data.holiday = Save.data.holiday || {};
       if (!Save.data.holiday[H0.id]) { Save.data.holiday[H0.id] = true; Save.data.shards += H0.reward; Save.data.shardsEarned = (Save.data.shardsEarned || 0) + H0.reward; this.toast(`Champion prize: +${H0.reward} tokens!`, 3.5); Save.write(); }
     } else if (b.friendly && H0) {

@@ -130,6 +130,7 @@ const Sfx = (() => {
   function startMusic(name) {
     if (!ctx || music) return;
     const bus = ctx.createGain(); bus.gain.value = muted ? 0 : 0.5; bus.connect(master);
+    if (name === 'chad') return startChad(bus);
     const bpm = 138, beat = 60 / bpm;
     const bass = [45, 45, 48, 45, 44, 44, 47, 44];          // A, C, G# (harmonic minor)
     const arp = [57, 60, 64, 63, 57, 60, 65, 64, 56, 59, 64, 62, 56, 59, 62, 65];
@@ -159,6 +160,41 @@ const Sfx = (() => {
     }, 50);
     music = { bus, timer, name };
   }
+  // EDIT GOD's theme: a slow, epic, dramatic synth anthem (an original tune in a "Giga Chad" style):
+  // huge drums, a deep bass and a big choir-like chord pad, with a heroic lead on top.
+  function startChad(bus) {
+    const bpm = 92, beat = 60 / bpm, mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+    const chords = [[52, 55, 59], [48, 52, 55], [50, 53, 57], [47, 50, 55]];          // Em, C, Dm(sus), B-ish: dark and heroic
+    const lead = [64, 0, 67, 66, 64, 0, 62, 64, 60, 0, 59, 60, 62, 0, 59, 0];         // an original heroic line (one note per 8th)
+    let next = ctx.currentTime + 0.1, step = 0;
+    const note = (f, t, d, type, v, att = 0.02) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + att); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(bus); o.start(t); o.stop(t + d + 0.05);
+    };
+    const kick = (t) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(35, t + 0.25);
+      g.gain.setValueAtTime(0.8, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+      o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.4);
+    };
+    const timer = setInterval(() => {
+      while (next < ctx.currentTime + 0.3) {
+        const half = beat / 2, bar = Math.floor(step / 8) % chords.length, ch = chords[bar];
+        if (step % 8 === 0) {
+          for (const m of ch) { note(mtof(m), next, beat * 3.9, 'sawtooth', 0.035, 0.35); note(mtof(m + 12) * 1.004, next, beat * 3.9, 'triangle', 0.04, 0.4); }   // big pad
+          note(mtof(ch[0] - 24), next, beat * 3.8, 'sawtooth', 0.14, 0.03);                                                                                  // deep bass
+        }
+        if (step % 4 === 2) note(mtof(ch[0] - 12), next, half * 0.9, 'square', 0.06);
+        const m = lead[step % lead.length]; if (m && step >= 16) note(mtof(m), next, half * 1.6, 'square', 0.05, 0.03);   // lead comes in after 2 bars
+        if (step % 4 === 0) kick(next);
+        if (step % 8 === 4) noise(0.22, 0.2, 1800, next - ctx.currentTime);   // snare clap
+        next += half; step++;
+      }
+    }, 50);
+    music = { bus, timer, name: 'chad' };
+  }
   function stopMusic() {
     if (!music) return;
     clearInterval(music.timer);
@@ -173,5 +209,6 @@ const Sfx = (() => {
     play(name) { if (lib[name]) lib[name](); },
     toggle() { muted = !muted; if (music) music.bus.gain.value = muted ? 0 : 0.5; return muted; },
     get muted() { return muted; },
+    get musicName() { return music ? music.name : ''; },
   };
 })();

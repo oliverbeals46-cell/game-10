@@ -62,6 +62,7 @@ const HEADS = [
   { id: 'mj',        set: 'dogs', name: 'MJ',              price: 1200, accent: '#5ab8ff', perk: 'A black cat with NINE LIVES: survives one monster hit per checkpoint, and jumps higher', stats: { shield: 1, jump: 1.08 } },
   { id: 'octokey',   set: 'jupiter', name: 'Octo-Key',        price: 1000, accent: '#b060ff', perk: 'A purple space octopus shaped like a key: floaty tentacle jumps, and its big eye sees far in the dark', stats: { floaty: 0.55, light: 1.8 } },
   { id: 'rosie',     set: 'dogs', name: 'Rosie',           price: 1500, accent: '#e8b04a', perk: 'A golden retriever who can EAT ANYTHING: monsters and their shots get gobbled up', stats: { eatAll: 1 } },
+  { id: 'frostwisp', set: 'streak', name: 'Frost Wisp', price: 0, streak: 50, accent: '#3ab0ff', perk: 'EXCLUSIVE! Only for a 50-day daily streak. A glowing Ice Wisp: hold jump to float down slowly.', stats: { floaty: 0.45 } },
   { id: 'emma',      set: 'dogs', name: 'Emma',            price: 5000, accent: '#c8a070', perk: 'A wild 2-year-old pup! Press L or V to load her BARK (5 sec), then press again to POUNCE!', stats: { pounce: 1 } },
 ];
 
@@ -75,6 +76,7 @@ const HEAD_SETS = [
   { id: 'world', name: 'World Collection' },
   { id: 'dogs', name: 'Pet Collection' },
   { id: 'jupiter', name: 'Jupiter Crew' },
+  { id: 'streak', name: 'Streak Rewards' },              // won by claiming the daily reward many days in a row
   { id: 'skullrun', name: 'Skull Run', secret: true },   // only shows after the Collab code
 ];
 function setOnSale(setId, date = new Date()) {
@@ -1132,6 +1134,20 @@ function drawHead(ctx, id, t, opts = {}) {
       ctx.fillStyle = c('#ffffff'); Draw.circ(ctx, -2.8, -2.3, 0.9); Draw.circ(ctx, 5.7, -2.3, 0.9);
       ctx.fillStyle = c('#1a0e08'); Draw.ell(ctx, 4, 2.6, 2.6, 1.8);                               // nose
       ctx.fillStyle = c('#ff6a8a'); Draw.ell(ctx, 4.5, 9.5 + Math.sin(t * 12) * 0.8, 2, 3);     // tongue out (so hyper)
+      break;
+    }
+    case 'frostwisp': { // EXCLUSIVE 50-day streak skin: the flying blue Ice Wisp from Levels 11–20
+      const fl = Math.sin(t * 10) * 1.6;
+      setGlow(ctx, '#3ab0ff', 14);
+      ctx.fillStyle = flash ? '#fff' : lin(ctx, 0, -14, 0, 11, ['#ffffff', '#7ad8ff', 'rgba(30,90,180,0.35)']);
+      ctx.beginPath(); ctx.moveTo(-11, 5);
+      ctx.quadraticCurveTo(-14, -7, -3, -15 + fl); ctx.quadraticCurveTo(1, -8, 6, -14 - fl);
+      ctx.quadraticCurveTo(15, -4, 11, 6); ctx.quadraticCurveTo(0, 13, -11, 5); ctx.fill();
+      clearGlow(ctx);
+      ctx.fillStyle = c('#0a1a30'); Draw.ell(ctx, -3, -1, 2.3, 3.2); Draw.ell(ctx, 4, -1, 2.3, 3.2);
+      ctx.fillStyle = '#ffffff'; Draw.circ(ctx, -2.5, -1.8, 0.8); Draw.circ(ctx, 4.5, -1.8, 0.8);
+      ctx.fillStyle = 'rgba(255,255,255,0.8)';   // little snow sparkles
+      for (let i = 0; i < 3; i++) { const a = t * 2 + i * 2.1; Draw.circ(ctx, Math.cos(a) * 13, -4 + Math.sin(a * 1.3) * 7, 0.9); }
       break;
     }
     case 'emma': { // a wild, scruffy 2-year-old pup: wiry tan-and-gray fur, dark floppy ears, a gray-white beard and a red collar

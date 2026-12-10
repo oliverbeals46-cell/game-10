@@ -11,6 +11,7 @@ const UI = {
     this.refreshMenu();
     this.show('menu');
     if (!this.dailyInfo().claimed) this.openDaily();   // pop up the daily reward once a day
+    IDEAS.claimPrize();                                 // did YOUR idea win Idea of the Week? +500 tokens
   },
 
   // ---------- DAILY REWARD: starts at 10 shards, +5 for every day in a row (up to 100) ----------
@@ -30,6 +31,7 @@ const UI = {
     document.getElementById('daily-msg').textContent = info.claimed
       ? `Come back tomorrow for +${this.dailyAmount(info.day + 1)} tokens!`
       : 'It gets bigger every day you come back. Miss a day and it starts over at 10!';
+    if (info.day < 50 && !Save.data.owned.includes('frostwisp')) document.getElementById('daily-msg').textContent += ` Reach Day 50 in a row for the EXCLUSIVE Frost Wisp skin!`;
     const row = document.getElementById('daily-row'); row.innerHTML = '';
     const start = Math.max(1, info.day - 2);
     for (let n = start; n < start + 7; n++) {
@@ -50,10 +52,13 @@ const UI = {
     QUESTS.track('dailyclaim');
     d.shards += info.amount;
     d.shardsEarned = (d.shardsEarned || 0) + info.amount;
+    const won = HEADS.filter((h) => h.streak && info.day >= h.streak && !d.owned.includes(h.id));   // 50-day streak skin
+    for (const h of won) { d.owned.push(h.id); Save.gotHead(h.id); }
     Save.write();
     Sfx.play('buy');
     this.refreshMenu();
     this.openDaily();
+    if (won.length) { Sfx.play('victory'); document.getElementById('daily-msg').textContent = `${info.day} DAYS IN A ROW! You unlocked the EXCLUSIVE ${won.map((h) => h.name).join(' + ')} skin! Equip it in the Heads Shop (Streak Rewards).`; }
   },
 
   // ---------- RECORDS: fastest times and most shards ----------
@@ -652,6 +657,7 @@ const UI = {
       c.btn.className = '';
       if (eq) { c.btn.textContent = 'Equipped'; c.btn.classList.add('on'); }
       else if (owned) c.btn.textContent = 'Equip';
+      else if (c.h.streak) { c.btn.textContent = `Streak: Day ${Math.min(this.dailyInfo().claimed ? this.dailyInfo().day : this.dailyInfo().day - 1, c.h.streak)} / ${c.h.streak}`; c.btn.classList.add('locked'); }
       else if (c.h.set && !setOnSale(c.h.set)) {
         c.btn.textContent = `Back ${HEAD_SETS.find((s) => s.id === c.h.set).season}`;
         c.btn.classList.add('locked');
@@ -742,6 +748,7 @@ const UI = {
     if (d.equipped === h.id) return;
     if (d.owned.includes(h.id)) { d.equipped = h.id; Sfx.play('click'); }
     else if (h.set && !setOnSale(h.set)) { Sfx.play('deny'); return; }
+    else if (h.streak) { Sfx.play('deny'); return; }   // streak skins can't be bought, only earned
     else if (d.shards >= h.price) { d.shards -= h.price; d.owned.push(h.id); d.equipped = h.id; if (Array.isArray(d.revoked)) d.revoked = d.revoked.filter((x) => x !== h.id); Save.gotHead(h.id); QUESTS.track('buyhead'); Sfx.play('buy'); }
     else { Sfx.play('deny'); return; }
     Save.write();

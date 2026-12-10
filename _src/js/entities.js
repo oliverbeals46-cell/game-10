@@ -197,7 +197,7 @@ class Player {
       if (!Save.data.unlocks.slam) g.toast('Ground Slam unlocks after Level 60!', 1.8);
       else if (this.slamCd <= 0 && this.onGround) {
         this.slamCd = 1.5; this.landT = 0.12;
-        for (const v of [-1, 1]) { const pw = new Projectile('pwave', this.x + this.w / 2 - 13 + v * 14, this.y + this.h - 26, v * 520, 0); pw.dmg = 4; g.projectiles.push(pw); }
+        for (const v of [-1, 1]) { const pw = new Projectile('pwave', this.x + this.w / 2 - 13 + v * 14, this.y + this.h - 26, v * 520, 0); pw.dmg = 1.5; g.projectiles.push(pw); }
         g.shake = Math.max(g.shake, 8); g.ring(this.x + this.w / 2, this.y + this.h, '#ffffff', 50); g.dust(this.x + this.w / 2, this.y + this.h, 10); Sfx.play('slam');
       }
     }
@@ -1637,15 +1637,15 @@ class Projectile {
     if (type === 'frostwave') { this.w = 26; this.h = 26; this.grav = 0; this.life = 3.5; }
     if (type === 'wave') { this.w = 26; this.h = 26; this.grav = 0; this.life = 3.5; }
     if (type === 'debris') { this.w = 18; this.h = 18; this.grav = 0; this.warn = 0.7; }
-    if (type === 'wisp') { this.w = 30; this.h = 18; this.grav = 0; this.life = 1.3; this.dmg = 6; }
+    if (type === 'wisp') { this.w = 30; this.h = 18; this.grav = 0; this.life = 1.3; this.dmg = 2.5; }   // Wisp Bolt (was 6)
     if (type === 'pillar') { this.w = 40; this.h = 210; this.warn = 0.9; this.life = 1.5; this.hostile = true; this.persist = true; this.harmless = true; }
     if (type === 'roller') { this.w = 46; this.h = 46; this.life = 6; this.hostile = true; this.persist = true; this.rot = 0; }
     if (type === 'orb') { this.w = 18; this.h = 18; this.life = 4.5; this.hostile = true; this.breakable = true; }
     if (type === 'beam') { this.h = 16; this.warn = 0.85; this.life = 1.25; this.hostile = true; this.persist = true; this.harmless = true; }
-    if (type === 'spirit') { this.w = 16; this.h = 16; this.grav = 0; this.life = 2.2; this.dmg = 3; this.hostile = false; }
+    if (type === 'spirit') { this.w = 16; this.h = 16; this.grav = 0; this.life = 2.2; this.dmg = 1; this.hostile = false; }   // Spirit Swarm, each spirit (was 3)
     if (type === 'bullet') { this.w = 10; this.h = 4; this.grav = 0; this.life = 2.2; this.hostile = true; this.breakable = true; }
-    if (type === 'gunshot') { this.w = 14; this.h = 4; this.grav = 0; this.life = 0.7; this.dmg = 1.6; this.hostile = false; }
-    if (type === 'pwave') { this.w = 26; this.h = 26; this.grav = 0; this.life = 0.75; this.dmg = 4; this.hostile = false; }
+    if (type === 'gunshot') { this.w = 14; this.h = 4; this.grav = 0; this.life = 0.7; this.dmg = 0.7; this.hostile = false; }   // CaseOh's machine gun (was 1.6)
+    if (type === 'pwave') { this.w = 26; this.h = 26; this.grav = 0; this.life = 0.75; this.dmg = 1.5; this.hostile = false; }   // Ground Slam (was 4)
   }
   update(dt, g) {
     this.t += dt; this.life -= dt;
@@ -1713,6 +1713,7 @@ class Projectile {
       if (this.skin === 'rock') { ctx.fillStyle = shade(ctx, -2, -2, 10, '#c8b8a0', '#7a6a58', '#2a221c'); Draw.poly(ctx, [-9, -4, -3, -9, 6, -7, 9, 2, 3, 9, -7, 6]); }
       else if (this.skin === 'gear') { ctx.fillStyle = shade(ctx, 0, 0, 9, '#fff0b0', '#c8a040', '#4a3a10'); for (let k = 0; k < 8; k++) { ctx.rotate(Math.PI / 4); ctx.fillRect(5, -2, 4, 4); } Draw.circ(ctx, 0, 0, 6); ctx.fillStyle = '#2a2008'; Draw.circ(ctx, 0, 0, 2); }
       else if (this.skin === 'shell') { ctx.rotate(-this.t * 8 + Math.atan2(this.vy, this.vx)); ctx.fillStyle = shade(ctx, 0, -2, 9, '#e8c070', '#a07a2a', '#3a2808'); Draw.rr(ctx, -8, -4, 12, 8, 2); ctx.fill(); Draw.ell(ctx, 4, 0, 6, 4); }
+      else if (this.skin === 'ipad') { ctx.rotate(-this.t * 8 + this.t * 11); drawIpad(ctx, 0, 0, 0, false); }
       else if (this.skin === 'pie') { ctx.rotate(-this.t * 8 + this.t * 2); ctx.fillStyle = '#d89a50'; Draw.ell(ctx, 0, 2, 10, 5); ctx.fillStyle = '#e07a20'; Draw.ell(ctx, 0, 0, 8, 3.5); ctx.fillStyle = '#fff8e8'; Draw.circ(ctx, 0, -2, 3); }
       else if (this.skin === 'pin') { ctx.fillStyle = shade(ctx, 0, -2, 10, '#ffffff', '#e8e0d8', '#8a8078'); Draw.ell(ctx, 0, 2, 5, 7); Draw.ell(ctx, 0, -6, 2.5, 4); ctx.fillStyle = '#c8102e'; ctx.fillRect(-3, -3, 6, 2); ctx.fillRect(-3.2, 0, 6.4, 1.5); }
       else if (this.skin === 'bubble') { setGlow(ctx, '#9aff4a', 12); ctx.fillStyle = shade(ctx, -2, -2, 9, '#f0ffd0', '#8ad83a', '#1a4008'); Draw.circ(ctx, 0, 0, 7); clearGlow(ctx); ctx.fillStyle = 'rgba(255,255,255,0.7)'; Draw.circ(ctx, -2, -2, 1.8); }
