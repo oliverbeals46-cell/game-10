@@ -794,3 +794,218 @@ class LightEater extends GraveWarden {
     ctx.restore();
   }
 }
+
+/* ======================= FRIENDS FIGHT: the player's real friends as bosses ======================= */
+// Each friend is a giant person with their own hair, face, clothes and special attack.
+// They use the usual boss moves too (charge, leap), plus their own move (see each friend below).
+class FriendBoss extends GraveWarden {
+  constructor(x, y, arena, look) {
+    super(x, y, arena);
+    this.look = look;                       // { skin, hair, hairStyle, shirt, trim, pants, shoes, prop, build (body width) }
+    this.w = 84; this.h = look.height || 128;
+    this.maxHp = this.hp = 30;
+    this.fx = look.fx || ['#ffffff', '#7ad8ff', '#1a3a6a'];
+    this.line = ''; this.lineT = 0;
+    this.debrisSkin = null; this.waveSkin = null;
+  }
+  say(text) { this.line = text; this.lineT = 2; }
+  hurt(dmg, g) {
+    const p1 = this.phase === 1, r = super.hurt(dmg, g);
+    if (p1 && this.phase === 2) { g.toasts = g.toasts.filter((m) => !m.text.includes('Warden')); g.toast(`${this.name} is getting SERIOUS!`, 2.4); }
+    return r;
+  }
+  update(dt, g) {
+    super.update(dt, g);
+    this.lineT -= dt;
+  }
+  // ---- drawing a friend ----
+  draw(ctx, t) {
+    const L = this.look, f = this.flash > 0, c = (col) => (f ? '#ffffff' : col), p2 = this.phase === 2;
+    const bc = this.x + this.w / 2, sq = this.squash, bob = Math.sin(this.anim * 3) * 1.5, s = this.h / 128;
+    const busy = this.state.startsWith('tele') || ['spit', 'charge', 'roar'].includes(this.state);
+    const shakeX = (this.state === 'roar' || this.dying) ? Math.sin(t * 60) * 2.5 : 0;
+    ctx.save(); ctx.translate(bc + shakeX, this.y + this.h); ctx.scale(this.facing * s * (1 + sq * 0.1), s * (1 - sq * 0.1));
+    if (this.dying) ctx.globalAlpha = Math.max(0.2, this.timer / 2.6);
+    ctx.fillStyle = 'rgba(0,0,0,0.4)'; Draw.ell(ctx, 0, 0, 40, 7);
+    const B = L.build || 1;   // body width (Nathan / Edit God is slim)
+    ctx.save(); ctx.scale(B, 1);
+    const walk = this.state === 'charge' ? Math.sin(this.anim * 22) * 9 : 0;
+    // shoes and legs
+    ctx.fillStyle = c(L.shoes || '#f0f0f0'); Draw.rr(ctx, -20 + walk, -10, 20, 10, 4); ctx.fill(); Draw.rr(ctx, 2 - walk, -10, 20, 10, 4); ctx.fill();
+    ctx.fillStyle = f ? '#fff' : lin(ctx, 0, -52, 0, -8, [L.pants || '#3a5a9a', tint(L.pants || '#3a5a9a', -0.35)]);
+    if (L.shorts) {
+      ctx.fillStyle = c(tint(L.skin, -0.05)); Draw.rr(ctx, -15 + walk * 0.6, -34, 11, 26, 4); ctx.fill(); Draw.rr(ctx, 4 - walk * 0.6, -34, 11, 26, 4); ctx.fill();   // bare legs
+      ctx.fillStyle = f ? '#fff' : lin(ctx, 0, -56, 0, -30, [L.pants, tint(L.pants, -0.3)]);
+      Draw.rr(ctx, -19 + walk * 0.4, -56, 19, 26, 4); ctx.fill(); Draw.rr(ctx, 0 - walk * 0.4, -56, 19, 26, 4); ctx.fill();                                      // shorts
+      ctx.fillStyle = c('#ffffff'); ctx.fillRect(-15 + walk * 0.6, -12, 11, 4); ctx.fillRect(4 - walk * 0.6, -12, 11, 4);                                         // socks
+    } else { Draw.rr(ctx, -17 + walk * 0.6, -54, 15, 46, 4); ctx.fill(); Draw.rr(ctx, 2 - walk * 0.6, -54, 15, 46, 4); ctx.fill(); }
+    // shirt / hoodie
+    ctx.fillStyle = f ? '#fff' : lin(ctx, -26, 0, 26, 0, [tint(L.shirt, 0.15), L.shirt, tint(L.shirt, -0.35)]);
+    Draw.rr(ctx, -25, -100 + bob, 50, 52, 12); ctx.fill();
+    if (L.print && !f) { ctx.fillStyle = L.print; for (let i = 0; i < 5; i++) Draw.rr(ctx, -15 + i * 6.4, -86 + bob + Math.abs(i - 2) * 1.2, 4.6, 7, 1.2), ctx.fill(); }   // green letters across the shirt
+    if (L.trim) { ctx.fillStyle = c(L.trim); ctx.fillRect(-25, -54 + bob, 50, 5); Draw.rr(ctx, -8, -78 + bob, 16, 10, 3); ctx.fill(); }
+    // arms: the front arm goes up when attacking
+    const up = busy ? -1 : 0, swing = Math.sin(this.anim * 4) * 3;
+    ctx.strokeStyle = c(L.shirt); ctx.lineWidth = 13; ctx.lineCap = 'round';
+    Draw.line(ctx, -20, -92 + bob, -30, -60 + swing);
+    const hx = up ? 34 : 30, hy = up ? -118 + Math.sin(t * 14) * 4 : -60 - swing;
+    Draw.line(ctx, 20, -92 + bob, hx, hy);
+    if (L.shortSleeves) { ctx.strokeStyle = c(L.skin); ctx.lineWidth = 9; Draw.line(ctx, -25, -76 + bob, -30, -60 + swing); Draw.line(ctx, (20 + hx) / 2 + 2, (-92 + bob + hy) / 2, hx, hy); }
+    ctx.restore();
+    ctx.fillStyle = c(L.skin); Draw.circ(ctx, -30 * B, -58 + swing, 6.5); Draw.circ(ctx, hx * B, hy, 6.5);
+    if (L.prop === 'ipad' && !this.dying) drawIpad(ctx, hx * B + 6, hy - 6, up ? -0.5 : 0.3, f);
+    if (L.prop === 'whistle' && busy && !f) { ctx.fillStyle = '#ffd040'; Draw.circ(ctx, 18, -112 + bob, 3.5); }
+    // neck and head
+    ctx.fillStyle = c(tint(L.skin, -0.12)); ctx.fillRect(-6, -108 + bob, 12, 10);
+    const hy0 = -124 + bob;
+    ctx.fillStyle = f ? '#fff' : shade(ctx, -4, hy0 - 6, 24, tint(L.skin, 0.18), L.skin, tint(L.skin, -0.4));
+    Draw.ell(ctx, 0, hy0, 19, 21);
+    ctx.fillStyle = c(tint(L.skin, -0.1)); Draw.ell(ctx, -17, hy0 + 2, 4, 6);   // ear
+    drawFriendHair(ctx, L, hy0, t, f);
+    // face (looks the way he faces)
+    ctx.fillStyle = c('#ffffff'); Draw.ell(ctx, 4, hy0 - 1, 4.2, 4.6); Draw.ell(ctx, 14, hy0 - 1, 3.6, 4.4);
+    ctx.fillStyle = c(L.eyes || '#3a2414'); Draw.circ(ctx, 5.5, hy0 - 0.5, 2.4); Draw.circ(ctx, 15, hy0 - 0.5, 2.2);
+    ctx.fillStyle = c('#ffffff'); Draw.circ(ctx, 6.2, hy0 - 1.4, 0.8); Draw.circ(ctx, 15.6, hy0 - 1.4, 0.7);
+    ctx.strokeStyle = c(tint(L.hair, 0.1)); ctx.lineWidth = 2.2;
+    if (p2) { Draw.line(ctx, 0, hy0 - 9, 8, hy0 - 6.5); Draw.line(ctx, 11, hy0 - 6.5, 18, hy0 - 9); }
+    else { Draw.line(ctx, 0, hy0 - 8, 8, hy0 - 8.5); Draw.line(ctx, 11, hy0 - 8.5, 18, hy0 - 8); }
+    ctx.fillStyle = c(tint(L.skin, -0.25)); Draw.ell(ctx, 12, hy0 + 4, 2.4, 1.8);   // nose
+    // mouth: a big grin
+    ctx.fillStyle = c('#5a1a1a'); ctx.beginPath(); ctx.moveTo(2, hy0 + 9); ctx.quadraticCurveTo(10, hy0 + (p2 ? 13 : 17), 17, hy0 + 8.5); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = c('#fffdf0');
+    ctx.fillRect(4, hy0 + 9, 12, 2.6);   // teeth
+    ctx.restore();
+    if (this.lineT > 0 && !this.dying) drawBubble(ctx, bc, this.y - 8, this.line);
+  }
+}
+
+// hair styles: 'short' (straight), 'mullet' (very curly, long at the back), 'curly'
+function drawFriendHair(ctx, L, hy, t, f) {
+  const H = f ? '#ffffff' : L.hair, D = f ? '#ffffff' : tint(L.hair, -0.35), Hi = f ? '#ffffff' : tint(L.hair, 0.25);
+  if (L.hairStyle === 'short') {
+    ctx.fillStyle = H; ctx.beginPath(); ctx.arc(0, hy - 2, 20.5, Math.PI * 1.02, Math.PI * 1.98); ctx.closePath(); ctx.fill();
+    Draw.poly(ctx, [-20, hy - 4, -18, hy + 6, -14, hy - 3]);                                    // sideburn
+    Draw.poly(ctx, [-6, hy - 16, 4, hy - 9, 8, hy - 15, 14, hy - 8, 19, hy - 12, 20, hy - 18]);  // spiky fringe
+    ctx.fillStyle = Hi; Draw.ell(ctx, -4, hy - 18, 7, 2.2, -0.2);
+    return;
+  }
+  const curls = (pts, r) => { for (const [x, y] of pts) { ctx.fillStyle = D; Draw.circ(ctx, x, y + 1, r); ctx.fillStyle = H; Draw.circ(ctx, x, y, r * 0.86); ctx.fillStyle = Hi; Draw.circ(ctx, x - r * 0.3, y - r * 0.3, r * 0.3); } };
+  const top = [];
+  const n = L.hairStyle === 'mullet' ? 11 : 10, R = L.hairStyle === 'mullet' ? 21 : 20;
+  ctx.fillStyle = D; ctx.beginPath(); ctx.arc(0, hy - 3, R + 1, Math.PI * 0.98, Math.PI * 2.02); ctx.quadraticCurveTo(10, hy - 10, 0, hy - 12); ctx.quadraticCurveTo(-12, hy - 10, -R - 1, hy - 2); ctx.fill();   // full scalp of hair under the curls
+  if (L.hairStyle === 'mullet') { ctx.fillStyle = D; Draw.ell(ctx, -17, hy + 10, 8, 14); }                                                   // hair down the back
+  for (let i = 0; i < n; i++) { const a = Math.PI * (1.0 + i / (n - 1)); top.push([Math.cos(a) * R, hy - 3 + Math.sin(a) * R]); }
+  if (L.hairStyle === 'mullet') {
+    curls([[-19, hy + 4], [-21, hy + 12], [-17, hy + 18], [-22, hy + 20], [-14, hy + 23]], 6);   // the long curly back
+    curls(top, 6.2); curls([[-10, hy - 24], [2, hy - 26], [12, hy - 22]], 5.5);
+  } else {
+    curls([[-19, hy + 2], [-17, hy + 9]], 5);
+    curls(top, 5.2); curls([[-8, hy - 22], [4, hy - 23]], 4.6);
+  }
+}
+
+// an iPad (Edit God's favourite thing to throw)
+function drawIpad(ctx, x, y, rot, f) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  ctx.fillStyle = f ? '#fff' : '#c8ccd4'; Draw.rr(ctx, -10, -13, 20, 26, 3); ctx.fill();
+  ctx.fillStyle = f ? '#fff' : lin(ctx, -8, -11, 8, 11, ['#3ab0ff', '#7a3aff', '#ff3a9a']); Draw.rr(ctx, -8.5, -11, 17, 21.5, 1.5); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.35)'; Draw.poly(ctx, [-8.5, -11, -1, -11, -8.5, -2]);
+  ctx.restore();
+}
+
+// EDIT GOD: black hair, a bit shorter than the others. He THROWS iPADS. Epic music plays in his fight.
+class EditGod extends FriendBoss {
+  constructor(x, y, arena) {
+    super(x, y, arena, { height: 116, build: 0.62, skin: '#f0c8a0', hair: '#141218', hairStyle: 'short', shirt: '#22222c', trim: '#3ad0ff', pants: '#2a2a34', shoes: '#ffffff', eyes: '#2a1a10', prop: 'ipad', fx: ['#ffffff', '#3ad0ff', '#1a2a6a'] });
+    this.name = 'EDIT GOD'; this.music = 'chad';
+    this.moves = ['spit', 'charge', 'leap', 'spit']; this.shotSkin = 'ipad';
+  }
+  chooseAttack() { super.chooseAttack(); if (this.state === 'tele_spit') this.say(['Catch this iPad!', 'Fresh edit incoming!', 'Too smooth!', 'Edit God never misses!'][Math.floor(Math.random() * 4)]); }
+}
+
+// BEN: curly brown hair, gray t-shirt, khaki shorts and bright green shoes. He's great with animals, so he CALLS MONSTERS from the game to attack.
+class BenBoss extends FriendBoss {
+  constructor(x, y, arena) {
+    super(x, y, arena, { height: 124, skin: '#d8a47a', hair: '#6a3a1c', hairStyle: 'mullet', shirt: '#8a9096', print: '#2e7a5a', shortSleeves: true, trim: null, pants: '#c8b48a', shorts: true, shoes: '#7ae03a', eyes: '#2a1408', prop: 'whistle', fx: ['#ffffff', '#8aff6a', '#1a5a2a'] });
+    this.name = 'BEN';
+    this.moves = ['summon', 'charge', 'leap', 'summon'];
+  }
+  chooseAttack() { super.chooseAttack(); if (this.state === 'tele_summon') this.say(['Go get em, buddies!', 'Here, boy!', 'My pets will handle this!'][Math.floor(Math.random() * 3)]); }
+  update(dt, g) {
+    super.update(dt, g);
+    if (this.state === 'tele_summon' && this.timer <= 0) {
+      const A = this.arena, alive = g.enemies.filter((e) => e.summoned && !e.dead).length;
+      const n = Math.min(this.phase === 2 ? 3 : 2, 5 - alive);
+      for (let i = 0; i < n; i++) {
+        const type = ['crawler', 'skitter', 'bat', 'icewisp', 'frostmite'][Math.floor(Math.random() * 5)];
+        const x = rand(A.x1 + 60, A.x2 - 90), fly = type === 'bat' || type === 'icewisp';
+        const e = type === 'bat' ? new Bat(x, A.ceilY + 70) : type === 'icewisp' ? new IceWisp(x, A.ceilY + 70) : type === 'skitter' ? new Skitter(x, A.floorY) : type === 'frostmite' ? new FrostMite(x, A.floorY) : new Crawler(x, A.floorY);
+        e.summoned = true; e.shards = 0; e.speedMul = 1;
+        if (fly) e.state = 'chase';
+        g.enemies.push(e); g.smoke(x + 12, (fly ? A.ceilY + 70 : A.floorY - 12), 10);
+      }
+      Sfx.play('aim'); this.state = 'recover'; this.timer = 1.3;
+    }
+  }
+}
+
+// SILAS: black curly hair and a big grin. He SHOOTS OUT EMMAS that bite you if you get too close!
+class SilasBoss extends FriendBoss {
+  constructor(x, y, arena) {
+    super(x, y, arena, { height: 128, skin: '#f2c9a6', hair: '#18141a', hairStyle: 'curly', shirt: '#c8323c', trim: '#ffffff', pants: '#3a3a44', shoes: '#1a1a1a', eyes: '#3a2414', fx: ['#ffffff', '#ffb060', '#6a2a0a'] });
+    this.name = 'SILAS';
+    this.moves = ['pups', 'charge', 'leap', 'pups'];
+  }
+  chooseAttack() { super.chooseAttack(); if (this.state === 'tele_pups') this.say(['Get em, Emma!', 'EMMA ATTACK!', 'Watch out, she bites!'][Math.floor(Math.random() * 3)]); }
+  update(dt, g) {
+    super.update(dt, g);
+    if (this.state === 'tele_pups' && this.timer <= 0) {
+      const alive = g.enemies.filter((e) => e instanceof EmmaPup && !e.dead).length;
+      const n = Math.min(this.phase === 2 ? 3 : 2, 6 - alive), bc = this.x + this.w / 2;
+      for (let i = 0; i < n; i++) g.enemies.push(new EmmaPup(bc + this.facing * 30, this.y + 50, this.facing * rand(180, 420), rand(-560, -380)));
+      Sfx.play('bark'); this.state = 'recover'; this.timer = 1.1;
+    }
+  }
+}
+
+// A little Emma that Silas shoots out. She runs at you and BITES if you get too close (slash her!).
+class EmmaPup {
+  constructor(x, y, vx, vy) {
+    this.w = 26; this.h = 22; this.x = x - 13; this.y = y; this.vx = vx; this.vy = vy;
+    this.hp = 2; this.flash = 0; this.kb = 0; this.dead = false; this.contact = 1; this.shards = 0; this.summoned = true;
+    this.anim = Math.random() * 10; this.facing = Math.sign(vx) || 1; this.biteCd = 0.8; this.biteT = 0; this.life = 12;
+  }
+  update(dt, g) {
+    this.anim += dt; this.flash -= dt; this.biteCd -= dt; this.biteT -= dt; this.life -= dt;
+    if (this.life <= 0) { this.dead = true; g.smoke(this.x + 13, this.y + 11, 6); return; }
+    const p = g.player, dx = (p.x + p.w / 2) - (this.x + this.w / 2), dist = Math.hypot(dx, (p.y + p.h / 2) - (this.y + this.h / 2));
+    if (this.kb > 0) { this.kb -= dt; this.vx = approach(this.vx, 0, 900 * dt); }
+    else if (this.onGround && this.biteT <= 0) {
+      this.facing = Math.sign(dx) || this.facing;
+      if (dist < 95 && this.biteCd <= 0) { this.vx = this.facing * 430; this.vy = -280; this.biteT = 0.4; this.biteCd = 1.5; Sfx.play('bark'); }   // BITE lunge!
+      else this.vx = approach(this.vx, this.facing * 85, 600 * dt);
+    }
+    this.vy = Math.min(this.vy + PHYS.GRAV * dt, PHYS.MAXFALL);
+    moveEntity(g.world, this, dt);
+  }
+  hurt(dmg, dir, g) {
+    this.hp -= dmg; this.flash = 0.12;
+    if (dir) { this.vx = dir * 240; this.kb = 0.2; }
+    g.burst(this.x + this.w / 2, this.y + this.h / 2, 6, '#c8a070', 160);
+    if (this.hp <= 0) g.killEnemy(this);
+  }
+  draw(ctx, t) {
+    const f = this.flash > 0, c = (col) => (f ? '#ffffff' : col), run = Math.sin(this.anim * 18) * 3, biting = this.biteT > 0;
+    ctx.save(); ctx.translate(this.x + this.w / 2, this.y + this.h); ctx.scale(this.facing, 1);
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'; Draw.ell(ctx, 0, 0, 13, 3);
+    ctx.strokeStyle = c('#8a6a44'); ctx.lineWidth = 3; ctx.lineCap = 'round';
+    Draw.line(ctx, -8, -8, -9 + run, -1); Draw.line(ctx, -3, -8, -3 - run, -1); Draw.line(ctx, 4, -8, 4 + run, -1); Draw.line(ctx, 8, -8, 8 - run, -1);
+    Draw.line(ctx, -12, -12, -16, -18 + Math.sin(this.anim * 20) * 2);   // wagging tail
+    ctx.fillStyle = f ? '#fff' : shade(ctx, -2, -14, 12, '#d8b888', '#a88a5a', '#4a3a20'); Draw.ell(ctx, -2, -11, 12, 6.5);
+    ctx.save(); ctx.translate(9, -17); ctx.scale(0.75, 0.75); if (biting) ctx.rotate(0.25);
+    drawHead(ctx, 'emma', t, { flash: f });
+    ctx.restore();
+    if (biting && !f) { ctx.fillStyle = '#ffffff'; Draw.poly(ctx, [14, -12, 16, -9, 18, -12]); Draw.poly(ctx, [18, -12, 20, -9, 22, -12]); }
+    ctx.restore();
+  }
+}

@@ -15,6 +15,17 @@ const HOLIDAY = {
     winText: 'COOPA CHOOPA hides in its shell and rolls away for good. You beat EVERY boss. You are a true champion!',
     reward: 200,
   },
+  1003: {
+    id: 'friends', season: 'Friends Fight', icon: '🎮', title: 'Friends Fight', mania: true,
+    waves: [['editgod'], ['ben'], ['silas']],   // one friend per wave (add more friends here!)
+    arenaName: 'FRIENDS FIGHT', finalTitle: 'LAST FRIEND',
+    blurb: 'Your friends are the bosses! EDIT GOD throws iPads, BEN calls monsters to attack you, and SILAS shoots out Emmas that BITE. Beat them all, one after another!',
+    sign: 'FRIENDS FIGHT! Your friends are the bosses: Edit God, Ben and Silas. Touching a boss hurts! If you die, you start the friend you were on again. Good luck!',
+    winToast: 'FRIENDS FIGHT BEATEN! YOU BEAT ALL YOUR FRIENDS!',
+    winTitle: 'FRIENDS FIGHT BEATEN!',
+    winText: 'Edit God, Ben and Silas are all out of moves. GG! You are the boss of your friends now.',
+    reward: 200,
+  },
 };
 // The waves of Ben's Boss Mania (boss ids from the main game). The last one is the final boss.
 const MANIA_WAVES = [['warden'], ['widow', 'troll'], ['clock'], ['saint', 'hag'], ['voidking'], ['giggles', 'tank'], ['lighteater'], ['coopa']];
@@ -43,6 +54,16 @@ const HOLIDAY_THEME = {
     liquid: ['#ffdc60', '#ff7a10', '#c02a08', '#4a0a04'], bubble: [255, 200, 120], fire: ['#fff8c0', '#ffa020', '#c02800'], fireGlow: '#ff8a20',
     spike: ['#e8d8d0', '#a08080', '#3a2020', 'rgba(255,80,60,0.4)'], crystal: '#ff6040',
   },
+  1003: {   // Friends Fight: a neon gamer night
+    sky: ['#04020e', '#120a3a', '#2a1270', '#3a6ad8'], star: '#c8f0ff', moon: [180, 230, 255],
+    far: ['#1a0e4a', '#100830'], mid: ['#100830', '#0a0520'], near: ['#080418', '#04020e'],
+    castle: '#140a3a', windows: '#3ad0ff', tree: '#0a0520', bgTree: '#1a0e4a',
+    fog: [80, 120, 255], haze: [60, 80, 200],
+    stone: [62, 60, 96], grass: ['#3a6ad8', '#2a4aa8', '#5a8aff', '#1a2a6a', '#3a6ad8'], grassTop: ['#5a8aff', '#1a2a6a'], moss: [60, 90, 200],
+    leaves: ['#3ad0ff', '#ff3a9a', '#9a3aff', '#ffffff'], dark: [6, 4, 20], ambient: 0.85,
+    liquid: ['#9af0ff', '#3ab0ff', '#1a4ab0', '#0a1a4a'], bubble: [160, 220, 255], fire: ['#ffffff', '#3ad0ff', '#1a4ab0'], fireGlow: '#3ad0ff',
+    spike: ['#e0e8ff', '#8090c0', '#202a4a', 'rgba(80,160,255,0.4)'], crystal: '#3ad0ff',
+  },
 };
 
 // The holiday level: a short walk, then a cozy barn arena with Sir Gobbles, then the portal.
@@ -64,14 +85,14 @@ function buildHolidayLevel(n) {
     w: W, h: H, tiles,
     spawn: { x: 2, y: 29 },
     shards: [[4, 28], [5, 28], [6, 28]], bigShards: [], enemies: [], platforms: [], pads: [], firebars: [],
-    signs: [{ x: 4, y: 29, text: H0.mania ? "BEN'S BOSS MANIA! 8 waves of bosses, sometimes TWO at once. Touching a boss hurts! If you die, you start the wave you were on again. The final boss is COOPA CHOOPA. Good luck!" : 'Happy Thanksgiving! Sir Gobbles wants to play TAG! RUN INTO him to tag him and fill his Fun Meter. Do NOT attack him, that makes him SAD. If he gets too sad, he takes 50 of your tokens!' }],
+    signs: [{ x: 4, y: 29, text: H0.sign ? H0.sign : H0.mania ? "BEN'S BOSS MANIA! 8 waves of bosses, sometimes TWO at once. Touching a boss hurts! If you die, you start the wave you were on again. The final boss is COOPA CHOOPA. Good luck!" : 'Happy Thanksgiving! Sir Gobbles wants to play TAG! RUN INTO him to tag him and fill his Fun Meter. Do NOT attack him, that makes him SAD. If he gets too sad, he takes 50 of your tokens!' }],
     decor: [{ type: 'shroom', x: 3, y: 29 }, { type: 'tree', x: 7, y: 29 }, { type: 'shroom', x: 42, y: 29 }, { type: 'tree', x: 45, y: 29 }, ...L0decor],
     checkpoints: [], route: [], droppers: [], chases: [], geysers: [], pendulums: [],
     finish: { x: 45, y: 29 },
     arena: {
       gateX: A, triggerX: (A + 3) * TILE, x1: (A + 1) * TILE, x2: (A + 29) * TILE,
       floorY: 30 * TILE, ceilY: 15 * TILE, camX: A * TILE - 16, camY: 14 * TILE + 16,
-      bossSpawn: { x: (A + 19) * TILE, y: 16 * TILE }, boss: H0.mania ? 'mania' : 'gobbles', name: H0.mania ? "BEN'S BOSS MANIA" : 'SIR GOBBLES', cozy: !H0.mania, mania: !!H0.mania,
+      bossSpawn: { x: (A + 19) * TILE, y: 16 * TILE }, boss: H0.mania ? 'mania' : 'gobbles', name: H0.arenaName || (H0.mania ? "BEN'S BOSS MANIA" : 'SIR GOBBLES'), cozy: !H0.mania, mania: !!H0.mania,
     },
   };
 }
@@ -334,5 +355,6 @@ class CoopaChoopa extends GraveWarden {
 // boss id -> class (used by normal levels and by Boss Mania)
 function bossClass(id) {
   return { warden: GraveWarden, giggles: MrGiggles, hag: MireHag, widow: FrozenWidow, troll: Troll, clock: ClockBoss, saint: SaintBoss,
-    voidking: VoidKing, tank: IronBeast, lighteater: LightEater, gobbles: SirGobbles, coopa: CoopaChoopa }[id] || GraveWarden;
+    voidking: VoidKing, tank: IronBeast, lighteater: LightEater, gobbles: SirGobbles, coopa: CoopaChoopa,
+    editgod: EditGod, ben: BenBoss, silas: SilasBoss }[id] || GraveWarden;
 }
