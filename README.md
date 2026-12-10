@@ -148,6 +148,8 @@ Now tick **Show** next to any idea that's OK, and it appears in the game's **Ide
 `WINNER: { week: '2026-12-07', idea: 'A level where gravity flips!', by: 'SkullKid' },`
 When the next Monday comes, the old winner disappears by itself.
 
+**The winner gets 500 tokens.** Copy the winning idea into `idea` exactly as they sent it. The game remembers the idea each player sent from their own device, so when their idea matches the winner, a popup gives them **500 tokens** (only once, even if they open the game after that week ends). Change the amount with `PRIZE` in `_src/js/ideas.js`.
+
 ## Code layout
 
 The website only gets a **scrambled** copy of the game (`index.html`, `js/game.min.js`, `css/style.css`).
