@@ -908,6 +908,10 @@ function drawFriendHair(ctx, L, hy, t, f) {
     const pts = [];
     for (let i = 0; i < 13; i++) { const a = Math.PI * (0.94 + i * 1.12 / 12); pts.push([Math.cos(a) * 20, hy - 7 + Math.sin(a) * 15]); }   // the outline curls
     for (const [x, y] of [[-11, hy - 15], [-3, hy - 18], [6, hy - 17], [13, hy - 13], [-7, hy - 10], [3, hy - 11], [10, hy - 9], [-15, hy - 6]]) pts.push([x, y]);   // curls on top
+    if (L.mulletBack) {   // the MULLET: long curly hair down the back of the neck
+      ctx.fillStyle = D; ctx.beginPath(); ctx.moveTo(-21, hy - 4); ctx.quadraticCurveTo(-27, hy + 14, -20, hy + 26); ctx.lineTo(-8, hy + 24); ctx.quadraticCurveTo(-12, hy + 10, -10, hy + 2); ctx.closePath(); ctx.fill();
+      curls([[-22, hy + 4], [-23, hy + 10], [-21, hy + 16], [-18, hy + 21], [-13, hy + 23], [-17, hy + 12], [-15, hy + 18], [-24, hy - 1]], 3.8);
+    }
     pts.push([-19, hy + 2], [-18, hy + 6], [19, hy - 2]);   // a little over the ears
     curls(pts, 3.6);
     return;
@@ -943,7 +947,7 @@ class EditGod extends FriendBoss {
 // BEN: curly brown hair, gray t-shirt, khaki shorts and bright green shoes. He's great with animals, so he CALLS MONSTERS from the game to attack.
 class BenBoss extends FriendBoss {
   constructor(x, y, arena) {
-    super(x, y, arena, { height: 124, build: 0.74, skin: '#ecc6a4', hair: '#6a3a1e', hairStyle: 'mop', thickBrows: true, longFace: true, brows: '#3a1e0c', shirt: '#8a9096', print: '#2e7a5a', shortSleeves: true, trim: null, pants: '#c8b48a', shorts: true, shoes: '#7ae03a', eyes: '#2a1408', prop: 'whistle', fx: ['#ffffff', '#8aff6a', '#1a5a2a'] });
+    super(x, y, arena, { height: 124, build: 0.74, skin: '#ecc6a4', hair: '#6a3a1e', hairStyle: 'mop', mulletBack: true, thickBrows: true, longFace: true, brows: '#3a1e0c', shirt: '#8a9096', print: '#2e7a5a', shortSleeves: true, trim: null, pants: '#c8b48a', shorts: true, shoes: '#7ae03a', eyes: '#2a1408', prop: 'whistle', fx: ['#ffffff', '#8aff6a', '#1a5a2a'] });
     this.name = 'BEN';
     this.moves = ['summon', 'charge', 'leap', 'summon'];
   }
