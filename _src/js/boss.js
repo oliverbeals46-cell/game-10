@@ -902,12 +902,14 @@ function drawFriendHair(ctx, L, hy, t, f) {
   ctx.fillStyle = D; ctx.beginPath(); ctx.arc(0, hy - 3, R + 1, Math.PI * 0.98, Math.PI * 2.02); ctx.quadraticCurveTo(10, hy - 10, 0, hy - 12); ctx.quadraticCurveTo(-12, hy - 10, -R - 1, hy - 2); ctx.fill();   // full scalp of hair under the curls
   if (L.hairStyle === 'mullet') { ctx.fillStyle = D; Draw.ell(ctx, -17, hy + 10, 8, 14); }                                                   // hair down the back
   for (let i = 0; i < n; i++) { const a = Math.PI * (1.0 + i / (n - 1)); top.push([Math.cos(a) * R, hy - 3 + Math.sin(a) * R]); }
-  if (L.hairStyle === 'mop') {
-    ctx.fillStyle = D; ctx.beginPath(); ctx.ellipse(-1, hy - 10, 24, 17, 0, Math.PI * 0.95, Math.PI * 2.05); ctx.fill();
-    curls([[-20, hy - 2], [-20, hy + 6], [-17, hy + 11], [19, hy - 8], [20, hy - 1], [21, hy + 5]], 6);           // down over the ears, short at the back
-    curls([[-20, hy - 13], [-13, hy - 21], [-4, hy - 25], [6, hy - 25], [15, hy - 20], [21, hy - 13], [-10, hy - 15], [0, hy - 17], [10, hy - 16]], 7);   // big puffy top
-    curls([[-3, hy - 31], [8, hy - 30], [-12, hy - 28]], 6.4);
-    curls([[2, hy - 12], [11, hy - 11], [-6, hy - 11]], 4.6);                                                       // curls falling on the forehead
+  if (L.hairStyle === 'mop') {   // a medium curly mop: lots of SMALL curls sitting close to the head
+    ctx.fillStyle = D; ctx.beginPath(); ctx.ellipse(0, hy - 7, 21, 15, 0, Math.PI * 0.92, Math.PI * 2.08); ctx.quadraticCurveTo(12, hy - 9, 2, hy - 10); ctx.quadraticCurveTo(-12, hy - 8, -20, hy + 2); ctx.fill();
+    ctx.fillStyle = H; ctx.beginPath(); ctx.ellipse(0, hy - 9, 19, 12.5, 0, Math.PI, Math.PI * 2); ctx.fill();
+    const pts = [];
+    for (let i = 0; i < 13; i++) { const a = Math.PI * (0.94 + i * 1.12 / 12); pts.push([Math.cos(a) * 20, hy - 7 + Math.sin(a) * 15]); }   // the outline curls
+    for (const [x, y] of [[-11, hy - 15], [-3, hy - 18], [6, hy - 17], [13, hy - 13], [-7, hy - 10], [3, hy - 11], [10, hy - 9], [-15, hy - 6]]) pts.push([x, y]);   // curls on top
+    pts.push([-19, hy + 2], [-18, hy + 6], [19, hy - 2]);   // a little over the ears
+    curls(pts, 3.6);
     return;
   }
   if (L.hairStyle === 'mullet') {
@@ -941,7 +943,7 @@ class EditGod extends FriendBoss {
 // BEN: curly brown hair, gray t-shirt, khaki shorts and bright green shoes. He's great with animals, so he CALLS MONSTERS from the game to attack.
 class BenBoss extends FriendBoss {
   constructor(x, y, arena) {
-    super(x, y, arena, { height: 124, build: 0.78, skin: '#e2b48c', hair: '#7a4422', hairStyle: 'mop', thickBrows: true, archBrows: true, longFace: true, smallMouth: true, brows: '#3a1e0c', shirt: '#8a9096', print: '#2e7a5a', shortSleeves: true, trim: null, pants: '#c8b48a', shorts: true, shoes: '#7ae03a', eyes: '#2a1408', prop: 'whistle', fx: ['#ffffff', '#8aff6a', '#1a5a2a'] });
+    super(x, y, arena, { height: 124, build: 0.74, skin: '#ecc6a4', hair: '#6a3a1e', hairStyle: 'mop', thickBrows: true, longFace: true, brows: '#3a1e0c', shirt: '#8a9096', print: '#2e7a5a', shortSleeves: true, trim: null, pants: '#c8b48a', shorts: true, shoes: '#7ae03a', eyes: '#2a1408', prop: 'whistle', fx: ['#ffffff', '#8aff6a', '#1a5a2a'] });
     this.name = 'BEN';
     this.moves = ['summon', 'charge', 'leap', 'summon'];
   }
