@@ -22,8 +22,10 @@ const IDEAS = {
   SHOWN: { week: '', list: [
     // { idea: 'A giant haunted piano boss', by: 'Ollie' },
   ] },
-  // 4) This week's winner.
+  // 4) This week's winner. The player who sent the winning idea gets PRIZE tokens (once), on their own
+  //    device: their game remembers the idea they sent, and pays out when it matches the winner.
   WINNER: { week: '', idea: '', by: '' },
+  PRIZE: 500,
 
   KEY: 'hallowheads-ideas',   // separate from the game save, so it can never touch your progress
   MAX: 300,
@@ -44,7 +46,9 @@ const IDEAS = {
       const q = document.createElement('p'); q.className = 'idea-quote'; q.textContent = `"${w.idea}"`;
       const by = document.createElement('p'); by.className = 'sub'; by.textContent = w.by ? `by ${w.by}` : '';
       box.append(q, by);
-    } else box.innerHTML = '<p class="sub">No winner picked yet this week. Send your idea!</p>';
+      const prize = document.createElement('p'); prize.className = 'sub'; prize.textContent = `The winner gets ${this.PRIZE} tokens!`; box.append(prize);
+    } else box.innerHTML = `<p class="sub">No winner picked yet this week. Send your idea! The winner gets ${this.PRIZE} tokens.</p>`;
+    this.claimPrize();
     const txt = document.getElementById('idea-text'), name = document.getElementById('idea-name'), msg = document.getElementById('idea-msg'), btn = document.getElementById('idea-send');
     const d = this.daysLeft();
     const again = `You can send a new idea in ${d} day${d === 1 ? '' : 's'} (every Monday).`;
@@ -123,6 +127,26 @@ const IDEAS = {
       const by = document.createElement('span'); by.className = 'idea-by'; by.textContent = name.trim() ? ' - ' + name.trim().slice(0, 20) : '';
       item.append(q, by); list.appendChild(item);
     }
+  },
+
+  // The winner's prize: if the idea YOU sent is the winning idea, you get PRIZE tokens one time.
+  // Works even if you open the game after that week is over.
+  claimPrize() {
+    const w = this.WINNER;
+    if (!w.week || !w.idea) return false;
+    let mine = null, done = '';
+    try { mine = JSON.parse(localStorage.getItem(this.KEY + '-mine') || 'null'); done = localStorage.getItem(this.KEY + '-won') || ''; } catch (e) { return false; }
+    const same = (a, b) => String(a || '').trim().toLowerCase().replace(/\s+/g, ' ') === String(b || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    if (!mine || mine.week !== w.week || !same(mine.idea, w.idea) || done === w.week) return false;
+    try { localStorage.setItem(this.KEY + '-won', w.week); } catch (e) { return false; }
+    const d = Save.data;
+    d.shards += this.PRIZE; d.shardsEarned = (d.shardsEarned || 0) + this.PRIZE;
+    Save.write(); UI.refreshMenu();
+    UI.openReveal(false);
+    UI.showPrize('IDEA OF THE WEEK', '#ffd040', `+${this.PRIZE} tokens!`, `YOUR idea won Idea of the Week: "${mine.idea.slice(0, 80)}" Great thinking!`);
+    UI.prizeButton('Awesome!', () => UI.closeReveal());
+    Sfx.play('victory');
+    return true;
   },
 
   myIdea() { try { const m = JSON.parse(localStorage.getItem(this.KEY + '-mine') || 'null'); return m && m.week === this.weekKey() ? m : null; } catch (e) { return null; } },

@@ -173,5 +173,6 @@ const Sfx = (() => {
     play(name) { if (lib[name]) lib[name](); },
     toggle() { muted = !muted; if (music) music.bus.gain.value = muted ? 0 : 0.5; return muted; },
     get muted() { return muted; },
+    get musicName() { return music ? music.name : ''; },
   };
 })();
