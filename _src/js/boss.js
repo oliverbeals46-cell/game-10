@@ -864,7 +864,14 @@ class FriendBoss extends GraveWarden {
     drawFriendHair(ctx, L, hy0, t, f);
     // face: looking mostly forward, turned a little the way he faces
     const ex = 2, ey = hy0 - 1, iris = c(L.eyes || '#4a2a14');
-    for (const x of [-6 + ex, 7 + ex]) {
+    if (L.realEyes) for (const x of [-6 + ex, 7 + ex]) {   // calm, slightly lowered eyes with lashes
+      ctx.fillStyle = c('#f8f0ea'); ctx.beginPath(); ctx.moveTo(x - 3.4, ey + 0.3); ctx.quadraticCurveTo(x, ey - 2.4, x + 3.4, ey + 0.2); ctx.quadraticCurveTo(x, ey + 2, x - 3.4, ey + 0.3); ctx.fill();
+      ctx.fillStyle = c('#3a2210'); Draw.circ(ctx, x + 0.4, ey + 0.4, 1.7); ctx.fillStyle = c('#0e0804'); Draw.circ(ctx, x + 0.4, ey + 0.4, 0.8);
+      ctx.fillStyle = c('#ffffff'); Draw.circ(ctx, x + 1, ey - 0.3, 0.45);
+      ctx.strokeStyle = c('#1e120a'); ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(x - 3.5, ey + 0.4); ctx.quadraticCurveTo(x, ey - 2.6, x + 3.6, ey + 0.1); ctx.stroke();   // upper lid + lashes
+      ctx.strokeStyle = c(tint(L.skin, -0.25)); ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(x - 3, ey - 2.3); ctx.quadraticCurveTo(x, ey - 4, x + 3, ey - 2.4); ctx.stroke();   // eyelid crease
+    }
+    else for (const x of [-6 + ex, 7 + ex]) {
       ctx.fillStyle = c('#ffffff'); Draw.ell(ctx, x, ey, 3.6, 2.6);                       // eye whites (almond shaped)
       ctx.fillStyle = iris; Draw.circ(ctx, x + 0.6, ey + 0.2, 2.1);                         // brown eyes
       ctx.fillStyle = c('#120a06'); Draw.circ(ctx, x + 0.6, ey + 0.2, 1);
@@ -877,9 +884,14 @@ class FriendBoss extends GraveWarden {
     else { Draw.line(ctx, -10 + ex, hy0 - 5.6, -3 + ex, hy0 - 6.2); Draw.line(ctx, 4 + ex, hy0 - 6.2, 11 + ex, hy0 - 5.6); }
     ctx.strokeStyle = c(tint(L.skin, -0.3)); ctx.lineWidth = 1.1;                             // nose
     ctx.beginPath(); ctx.moveTo(1 + ex, hy0); ctx.quadraticCurveTo(3 + ex, hy0 + 5, 0 + ex, hy0 + 5.5); ctx.stroke();
+    if (L.realEyes && !f) { ctx.fillStyle = 'rgba(150,90,60,0.18)'; ctx.beginPath(); ctx.moveTo(2 + ex, hy0 - 3); ctx.quadraticCurveTo(4.5 + ex, hy0 + 3, 3 + ex, hy0 + 6); ctx.lineTo(1 + ex, hy0 + 5); ctx.fill(); ctx.fillStyle = 'rgba(110,60,40,0.4)'; Draw.ell(ctx, -1 + ex, hy0 + 5.6, 1, 0.6); Draw.ell(ctx, 2.6 + ex, hy0 + 5.6, 1, 0.6); }   // nose shading + nostrils
     if (!f) { ctx.fillStyle = 'rgba(230,120,110,0.18)'; Draw.ell(ctx, -9 + ex, hy0 + 5, 3.5, 2); Draw.ell(ctx, 11 + ex, hy0 + 5, 3.5, 2); }   // cheeks
     ctx.strokeStyle = c(tint(L.skin, -0.5)); ctx.lineWidth = 1.3;                             // closed-mouth smile
-    if (L.smallMouth && !p2) { ctx.fillStyle = c(tint(L.skin, -0.28)); Draw.ell(ctx, 0.5 + ex, hy0 + 10.5, 2.6, 1.6); ctx.fillStyle = c(tint(L.skin, -0.5)); Draw.ell(ctx, 0.5 + ex, hy0 + 10.3, 1.4, 0.7); }   // small round mouth
+    if (L.freckles && !f) { ctx.fillStyle = 'rgba(160,90,60,0.45)'; for (const [x, y] of [[-8, 4], [-6, 5.5], [-9.5, 6], [9, 4], [11, 5.5], [8, 6.2], [-4, 3.5], [5.5, 3.6]]) Draw.circ(ctx, x + ex, hy0 + y, 0.45); }
+    if (L.lips && !p2) {   // full lips, calm
+      ctx.fillStyle = c(L.lips); ctx.beginPath(); ctx.moveTo(-4 + ex, hy0 + 10); ctx.quadraticCurveTo(-1.5 + ex, hy0 + 8.4, 0.5 + ex, hy0 + 9.2); ctx.quadraticCurveTo(2.5 + ex, hy0 + 8.4, 5 + ex, hy0 + 10); ctx.quadraticCurveTo(0.5 + ex, hy0 + 13.4, -4 + ex, hy0 + 10); ctx.fill();
+      ctx.strokeStyle = c(tint(L.lips, -0.35)); ctx.lineWidth = 0.7; Draw.line(ctx, -3.6 + ex, hy0 + 10, 4.6 + ex, hy0 + 10);
+    } else if (L.smallMouth && !p2) { ctx.fillStyle = c(tint(L.skin, -0.28)); Draw.ell(ctx, 0.5 + ex, hy0 + 10.5, 2.6, 1.6); ctx.fillStyle = c(tint(L.skin, -0.5)); Draw.ell(ctx, 0.5 + ex, hy0 + 10.3, 1.4, 0.7); }   // small round mouth
     else { ctx.beginPath(); ctx.moveTo(-3.5 + ex, hy0 + 9.5); ctx.quadraticCurveTo(0.5 + ex, hy0 + (p2 ? 9.5 : 11.5), 4.5 + ex, hy0 + 9.5); ctx.stroke(); }
     ctx.restore();
     if (this.lineT > 0 && !this.dying) drawBubble(ctx, bc, this.y - 8, this.line);
@@ -888,6 +900,7 @@ class FriendBoss extends GraveWarden {
 
 // hair styles: 'short' (straight), 'mullet' (very curly, long at the back), 'curly'
 function drawFriendHair(ctx, L, hy, t, f) {
+  if (L.hairStyle === 'benmullet') return drawBenHair(ctx, L, hy, f);
   const H = f ? '#ffffff' : L.hair, D = f ? '#ffffff' : tint(L.hair, -0.35), Hi = f ? '#ffffff' : tint(L.hair, 0.18);
   if (L.hairStyle === 'short') {
     ctx.fillStyle = H; ctx.beginPath(); ctx.arc(0, hy - 2, 20.5, Math.PI * 1.02, Math.PI * 1.98); ctx.closePath(); ctx.fill();
@@ -925,6 +938,48 @@ function drawFriendHair(ctx, L, hy, t, f) {
   }
 }
 
+// Ben's hair: golden-brown curly mop as ONE fluffy mass, a curly fringe, short above the ear, curls down the back
+function scallop(ctx, pts, r) {   // a closed shape with a bumpy, curly edge
+  ctx.beginPath();
+  for (let i = 0; i < pts.length; i++) {
+    const [x0, y0] = pts[i], [x1, y1] = pts[(i + 1) % pts.length];
+    const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, nx = -(y1 - y0), ny = x1 - x0, l = Math.hypot(nx, ny) || 1;
+    if (i === 0) ctx.moveTo(x0, y0);
+    ctx.quadraticCurveTo(mx - nx / l * r, my - ny / l * r, x1, y1);
+  }
+  ctx.closePath();
+}
+function drawBenHair(ctx, L, hy, f) {
+  const H = f ? '#fff' : L.hair, D = f ? '#fff' : tint(L.hair, -0.4), Hi = f ? '#fff' : tint(L.hair, 0.35);
+  const P = (arr) => arr.map(([x, y]) => [x, hy + y]);
+  // long curls down the back of the neck (behind everything)
+  ctx.fillStyle = D; scallop(ctx, P([[-12, -4], [-20, -6], [-25, 2], [-26, 10], [-24, 18], [-20, 24], [-14, 26], [-11, 18], [-10, 8]]), 2.6); ctx.fill();
+  // the big curly mop
+  const mop = P([[-18, 0], [-21, -8], [-21, -16], [-17, -23], [-11, -28], [-4, -31], [4, -31], [11, -28], [17, -23], [21, -16], [22, -9], [20, -4], [16, -7], [11, -8], [6, -10], [1, -9], [-4, -10], [-9, -8], [-13, -5]]);
+  ctx.fillStyle = D; ctx.save(); ctx.translate(0.6, 1); scallop(ctx, mop, 2.4); ctx.fill(); ctx.restore();
+  ctx.fillStyle = f ? '#fff' : lin(ctx, 0, hy - 32, 0, hy - 4, [tint(L.hair, 0.15), L.hair, tint(L.hair, -0.15)]); scallop(ctx, mop, 2.4); ctx.fill();
+  // short faded hair above the ear
+  ctx.fillStyle = D; ctx.globalAlpha = f ? 1 : 0.45; Draw.ell(ctx, -15.5, hy - 2, 3.4, 6, 0.15); ctx.globalAlpha = 1;
+  // curl texture: little S-shaped ringlets inside the mop
+  ctx.lineCap = 'round';
+  // soft curl texture: lots of tiny, faint curved marks at different angles (not shapes you can read)
+  const mark = (x, y, r, a, col, w) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(x, y, r, a, a + Math.PI * 0.9); ctx.stroke(); };
+  ctx.save(); scallop(ctx, mop, 2.4); ctx.clip();
+  for (let i = 0; i < 46; i++) {
+    const u = (i * 0.618) % 1, v = (i * 0.414 + 0.13) % 1;
+    const x = -19 + u * 39, y = -29 + v * 22 + Math.abs(x) * 0.12, a = i * 2.39;
+    mark(x, hy + y, 1.6, a, f ? '#fff' : 'rgba(40,20,5,0.28)', 0.9);
+    mark(x - 0.4, hy + y - 0.5, 1.3, a + 0.3, f ? '#fff' : tint(L.hair, 0.3), 0.6);
+  }
+  ctx.restore();
+  ctx.save(); scallop(ctx, P([[-12, -4], [-20, -6], [-25, 2], [-26, 10], [-24, 18], [-20, 24], [-14, 26], [-11, 18], [-10, 8]]), 2.6); ctx.clip();
+  for (let i = 0; i < 12; i++) { const y = -2 + i * 2.3, x = -23 + Math.sin(i * 1.7) * 2.5 + (i > 8 ? 4 : 0); mark(x, hy + y, 1.5, i * 2.1, f ? '#fff' : 'rgba(25,12,4,0.4)', 0.9); }
+  ctx.restore();
+  // his ear shows (the hair is short above it)
+  ctx.fillStyle = f ? '#fff' : tint(L.skin, -0.06); Draw.ell(ctx, -17, hy + 4, 3.6, 5.6);
+  ctx.strokeStyle = f ? '#fff' : tint(L.skin, -0.3); ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(-17, hy + 4, 2, -1.3, 1.5); ctx.stroke();
+}
+
 // an iPad (Edit God's favourite thing to throw)
 function drawIpad(ctx, x, y, rot, f) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
@@ -947,7 +1002,7 @@ class EditGod extends FriendBoss {
 // BEN: curly brown hair, gray t-shirt, khaki shorts and bright green shoes. He's great with animals, so he CALLS MONSTERS from the game to attack.
 class BenBoss extends FriendBoss {
   constructor(x, y, arena) {
-    super(x, y, arena, { height: 124, build: 0.74, skin: '#ecc6a4', hair: '#6a3a1e', hairStyle: 'mop', mulletBack: true, thickBrows: true, longFace: true, brows: '#3a1e0c', shirt: '#8a9096', print: '#2e7a5a', shortSleeves: true, trim: null, pants: '#c8b48a', shorts: true, shoes: '#7ae03a', eyes: '#2a1408', prop: 'whistle', fx: ['#ffffff', '#8aff6a', '#1a5a2a'] });
+    super(x, y, arena, { height: 124, build: 0.74, skin: '#f0d2ba', hair: '#9a6c3a', hairStyle: 'benmullet', realEyes: true, thickBrows: true, brows: '#3a2414', longFace: true, freckles: true, lips: '#d88a88', eyes: '#3a2414', shirt: '#8a9096', print: '#2e7a5a', shortSleeves: true, trim: null, pants: '#c8b48a', shorts: true, shoes: '#7ae03a', prop: 'whistle', fx: ['#ffffff', '#8aff6a', '#1a5a2a'] });
     this.name = 'BEN';
     this.moves = ['summon', 'charge', 'leap', 'summon'];
   }
