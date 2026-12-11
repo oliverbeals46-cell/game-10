@@ -1355,7 +1355,7 @@ class EditGod extends FriendBoss {
 class BenBoss extends FriendBoss {
   constructor(x, y, arena) {
     super(x, y, arena, { height: 126, build: 0.86, fit: true, skin: '#d9a682', hair: '#9a6c3a', hairStyle: 'benmullet', jupiterFace: true, centerFace: true, sharpJaw: true, thickBrows: true, brows: '#2e1a0c', longFace: true, freckles: true, lips: '#d88a88', eyes: '#3a2414', shirt: '#262c3e', suit: true, tie: '#c8202a', trim: null, pants: '#262c3e', shoes: '#7ae03a', prop: 'mic', fx: ['#ffffff', '#8aff6a', '#1a5a2a'] });
-    this.name = 'BEN';
+    this.name = 'BEN'; this.music = 'ben';   // Oliver's own recorded music plays in Ben's fight
     this.moves = ['pets', 'spit', 'charge', 'pets', 'leap', 'spit'];   // pets = throws Rosie, Ralph and MJ; spit = comics and pencils
   }
   chooseAttack() {
