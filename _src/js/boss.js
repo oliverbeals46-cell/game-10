@@ -1148,11 +1148,7 @@ function drawSilasHair(ctx, L, hy, f) {
       ctx.strokeStyle = 'rgba(0,0,0,0.32)'; ctx.lineWidth = 0.7;
       ctx.beginPath(); ctx.moveTo(x * 0.55, hy - 25); ctx.bezierCurveTo(x * 0.75 + w * 2.5, hy - 19, x - w * 2.5, hy - 14, x + w, hy - 8); ctx.stroke();
     }
-    ctx.strokeStyle = 'rgba(170,130,100,0.4)'; ctx.lineWidth = 1;   // a few lighter strands for shine
-    for (const x of [-9, -2, 6]) { ctx.beginPath(); ctx.moveTo(x * 0.6, hy - 24); ctx.bezierCurveTo(x * 0.8 + 2, hy - 19, x - 2, hy - 15, x + 1, hy - 11); ctx.stroke(); }
     ctx.restore();
-    ctx.strokeStyle = H; ctx.lineWidth = 1.3;   // a couple of small messy wisps on top
-    ctx.beginPath(); ctx.moveTo(1, hy - 25.5); ctx.quadraticCurveTo(3, hy - 30, 0.5, hy - 31); ctx.moveTo(-6, hy - 24.5); ctx.quadraticCurveTo(-8, hy - 28, -6.5, hy - 29.5); ctx.stroke();
   }
 }
 
@@ -1275,7 +1271,7 @@ class BenBoss extends FriendBoss {
 // SILAS: thick, dark, messy wavy hair with a heavy fringe, a gray t-shirt. He SHOOTS OUT EMMAS that bite you if you get too close!
 class SilasBoss extends FriendBoss {
   constructor(x, y, arena) {
-    super(x, y, arena, { height: 126, build: 0.86, skin: '#eec5a6', hair: '#2a1c14', hairStyle: 'crop', spikyFringe: true, jupiterFace: true, centerFace: true, sharpJaw: true, eyes: '#3a2414', brows: '#1e130c', lips: '#d68a84', shirt: '#8a8e94', shortSleeves: true, pants: '#3a3e4a', shoes: '#1a1a1a', fx: ['#ffffff', '#ffb060', '#6a2a0a'] });
+    super(x, y, arena, { height: 126, build: 0.86, skin: '#eec5a6', hair: '#2a1c14', hairStyle: 'silas', jupiterFace: true, centerFace: true, sharpJaw: true, eyes: '#3a2414', brows: '#1e130c', lips: '#d68a84', shirt: '#8a8e94', shortSleeves: true, pants: '#3a3e4a', shoes: '#1a1a1a', fx: ['#ffffff', '#ffb060', '#6a2a0a'] });
     this.name = 'SILAS';
     this.moves = ['pups', 'charge', 'leap', 'pups'];
   }
