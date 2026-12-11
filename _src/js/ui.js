@@ -541,6 +541,22 @@ const UI = {
     this.refreshMenu();
     return true;
   },
+  // the BENSONLY code: +500,000 tokens AND Spirit Swarm. ONE time per device. (Only its fingerprint is stored.)
+  BENS_HASH: 'f306ac0d72b818c84966c78fc218099f65b7ccf06cce1052f7bedf2bd2c0b6c2',
+  async redeemBens(raw, msg) {
+    try {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('hallowheads-bens:' + raw.toLowerCase().replace(/[^a-z0-9]/g, '')));
+      const hash = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+      if (hash !== this.BENS_HASH) return false;
+    } catch (e) { return false; }
+    const d = Save.data;
+    if (d.bensOnly) { Sfx.play('deny'); msg.textContent = 'BENSONLY was already used on this device. (It only works once.)'; return true; }
+    d.bensOnly = true; d.shards += 500000; d.unlocks.batswarm = true; Save.write();
+    Sfx.play('buy'); setTimeout(() => Sfx.play('buy'), 180); setTimeout(() => Sfx.play('buy'), 360);
+    msg.textContent = "BEN'S ONLY! +500,000 tokens AND Spirit Swarm (press E)!";
+    this.refreshMenu();
+    return true;
+  },
   // the EMPLOYEE code: +1,000 tokens EVERY time you type it. (Only its fingerprint is stored.)
   EMPLOYEE_HASH: 'e9b2216ecab7cfd7ac9c86b4464454ac56078168e5edae120ff6b247c403e1de',
   async redeemEmployee(raw, msg) {
@@ -574,6 +590,7 @@ const UI = {
       if (await this.redeemSuper(inp.value, msg)) { inp.value = ''; return; }
       if (await this.redeemCollab(inp.value, msg)) { inp.value = ''; return; }
       if (await this.redeemEmployee(inp.value, msg)) { inp.value = ''; return; }
+      if (await this.redeemBens(inp.value, msg)) { inp.value = ''; return; }
       if (Save.importCode(inp.value)) { Sfx.play('buy'); msg.textContent = 'Backup code loaded! Your progress is back.'; inp.value = ''; this.refreshMenu(); return; }
       Sfx.play('deny'); msg.textContent = 'Wrong code.'; inp.value = ''; return;
     }

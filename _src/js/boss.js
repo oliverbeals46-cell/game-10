@@ -798,6 +798,13 @@ class LightEater extends GraveWarden {
 /* ======================= FRIENDS FIGHT: the player's real friends as bosses ======================= */
 // Each friend is a giant person with their own hair, face, clothes and special attack.
 // They use the usual boss moves too (charge, leap), plus their own move (see each friend below).
+// How tough each Sudie boss is: hp = health, pause = how long they wait between attacks (bigger = easier).
+const FRIEND_TOUGH = {
+  'OLIVER': { hp: 0.85, pause: 1.35 },                          // easier: about as easy as Ben used to be
+  'BABY PHONK': { hp: 1.3, pause: 0.75 }, 'BEN': { hp: 1.3, pause: 0.75 }, 'SILAS': { hp: 1.3, pause: 0.75 },
+  'LUCY': { hp: 1.25, pause: 0.8 }, 'CALVIN': { hp: 1.3, pause: 0.75 }, 'BESOO': { hp: 1.3, pause: 0.75 },   // harder
+  'JEFFERY': { hp: 0.45, pause: 1.8 },                          // the EASIEST boss of all
+};
 class FriendBoss extends GraveWarden {
   constructor(x, y, arena, look) {
     super(x, y, arena);
@@ -809,14 +816,20 @@ class FriendBoss extends GraveWarden {
     this.debrisSkin = null; this.waveSkin = null;
   }
   say(text) { this.line = text; this.lineT = 2; }
+  update(dt, g) {
+    if (!this.tuned) {   // set how tough this friend is (once, when the fight starts)
+      this.tuned = true; const k = FRIEND_TOUGH[this.name];
+      if (k) { this.maxHp = this.hp = Math.max(4, Math.round(this.maxHp * k.hp)); this.pauseMul = k.pause; }
+    }
+    const was = this.state;
+    super.update(dt, g);
+    this.lineT -= dt;
+    if (this.pauseMul && this.state === 'idle' && was !== 'idle') this.timer *= this.pauseMul;   // longer or shorter breaks between attacks
+  }
   hurt(dmg, g) {
     const p1 = this.phase === 1, r = super.hurt(dmg, g);
     if (p1 && this.phase === 2) { g.toasts = g.toasts.filter((m) => !m.text.includes('Warden')); g.toast(`${this.name} is getting SERIOUS!`, 2.4); }
     return r;
-  }
-  update(dt, g) {
-    super.update(dt, g);
-    this.lineT -= dt;
   }
   // ---- drawing a friend ----
   draw(ctx, t) {
@@ -1672,11 +1685,11 @@ class JefferyBoss extends FriendBoss {
   chooseAttack() {
     const opts = this.moves.filter((a) => a !== this.last), a = opts[Math.floor(Math.random() * opts.length)];
     this.last = a;
-    if (a === 'stomp') { this.stomps = this.phase === 2 ? 3 : 2; this.startStomp(); this.say(['STOMP!', 'Look out below!', 'Tiny!', 'I can see the whole school from up here!'][Math.floor(Math.random() * 4)]); }
+    if (a === 'stomp') { this.stomps = this.phase === 2 ? 2 : 1; this.startStomp(); this.say(['STOMP!', 'Look out below!', 'Tiny!', 'I can see the whole school from up here!'][Math.floor(Math.random() * 4)]); }
     if (a === 'quake') { this.state = 'tele_quake'; this.timer = 0.6; this.say(['EARTHQUAKE!', 'Watch the ceiling!'][Math.floor(Math.random() * 2)]); }
     if (a === 'walk') { this.state = 'walk'; this.timer = 1.6; this.say(['Coming through!', 'Giant steps!'][Math.floor(Math.random() * 2)]); }
   }
-  startStomp() { this.state = 'tele_stomp'; this.timer = this.phase === 2 ? 0.7 : 0.9; this.stompX = null; Sfx.play('growl'); }
+  startStomp() { this.state = 'tele_stomp'; this.timer = this.phase === 2 ? 1.0 : 1.2; this.stompX = null; Sfx.play('growl'); }
   hurt(dmg, g) { const p1 = this.phase === 1, r = super.hurt(dmg, g); if (p1 && this.phase === 2) this.say('Now I stomp FASTER!'); return r; }
   update(dt, g) {
     super.update(dt, g);
@@ -1720,7 +1733,7 @@ class JefferyBoss extends FriendBoss {
   }
   draw(ctx, t) {
     if (this.state === 'tele_stomp' && this.stompX !== null) {   // the shadow where his feet are about to land
-      const k = 1 - Math.max(0, this.timer) / 0.9;
+      const k = 1 - Math.max(0, this.timer) / 1.2;
       ctx.fillStyle = `rgba(0,0,0,${0.2 + k * 0.35})`; Draw.ell(ctx, this.stompX, this.arena.floorY - 2, 70 + k * 20, 9);
       ctx.strokeStyle = `rgba(255,60,40,${0.4 + Math.sin(t * 30) * 0.3})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(this.stompX, this.arena.floorY - 2, 72, 10, 0, 0, Math.PI * 2); ctx.stroke();
     }

@@ -196,7 +196,7 @@ class Player {
     // Spirit Swarm (unlocks after Level 100): five ghostly spirits that hunt the closest monsters
     this.swarmCd = (this.swarmCd || 0) - dt;
     if (I.pressed('batswarm')) {
-      if (!Save.data.unlocks.batswarm) g.toast('Spirit Swarm is SECRET: only the super secret code unlocks it!', 2.2);
+      if (!Save.data.unlocks.batswarm) g.toast('Spirit Swarm is SECRET: only a secret code unlocks it!', 2.2);
       else if (this.swarmCd <= 0) {
         this.swarmCd = 3;
         for (let k = 0; k < 5; k++) { const a = -0.8 + k * 0.4; g.projectiles.push(new Projectile('spirit', this.x + this.w / 2 - 8, this.y + 6, this.facing * Math.cos(a) * 380, Math.sin(a) * 380)); }
