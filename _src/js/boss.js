@@ -1655,13 +1655,14 @@ const SUDIE_SKIN = { sd_phonk: 'editgod', sd_ben: 'ben', sd_silas: 'silas', sd_o
 const sudieSkinCache = {};
 function sudieSkinImg(id) {
   if (sudieSkinCache[id]) return sudieSkinCache[id];
-  const K = 4, W = 80, H = 64, cv = document.createElement('canvas'); cv.width = W * K; cv.height = H * K;
+  const K = 4, W = 80, H = 64, CHIN = 55.5, cv = document.createElement('canvas'); cv.width = W * K; cv.height = H * K;
   const x = cv.getContext('2d');
   const b = new (bossClass(SUDIE_SKIN[id]))(0, 0, { x1: 0, x2: 2000, floorY: 400, ceilY: 0 });
   b.state = 'idle'; b.facing = 1; b.anim = 0; b.lineT = 0; b.flash = 0; b.lift = 0; b.onGround = true; b.vx = 0;   // standing still (no Baby Phonk aura)
   const s = b.h / 128;   // draw every friend at normal size
-  x.scale(K, K); x.translate(W / 2, 34); x.scale(1 / s, 1 / s); x.translate(0, 124 * s);
-  b.x = -b.w / 2; b.y = -b.h; b.draw(x, 0);
+  x.scale(K, K); x.save(); x.beginPath(); x.rect(0, 0, W, CHIN); x.clip();   // HEAD ONLY: cut off at the chin (no neck, shirt or body)
+  x.translate(W / 2, 34); x.scale(1 / s, 1 / s); x.translate(0, 124 * s);
+  b.x = -b.w / 2; b.y = -b.h; b.draw(x, 0); x.restore();
   const white = document.createElement('canvas'); white.width = cv.width; white.height = cv.height;
   const wx = white.getContext('2d'); wx.drawImage(cv, 0, 0); wx.globalCompositeOperation = 'source-in'; wx.fillStyle = '#ffffff'; wx.fillRect(0, 0, cv.width, cv.height);
   return (sudieSkinCache[id] = { cv, white });
