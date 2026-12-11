@@ -1135,10 +1135,11 @@ function drawSilasHair(ctx, L, hy, f) {
   const H = f ? '#fff' : L.hair, D = f ? '#fff' : tint(L.hair, -0.35);
   // outline: a messy bumpy top, sides over the top of the ears, and wavy locks hanging over the forehead
   const top = [];
-  for (let i = 0; i <= 14; i++) { const a = Math.PI * (1.0 + i / 14), r = i % 2 ? 23.2 : 21; top.push([Math.cos(a) * r, hy - 4 + Math.sin(a) * r * 0.95 + (i % 3 === 0 ? 1 : 0)]); }
-  const fringe = [[21, 4], [19, -2], [17, -8], [14.5, -6.5], [12, -9.5], [9, -7], [6, -10], [3, -7.5], [0, -10.5], [-3, -8], [-6, -10.5], [-9, -7.5], [-12, -10], [-15, -7], [-17.5, -9], [-19.5, -2], [-21, 4]];
+  for (let i = 0; i <= 14; i++) { const a = Math.PI * (1.0 + i / 14), r = i % 2 ? 21.6 : 19.6; top.push([Math.cos(a) * r * 0.93, hy - 4 + Math.sin(a) * r * 0.98 + (i % 3 === 0 ? 1 : 0)]); }
+  const fringe = [[18, 3], [17.5, -2], [16.5, -8], [14.5, -6.5], [12, -9.5], [9, -7], [6, -10], [3, -7.5], [0, -10.5], [-3, -8], [-6, -10.5], [-9, -7.5], [-12, -10], [-15, -7], [-16.5, -9], [-17.5, -2], [-18, 3]];
   const pts = [...top, ...fringe.map(([x, y]) => [x, hy + y])];
   const shape = () => { ctx.beginPath(); pts.forEach(([x, y], i) => { if (!i) ctx.moveTo(x, y); else { const [px, py] = pts[i - 1]; ctx.quadraticCurveTo((px + x) / 2 + (i % 2 ? 1 : -1) * 0.8, (py + y) / 2 + (i % 2 ? -0.8 : 0.8), x, y); } }); ctx.closePath(); };
+  hairBase(ctx, L, hy, f, D);   // the hair sits right on his scalp (no gap)
   ctx.fillStyle = D; ctx.save(); ctx.translate(0.5, 1); shape(); ctx.fill(); ctx.restore();
   ctx.fillStyle = f ? '#fff' : lin(ctx, 0, hy - 28, 0, hy - 4, [tint(L.hair, 0.15), L.hair, tint(L.hair, -0.1)]); shape(); ctx.fill();
   if (!f) {
