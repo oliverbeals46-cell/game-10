@@ -512,11 +512,14 @@ const Game = {
     this.burst(this.finish.x, this.finish.y - 60, 30, '#ffd84d', 320);
     this.toast('LEVEL COMPLETE!', 3);
     // new attacks unlock every 20 levels (Level 20, 40, ...)
-    const atk = ATTACKS.find((a) => a.level === this.def.number && !Save.data.unlocks[a.id]);
-    this.newUnlock = atk || null;
-    if (atk) Save.data.unlocks[atk.id] = true;
+    // ...but ONLY if you beat every level before this one too (no skipping ahead with a code)
     this.wasBeaten = !!Save.data.levels[this.key];
     Save.data.levels[this.key] = true;
+    Save.data.attacks3 = Save.data.attacks3 || {};
+    const atk = ATTACKS.find((a) => a.level === this.def.number && !Save.data.unlocks[a.id]);
+    this.newUnlock = null;
+    if (atk && chainBeaten(atk.level)) { this.newUnlock = atk; Save.data.unlocks[atk.id] = true; Save.data.attacks3[atk.id] = true; }
+    else if (atk) this.toast(`No ${atk.name} yet! Beat EVERY level before ${atk.level} first (start with Level ${firstMissingLevel(atk.level)}).`, 5);
     const best = Save.data.best[this.key];
     this.newRecord = !best || this.stats.time < best;
     this.prevBest = best;
