@@ -24,7 +24,7 @@ const IDEAS = {
   ] },
   // 4) This week's winner. The player who sent the winning idea gets PRIZE tokens (once), on their own
   //    device: their game remembers the idea they sent, and pays out when it matches the winner.
-  WINNER: { week: '', idea: '', by: '' },
+  WINNER: { week: '2026-12-07', idea: 'a new skin pack\nmake a Pokemon skin pack with different abilities (or even attacks!)', by: 'Stargaze_NightWing' },
   PRIZE: 500,
 
   KEY: 'hallowheads-ideas',   // separate from the game save, so it can never touch your progress
