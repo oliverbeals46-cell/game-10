@@ -841,7 +841,9 @@ class FriendBoss extends GraveWarden {
     } else { Draw.rr(ctx, -17 + walk * 0.6, -54, 15, 46, 4); ctx.fill(); Draw.rr(ctx, 2 - walk * 0.6, -54, 15, 46, 4); ctx.fill(); }
     // shirt / hoodie
     ctx.fillStyle = f ? '#fff' : lin(ctx, -26, 0, 26, 0, [tint(L.shirt, 0.15), L.shirt, tint(L.shirt, -0.35)]);
-    Draw.rr(ctx, -25, -100 + bob, 50, 52, 12); ctx.fill();
+    if (L.fit) { ctx.beginPath(); ctx.moveTo(-30, -96 + bob); ctx.quadraticCurveTo(-31, -101 + bob, -24, -102 + bob); ctx.lineTo(24, -102 + bob); ctx.quadraticCurveTo(31, -101 + bob, 30, -96 + bob); ctx.lineTo(21, -52 + bob); ctx.quadraticCurveTo(20, -48 + bob, 16, -48 + bob); ctx.lineTo(-16, -48 + bob); ctx.quadraticCurveTo(-20, -48 + bob, -21, -52 + bob); ctx.closePath(); ctx.fill();   // strong V shape
+      if (!f) { ctx.strokeStyle = 'rgba(0,0,0,0.18)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-19, -88 + bob); ctx.quadraticCurveTo(-12, -80 + bob, -6, -84 + bob); ctx.moveTo(19, -88 + bob); ctx.quadraticCurveTo(12, -80 + bob, 6, -84 + bob); ctx.stroke(); } }   // chest
+    else { Draw.rr(ctx, -25, -100 + bob, 50, 52, 12); ctx.fill(); }
     if (L.print && !f) { ctx.fillStyle = L.print; for (let i = 0; i < 5; i++) Draw.rr(ctx, -15 + i * 6.4, -86 + bob + Math.abs(i - 2) * 1.2, 4.6, 7, 1.2), ctx.fill(); }   // green letters across the shirt
     if (L.suit) {   // a suit: white shirt, red tie, dark lapels
       ctx.fillStyle = c('#f4f4f0'); Draw.poly(ctx, [-8, -100 + bob, 8, -100 + bob, 0, -74 + bob]);
@@ -852,10 +854,10 @@ class FriendBoss extends GraveWarden {
     if (L.trim) { ctx.fillStyle = c(L.trim); ctx.fillRect(-25, -54 + bob, 50, 5); Draw.rr(ctx, -8, -78 + bob, 16, 10, 3); ctx.fill(); }
     // arms: the front arm goes up when attacking
     const up = busy ? -1 : 0, swing = Math.sin(this.anim * 4) * 3;
-    ctx.strokeStyle = c(L.shirt); ctx.lineWidth = 13; ctx.lineCap = 'round';
-    Draw.line(ctx, -20, -92 + bob, -30, -60 + swing);
+    ctx.strokeStyle = c(L.shirt); ctx.lineWidth = L.fit ? 16 : 13; ctx.lineCap = 'round';
+    Draw.line(ctx, L.fit ? -25 : -20, -92 + bob, -30, -60 + swing);
     const hx = up ? 34 : 30, hy = up ? -118 + Math.sin(t * 14) * 4 : -60 - swing;
-    Draw.line(ctx, 20, -92 + bob, hx, hy);
+    Draw.line(ctx, L.fit ? 25 : 20, -92 + bob, hx, hy);
     if (L.shortSleeves) { ctx.strokeStyle = c(L.skin); ctx.lineWidth = 9; Draw.line(ctx, -25, -76 + bob, -30, -60 + swing); Draw.line(ctx, (20 + hx) / 2 + 2, (-92 + bob + hy) / 2, hx, hy); }
     ctx.restore();
     ctx.fillStyle = c(L.skin); Draw.circ(ctx, -30 * B, -58 + swing, 6.5); Draw.circ(ctx, hx * B, hy, 6.5);
@@ -873,8 +875,8 @@ class FriendBoss extends GraveWarden {
     ctx.fillStyle = c(tint(L.skin, -0.12)); ctx.fillRect(-6, -108 + bob, 12, 10);
     const hy0 = -124 + bob;
     ctx.fillStyle = f ? '#fff' : shade(ctx, -4, hy0 - 6, 24, tint(L.skin, 0.18), L.skin, tint(L.skin, -0.4));
-    if (L.sharpJaw) { ctx.beginPath(); ctx.moveTo(0, hy0 - 21); ctx.bezierCurveTo(13, hy0 - 21, 18, hy0 - 10, 17.5, hy0 + 2); ctx.quadraticCurveTo(17, hy0 + 11, 14, hy0 + 15); ctx.quadraticCurveTo(9, hy0 + 21, 5, hy0 + 22.5); ctx.quadraticCurveTo(0, hy0 + 24.5, -5, hy0 + 22.5); ctx.quadraticCurveTo(-9, hy0 + 21, -14, hy0 + 15); ctx.quadraticCurveTo(-17, hy0 + 11, -17.5, hy0 + 2); ctx.bezierCurveTo(-18, hy0 - 10, -13, hy0 - 21, 0, hy0 - 21); ctx.fill();
-      if (!f) { ctx.strokeStyle = 'rgba(90,50,30,0.12)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-13.5, hy0 + 14.5); ctx.quadraticCurveTo(-9, hy0 + 20, -5, hy0 + 21.5); ctx.moveTo(13.5, hy0 + 14.5); ctx.quadraticCurveTo(9, hy0 + 20, 5, hy0 + 21.5); ctx.stroke(); }   // jaw shadow
+    if (L.sharpJaw) { ctx.beginPath(); ctx.moveTo(0, hy0 - 21); ctx.bezierCurveTo(13, hy0 - 21, 18, hy0 - 10, 17.5, hy0 + 2); ctx.quadraticCurveTo(17.2, hy0 + 11.5, 14.2, hy0 + 15.4); ctx.quadraticCurveTo(9.5, hy0 + 20.5, 4.6, hy0 + 22.6); ctx.quadraticCurveTo(0, hy0 + 24.4, -4.6, hy0 + 22.6); ctx.quadraticCurveTo(-9.5, hy0 + 20.5, -14.2, hy0 + 15.4); ctx.quadraticCurveTo(-17.2, hy0 + 11.5, -17.5, hy0 + 2); ctx.bezierCurveTo(-18, hy0 - 10, -13, hy0 - 21, 0, hy0 - 21); ctx.fill();
+      if (!f) { ctx.strokeStyle = 'rgba(90,50,30,0.17)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-13.8, hy0 + 14.8); ctx.quadraticCurveTo(-9.3, hy0 + 19.8, -4.8, hy0 + 21.6); ctx.moveTo(13.8, hy0 + 14.8); ctx.quadraticCurveTo(9.3, hy0 + 19.8, 4.8, hy0 + 21.6); ctx.stroke(); }   // jaw shadow
     }
     else if (L.eggFace) { ctx.beginPath(); ctx.moveTo(0, hy0 - 21); ctx.bezierCurveTo(13, hy0 - 21, 18, hy0 - 10, 17.5, hy0 + 1); ctx.bezierCurveTo(17, hy0 + 14, 9, hy0 + 23, 0, hy0 + 23.5); ctx.bezierCurveTo(-9, hy0 + 23, -17, hy0 + 14, -17.5, hy0 + 1); ctx.bezierCurveTo(-18, hy0 - 10, -13, hy0 - 21, 0, hy0 - 21); ctx.fill(); }
     else Draw.ell(ctx, 0, hy0 + (L.longFace ? 1.5 : 0), L.longFace ? 17.5 : 19, L.longFace ? 22.5 : 21);
@@ -1059,7 +1061,7 @@ class EditGod extends FriendBoss {
 // BEN: curly brown hair, gray t-shirt, khaki shorts and bright green shoes. He's great with animals, so he CALLS MONSTERS from the game to attack.
 class BenBoss extends FriendBoss {
   constructor(x, y, arena) {
-    super(x, y, arena, { height: 124, build: 0.74, skin: '#d9a682', hair: '#9a6c3a', hairStyle: 'benmullet', jupiterFace: true, centerFace: true, sharpJaw: true, thickBrows: true, brows: '#2e1a0c', longFace: true, freckles: true, lips: '#d88a88', eyes: '#3a2414', shirt: '#262c3e', suit: true, tie: '#c8202a', trim: null, pants: '#262c3e', shoes: '#7ae03a', prop: 'mic', fx: ['#ffffff', '#8aff6a', '#1a5a2a'] });
+    super(x, y, arena, { height: 126, build: 0.86, fit: true, skin: '#d9a682', hair: '#9a6c3a', hairStyle: 'benmullet', jupiterFace: true, centerFace: true, sharpJaw: true, thickBrows: true, brows: '#2e1a0c', longFace: true, freckles: true, lips: '#d88a88', eyes: '#3a2414', shirt: '#262c3e', suit: true, tie: '#c8202a', trim: null, pants: '#262c3e', shoes: '#7ae03a', prop: 'mic', fx: ['#ffffff', '#8aff6a', '#1a5a2a'] });
     this.name = 'BEN';
     this.moves = ['pets', 'spit', 'charge', 'pets', 'leap', 'spit'];   // pets = throws Rosie, Ralph and MJ; spit = comics and pencils
   }
