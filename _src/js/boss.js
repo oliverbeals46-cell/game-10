@@ -892,7 +892,7 @@ class FriendBoss extends GraveWarden {
     const ex = L.centerFace ? -0.5 : 2, ey = hy0 - 1, iris = c(L.eyes || '#4a2a14');
     if (L.jupiterFace) drawJupiterFace(ctx, L, hy0, f, p2);   // drawn like the Jupiter Crew heads
     if (L.glasses) {   // clear-framed glasses
-      ctx.strokeStyle = f ? '#fff' : 'rgba(235,230,225,0.95)'; ctx.lineWidth = 1.5; ctx.fillStyle = 'rgba(200,225,255,0.14)';
+      ctx.strokeStyle = f ? '#fff' : 'rgba(235,240,248,0.95)'; ctx.lineWidth = 1.5; ctx.fillStyle = 'rgba(120,170,255,0.2)';
       for (const x of [-6.6, 6.6]) { Draw.rr(ctx, x - 5.6, hy0 - 4.8, 11.2, 8.6, 2.2); ctx.fill(); ctx.stroke(); }
       Draw.line(ctx, -1, hy0 - 1.5, 1, hy0 - 1.5); Draw.line(ctx, -12.2, hy0 - 2, -17, hy0 - 1); Draw.line(ctx, 12.2, hy0 - 2, 17, hy0 - 1);
       if (!f) { ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 0.8; Draw.line(ctx, -10, hy0 - 3, -8, hy0 - 4.2); Draw.line(ctx, 3.2, hy0 - 3, 5.2, hy0 - 4.2); }
@@ -1052,20 +1052,31 @@ function drawJupiterFace(ctx, L, hy, f, angry) {
     ctx.strokeStyle = c(tint(L.lips || '#c87a78', -0.35)); ctx.lineWidth = 0.7; Draw.line(ctx, -4.2, hy + 10.2, 4.2, hy + 10.2); }
 }
 
-// Oliver's hair: white-blond, short on the sides, messy spikes sticking up on top
+// Oliver's hair: full and thick like Ben's, but STRAIGHT, white-blond and SPIKED UP, with smooth strands and a shine
 function drawSpikyHair(ctx, L, hy, f) {
-  const H = f ? '#fff' : L.hair, D = f ? '#fff' : tint(L.hair, -0.25), DD = f ? '#fff' : tint(L.hair, -0.42);
-  ctx.fillStyle = D; ctx.beginPath(); ctx.arc(0, hy - 3, 19.6, Math.PI * 1.02, Math.PI * 1.98); ctx.quadraticCurveTo(10, hy - 9, 0, hy - 10); ctx.quadraticCurveTo(-12, hy - 9, -19.5, hy - 1); ctx.fill();   // short base
-  // fluffy, messy tufts sticking up (short and wide, leaning every which way)
-  const tufts = [];
-  for (let i = 0; i < 17; i++) { const u = i / 16, x = -17 + u * 35; tufts.push([x, -9 - Math.sin(u * Math.PI) * 12 + (i % 3) * 1.4, -Math.PI / 2 + (u - 0.5) * 1.5 + ((i * 7) % 5 - 2) * 0.16, 5.5 + (i % 4) * 1.2]); }
-  for (const pass of [0, 1]) for (const [x, y, a, len] of tufts) {
-    ctx.save(); ctx.translate(x + (pass ? 0 : 0.5), hy + y + (pass ? 0 : 0.8)); ctx.rotate(a);
-    ctx.fillStyle = pass ? H : DD; ctx.beginPath(); ctx.moveTo(-1, -3.4); ctx.quadraticCurveTo(len * 0.55, -3, len, 0.4); ctx.quadraticCurveTo(len * 0.5, 3.2, -1, 3.4); ctx.fill(); ctx.restore();
+  const H = f ? '#fff' : L.hair, D = f ? '#fff' : tint(L.hair, -0.22), DD = f ? '#fff' : tint(L.hair, -0.4);
+  const top = [];
+  const N = 13;
+  for (let i = 0; i <= N; i++) {
+    const a = Math.PI * (1.03 + 0.94 * i / N), up = Math.sin(Math.PI * i / N);            // taller spikes in the middle
+    const r = i % 2 ? 24 + up * 5 : 20.5 + up * 1.5;                                          // every other point = a spike
+    top.push([Math.cos(a) * r * 0.98 + (i % 2 ? Math.cos(a) * 1.5 : 0), hy - 4 + Math.sin(a) * r * 0.9]);
   }
-  ctx.fillStyle = H; ctx.beginPath(); ctx.ellipse(0, hy - 13, 15, 7.5, 0, 0, Math.PI * 2); ctx.fill();                               // fluffy middle
-  ctx.fillStyle = H; Draw.poly(ctx, [-12, hy - 9, -6, hy - 14, -3, hy - 8]); Draw.poly(ctx, [-2, hy - 9, 4, hy - 15, 6, hy - 8]); Draw.poly(ctx, [6, hy - 8, 12, hy - 12, 13, hy - 6]);   // pieces falling on the forehead
-  ctx.fillStyle = D; ctx.globalAlpha = f ? 1 : 0.35; Draw.ell(ctx, -16.5, hy - 1, 2, 4.5); Draw.ell(ctx, 16.5, hy - 1, 2, 4.5); ctx.globalAlpha = 1;   // short sides
+  for (const [x, y] of [[18.5, 0], [15, -5], [11, -7.5], [6, -8.5], [1, -9], [-4, -8.5], [-9, -7.5], [-13, -6], [-16, -3], [-18.5, 0]]) top.push([x, hy + y]);   // clean edge on the forehead
+  const shape = () => { ctx.beginPath(); top.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); };
+  ctx.fillStyle = DD; ctx.save(); ctx.translate(0.5, 0.9); shape(); ctx.fill(); ctx.restore();
+  ctx.fillStyle = f ? '#fff' : lin(ctx, 0, hy - 32, 0, hy - 6, [tint(L.hair, 0.12), L.hair, D]); shape(); ctx.fill();
+  if (!f) {   // straight strands sweeping up into each spike, plus a shine
+    ctx.save(); shape(); ctx.clip();
+    ctx.lineCap = 'round';
+    for (let i = 1; i <= N; i += 2) {
+      const [tx, ty] = top[i];
+      for (const k of [-3, 0, 3]) { ctx.strokeStyle = k ? 'rgba(150,140,125,0.35)' : 'rgba(255,255,255,0.55)'; ctx.lineWidth = k ? 0.8 : 1; ctx.beginPath(); ctx.moveTo(tx * 0.35 + k, hy - 8); ctx.quadraticCurveTo(tx * 0.7 + k * 0.6, hy - 14, tx, ty + 1.5); ctx.stroke(); }
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.35)'; Draw.ell(ctx, -4, hy - 19, 9, 2.6, -0.25);
+    ctx.restore();
+  }
+  ctx.fillStyle = D; ctx.globalAlpha = f ? 1 : 0.45; Draw.ell(ctx, -16.5, hy - 1, 2.2, 4.6); Draw.ell(ctx, 16.5, hy - 1, 2.2, 4.6); ctx.globalAlpha = 1;   // neat sides
 }
 
 // an iPad (Edit God's favourite thing to throw)
@@ -1135,11 +1146,11 @@ class SilasBoss extends FriendBoss {
   }
 }
 
-// OLIVER: white-blond messy hair, clear glasses, a gold chain. He BOXES (flying punches and a fast rush)
+// OLIVER: thick white-blond hair spiked up, clear blue-light glasses, a gold chain, a brown shirt. He BOXES (flying punches and a fast rush)
 // and plays BASEBALL (super-fast fastballs right at you).
 class OliverBoss extends FriendBoss {
   constructor(x, y, arena) {
-    super(x, y, arena, { height: 124, build: 0.84, skin: '#f2d4c2', hair: '#ece6dc', hairStyle: 'spiky', jupiterFace: true, centerFace: true, glasses: true, eyes: '#5a86c0', brows: '#b8a890', lips: '#d88a88', chain: true, gloves: true, shirt: '#d6b48a', shortSleeves: true, pants: '#3a3e4a', shoes: '#f4f4f4', fx: ['#ffffff', '#ff6a5a', '#6a0a0a'] });
+    super(x, y, arena, { height: 124, build: 0.84, skin: '#f2d4c2', hair: '#ece6dc', hairStyle: 'spiky', jupiterFace: true, centerFace: true, glasses: true, eyes: '#5a86c0', brows: '#b8a890', lips: '#d88a88', chain: true, gloves: true, shirt: '#8a5e3c', shortSleeves: true, pants: '#3a3e4a', shoes: '#f4f4f4', fx: ['#ffffff', '#ff6a5a', '#6a0a0a'] });
     this.name = 'OLIVER';
     this.moves = ['fastball', 'punch', 'leap', 'fastball', 'punch'];
   }
