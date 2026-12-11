@@ -1,7 +1,7 @@
 // SUDIE SPECTACULAR: 10 levels at school (white bricks, green lockers, the green-and-yellow SUDIE lion).
-// Every 2nd level ends with one of your friends as the boss: Baby Phonk, Ben, Silas, Oliver, Lucy, Calvin. Level 14: JEFFERY the giant, the final boss.
-// It has its own button on the menu. Level numbers 3001–3014 (saved as l3001 ... l3014).
-const SUDIE_FIRST = 3001, SUDIE_COUNT = 14;
+// Every 2nd level ends with one of your friends as the boss: Baby Phonk, Ben, Silas, Oliver, Lucy, Calvin, Besoo. Level 16: JEFFERY the giant, the final boss.
+// It has its own button on the menu. Level numbers 3001–3016 (saved as l3001 ... l3016).
+const SUDIE_FIRST = 3001, SUDIE_COUNT = 16;
 const SUDIE_LEVELS = [
   { base: 5 },
   { base: 6, boss: 'editgod', name: 'BABY PHONK', title: 'Baby Phonk to Adult Phonk', sign: 'BABY PHONK is past this gate. He throws iPads, and his phonk is LOUD. Hit him hard enough and he grows up into ADULT PHONK!' },
@@ -16,7 +16,9 @@ const SUDIE_LEVELS = [
   { base: 19 },
   { base: 20, boss: 'calvin', name: 'CALVIN', title: 'Kindergarten Insults', sign: 'CALVIN is past this gate. He throws BOXES full of kindergarten insults. Slash them before they hit you!' },
   { base: 21 },
-  { base: 22, boss: 'jeffery', name: 'JEFFERY', title: 'The Giant', sign: 'JEFFERY, the FINAL boss, is past this gate. He is as tall as a SKYSCRAPER. Watch for his shadow: that is where he STOMPS. Jump the shockwaves!' },
+  { base: 22, boss: 'besoo', name: 'BESOO', title: 'Scream & Mog', sign: 'BESOO is past this gate. He SCREAMS so so so loud (jump the shockwaves!) and he MOGS you with his mog beam. Watch for the line!' },
+  { base: 23 },
+  { base: 24, boss: 'jeffery', name: 'JEFFERY', title: 'The Giant', sign: 'JEFFERY, the FINAL boss, is past this gate. He is as tall as a SKYSCRAPER. Watch for his shadow: that is where he STOMPS. Jump the shockwaves!' },
 ];
 const isSudie = (n) => n >= SUDIE_FIRST && n < SUDIE_FIRST + SUDIE_COUNT;
 

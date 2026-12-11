@@ -880,6 +880,10 @@ class FriendBoss extends GraveWarden {
       ctx.strokeStyle = '#e8c040'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(-9, -100 + bob); ctx.quadraticCurveTo(-2, -82 + bob, 1, -80 + bob); ctx.quadraticCurveTo(4, -82 + bob, 9, -100 + bob); ctx.stroke();
       ctx.fillStyle = shade(ctx, 0, -78 + bob, 4, '#fff0a0', '#e8c040', '#8a6a10'); Draw.rr(ctx, -1.6, -80 + bob, 4.4, 6, 1.4); ctx.fill();
     }
+    if (L.collar) {   // a polo collar
+      ctx.fillStyle = c(tint(L.shirt, 0.12)); Draw.poly(ctx, [-12, -101 + bob, -2, -100 + bob, -6, -91 + bob]); Draw.poly(ctx, [12, -101 + bob, 2, -100 + bob, 6, -91 + bob]);
+      ctx.fillStyle = c(tint(L.shirt, -0.3)); Draw.circ(ctx, 0, -92 + bob, 0.9); Draw.circ(ctx, 0, -86 + bob, 0.9);
+    }
     if (L.hoodie) {   // a hoodie: the hood bunched up behind the neck
       ctx.fillStyle = c(tint(L.shirt, -0.12)); Draw.rr(ctx, -15, -106 + bob, 30, 12, 6); ctx.fill();
       ctx.strokeStyle = c(tint(L.shirt, -0.3)); ctx.lineWidth = 1; Draw.line(ctx, -25, -66 + bob, 25, -66 + bob);
@@ -1197,16 +1201,18 @@ function drawCalmFace(ctx, L, hy, f, angry) {
     if (!f) { ctx.fillStyle = 'rgba(235,100,100,0.38)'; Draw.ell(ctx, -9.4, hy + 5, 3.8, 2.6); Draw.ell(ctx, 9.4, hy + 5, 3.8, 2.6); }   // rosy cheeks
     ctx.fillStyle = c(L.lips); ctx.beginPath(); ctx.moveTo(-6.6, hy + 8.2); ctx.quadraticCurveTo(0, hy + 14.6, 6.8, hy + 7.8); ctx.quadraticCurveTo(0, hy + 12, -6.6, hy + 8.2); ctx.fill();   // big grin (lower lip)
     ctx.strokeStyle = c('#7a2e2e'); ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-6.8, hy + 8); ctx.quadraticCurveTo(0, hy + 12.4, 7, hy + 7.6); ctx.stroke();   // the smile line
-    ctx.strokeStyle = c(tint(skin, -0.25)); ctx.lineWidth = 0.6; ctx.beginPath(); ctx.arc(-7.4, hy + 8.2, 1.2, 1.2, 2.8); ctx.arc(7.6, hy + 7.8, 1.2, 0.3, 1.9); ctx.stroke();   // dimples
+    ctx.strokeStyle = c(tint(skin, -0.25)); ctx.lineWidth = 0.6; ctx.beginPath(); ctx.arc(-7.4, hy + 8.2, 1.2, 1.2, 2.8); ctx.stroke(); ctx.beginPath(); ctx.arc(7.6, hy + 7.8, 1.2, 0.3, 1.9); ctx.stroke();   // dimples (two separate marks)
     return;
   }
+  const B = L.brightEyes;   // Besoo: brighter, more open eyes
   for (const x of [-6.4, 6.4]) {
-    ctx.fillStyle = c('#ffffff'); Draw.ell(ctx, x, hy, 3.9, 2.2);
-    ctx.fillStyle = c(L.eyes); Draw.circ(ctx, x + 0.2, hy + 0.2, 1.9);
-    ctx.fillStyle = c('#120a06'); Draw.circ(ctx, x + 0.2, hy + 0.2, 1);
-    ctx.fillStyle = c('#ffffff'); Draw.circ(ctx, x + 0.9, hy - 0.4, 0.5);
-    ctx.fillStyle = c(tint(skin, -0.06)); ctx.beginPath(); ctx.ellipse(x, hy - 0.2, 4.3, 2.6, 0, Math.PI, Math.PI * 2); ctx.fill();   // heavy upper lid (relaxed look)
-    ctx.strokeStyle = c(tint(skin, -0.55)); ctx.lineWidth = 0.9; Draw.line(ctx, x - 4, hy - 0.1, x + 4, hy - 0.4);                   // lash line
+    ctx.fillStyle = c('#ffffff'); Draw.ell(ctx, x, hy, 3.9, B ? 2.8 : 2.2);
+    ctx.fillStyle = c(L.eyes); Draw.circ(ctx, x + 0.2, hy + 0.2, B ? 2.2 : 1.9);
+    if (B && !f) { ctx.fillStyle = 'rgba(255,220,150,0.45)'; Draw.circ(ctx, x + 0.2, hy + 0.9, 1.4); }   // warm glow in the iris
+    ctx.fillStyle = c('#120a06'); Draw.circ(ctx, x + 0.2, hy + 0.2, B ? 1.05 : 1);
+    ctx.fillStyle = c('#ffffff'); Draw.circ(ctx, x + 0.9, hy - (B ? 0.8 : 0.4), B ? 0.75 : 0.5); if (B) Draw.circ(ctx, x - 0.6, hy + 0.9, 0.35);
+    ctx.fillStyle = c(tint(skin, -0.06)); ctx.beginPath(); ctx.ellipse(x, hy - (B ? 1.3 : 0.2), 4.3, B ? 2.2 : 2.6, 0, Math.PI, Math.PI * 2); ctx.fill();   // upper lid (heavy = relaxed; Besoo's lifts more)
+    ctx.strokeStyle = c(tint(skin, -0.55)); ctx.lineWidth = 0.9; Draw.line(ctx, x - 4, hy - (B ? 1.2 : 0.1), x + 4, hy - (B ? 1.5 : 0.4));   // lash line
     ctx.strokeStyle = c(tint(skin, -0.2)); ctx.lineWidth = 0.5; ctx.beginPath(); ctx.ellipse(x, hy + 1.6, 3.2, 1, 0, 0.2, Math.PI - 0.2); ctx.stroke();   // under-eye
   }
   ctx.fillStyle = c(L.brows); for (const x of [-6.4, 6.4]) { ctx.save(); ctx.translate(x, hy - 4.6); ctx.rotate(angry ? (x < 0 ? 0.25 : -0.25) : (x < 0 ? -0.04 : 0.04)); Draw.rr(ctx, -4, -0.8, 8, 1.6, 0.8); ctx.fill(); ctx.restore(); }   // straight brows
@@ -1290,7 +1296,9 @@ function drawSilasHair(ctx, L, hy, f) {
   // outline: a messy bumpy top, sides over the top of the ears, and wavy locks hanging over the forehead
   const top = [];
   for (let i = 0; i <= 14; i++) { const a = Math.PI * (1.0 + i / 14), r = i % 2 ? 21.6 : 19.6; top.push([Math.cos(a) * r * 0.93, hy - 4 + Math.sin(a) * r * 0.98 + (i % 3 === 0 ? 1 : 0)]); }
-  const fringe = L.bangs   // Jeffery: fuller, longer bangs swept to one side, down to his eyebrows
+  const fringe = L.midPart   // Besoo: his wavy fringe with a small dip in the middle (a slight middle part)
+    ? [[18, 3], [17.5, -2], [16.5, -8], [14.5, -6.5], [12, -9.5], [9, -7], [6, -9.2], [3.2, -7.6], [1.2, -9.4], [0, -10.8], [-1.2, -9.4], [-3.2, -7.6], [-6, -9.2], [-9, -7], [-12, -9.5], [-15, -7], [-16.5, -9], [-17.5, -2], [-18, 3]]
+    : L.bangs   // Jeffery: fuller, longer bangs swept to one side, down to his eyebrows
     ? [[19, 5], [18.8, -1], [17.4, -3.5], [14.6, -2.6], [11.8, -4.6], [8.8, -3], [5.8, -5], [2.6, -4], [-0.6, -6], [-3.8, -5.4], [-7, -7.4], [-10.2, -6.8], [-13.2, -8.6], [-16, -7.2], [-18, -3], [-19, 5]]
     : [[18, 3], [17.5, -2], [16.5, -8], [14.5, -6.5], [12, -9.5], [9, -7], [6, -10], [3, -7.5], [0, -10.5], [-3, -8], [-6, -10.5], [-9, -7.5], [-12, -10], [-15, -7], [-16.5, -9], [-17.5, -2], [-18, 3]];
   const pts = [...top, ...fringe.map(([x, y]) => [x, hy + y])];
@@ -1300,6 +1308,10 @@ function drawSilasHair(ctx, L, hy, f) {
   ctx.fillStyle = f ? '#fff' : lin(ctx, 0, hy - 28, 0, hy - 4, [tint(L.hair, 0.15), L.hair, tint(L.hair, -0.1)]); shape(); ctx.fill();
   if (!f) {
     ctx.save(); shape(); ctx.clip(); ctx.lineCap = 'round';
+    if (L.midPart) {   // Besoo: a small, slight middle part (his hair stays wavy)
+      ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(0.4, hy - 22); ctx.quadraticCurveTo(-0.3, hy - 16, 0, hy - 11.5); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(1.2, hy - 22); ctx.quadraticCurveTo(0.6, hy - 16, 0.9, hy - 12); ctx.stroke();
+    }
     if (L.bangs) {   // Jeffery: straight, chunky locks sweeping across to one side, with light streaks
       for (let i = 0; i < 16; i++) {
         const x = -20 + i * 2.7;
@@ -1569,8 +1581,64 @@ class LucyBoss extends FriendBoss {
   }
 }
 
+// BESOO (a friend of Oliver's, who said yes to being in the game): fluffy dark wavy hair, a green long-sleeve polo,
+// a blue lanyard and a confident smirk. He SCREAMS so so so loud, and he MOGS you.
+class BesooBoss extends FriendBoss {
+  constructor(x, y, arena) {
+    super(x, y, arena, { height: 124, build: 0.84, skin: '#d9a886', hair: '#1c140e', hairStyle: 'silas', midPart: true, jupiterFace: true, centerFace: true, calmFace: true, brightEyes: true, eyes: '#7a4a22', brows: '#1c140e', lips: '#c07a70', shirt: '#1e5a46', collar: true, lanyard: '#2a5ad8', pants: '#2a2e3a', shoes: '#1a1a1a', fx: ['#ffffff', '#c8a8ff', '#3a1a6a'] });
+    this.name = 'BESOO'; this.maxHp = this.hp = 30;
+    this.moves = ['scream', 'mog', 'charge', 'scream', 'mog', 'leap'];
+    this.ringT = 0;
+  }
+  chooseAttack() {
+    super.chooseAttack();
+    if (this.state === 'tele_scream') { this.timer = 0.7; this.say(['*deep breath*', 'Get ready...', 'Cover your ears!'][Math.floor(Math.random() * 3)]); }
+    if (this.state === 'tele_mog') { this.timer = 0.75; this.say(['Get MOGGED.', "You can't out-mog me.", 'Mog check!', 'Look at this jawline.'][Math.floor(Math.random() * 4)]); }
+  }
+  hurt(dmg, g) { const p1 = this.phase === 1, r = super.hurt(dmg, g); if (p1 && this.phase === 2) this.say('AAAAAAAAAA!!!'); return r; }
+  update(dt, g) {
+    super.update(dt, g);
+    const A = this.arena, p = g.player, pc = p.x + p.w / 2, bc = this.x + this.w / 2, d = pc - bc;
+    this.ringT = Math.max(0, this.ringT - dt);
+    // SCREAM: SO SO SO LOUD. Sound blasts shove you away, and shockwaves roll along the floor (jump them!)
+    if (this.state === 'tele_scream') { this.facing = d < 0 ? -1 : 1; if (this.timer <= 0) { this.state = 'scream'; this.timer = this.phase === 2 ? 1.3 : 1; this.blasts = 0; this.say('AAAAAAAAAAAAAA!!!'); } }
+    if (this.state === 'scream') {
+      g.shake = Math.max(g.shake, 7); this.ringT = 0.5;
+      const k = Math.floor(((this.phase === 2 ? 1.3 : 1) - this.timer) / 0.33);
+      if (k >= this.blasts) {   // a sound blast every third of a second
+        this.blasts++; Sfx.play('scream');
+        for (const s of [-1, 1]) { const w = new Projectile('wave', bc + s * 40 - 13, A.floorY - 26, s * (this.phase === 2 ? 470 : 390), 0); g.projectiles.push(w); }
+        if (Math.abs(d) < 280 && !p.dead) { p.vx = Math.sign(d || 1) * 520; p.vy = Math.min(p.vy, -160); }
+        if (Math.abs(d) < 130 && Math.abs((p.y + p.h / 2) - (this.y + 40)) < 110) p.hurt(g, 1, bc);
+      }
+      if (this.timer <= 0) { this.state = 'recover'; this.timer = 0.9; }
+    }
+    // MOG: he poses, then a MOG BEAM shoots across the gym at your height (a line shows where: jump or drop!)
+    if (this.state === 'tele_mog' && this.timer <= 0) {
+      const y = clamp(p.y + p.h / 2 - 8, A.ceilY + 30, A.floorY - 24);
+      const pr = new Projectile('beam', A.x1, y, 0, 0); pr.w = A.x2 - A.x1; pr.col = this.fx; pr.mog = true; g.projectiles.push(pr);
+      Sfx.play('aim'); this.state = 'recover'; this.timer = this.phase === 2 ? 1 : 1.3;
+      if (this.phase === 2) { const y2 = clamp(y - 90, A.ceilY + 30, A.floorY - 24); const p2 = new Projectile('beam', A.x1, y2, 0, 0); p2.w = A.x2 - A.x1; p2.col = this.fx; p2.mog = true; p2.warn = 1.25; g.projectiles.push(p2); }
+    }
+  }
+  draw(ctx, t) {
+    super.draw(ctx, t);
+    const bc = this.x + this.w / 2;
+    if (this.ringT > 0 && !this.dying) {   // sound rings blasting out of his mouth
+      ctx.save(); ctx.lineWidth = 4;
+      for (let i = 0; i < 4; i++) { const r = ((t * 420 + i * 70) % 280); ctx.strokeStyle = `rgba(255,255,255,${0.7 * (1 - r / 280)})`; ctx.beginPath(); ctx.arc(bc + this.facing * 10, this.y + 34, r, 0, Math.PI * 2); ctx.stroke(); }
+      ctx.restore();
+    }
+    if (this.state === 'tele_mog' && !this.dying) {   // MOG pose: sparkles + a glow
+      ctx.save(); ctx.globalAlpha = 0.5 + Math.sin(t * 20) * 0.3; setGlow(ctx, '#c8a8ff', 20); ctx.fillStyle = '#ffffff';
+      for (const [x, y] of [[-30, 10], [34, 0], [-22, -18], [26, 30]]) { const s = 4 + Math.sin(t * 12 + x) * 2; Draw.poly(ctx, [bc + x, this.y + y - s, bc + x + 1.2, this.y + y, bc + x, this.y + y + s, bc + x - 1.2, this.y + y]); Draw.poly(ctx, [bc + x - s, this.y + y, bc + x, this.y + y - 1.2, bc + x + s, this.y + y, bc + x, this.y + y + 1.2]); }
+      clearGlow(ctx); ctx.globalAlpha = 1; ctx.fillStyle = '#c8a8ff'; ctx.font = '900 22px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('MOG', bc, this.y - 34); ctx.restore();
+    }
+  }
+}
+
 // SUDIE BOSS SKINS: a head made from the real boss drawing (a little bust: face, hair and the top of the shirt).
-const SUDIE_SKIN = { sd_phonk: 'editgod', sd_ben: 'ben', sd_silas: 'silas', sd_oliver: 'oliver', sd_lucy: 'lucy', sd_calvin: 'calvin', sd_jeffery: 'jeffery' };
+const SUDIE_SKIN = { sd_phonk: 'editgod', sd_ben: 'ben', sd_silas: 'silas', sd_oliver: 'oliver', sd_lucy: 'lucy', sd_calvin: 'calvin', sd_besoo: 'besoo', sd_jeffery: 'jeffery' };
 const sudieSkinCache = {};
 function sudieSkinImg(id) {
   if (sudieSkinCache[id]) return sudieSkinCache[id];

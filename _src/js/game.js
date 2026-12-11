@@ -515,7 +515,6 @@ const Game = {
     // ...but ONLY if you beat every level before this one too (no skipping ahead with a code)
     this.wasBeaten = !!Save.data.levels[this.key];
     Save.data.levels[this.key] = true;
-    for (const h of Save.grantSudieSkins()) this.toast(`You unlocked the ${h.name.toUpperCase()} skin!`, 3.2);   // beat a Sudie boss = get their skin
     Save.data.attacks3 = Save.data.attacks3 || {};
     const atk = ATTACKS.find((a) => !a.secret && a.level === this.def.number && !Save.data.unlocks[a.id]);
     this.newUnlock = null;
