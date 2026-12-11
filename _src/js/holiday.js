@@ -64,14 +64,14 @@ function buildHolidayLevel(n) {
     w: W, h: H, tiles,
     spawn: { x: 2, y: 29 },
     shards: [[4, 28], [5, 28], [6, 28]], bigShards: [], enemies: [], platforms: [], pads: [], firebars: [],
-    signs: [{ x: 4, y: 29, text: H0.mania ? "BEN'S BOSS MANIA! 8 waves of bosses, sometimes TWO at once. Touching a boss hurts! If you die, you start the wave you were on again. The final boss is COOPA CHOOPA. Good luck!" : 'Happy Thanksgiving! Sir Gobbles wants to play TAG! RUN INTO him to tag him and fill his Fun Meter. Do NOT attack him, that makes him SAD. If he gets too sad, he takes 50 of your tokens!' }],
+    signs: [{ x: 4, y: 29, text: H0.sign ? H0.sign : H0.mania ? "BEN'S BOSS MANIA! 8 waves of bosses, sometimes TWO at once. Touching a boss hurts! If you die, you start the wave you were on again. The final boss is COOPA CHOOPA. Good luck!" : 'Happy Thanksgiving! Sir Gobbles wants to play TAG! RUN INTO him to tag him and fill his Fun Meter. Do NOT attack him, that makes him SAD. If he gets too sad, he takes 50 of your tokens!' }],
     decor: [{ type: 'shroom', x: 3, y: 29 }, { type: 'tree', x: 7, y: 29 }, { type: 'shroom', x: 42, y: 29 }, { type: 'tree', x: 45, y: 29 }, ...L0decor],
     checkpoints: [], route: [], droppers: [], chases: [], geysers: [], pendulums: [],
     finish: { x: 45, y: 29 },
     arena: {
       gateX: A, triggerX: (A + 3) * TILE, x1: (A + 1) * TILE, x2: (A + 29) * TILE,
       floorY: 30 * TILE, ceilY: 15 * TILE, camX: A * TILE - 16, camY: 14 * TILE + 16,
-      bossSpawn: { x: (A + 19) * TILE, y: 16 * TILE }, boss: H0.mania ? 'mania' : 'gobbles', name: H0.mania ? "BEN'S BOSS MANIA" : 'SIR GOBBLES', cozy: !H0.mania, mania: !!H0.mania,
+      bossSpawn: { x: (A + 19) * TILE, y: 16 * TILE }, boss: H0.mania ? 'mania' : 'gobbles', name: H0.arenaName || (H0.mania ? "BEN'S BOSS MANIA" : 'SIR GOBBLES'), cozy: !H0.mania, mania: !!H0.mania,
     },
   };
 }
@@ -334,5 +334,6 @@ class CoopaChoopa extends GraveWarden {
 // boss id -> class (used by normal levels and by Boss Mania)
 function bossClass(id) {
   return { warden: GraveWarden, giggles: MrGiggles, hag: MireHag, widow: FrozenWidow, troll: Troll, clock: ClockBoss, saint: SaintBoss,
-    voidking: VoidKing, tank: IronBeast, lighteater: LightEater, gobbles: SirGobbles, coopa: CoopaChoopa }[id] || GraveWarden;
+    voidking: VoidKing, tank: IronBeast, lighteater: LightEater, gobbles: SirGobbles, coopa: CoopaChoopa,
+    editgod: EditGod, ben: BenBoss, silas: SilasBoss, oliver: OliverBoss }[id] || GraveWarden;
 }

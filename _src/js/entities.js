@@ -1713,6 +1713,10 @@ class Projectile {
       if (this.skin === 'rock') { ctx.fillStyle = shade(ctx, -2, -2, 10, '#c8b8a0', '#7a6a58', '#2a221c'); Draw.poly(ctx, [-9, -4, -3, -9, 6, -7, 9, 2, 3, 9, -7, 6]); }
       else if (this.skin === 'gear') { ctx.fillStyle = shade(ctx, 0, 0, 9, '#fff0b0', '#c8a040', '#4a3a10'); for (let k = 0; k < 8; k++) { ctx.rotate(Math.PI / 4); ctx.fillRect(5, -2, 4, 4); } Draw.circ(ctx, 0, 0, 6); ctx.fillStyle = '#2a2008'; Draw.circ(ctx, 0, 0, 2); }
       else if (this.skin === 'shell') { ctx.rotate(-this.t * 8 + Math.atan2(this.vy, this.vx)); ctx.fillStyle = shade(ctx, 0, -2, 9, '#e8c070', '#a07a2a', '#3a2808'); Draw.rr(ctx, -8, -4, 12, 8, 2); ctx.fill(); Draw.ell(ctx, 4, 0, 6, 4); }
+      else if (this.skin === 'pet') { ctx.rotate(-this.t * 8 + this.t * 5); ctx.scale(1.35, 1.35); drawHead(ctx, this.pet || 'ralph', this.t, {}); }
+      else if (this.skin === 'comic') { ctx.rotate(-this.t * 8 + this.t * 6); ctx.fillStyle = '#fff4d0'; ctx.fillRect(-8, -10, 16, 20); ctx.fillStyle = '#e8202a'; ctx.fillRect(-8, -10, 16, 6); ctx.fillStyle = '#ffd040'; ctx.font = '900 5px sans-serif'; ctx.fillText('POW', -6.5, -5); ctx.fillStyle = '#3a8ae8'; ctx.fillRect(-6, -2, 6, 5); ctx.fillStyle = '#ff9a3a'; ctx.fillRect(1, -2, 5, 5); ctx.fillStyle = '#5ac83a'; ctx.fillRect(-6, 4, 12, 4); ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 0.8; ctx.strokeRect(-8, -10, 16, 20); }
+      else if (this.skin === 'pencil') { ctx.rotate(-this.t * 8 + this.t * 14); ctx.fillStyle = '#ffc830'; ctx.fillRect(-10, -2, 16, 4); ctx.fillStyle = '#ff8aa0'; ctx.fillRect(-13, -2, 3, 4); ctx.fillStyle = '#c8c8c8'; ctx.fillRect(-10, -2, 1.5, 4); ctx.fillStyle = '#f0d2a0'; Draw.poly(ctx, [6, -2, 11, 0, 6, 2]); ctx.fillStyle = '#2a2a2a'; Draw.poly(ctx, [9.4, -0.6, 11, 0, 9.4, 0.6]); }
+      else if (this.skin === 'ipad') { ctx.rotate(-this.t * 8 + this.t * 11); drawIpad(ctx, 0, 0, 0, false); }
       else if (this.skin === 'pie') { ctx.rotate(-this.t * 8 + this.t * 2); ctx.fillStyle = '#d89a50'; Draw.ell(ctx, 0, 2, 10, 5); ctx.fillStyle = '#e07a20'; Draw.ell(ctx, 0, 0, 8, 3.5); ctx.fillStyle = '#fff8e8'; Draw.circ(ctx, 0, -2, 3); }
       else if (this.skin === 'pin') { ctx.fillStyle = shade(ctx, 0, -2, 10, '#ffffff', '#e8e0d8', '#8a8078'); Draw.ell(ctx, 0, 2, 5, 7); Draw.ell(ctx, 0, -6, 2.5, 4); ctx.fillStyle = '#c8102e'; ctx.fillRect(-3, -3, 6, 2); ctx.fillRect(-3.2, 0, 6.4, 1.5); }
       else if (this.skin === 'bubble') { setGlow(ctx, '#9aff4a', 12); ctx.fillStyle = shade(ctx, -2, -2, 9, '#f0ffd0', '#8ad83a', '#1a4008'); Draw.circ(ctx, 0, 0, 7); clearGlow(ctx); ctx.fillStyle = 'rgba(255,255,255,0.7)'; Draw.circ(ctx, -2, -2, 1.8); }
@@ -1773,6 +1777,16 @@ class Projectile {
       ctx.globalAlpha = 0.85; setGlow(ctx, '#9af0ff', 14);
       ctx.fillStyle = '#e8fcff'; Draw.circ(ctx, cx, cy - 2, 7); Draw.poly(ctx, [cx - 7, cy - 2, cx + 7, cy - 2, cx + 5, cy + 8, cx + 2, cy + 5, cx, cy + 9, cx - 2, cy + 5, cx - 5, cy + 8]);
       clearGlow(ctx); ctx.fillStyle = '#1a3a4a'; Draw.circ(ctx, cx - 2.5, cy - 3, 1.4); Draw.circ(ctx, cx + 2.5, cy - 3, 1.4); ctx.globalAlpha = 1;
+    } else if (this.type === 'bullet' && this.skin === 'baseball') {   // Oliver's fastball
+      ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.fillRect(this.vx > 0 ? this.x - 26 : this.x + this.w, this.y + this.h / 2 - 2, 26, 4);   // speed streak
+      ctx.translate(cx, cy); ctx.rotate(this.t * 25); ctx.fillStyle = shade(ctx, -2, -2, 8, '#ffffff', '#f0ece0', '#a8a090'); Draw.circ(ctx, 0, 0, this.w / 2);
+      ctx.strokeStyle = '#d8202a'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.arc(-6, 0, 5, -0.9, 0.9); ctx.stroke(); ctx.beginPath(); ctx.arc(6, 0, 5, Math.PI - 0.9, Math.PI + 0.9); ctx.stroke();
+    } else if (this.type === 'bullet' && this.skin === 'glove') {   // a flying boxing punch
+      ctx.fillStyle = 'rgba(255,90,60,0.3)'; for (let k = 1; k <= 3; k++) Draw.circ(ctx, cx - Math.sign(this.vx) * k * 9, cy, 8 - k * 1.5);
+      ctx.translate(cx, cy); ctx.scale(Math.sign(this.vx) || 1, 1);
+      ctx.fillStyle = shade(ctx, 2, -3, 12, '#ff6a5a', '#d8202a', '#6a0a0a'); Draw.rr(ctx, -9, -8, 18, 16, 7); ctx.fill();
+      ctx.fillStyle = '#c01a22'; Draw.rr(ctx, -6, -9, 9, 6, 3); ctx.fill();                       // thumb
+      ctx.fillStyle = '#f0f0f0'; ctx.fillRect(-12, -6, 4, 12);                                     // white cuff
     } else if (this.type === 'bullet') {
       ctx.fillStyle = 'rgba(255,200,80,0.35)'; ctx.fillRect(this.vx > 0 ? this.x - 14 : this.x + this.w, this.y + 1, 14, 2); // tracer
       ctx.fillStyle = '#e8c060'; Draw.rr(ctx, this.x, this.y, this.w, this.h, 2); ctx.fill();

@@ -1,0 +1,124 @@
+// SUDIE SPECTACULAR: 10 levels at school (white bricks, green lockers, the green-and-yellow SUDIE lion).
+// Every 2nd level ends with one of your friends as the boss: Edit God, Ben, Silas, then Oliver.
+// It has its own button on the menu. Level numbers 3001–3010 (saved as l3001 ... l3010).
+const SUDIE_FIRST = 3001, SUDIE_COUNT = 10;
+const SUDIE_LEVELS = [
+  { base: 5 },
+  { base: 6, boss: 'editgod', name: 'EDIT GOD', sign: 'EDIT GOD is past this gate. He throws iPads, and his phonk is LOUD. Touching him hurts!' },
+  { base: 9 },
+  { base: 8, boss: 'ben', name: 'BEN', sign: 'BEN is past this gate. Watch out for flying Rosie, Ralph and MJ... and his comics and pencils!' },
+  { base: 12 },
+  { base: 14, boss: 'silas', name: 'SILAS', sign: 'SILAS is past this gate. He swings a GIANT Taki sword and shoots out Emmas that bite!' },
+  { base: 15 },
+  { base: 18, boss: 'oliver', name: 'OLIVER', sign: 'OLIVER is past this gate. He boxes, and he throws fastballs SUPER fast. Good luck!' },
+  { base: 17 },
+  { base: 19 },
+];
+const isSudie = (n) => n >= SUDIE_FIRST && n < SUDIE_FIRST + SUDIE_COUNT;
+
+function buildSudieLevel(n) {
+  const S = SUDIE_LEVELS[n - SUDIE_FIRST], k = S.base;
+  // borrow a tested level layout. For a boss level, put the friend in that layout's boss arena for a moment.
+  const saved = BOSSES[k];
+  if (S.boss) BOSSES[k] = { id: S.boss, name: S.name, sign: S.sign }; else delete BOSSES[k];
+  let def;
+  try { def = generateLevel(k); } finally { if (saved) BOSSES[k] = saved; else delete BOSSES[k]; }
+  const i = n - SUDIE_FIRST + 1;
+  def.number = n; def.sudie = i; def.diffN = k; def.title = `Sudie ${i}`;
+  def.chases = []; def.droppers = [];   // no chasing monsters or falling things in the hallways
+  def.decor = [];                       // no graveyard stuff (gravestones, dead trees) at school
+  if (def.arena) def.arena.school = true; // the boss room is the school gym
+  if (def.signs && def.signs.length) def.signs[0].text = i === 1 ? 'Welcome to SUDIE SPECTACULAR! 10 levels at school. Every 2nd level, one of your friends is the boss!' : S.boss ? `Sudie ${i}: a BOSS level! ${S.name} is waiting at the end.` : `Sudie ${i}: parkour time! Reach the portal.`;
+  return def;
+}
+for (let n = SUDIE_FIRST; n < SUDIE_FIRST + SUDIE_COUNT; n++) LEVELS[n] = () => buildSudieLevel(n);
+
+// the school look: white brick walls, green lockers, green-and-yellow everything
+const SUDIE_THEME = {
+  school: true,
+  sky: ['#e8e6e0', '#dedcd4', '#d4d2ca', '#c8c6be'], star: '#ffffff', moon: [255, 255, 255],
+  far: ['#d0cec6', '#c4c2ba'], mid: ['#b8b6ae', '#a8a69e'], near: ['#2a5a3a', '#1e4a2e'],
+  castle: '#c8c6be', windows: '#ffe680', tree: '#1e4a2e', bgTree: '#2a5a3a',
+  fog: [255, 255, 255], haze: [255, 255, 240],
+  stone: [150, 150, 146], grass: ['#3a8a4a', '#2a6a3a', '#4aa85a', '#1e4a2e', '#3a8a4a'], grassTop: ['#4aa85a', '#1e4a2e'], moss: [70, 140, 80],
+  leaves: ['#ffd030', '#3a8a4a', '#ffffff', '#2a6a3a'], dark: [40, 44, 40], ambient: 0.08,   // bright: the school lights are on
+  liquid: ['#fff2a0', '#ffd030', '#c89a10', '#4a3a04'], bubble: [255, 240, 160], fire: ['#ffffff', '#ffd030', '#c86a10'], fireGlow: '#ffd030',
+  spike: ['#f0f0f0', '#a0a0a8', '#3a3a44', 'rgba(255,210,60,0.4)'], crystal: '#ffd030',
+};
+
+// the SUDIE lion: an original lion head (green mane, yellow face) over a banner that says SUDIE
+function drawSudieLion(ctx, x, y, s) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = '#1e6a3a'; for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; ctx.beginPath(); ctx.ellipse(Math.cos(a) * 30, Math.sin(a) * 30, 14, 9, a, 0, Math.PI * 2); ctx.fill(); }   // spiky green mane
+  ctx.fillStyle = '#2a8a4a'; Draw.circ(ctx, 0, 0, 33);
+  ctx.fillStyle = '#ffd030'; Draw.circ(ctx, 0, 2, 24);                                         // yellow face
+  ctx.fillStyle = '#ffd030'; Draw.circ(ctx, -17, -18, 7); Draw.circ(ctx, 17, -18, 7);           // ears
+  ctx.fillStyle = '#1e6a3a'; Draw.circ(ctx, -17, -18, 3.5); Draw.circ(ctx, 17, -18, 3.5);
+  ctx.fillStyle = '#ffffff'; Draw.ell(ctx, -9, -3, 5, 4); Draw.ell(ctx, 9, -3, 5, 4);            // fierce eyes
+  ctx.fillStyle = '#1e4a2e'; Draw.circ(ctx, -8, -3, 2.3); Draw.circ(ctx, 10, -3, 2.3);
+  ctx.strokeStyle = '#1e4a2e'; ctx.lineWidth = 2.5; Draw.line(ctx, -15, -10, -4, -7); Draw.line(ctx, 15, -10, 4, -7);   // angry brows
+  ctx.fillStyle = '#e8b020'; Draw.ell(ctx, 0, 11, 11, 8);                                       // muzzle
+  ctx.fillStyle = '#1e4a2e'; Draw.poly(ctx, [-5, 6, 5, 6, 0, 11]);                               // nose
+  ctx.strokeStyle = '#1e4a2e'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, 11); ctx.lineTo(0, 14); ctx.moveTo(-7, 15); ctx.quadraticCurveTo(0, 19, 7, 15); ctx.stroke();
+  ctx.fillStyle = '#ffffff'; Draw.poly(ctx, [-5, 15, -3, 15, -4, 19]); Draw.poly(ctx, [3, 15, 5, 15, 4, 19]);   // fangs
+  // the banner
+  ctx.fillStyle = '#1e6a3a'; Draw.rr(ctx, -46, 38, 92, 26, 6); ctx.fill();
+  ctx.fillStyle = '#ffd030'; Draw.rr(ctx, -43, 41, 86, 20, 4); ctx.fill();
+  ctx.fillStyle = '#1e6a3a'; ctx.font = '900 18px Nunito, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('SUDIE', 0, 58); ctx.textAlign = 'left';
+  ctx.restore();
+}
+
+// the school hallway background (used instead of the night sky)
+function drawSchoolBack(ctx, camX, camY, t) {
+  // white brick wall
+  ctx.fillStyle = '#ecebe6'; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  const bw = 64, bh = 26, ox = (camX * 0.3) % (bw * 2), oy = (camY * 0.3) % (bh * 2);
+  ctx.strokeStyle = 'rgba(150,148,140,0.55)'; ctx.lineWidth = 2;
+  for (let row = -2; row < VIEW_H / bh + 2; row++) {
+    const y = row * bh - oy, shift = row % 2 ? bw / 2 : 0;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(VIEW_W, y); ctx.stroke();
+    for (let c = -2; c < VIEW_W / bw + 3; c++) { const x = c * bw - ox + shift; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + bh); ctx.stroke(); }
+  }
+  ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(0, 0, VIEW_W, VIEW_H * 0.35);
+  // ceiling lights
+  for (let i = -1; i < VIEW_W / 360 + 2; i++) {
+    const x = i * 360 - (camX * 0.3) % 360 + 80;
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(x, 0, 160, 10); ctx.fillStyle = 'rgba(255,255,230,0.25)'; Draw.poly(ctx, [x - 30, 10, x + 190, 10, x + 230, 120, x - 70, 120]);
+  }
+  // green-and-yellow stripe along the wall
+  const sy = 250 - camY * 0.3;
+  ctx.fillStyle = '#2a8a4a'; ctx.fillRect(0, sy, VIEW_W, 14); ctx.fillStyle = '#ffd030'; ctx.fillRect(0, sy + 14, VIEW_W, 6);
+  // the SUDIE lion, every so often
+  const lp = 1400, lx = ((-camX * 0.3) % lp + lp) % lp;
+  for (const x of [lx - lp, lx, lx + lp]) if (x > -150 && x < VIEW_W + 150) drawSudieLion(ctx, x + 200, 150 - camY * 0.3, 1.05);
+  // a long row of green lockers
+  const ly = 290 - camY * 0.3, lw = 46, lo = (camX * 0.3) % lw;
+  for (let i = -1; i < VIEW_W / lw + 2; i++) {
+    const x = i * lw - lo;
+    ctx.fillStyle = i % 2 ? '#2a7a42' : '#2e8448'; ctx.fillRect(x, ly, lw - 3, 190);
+    ctx.fillStyle = '#226a38'; ctx.fillRect(x + lw - 3, ly, 3, 190);
+    ctx.fillStyle = 'rgba(0,0,0,0.25)'; for (let v = 0; v < 4; v++) ctx.fillRect(x + 10, ly + 14 + v * 6, lw - 23, 2.5);   // vents
+    ctx.fillStyle = '#c8c8c0'; ctx.fillRect(x + lw - 13, ly + 80, 4, 16);                                                // handle
+    ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(x + 3, ly, 5, 190);
+  }
+  ctx.fillStyle = '#1e5a30'; ctx.fillRect(0, ly - 6, VIEW_W, 6);
+}
+
+// the boss room: the school GYM (white bricks, banners, a giant SUDIE lion and two basketball hoops)
+function drawSchoolGym(ctx, x, y, w, h, t) {
+  ctx.fillStyle = '#efeee8'; ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = 'rgba(150,148,140,0.5)'; ctx.lineWidth = 2;
+  for (let r = 0; r * 26 < h; r++) { const yy = y + r * 26; ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + w, yy); ctx.stroke(); for (let xx = x + (r % 2 ? 32 : 0); xx < x + w; xx += 64) { ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx, yy + 26); ctx.stroke(); } }
+  ctx.fillStyle = '#2a8a4a'; ctx.fillRect(x, y + h - 90, w, 60); ctx.fillStyle = '#ffd030'; ctx.fillRect(x, y + h - 30, w, 8);   // green wall pad + yellow stripe
+  for (let i = 0; i < 4; i++) {   // hanging green-and-yellow banners
+    const bx = x + 60 + i * (w - 120) / 3;
+    ctx.fillStyle = i % 2 ? '#ffd030' : '#2a8a4a'; Draw.poly(ctx, [bx - 22, y + 10, bx + 22, y + 10, bx + 22, y + 80, bx, y + 96, bx - 22, y + 80]);
+    ctx.fillStyle = i % 2 ? '#2a8a4a' : '#ffd030'; ctx.font = '900 16px Nunito, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('S', bx, y + 56); ctx.textAlign = 'left';
+  }
+  for (const hx of [x + 70, x + w - 70]) {   // basketball hoops
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(hx - 30, y + 120, 60, 40); ctx.strokeStyle = '#d8321e'; ctx.lineWidth = 3; ctx.strokeRect(hx - 30, y + 120, 60, 40); ctx.strokeRect(hx - 12, y + 136, 24, 18);
+    ctx.strokeStyle = '#ff7a1a'; ctx.beginPath(); ctx.ellipse(hx, y + 162, 14, 4, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1; for (let k = -12; k <= 12; k += 6) Draw.line(ctx, hx + k, y + 163, hx + k * 0.6, y + 182);
+  }
+  drawSudieLion(ctx, x + w / 2, y + h * 0.42, 1.6);   // the giant lion in the middle
+}

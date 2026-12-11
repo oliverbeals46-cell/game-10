@@ -184,3 +184,7 @@ _src/js/ideas.js       Idea of the Week (your Google Form link + this week's win
 _src/js/ui.js          menus and shop
 _tools/build.js        makes the scrambled website copy
 ```
+
+## Music credits
+
+- Edit God's boss music: **"Giga Chad Phonk x Slap House"** by **vineemusic**, from [Pixabay](https://pixabay.com/music/) (Pixabay Content License, free to use). File: `music/edit-god-phonk.mp3`.

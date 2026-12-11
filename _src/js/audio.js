@@ -130,6 +130,15 @@ const Sfx = (() => {
   function startMusic(name) {
     if (!ctx || music) return;
     const bus = ctx.createGain(); bus.gain.value = muted ? 0 : 0.5; bus.connect(master);
+    if (name === 'chad') {   // Edit God: the real phonk song file ("Giga Chad Phonk x Slap House" by vineemusic, from Pixabay)
+      try {
+        const a = new Audio((location.pathname.includes('/_src/') ? '../' : '') + 'music/edit-god-phonk.mp3');
+        a.loop = true; a.volume = 0.55; a.muted = muted;
+        music = { bus, timer: null, name, audio: a };
+        a.play().catch(() => { if (music && music.audio === a) { music = null; startChadSynth(bus); } });   // if the file can't play, use the built-in phonk
+        return;
+      } catch (e) { return startChadSynth(bus); }
+    }
     const bpm = 138, beat = 60 / bpm;
     const bass = [45, 45, 48, 45, 44, 44, 47, 44];          // A, C, G# (harmonic minor)
     const arp = [57, 60, 64, 63, 57, 60, 65, 64, 56, 59, 64, 62, 56, 59, 62, 65];
@@ -159,8 +168,42 @@ const Sfx = (() => {
     }, 50);
     music = { bus, timer, name };
   }
+  // EDIT GOD's theme: an original BRAZILIAN PHONK track: a distorted cowbell melody, a booming 808,
+  // a funk drum beat with claps and fast hi-hats.
+  function startChadSynth(bus) {
+    const bpm = 128, s16 = 60 / bpm / 4, mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+    const drive = ctx.createWaveShaper(), curve = new Float32Array(1024);
+    for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; curve[i] = Math.tanh(x * 4); }
+    drive.curve = curve; const dg = ctx.createGain(); dg.gain.value = 0.55; drive.connect(dg); dg.connect(bus);   // distortion for the 808 + cowbell
+    const bell = [69, 0, 72, 0, 69, 0, 71, 0, 72, 0, 74, 0, 72, 0, 71, 0, 69, 0, 72, 0, 76, 0, 74, 0, 72, 0, 71, 0, 69, 0, 67, 0];
+    const roots = [33, 33, 29, 31];   // A, A, F, G (deep 808 notes)
+    let next = ctx.currentTime + 0.1, step = 0;
+    const cowbell = (m, t) => {   // two square waves a fifth-ish apart, quick decay
+      for (const r of [1, 1.48]) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'square'; o.frequency.value = mtof(m) * r;
+        g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16); o.connect(g); g.connect(drive); o.start(t); o.stop(t + 0.2); }
+    };
+    const bass808 = (m, t, d) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine';
+      o.frequency.setValueAtTime(mtof(m) * 1.6, t); o.frequency.exponentialRampToValueAtTime(mtof(m), t + 0.06);
+      g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(drive); o.start(t); o.stop(t + d + 0.05); };
+    const kick = (t) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.12);
+      g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18); o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.22); };
+    const timer = setInterval(() => {
+      while (next < ctx.currentTime + 0.3) {
+        const st = step % 16, bar = Math.floor(step / 16) % 4, d = next - ctx.currentTime;
+        if (step >= 16) { const m = bell[step % 32]; if (m) cowbell(m, next); }                     // cowbell comes in after 1 bar
+        if (st === 0 || st === 10) bass808(roots[bar], next, st === 0 ? s16 * 9 : s16 * 5.5);
+        if ([0, 3, 7, 10, 14].includes(st)) kick(next);
+        if (st === 4 || st === 12) { noise(0.16, 0.32, 1500, d); noise(0.1, 0.18, 2600, d + 0.012); }   // clap
+        noise(0.03, st % 2 ? 0.05 : 0.09, 8000, d);                                                     // fast hi-hats
+        if (bar === 3 && st >= 12) noise(0.03, 0.07, 8000, d + s16 / 2);                                // hi-hat roll
+        next += s16; step++;
+      }
+    }, 40);
+    music = { bus, timer, name: 'chad' };
+  }
   function stopMusic() {
     if (!music) return;
+    if (music.audio) { const a = music.audio; let v = a.volume; const fade = setInterval(() => { v -= 0.08; if (v <= 0) { a.pause(); clearInterval(fade); } else a.volume = v; }, 60); }
     clearInterval(music.timer);
     const b = music.bus; b.gain.setTargetAtTime(0, ctx.currentTime, 0.3);
     setTimeout(() => b.disconnect(), 1500);
@@ -171,7 +214,7 @@ const Sfx = (() => {
     init,
     startMusic, stopMusic,
     play(name) { if (lib[name]) lib[name](); },
-    toggle() { muted = !muted; if (music) music.bus.gain.value = muted ? 0 : 0.5; return muted; },
+    toggle() { muted = !muted; if (music) { music.bus.gain.value = muted ? 0 : 0.5; if (music.audio) music.audio.muted = muted; } return muted; },
     get muted() { return muted; },
     get musicName() { return music ? music.name : ''; },
   };

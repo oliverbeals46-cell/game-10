@@ -69,7 +69,7 @@ const Game = {
     this.pickups.forEach((s, i) => (s.id = i));
     this.shardTotal = this.pickups.reduce((n, s) => n + s.value, 0);
     this.taken = [];
-    const D = difficultyForLevel(def.number);
+    const D = difficultyForLevel(def.diffN || def.number);
     this.difficulty = D;
     this.enemies = def.enemies.map((e) => {
       if (e.type === 'gasghost') { const s = new GasGhost(e.x * TILE + 4, (e.y + 1) * TILE); s.speedMul = 1; return s; }
@@ -139,7 +139,7 @@ const Game = {
     const lit = this.checkpoints.filter((c) => c.lit).length;
     Save.setResume({ level: this.levelNum, checkpoint: lit, time: this.stats.time, deaths: this.stats.deaths, shards: this.stats.shards, taken: this.taken });
   },
-  exitToLevels() { this.saveResume(); this.state = 'menu'; this.world = null; Sfx.stopMusic(); Save.write(); Art.applyTheme(themeForLevel(1)); this.menuDummy = this.makeDummy(Save.data.equipped); UI.openLevels(); },
+  exitToLevels() { const sudie = this.def && this.def.sudie; this.saveResume(); this.state = 'menu'; this.world = null; Sfx.stopMusic(); Save.write(); Art.applyTheme(themeForLevel(1)); this.menuDummy = this.makeDummy(Save.data.equipped); if (sudie) UI.openSudie(); else UI.openLevels(); },
   quitToMenu() { this.saveResume(); this.state = 'menu'; this.world = null; Art.applyTheme(themeForLevel(1)); Sfx.stopMusic(); Save.write(); this.menuDummy = this.makeDummy(Save.data.equipped); UI.refreshMenu(); UI.show('menu'); },
 
   /* ---------------- main loop ---------------- */
@@ -575,7 +575,7 @@ const Game = {
     this.bossLock = true;
     this.world.gateClosed = true;
     Sfx.play('gate');
-    Sfx.startMusic('boss');
+    Sfx.stopMusic(); Sfx.startMusic(this.boss.music || 'boss');   // Edit God brings his own music
   },
   spawnShockwaves(b) {
     const y = b.y + b.h - 26, cx = b.x + b.w / 2, sp = b.phase === 2 ? 420 : 340, ty = b.waveType || 'wave';
@@ -823,7 +823,7 @@ const Game = {
     // level + checkpoint label (top-center)
     const lit = this.checkpoints.filter((c) => c.lit).length;
     ctx.font = '700 12px Nunito, sans-serif'; ctx.textAlign = 'center';
-    const label = this.def.holiday ? `${this.def.title}   ·   Tokens ${this.stats.shards} / ${this.shardTotal}` : `Level ${this.def.number}   ·   Checkpoint ${lit} / ${this.checkpoints.length}   ·   Tokens ${this.stats.shards} / ${this.shardTotal}`;
+    const label = this.def.holiday ? `${this.def.title}   ·   Tokens ${this.stats.shards} / ${this.shardTotal}` : `${this.def.sudie ? 'Sudie ' + this.def.sudie : 'Level ' + this.def.number}   ·   Checkpoint ${lit} / ${this.checkpoints.length}   ·   Tokens ${this.stats.shards} / ${this.shardTotal}`;
     const lw = ctx.measureText(label).width + 24;
     ctx.fillStyle = 'rgba(8,5,16,0.55)'; Draw.rr(ctx, VIEW_W / 2 - lw / 2, 14, lw, 26, 9); ctx.fill();
     ctx.fillStyle = '#d8ccf0'; ctx.fillText(label, VIEW_W / 2, 28);
@@ -876,7 +876,7 @@ const Game = {
       ctx.fillText(mania ? this.maniaTitle : this.def.arena.name, VIEW_W / 2, 180);
       clearGlow(ctx);
       ctx.fillStyle = mania && this.maniaSub === 'FINAL BOSS' ? '#ffd040' : '#c9b8f0'; ctx.font = mania ? '900 20px Nunito, sans-serif' : '700 15px Nunito, sans-serif';
-      ctx.fillText(mania ? this.maniaSub : this.def.holiday ? 'Holiday Exclusive Boss' : `Boss of Level ${this.def.number}`, VIEW_W / 2, 225);
+      ctx.fillText(mania ? this.maniaSub : this.def.holiday ? 'Holiday Exclusive Boss' : this.def.sudie ? `Sudie Spectacular · Level ${this.def.sudie}` : `Boss of Level ${this.def.number}`, VIEW_W / 2, 225);
       ctx.globalAlpha = 1;
     }
     if (this.titleT > 0) {
@@ -884,7 +884,7 @@ const Game = {
       ctx.globalAlpha = Math.max(0, a);
       ctx.fillStyle = '#e8e0cc'; ctx.font = '64px Creepster, Nunito, cursive';
       setGlow(ctx, '#c8102e', 18);
-      ctx.fillText(`LEVEL ${this.def.number}`, VIEW_W / 2, 170);
+      ctx.fillText(this.def.sudie ? `SUDIE ${this.def.sudie}` : `LEVEL ${this.def.number}`, VIEW_W / 2, 170);
       clearGlow(ctx);
       ctx.fillStyle = '#c9b8f0'; ctx.font = '700 15px Nunito, sans-serif';
       ctx.fillText(this.def.arena ? 'A boss waits at the end...' : 'Reach the portal!', VIEW_W / 2, 215);
