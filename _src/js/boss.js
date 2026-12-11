@@ -1023,9 +1023,6 @@ function drawFriendHair(ctx, L, hy, t, f) {
       }
       ctx.restore();
     }
-    if (L.texturedHair) {   // piece-y tips poking up off the top
-      ctx.fillStyle = H; for (const [x, y, a] of [[-14, -17, -0.7], [-8, -21, -0.35], [-1, -22.5, 0], [6, -21.5, 0.3], [12, -18.5, 0.6], [17, -14, 0.9]]) { ctx.save(); ctx.translate(x, hy + y); ctx.rotate(a); Draw.poly(ctx, [-2.4, 1.5, 0, -3.6, 2.4, 1.5]); ctx.restore(); }
-    }
     ctx.fillStyle = Hi; if (!L.texturedHair) Draw.ell(ctx, -4, hy - 18, 7, 2.2, -0.2); else { ctx.globalAlpha = 0.5; Draw.ell(ctx, -5, hy - 17, 5, 1.4, -0.2); ctx.globalAlpha = 1; }
     return;
   }
