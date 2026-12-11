@@ -828,6 +828,16 @@ class FriendBoss extends GraveWarden {
     if (this.dying) ctx.globalAlpha = Math.max(0.2, this.timer / 2.6);
     ctx.fillStyle = 'rgba(0,0,0,0.4)'; Draw.ell(ctx, 0, 0, 40, 7);
     const B = L.build || 1;   // body width (Nathan / Edit God is slim)
+    const moving = Math.abs(this.vx) > 30 || ['charge', 'leap', 'port'].includes(this.state) || !this.onGround;
+    if (L.rainbowAura && moving && !this.dying) {   // RAINBOW FIRE AURA behind him whenever he moves
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (let k = 0; k < 9; k++) {
+        const hue = (t * 240 + k * 40) % 360, x = (k - 4) * 9, h = 150 + Math.sin(t * 12 + k * 1.7) * 18 + (k % 2) * 14, w = 16 + (k % 3) * 4;
+        ctx.fillStyle = f ? 'rgba(255,255,255,0.3)' : `hsla(${hue},100%,60%,0.32)`;
+        ctx.beginPath(); ctx.moveTo(x - w, -4); ctx.quadraticCurveTo(x - w * 1.2, -h * 0.55, x + Math.sin(t * 9 + k) * 6, -h); ctx.quadraticCurveTo(x + w * 1.2, -h * 0.55, x + w, -4); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    }
     ctx.save(); ctx.scale(B, 1);
     const walk = this.state === 'charge' ? Math.sin(this.anim * 22) * 9 : 0;
     // shoes and legs
@@ -948,6 +958,12 @@ class FriendBoss extends GraveWarden {
     }
     if (!L.jupiterFace) {
     ctx.strokeStyle = c(L.brows || tint(L.hair, -0.1)); ctx.lineWidth = L.thickBrows ? 2.6 : 1.8; ctx.lineCap = 'round';   // eyebrows
+    if (L.shades) {   // cool black sunglasses
+      ctx.fillStyle = c('#0e0e14'); Draw.rr(ctx, -11.5 + ex, ey - 3.6, 10.5, 6.6, 2.4); ctx.fill(); Draw.rr(ctx, 1.5 + ex, ey - 3.6, 10.5, 6.6, 2.4); ctx.fill();
+      ctx.strokeStyle = c('#0e0e14'); ctx.lineWidth = 1.4; Draw.line(ctx, -1 + ex, ey - 2, 1.5 + ex, ey - 2); Draw.line(ctx, -11.5 + ex, ey - 2.5, -17, ey - 1.5); Draw.line(ctx, 12 + ex, ey - 2.5, 17.5, ey - 1.5);
+      if (!f) { ctx.fillStyle = 'rgba(255,255,255,0.45)'; Draw.poly(ctx, [-9.5 + ex, ey - 2.8, -6.5 + ex, ey - 2.8, -9 + ex, ey + 1]); Draw.poly(ctx, [3.5 + ex, ey - 2.8, 6.5 + ex, ey - 2.8, 4 + ex, ey + 1]); }
+      ctx.strokeStyle = c(L.brows || tint(L.hair, -0.1)); ctx.lineWidth = L.thickBrows ? 2.6 : 1.8;
+    }
     if (p2) { Draw.line(ctx, -10 + ex, hy0 - 7, -3 + ex, hy0 - 5); Draw.line(ctx, 4 + ex, hy0 - 5, 11 + ex, hy0 - 7); }
     else if (L.archBrows) { ctx.beginPath(); ctx.moveTo(-10 + ex, hy0 - 5); ctx.quadraticCurveTo(-6.5 + ex, hy0 - 8, -2.5 + ex, hy0 - 6); ctx.moveTo(4 + ex, hy0 - 6); ctx.quadraticCurveTo(7.5 + ex, hy0 - 8, 11 + ex, hy0 - 5); ctx.stroke(); }
     else { Draw.line(ctx, -10 + ex, hy0 - 5.6, -3 + ex, hy0 - 6.2); Draw.line(ctx, 4 + ex, hy0 - 6.2, 11 + ex, hy0 - 5.6); }
@@ -1267,7 +1283,7 @@ function drawIpad(ctx, x, y, rot, f) {
 // EDIT GOD: black hair, a bit shorter than the others. He THROWS iPADS. Epic music plays in his fight.
 class EditGod extends FriendBoss {
   constructor(x, y, arena) {
-    super(x, y, arena, { height: 116, build: 0.62, chadJaw: true, skin: '#f0c8a0', hair: '#141218', hairStyle: 'short', shirt: '#22222c', trim: '#3ad0ff', pants: '#2a2a34', shoes: '#ffffff', eyes: '#2a1a10', prop: 'ipad', fx: ['#ffffff', '#3ad0ff', '#1a2a6a'] });
+    super(x, y, arena, { height: 116, build: 0.62, chadJaw: true, shades: true, rainbowAura: true, skin: '#f0c8a0', hair: '#141218', hairStyle: 'short', shirt: '#22222c', trim: '#3ad0ff', pants: '#2a2a34', shoes: '#ffffff', eyes: '#2a1a10', prop: 'ipad', fx: ['#ffffff', '#3ad0ff', '#1a2a6a'] });
     this.name = 'EDIT GOD'; this.music = 'chad';
     this.moves = ['spit', 'charge', 'leap', 'spit']; this.shotSkin = 'ipad';
   }
