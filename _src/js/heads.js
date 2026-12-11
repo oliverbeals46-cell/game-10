@@ -327,37 +327,89 @@ function drawNewFusion(ctx, f, t, flash, glowOn) {
   if (f.top === 'wizard') { ctx.fillStyle = c(tint(sec, -0.35)); Draw.poly(ctx, [-12, -7, 13, -7, 4, -12, 8, -27, -3, -12]); ctx.fillStyle = c('#ffd040'); Draw.circ(ctx, 2, -16, 1.2); Draw.circ(ctx, 5, -21, 0.9); }
   ctx.restore();
 }
-// Dec 11, 2026: a fusion now LOOKS LIKE the two heads you picked: it's the real heads joined together.
-// Each fusion joins them its own way (left/right halves, one head's top on the other's face,
-// one head's eyes in the other's face, or a slanted cut), with a glowing seam where they meet.
-function fzRegion(ctx, f, keep) {   // the part of the picture that shows the SECOND head
-  const cut = f.cut || 0;
-  if (!keep) ctx.beginPath();
-  switch (f.style) {
-    case 'top': ctx.rect(-40, -40, 80, 35 + cut * 0.3); break;                   // its top (hair, ears, hat) on the other's face
-    case 'band': ctx.rect(-40, -6 + cut * 0.2, 80, 9); break;                    // its eyes in the other's face
-    case 'core': { const r = Math.max(6.5, f.r || 7); ctx.moveTo(1 + r, 0); ctx.arc(1, 0, r, 0, Math.PI * 2); ctx.closePath(); break; }  // its face inside the other head
-    case 'diag': case 'checker': {                                               // a slanted cut
-      ctx.save(); ctx.rotate(0.55 + (f.ang || 0) * 0.3); ctx.rect(cut * 0.3, -40, 40, 80); ctx.restore(); break;
-    }
-    default: ctx.rect(0.8 + cut * 0.3, -40, 40, 80);                              // split: left half + right half
+// Dec 11, 2026: REAL fusions (like Pokemon fusions). One head gives the SHAPE and FACE, the other head
+// gives its COLOURS (painted onto that shape, keeping all the shading) and its EARS / HORNS / HAT / HAIR,
+// which grow out from behind. Each fusion is mixed its own way, so no two come out the same.
+const FZ_BOX = 72, FZ_SCALE = 4, FZ_CX = 36, FZ_CY = 40;   // drawing area around a head (in head units)
+const fzCache = {};
+function fzRender(id) {   // draws one head big, off screen, and reads its pixels
+  const n = FZ_BOX * FZ_SCALE, cv = document.createElement('canvas'); cv.width = cv.height = n;
+  const x = cv.getContext('2d'); x.translate(FZ_CX * FZ_SCALE, FZ_CY * FZ_SCALE); x.scale(FZ_SCALE, FZ_SCALE);
+  drawHead(x, id, 0, { noShadow: true });
+  return x.getImageData(0, 0, n, n);
+}
+function fzMainColors(px) {   // the 2 colours a head is mostly made of (outlines and tiny details skipped)
+  const count = {};
+  for (let i = 0; i < px.length; i += 16) {
+    if (px[i + 3] < 220) continue;
+    const r = px[i], g = px[i + 1], b = px[i + 2];
+    if (r + g + b < 60) continue;
+    const k = ((r >> 5) << 6) | ((g >> 5) << 3) | (b >> 5);
+    const c = count[k] || (count[k] = [0, 0, 0, 0]); c[0]++; c[1] += r; c[2] += g; c[3] += b;
   }
+  const list = Object.values(count).sort((a, b) => b[0] - a[0]).map((c) => [c[1] / c[0], c[2] / c[0], c[3] / c[0]]);
+  const far = (p, q) => Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) + Math.abs(p[2] - q[2]);
+  const one = list[0] || [160, 160, 160];
+  const two = list.find((c) => far(c, one) > 90) || one.map((v) => v * 0.55);
+  return [one, two];
+}
+const fzLum = (c) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2] + 1;
+function fzBuild(f) {
+  const shapeId = f.swap ? f.b : f.a, colourId = f.swap ? f.a : f.b;
+  const S = fzRender(shapeId), C = fzRender(colourId);
+  const sp = S.data, cp = C.data, n = S.width;
+  const [s1, s2] = fzMainColors(sp), [c1, c2] = fzMainColors(cp);
+  // how much of the colour head's paint goes on (different for every fusion)
+  let h = 0; for (const ch of String(f.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const mix = [1, 0.9, 0.8, 0.95, 0.85][h % 5];
+  const crossed = (h >> 3) % 3 === 0;   // sometimes the colours swap places (main <-> second colour)
+  const t1 = crossed ? c2 : c1, t2 = crossed ? c1 : c2;
+  const out = new ImageData(n, n), o = out.data;
+  // shape-head pixels that are part of the body: is a pixel "mostly a main colour" (gets repainted)?
+  const near = (r, g, b, m) => Math.abs(r - m[0]) + Math.abs(g - m[1]) + Math.abs(b - m[2]);
+  const inS = new Uint8Array(n * n);
+  for (let i = 0, j = 0; i < sp.length; i += 4, j++) if (sp[i + 3] > 120) inS[j] = 1;
+  // grow the shape a little so the other head only shows where it really sticks out (ears, horns, hats, hair)
+  const grow = new Uint8Array(n * n), R = 3 * FZ_SCALE;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (inS[y * n + x]) {
+    if (x > 0 && x < n - 1 && y > 0 && y < n - 1 && inS[y * n + x - 1] && inS[y * n + x + 1] && inS[(y - 1) * n + x] && inS[(y + 1) * n + x]) { grow[y * n + x] = 1; continue; }
+    for (let dy = -R; dy <= R; dy += 2) for (let dx = -R; dx <= R; dx += 2) {
+      const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < n && Y < n && dx * dx + dy * dy <= R * R) grow[Y * n + X] = 1;
+    }
+  }
+  for (let i = 0, j = 0; i < sp.length; i += 4, j++) {
+    if (sp[i + 3] > 0) {
+      // the shape head, repainted in the other head's colours (outlines, eyes, teeth stay as they are)
+      const r = sp[i], g = sp[i + 1], b = sp[i + 2];
+      const d1 = near(r, g, b, s1), d2 = near(r, g, b, s2), dmin = Math.min(d1, d2);
+      let R2 = r, G2 = g, B2 = b;
+      if (r + g + b > 50 && dmin < 170) {
+        const src = d1 <= d2 ? s1 : s2, dst = d1 <= d2 ? t1 : t2;
+        const k = Math.min(1.9, fzLum([r, g, b]) / fzLum(src));          // keep the shading
+        const w = mix * (1 - dmin / 170 * 0.5);
+        R2 = r * (1 - w) + Math.min(255, dst[0] * k) * w; G2 = g * (1 - w) + Math.min(255, dst[1] * k) * w; B2 = b * (1 - w) + Math.min(255, dst[2] * k) * w;
+      }
+      // where the shape head is see-through at its edge, the other head's extras can show behind it
+      const a = sp[i + 3] / 255, under = !grow[j] && cp[i + 3] > 0 ? cp[i + 3] / 255 : 0;
+      const A = a + under * (1 - a);
+      o[i] = (R2 * a + cp[i] * under * (1 - a)) / (A || 1); o[i + 1] = (G2 * a + cp[i + 1] * under * (1 - a)) / (A || 1); o[i + 2] = (B2 * a + cp[i + 2] * under * (1 - a)) / (A || 1); o[i + 3] = A * 255;
+    } else if (!grow[j] && cp[i + 3] > 0) {
+      // the colour head's ears / horns / hat / hair, sticking out from behind
+      o[i] = cp[i]; o[i + 1] = cp[i + 1]; o[i + 2] = cp[i + 2]; o[i + 3] = cp[i + 3];
+    }
+  }
+  const cv = document.createElement('canvas'); cv.width = cv.height = n; cv.getContext('2d').putImageData(out, 0, 0);
+  const white = document.createElement('canvas'); white.width = white.height = n;   // all-white copy for the hurt flash
+  const wx = white.getContext('2d'); wx.drawImage(cv, 0, 0); wx.globalCompositeOperation = 'source-in'; wx.fillStyle = '#ffffff'; wx.fillRect(0, 0, n, n);
+  return { cv, white };
 }
 function drawFusedHead(ctx, f, t, opts) {
-  const base = f.swap ? f.b : f.a, other = f.swap ? f.a : f.b;
-  const sub = { flash: opts.flash, glow: opts.glow, noShadow: true };
+  let img = fzCache[f.id];
+  if (!img) { try { img = fzCache[f.id] = fzBuild(f); } catch (e) { img = null; } }
+  if (!img) return;
   ctx.save();
-  // first head everywhere EXCEPT the second head's part
-  ctx.save(); ctx.beginPath(); ctx.rect(-40, -40, 80, 80); fzRegion(ctx, f, true); ctx.clip('evenodd'); drawHead(ctx, base, t, sub); ctx.restore();
-  // second head only in its part
-  ctx.save(); fzRegion(ctx, f); ctx.clip(); drawHead(ctx, other, t, sub); ctx.restore();
-  // glowing seam where they join (kept on the head)
-  if (!opts.flash) {
-    ctx.save(); ctx.beginPath(); ctx.arc(0.5, -1, 12.5, 0, Math.PI * 2); ctx.clip();
-    fzRegion(ctx, f); ctx.strokeStyle = f.tint || '#ff3a3a'; ctx.globalAlpha = 0.75; ctx.lineWidth = 0.9;
-    if (opts.glow !== false) setGlow(ctx, f.tint || '#ff3a3a', 6);
-    ctx.stroke(); clearGlow(ctx); ctx.restore();
-  }
+  ctx.translate(0, Math.sin(t * 2.2 + (f.cut || 0)) * 0.35);   // a tiny bob so it still feels alive
+  ctx.drawImage(opts.flash ? img.white : img.cv, -FZ_CX, -FZ_CY, FZ_BOX, FZ_BOX);
   ctx.restore();
 }
 
