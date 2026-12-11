@@ -372,7 +372,7 @@ const UI = {
     for (let i = 1; i <= SUDIE_COUNT; i++) {
       const n = SUDIE_FIRST + i - 1, S = SUDIE_LEVELS[i - 1], open = i === 1 || L['l' + (n - 1)] || Save.data.superCode, done = !!L['l' + n];
       const card = document.createElement('div'); card.className = 'sudie-card' + (S.boss ? ' boss' : '') + (open ? '' : ' locked') + (done ? ' done' : '');
-      card.innerHTML = `<b>${i}</b><span>${S.boss ? 'BOSS: ' + S.name : 'Parkour'}</span>${done ? '<em>Beaten!</em>' : open ? '' : '<em>Locked</em>'}`;
+      card.innerHTML = `<b>${i}</b>${S.title ? `<span class="sudie-name">${S.title}</span>` : ''}<span>${S.boss ? 'BOSS: ' + S.name : 'Parkour'}</span>${done ? '<em>Beaten!</em>' : open ? '' : '<em>Locked</em>'}`;
       if (open) card.onclick = () => { Sfx.play('click'); this.show(null); Game.startLevel(n, true); this.show(null); };
       grid.appendChild(card);
     }
