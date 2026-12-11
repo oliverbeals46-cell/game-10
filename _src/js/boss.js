@@ -860,7 +860,10 @@ class FriendBoss extends GraveWarden {
     ctx.fillStyle = c(tint(L.skin, -0.12)); ctx.fillRect(-6, -108 + bob, 12, 10);
     const hy0 = -124 + bob;
     ctx.fillStyle = f ? '#fff' : shade(ctx, -4, hy0 - 6, 24, tint(L.skin, 0.18), L.skin, tint(L.skin, -0.4));
-    if (L.eggFace) { ctx.beginPath(); ctx.moveTo(0, hy0 - 21); ctx.bezierCurveTo(13, hy0 - 21, 18, hy0 - 10, 17.5, hy0 + 1); ctx.bezierCurveTo(17, hy0 + 14, 9, hy0 + 23, 0, hy0 + 23.5); ctx.bezierCurveTo(-9, hy0 + 23, -17, hy0 + 14, -17.5, hy0 + 1); ctx.bezierCurveTo(-18, hy0 - 10, -13, hy0 - 21, 0, hy0 - 21); ctx.fill(); }
+    if (L.sharpJaw) { ctx.beginPath(); ctx.moveTo(0, hy0 - 21); ctx.bezierCurveTo(13, hy0 - 21, 18, hy0 - 10, 17.5, hy0 + 2); ctx.quadraticCurveTo(17, hy0 + 11, 13.5, hy0 + 15.5); ctx.lineTo(4, hy0 + 22.5); ctx.quadraticCurveTo(0, hy0 + 24.5, -4, hy0 + 22.5); ctx.lineTo(-13.5, hy0 + 15.5); ctx.quadraticCurveTo(-17, hy0 + 11, -17.5, hy0 + 2); ctx.bezierCurveTo(-18, hy0 - 10, -13, hy0 - 21, 0, hy0 - 21); ctx.fill();
+      if (!f) { ctx.strokeStyle = 'rgba(90,50,30,0.22)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-13, hy0 + 15); ctx.lineTo(-4, hy0 + 21.5); ctx.moveTo(13, hy0 + 15); ctx.lineTo(4, hy0 + 21.5); ctx.stroke(); }   // jaw shadow
+    }
+    else if (L.eggFace) { ctx.beginPath(); ctx.moveTo(0, hy0 - 21); ctx.bezierCurveTo(13, hy0 - 21, 18, hy0 - 10, 17.5, hy0 + 1); ctx.bezierCurveTo(17, hy0 + 14, 9, hy0 + 23, 0, hy0 + 23.5); ctx.bezierCurveTo(-9, hy0 + 23, -17, hy0 + 14, -17.5, hy0 + 1); ctx.bezierCurveTo(-18, hy0 - 10, -13, hy0 - 21, 0, hy0 - 21); ctx.fill(); }
     else Draw.ell(ctx, 0, hy0 + (L.longFace ? 1.5 : 0), L.longFace ? 17.5 : 19, L.longFace ? 22.5 : 21);
     ctx.fillStyle = c(tint(L.skin, -0.1)); if (L.centerFace) { Draw.ell(ctx, -18, hy0 + 2, 3.4, 5.5); Draw.ell(ctx, 18, hy0 + 2, 3.4, 5.5); } else { Draw.ell(ctx, -18, hy0 + 2, 3.6, 5.5); Draw.ell(ctx, 19.5, hy0 + 2, 3.2, 5.5); }   // ears
     drawFriendHair(ctx, L, hy0, t, f);
@@ -968,20 +971,28 @@ function benCurls(ctx, f, L, n, x0, x1, y0, y1, seed) {
 // the mullet, BEHIND his head: long curls down the back of his neck, showing on both sides
 function drawBenBack(ctx, L, hy, f) {
   const D = f ? '#fff' : tint(L.hair, -0.4);
-  ctx.fillStyle = D; scallop(ctx, [[-17, hy - 4], [-22, hy + 4], [-22, hy + 13], [-20, hy + 21], [-14, hy + 25], [-6, hy + 26], [0, hy + 25], [6, hy + 26], [14, hy + 25], [20, hy + 21], [22, hy + 13], [22, hy + 4], [17, hy - 4]], 2.4); ctx.fill();
-  ctx.save(); scallop(ctx, [[-17, hy - 4], [-22, hy + 4], [-22, hy + 13], [-20, hy + 21], [-14, hy + 25], [14, hy + 25], [20, hy + 21], [22, hy + 13], [22, hy + 4], [17, hy - 4]], 2.4); ctx.clip();
-  benCurls(ctx, f, L, 22, -23, 23, hy + 2, hy + 26, 3);
+  ctx.fillStyle = D; scallop(ctx, [[-16, hy - 4], [-19.5, hy + 4], [-19.5, hy + 13], [-17.5, hy + 21], [-12, hy + 25], [-5, hy + 26], [0, hy + 25], [5, hy + 26], [12, hy + 25], [17.5, hy + 21], [19.5, hy + 13], [19.5, hy + 4], [16, hy - 4]], 2.2); ctx.fill();
+  ctx.save(); scallop(ctx, [[-16, hy - 4], [-19.5, hy + 4], [-19.5, hy + 13], [-17.5, hy + 21], [-12, hy + 25], [12, hy + 25], [17.5, hy + 21], [19.5, hy + 13], [19.5, hy + 4], [16, hy - 4]], 2.2); ctx.clip();
+  benCurls(ctx, f, L, 20, -20, 20, hy + 2, hy + 26, 3);
   ctx.restore();
 }
 // the top: the mullet's darker colour and curl texture, flat and styled, with a short curly fringe
 function drawBenHair(ctx, L, hy, f) {
   const D = f ? '#fff' : tint(L.hair, -0.4), DD = f ? '#fff' : tint(L.hair, -0.55);
   const P = (arr) => arr.map(([x, y]) => [x, hy + y]);
-  const top = P([[-18, 1], [-19.5, -7], [-18, -14], [-13, -19.5], [-6, -22.5], [2, -23.5], [9, -22.5], [15, -19.5], [19, -14], [19.5, -7], [18, 1], [15, -4], [11, -6.5], [6, -7.5], [1, -8], [-4, -7.5], [-9, -6.5], [-13, -5], [-15.5, -3]]);
-  ctx.fillStyle = DD; ctx.save(); ctx.translate(0, 0.8); scallop(ctx, top, 1.3); ctx.fill(); ctx.restore();
-  ctx.fillStyle = D; scallop(ctx, top, 1.3); ctx.fill();
-  ctx.save(); scallop(ctx, top, 1.3); ctx.clip();
-  benCurls(ctx, f, L, 26, -19, 19, hy - 23, hy - 6, 0);
+  // outline: SHARP bumps across the top, then the curly fringe along the forehead
+  const top = [];
+  const N = 13;
+  for (let i = 0; i <= N; i++) {
+    const a = Math.PI * (1.04 + 0.92 * i / N), r = i % 2 ? 23.6 : 20.6;        // every other point pokes out = a sharp bump
+    top.push([Math.cos(a) * r * 0.98, hy - 4 + Math.sin(a) * r * 0.86]);
+  }
+  for (const [x, y] of [[18, 1], [15, -4], [11, -6.5], [6, -7.5], [1, -8], [-4, -7.5], [-9, -6.5], [-13, -5], [-15.5, -3], [-18, 1]]) top.push([x, hy + y]);
+  const shape = () => { ctx.beginPath(); top.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); };
+  ctx.fillStyle = DD; ctx.save(); ctx.translate(0, 0.8); shape(); ctx.fill(); ctx.restore();
+  ctx.fillStyle = D; shape(); ctx.fill();
+  ctx.save(); shape(); ctx.clip();
+  benCurls(ctx, f, L, 26, -19, 19, hy - 24, hy - 6, 0);
   ctx.restore();
   // short hair above both ears
   ctx.fillStyle = D; ctx.globalAlpha = f ? 1 : 0.5; Draw.ell(ctx, -16.5, hy - 1, 2.6, 5, 0.1); Draw.ell(ctx, 16.5, hy - 1, 2.6, 5, -0.1); ctx.globalAlpha = 1;
@@ -1035,7 +1046,7 @@ class EditGod extends FriendBoss {
 // BEN: curly brown hair, gray t-shirt, khaki shorts and bright green shoes. He's great with animals, so he CALLS MONSTERS from the game to attack.
 class BenBoss extends FriendBoss {
   constructor(x, y, arena) {
-    super(x, y, arena, { height: 124, build: 0.74, skin: '#f0d2ba', hair: '#9a6c3a', hairStyle: 'benmullet', jupiterFace: true, centerFace: true, eggFace: true, thickBrows: true, brows: '#2e1a0c', longFace: true, freckles: true, lips: '#d88a88', eyes: '#3a2414', shirt: '#8a9096', print: '#2e7a5a', shortSleeves: true, trim: null, pants: '#c8b48a', shorts: true, shoes: '#7ae03a', prop: 'whistle', fx: ['#ffffff', '#8aff6a', '#1a5a2a'] });
+    super(x, y, arena, { height: 124, build: 0.74, skin: '#d9a682', hair: '#9a6c3a', hairStyle: 'benmullet', jupiterFace: true, centerFace: true, sharpJaw: true, thickBrows: true, brows: '#2e1a0c', longFace: true, freckles: true, lips: '#d88a88', eyes: '#3a2414', shirt: '#8a9096', print: '#2e7a5a', shortSleeves: true, trim: null, pants: '#c8b48a', shorts: true, shoes: '#7ae03a', prop: 'whistle', fx: ['#ffffff', '#8aff6a', '#1a5a2a'] });
     this.name = 'BEN';
     this.moves = ['summon', 'charge', 'leap', 'summon'];
   }
