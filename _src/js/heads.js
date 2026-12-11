@@ -379,7 +379,7 @@ function fzBuild(f) {
   const sx = clampS(1 + (cw / sw - 1) * pull), sy = clampS(1 + (ch2 / sh - 1) * pull);
   const S = (Math.abs(sx - 1) > 0.02 || Math.abs(sy - 1) > 0.02) ? fzRender(shapeId, sx, sy) : S0;
   const sp = S.data, cp = C.data;
-  const takeFace = f.face !== undefined ? f.face : (h0 >> 5) % 2 === 0;   // about half of all fusions wear the OTHER head's face
+  const takeFace = f.face === true;   // face swap turned OFF (it looked too glitchy)
   const [s1, s2] = fzMainColors(sp), [c1, c2] = fzMainColors(cp);
   // how much of the colour head's paint goes on (different for every fusion)
   const h = h0;
