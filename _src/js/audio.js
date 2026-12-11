@@ -9,6 +9,7 @@ const Sfx = (() => {
       master = ctx.createGain();
       master.gain.value = 0.22;
       master.connect(ctx.destination);
+      setTimeout(loadChad, 800);   // get Baby Phonk's song ready ahead of time
     } catch (e) { ctx = null; }
   }
 
@@ -130,14 +131,12 @@ const Sfx = (() => {
   function startMusic(name) {
     if (!ctx || music) return;
     const bus = ctx.createGain(); bus.gain.value = muted ? 0 : 0.5; bus.connect(master);
-    if (name === 'chad') {   // Edit God: the real phonk song file ("Giga Chad Phonk x Slap House" by vineemusic, from Pixabay)
-      try {
-        const a = new Audio((location.pathname.includes('/_src/') ? '../' : '') + 'music/edit-god-phonk.mp3');
-        a.loop = true; a.volume = 0.55; a.muted = muted;
-        music = { bus, timer: null, name, audio: a };
-        a.play().catch(() => { if (music && music.audio === a) { music = null; startChadSynth(bus); } });   // if the file can't play, use the built-in phonk
-        return;
-      } catch (e) { return startChadSynth(bus); }
+    if (name === 'chad') {   // Baby Phonk: the real phonk song ("Giga Chad Phonk x Slap House" by vineemusic, from Pixabay)
+      // played through the game's own sound system (works on iPads/phones once you've tapped once)
+      if (chadBuf) { playChadBuf(bus); return; }
+      loadChad();                                                   // not ready yet: play the built-in phonk, and swap to the song once it loads
+      startChadSynth(bus); music.wantSong = true;
+      return;
     }
     const bpm = 138, beat = 60 / bpm;
     const bass = [45, 45, 48, 45, 44, 44, 47, 44];          // A, C, G# (harmonic minor)
@@ -170,6 +169,27 @@ const Sfx = (() => {
   }
   // EDIT GOD's theme: an original BRAZILIAN PHONK track: a distorted cowbell melody, a booming 808,
   // a funk drum beat with claps and fast hi-hats.
+  let chadBuf = null, chadLoading = null;
+  const CHAD_URL = (location.pathname.includes('/_src/') ? '../' : '') + 'music/edit-god-phonk.mp3';
+  function loadChad() {
+    if (chadBuf || chadLoading || !ctx) return chadLoading;
+    chadLoading = fetch(CHAD_URL).then((r) => r.arrayBuffer())
+      .then((data) => new Promise((ok, bad) => ctx.decodeAudioData(data, ok, bad)))
+      .then((buf) => {
+        chadBuf = buf;
+        if (music && music.name === 'chad' && music.wantSong) {      // the fight already started: switch from the built-in phonk to the song
+          clearInterval(music.timer); const old = music.bus; old.gain.setTargetAtTime(0, ctx.currentTime, 0.1); setTimeout(() => old.disconnect(), 600);
+          music = null; const bus = ctx.createGain(); bus.gain.value = muted ? 0 : 0.5; bus.connect(master); playChadBuf(bus);
+        }
+      })
+      .catch(() => { chadLoading = null; });                         // couldn't load: the built-in phonk keeps playing
+    return chadLoading;
+  }
+  function playChadBuf(bus) {
+    const src = ctx.createBufferSource(); src.buffer = chadBuf; src.loop = true;
+    const g = ctx.createGain(); g.gain.value = 2.2; src.connect(g); g.connect(bus); src.start();
+    music = { bus, timer: null, name: 'chad', src };
+  }
   function startChadSynth(bus) {
     const bpm = 128, s16 = 60 / bpm / 4, mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
     const drive = ctx.createWaveShaper(), curve = new Float32Array(1024);
@@ -203,7 +223,7 @@ const Sfx = (() => {
   }
   function stopMusic() {
     if (!music) return;
-    if (music.audio) { const a = music.audio; let v = a.volume; const fade = setInterval(() => { v -= 0.08; if (v <= 0) { a.pause(); clearInterval(fade); } else a.volume = v; }, 60); }
+    if (music.src) { const src = music.src; setTimeout(() => { try { src.stop(); } catch (e) {} }, 1500); }
     clearInterval(music.timer);
     const b = music.bus; b.gain.setTargetAtTime(0, ctx.currentTime, 0.3);
     setTimeout(() => b.disconnect(), 1500);
@@ -214,8 +234,9 @@ const Sfx = (() => {
     init,
     startMusic, stopMusic,
     play(name) { if (lib[name]) lib[name](); },
-    toggle() { muted = !muted; if (music) { music.bus.gain.value = muted ? 0 : 0.5; if (music.audio) music.audio.muted = muted; } return muted; },
+    toggle() { muted = !muted; if (music) music.bus.gain.value = muted ? 0 : 0.5; return muted; },
     get muted() { return muted; },
-    get musicName() { return music ? music.name : ''; },
+    get musicName() { return music ? music.name + (music.src ? ':song' : '') : ''; },
+    preloadChad() { loadChad(); },
   };
 })();
