@@ -160,39 +160,37 @@ const Sfx = (() => {
     }, 50);
     music = { bus, timer, name };
   }
-  // EDIT GOD's theme: a slow, epic, dramatic synth anthem (an original tune in a "Giga Chad" style):
-  // huge drums, a deep bass and a big choir-like chord pad, with a heroic lead on top.
+  // EDIT GOD's theme: an original BRAZILIAN PHONK track: a distorted cowbell melody, a booming 808,
+  // a funk drum beat with claps and fast hi-hats.
   function startChad(bus) {
-    const bpm = 92, beat = 60 / bpm, mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
-    const chords = [[52, 55, 59], [48, 52, 55], [50, 53, 57], [47, 50, 55]];          // Em, C, Dm(sus), B-ish: dark and heroic
-    const lead = [64, 0, 67, 66, 64, 0, 62, 64, 60, 0, 59, 60, 62, 0, 59, 0];         // an original heroic line (one note per 8th)
+    const bpm = 128, s16 = 60 / bpm / 4, mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+    const drive = ctx.createWaveShaper(), curve = new Float32Array(1024);
+    for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; curve[i] = Math.tanh(x * 4); }
+    drive.curve = curve; const dg = ctx.createGain(); dg.gain.value = 0.55; drive.connect(dg); dg.connect(bus);   // distortion for the 808 + cowbell
+    const bell = [69, 0, 72, 0, 69, 0, 71, 0, 72, 0, 74, 0, 72, 0, 71, 0, 69, 0, 72, 0, 76, 0, 74, 0, 72, 0, 71, 0, 69, 0, 67, 0];
+    const roots = [33, 33, 29, 31];   // A, A, F, G (deep 808 notes)
     let next = ctx.currentTime + 0.1, step = 0;
-    const note = (f, t, d, type, v, att = 0.02) => {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = type; o.frequency.value = f;
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + att); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-      o.connect(g); g.connect(bus); o.start(t); o.stop(t + d + 0.05);
+    const cowbell = (m, t) => {   // two square waves a fifth-ish apart, quick decay
+      for (const r of [1, 1.48]) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'square'; o.frequency.value = mtof(m) * r;
+        g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16); o.connect(g); g.connect(drive); o.start(t); o.stop(t + 0.2); }
     };
-    const kick = (t) => {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(35, t + 0.25);
-      g.gain.setValueAtTime(0.8, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
-      o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.4);
-    };
+    const bass808 = (m, t, d) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine';
+      o.frequency.setValueAtTime(mtof(m) * 1.6, t); o.frequency.exponentialRampToValueAtTime(mtof(m), t + 0.06);
+      g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(drive); o.start(t); o.stop(t + d + 0.05); };
+    const kick = (t) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.12);
+      g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18); o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.22); };
     const timer = setInterval(() => {
       while (next < ctx.currentTime + 0.3) {
-        const half = beat / 2, bar = Math.floor(step / 8) % chords.length, ch = chords[bar];
-        if (step % 8 === 0) {
-          for (const m of ch) { note(mtof(m), next, beat * 3.9, 'sawtooth', 0.035, 0.35); note(mtof(m + 12) * 1.004, next, beat * 3.9, 'triangle', 0.04, 0.4); }   // big pad
-          note(mtof(ch[0] - 24), next, beat * 3.8, 'sawtooth', 0.14, 0.03);                                                                                  // deep bass
-        }
-        if (step % 4 === 2) note(mtof(ch[0] - 12), next, half * 0.9, 'square', 0.06);
-        const m = lead[step % lead.length]; if (m && step >= 16) note(mtof(m), next, half * 1.6, 'square', 0.05, 0.03);   // lead comes in after 2 bars
-        if (step % 4 === 0) kick(next);
-        if (step % 8 === 4) noise(0.22, 0.2, 1800, next - ctx.currentTime);   // snare clap
-        next += half; step++;
+        const st = step % 16, bar = Math.floor(step / 16) % 4, d = next - ctx.currentTime;
+        if (step >= 16) { const m = bell[step % 32]; if (m) cowbell(m, next); }                     // cowbell comes in after 1 bar
+        if (st === 0 || st === 10) bass808(roots[bar], next, st === 0 ? s16 * 9 : s16 * 5.5);
+        if ([0, 3, 7, 10, 14].includes(st)) kick(next);
+        if (st === 4 || st === 12) { noise(0.16, 0.32, 1500, d); noise(0.1, 0.18, 2600, d + 0.012); }   // clap
+        noise(0.03, st % 2 ? 0.05 : 0.09, 8000, d);                                                     // fast hi-hats
+        if (bar === 3 && st >= 12) noise(0.03, 0.07, 8000, d + s16 / 2);                                // hi-hat roll
+        next += s16; step++;
       }
-    }, 50);
+    }, 40);
     music = { bus, timer, name: 'chad' };
   }
   function stopMusic() {

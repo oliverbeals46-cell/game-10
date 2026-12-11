@@ -882,7 +882,14 @@ class FriendBoss extends GraveWarden {
     ctx.fillStyle = c(tint(L.skin, -0.12)); ctx.fillRect(-6, -108 + bob, 12, 10);
     const hy0 = -124 + bob;
     ctx.fillStyle = f ? '#fff' : shade(ctx, -4, hy0 - 6, 24, tint(L.skin, 0.18), L.skin, tint(L.skin, -0.4));
-    if (L.sharpJaw) { const J = L.shortChin ? 0.86 : 1; ctx.beginPath(); ctx.moveTo(0, hy0 - 21); ctx.bezierCurveTo(13, hy0 - 21, 18, hy0 - 10, 17.5, hy0 + 2 * J); ctx.quadraticCurveTo(17.2, hy0 + 11.5 * J, 14.2, hy0 + 15.4 * J); ctx.quadraticCurveTo(9.5, hy0 + 20.5 * J, 4.6, hy0 + 22.6 * J); ctx.quadraticCurveTo(0, hy0 + 24.4 * J, -4.6, hy0 + 22.6 * J); ctx.quadraticCurveTo(-9.5, hy0 + 20.5 * J, -14.2, hy0 + 15.4 * J); ctx.quadraticCurveTo(-17.2, hy0 + 11.5 * J, -17.5, hy0 + 2 * J); ctx.bezierCurveTo(-18, hy0 - 10, -13, hy0 - 21, 0, hy0 - 21); ctx.fill();
+    if (L.razorJaw) {   // a REALLY sharp jawline: straight lines to strong jaw corners and a pointed chin
+      ctx.beginPath(); ctx.moveTo(0, hy0 - 21); ctx.bezierCurveTo(13, hy0 - 21, 18, hy0 - 10, 17.6, hy0 + 2);
+      ctx.lineTo(16.4, hy0 + 12); ctx.lineTo(4, hy0 + 22.5); ctx.lineTo(0, hy0 + 23.6); ctx.lineTo(-4, hy0 + 22.5); ctx.lineTo(-16.4, hy0 + 12); ctx.lineTo(-17.6, hy0 + 2);
+      ctx.bezierCurveTo(-18, hy0 - 10, -13, hy0 - 21, 0, hy0 - 21); ctx.fill();
+      if (!f) { ctx.strokeStyle = 'rgba(80,45,25,0.32)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-15.8, hy0 + 11.5); ctx.lineTo(-4.2, hy0 + 21.4); ctx.moveTo(15.8, hy0 + 11.5); ctx.lineTo(4.2, hy0 + 21.4); ctx.stroke();   // jaw shadow
+        ctx.fillStyle = 'rgba(80,45,25,0.12)'; Draw.poly(ctx, [-16, hy0 + 11, -11, hy0 + 8, -5, hy0 + 20]); Draw.poly(ctx, [16, hy0 + 11, 11, hy0 + 8, 5, hy0 + 20]); }   // cheekbone shading
+    }
+    else if (L.sharpJaw) { const J = L.shortChin ? 0.86 : 1; ctx.beginPath(); ctx.moveTo(0, hy0 - 21); ctx.bezierCurveTo(13, hy0 - 21, 18, hy0 - 10, 17.5, hy0 + 2 * J); ctx.quadraticCurveTo(17.2, hy0 + 11.5 * J, 14.2, hy0 + 15.4 * J); ctx.quadraticCurveTo(9.5, hy0 + 20.5 * J, 4.6, hy0 + 22.6 * J); ctx.quadraticCurveTo(0, hy0 + 24.4 * J, -4.6, hy0 + 22.6 * J); ctx.quadraticCurveTo(-9.5, hy0 + 20.5 * J, -14.2, hy0 + 15.4 * J); ctx.quadraticCurveTo(-17.2, hy0 + 11.5 * J, -17.5, hy0 + 2 * J); ctx.bezierCurveTo(-18, hy0 - 10, -13, hy0 - 21, 0, hy0 - 21); ctx.fill();
       if (!f) { ctx.strokeStyle = 'rgba(90,50,30,0.17)'; ctx.lineWidth = 1.2; ctx.beginPath(); const Jy = L.shortChin ? 0.86 : 1; ctx.moveTo(-13.8, hy0 + 14.8 * Jy); ctx.quadraticCurveTo(-9.3, hy0 + 19.8 * Jy, -4.8, hy0 + 21.6 * Jy); ctx.moveTo(13.8, hy0 + 14.8 * Jy); ctx.quadraticCurveTo(9.3, hy0 + 19.8 * Jy, 4.8, hy0 + 21.6 * Jy); ctx.stroke(); }   // jaw shadow
     }
     else if (L.eggFace) { ctx.beginPath(); ctx.moveTo(0, hy0 - 21); ctx.bezierCurveTo(13, hy0 - 21, 18, hy0 - 10, 17.5, hy0 + 1); ctx.bezierCurveTo(17, hy0 + 14, 9, hy0 + 23, 0, hy0 + 23.5); ctx.bezierCurveTo(-9, hy0 + 23, -17, hy0 + 14, -17.5, hy0 + 1); ctx.bezierCurveTo(-18, hy0 - 10, -13, hy0 - 21, 0, hy0 - 21); ctx.fill(); }
@@ -1233,7 +1240,7 @@ function drawIpad(ctx, x, y, rot, f) {
 // EDIT GOD: black hair, a bit shorter than the others. He THROWS iPADS. Epic music plays in his fight.
 class EditGod extends FriendBoss {
   constructor(x, y, arena) {
-    super(x, y, arena, { height: 116, build: 0.62, skin: '#f0c8a0', hair: '#141218', hairStyle: 'short', shirt: '#22222c', trim: '#3ad0ff', pants: '#2a2a34', shoes: '#ffffff', eyes: '#2a1a10', prop: 'ipad', fx: ['#ffffff', '#3ad0ff', '#1a2a6a'] });
+    super(x, y, arena, { height: 116, build: 0.62, razorJaw: true, skin: '#f0c8a0', hair: '#141218', hairStyle: 'short', shirt: '#22222c', trim: '#3ad0ff', pants: '#2a2a34', shoes: '#ffffff', eyes: '#2a1a10', prop: 'ipad', fx: ['#ffffff', '#3ad0ff', '#1a2a6a'] });
     this.name = 'EDIT GOD'; this.music = 'chad';
     this.moves = ['spit', 'charge', 'leap', 'spit']; this.shotSkin = 'ipad';
   }
