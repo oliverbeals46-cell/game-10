@@ -157,6 +157,12 @@ const Save = {
   },
 
   // a head you SOLD stays gone, even if an older copy or backup still has it (unless you got it again later)
+  grantSudieSkins() {   // beat a Sudie Spectacular boss = you get that boss's skin
+    const d = this.data, won = [];
+    for (const h of HEADS) if (h.sudieWin && d.levels && d.levels['l' + h.sudieWin] && !d.owned.includes(h.id)) { d.owned.push(h.id); won.push(h); }
+    if (won.length) this.write();
+    return won;
+  },
   gotHead(id) { const d = this.data; d.gotAt = d.gotAt || {}; d.gotAt[id] = Date.now(); },
   applySold() {
     const d = this.data;

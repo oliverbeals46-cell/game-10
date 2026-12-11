@@ -1770,6 +1770,15 @@ class Projectile {
     const cx = this.x + this.w / 2, cy = this.y + this.h / 2;
     ctx.save();
     if (this.type === 'pk') pkDraw(ctx, this, cx, cy, t);
+    else if (this.skin === 'insult') {   // Calvin's box with a kindergarten insult written on it
+      ctx.translate(cx, cy); ctx.rotate(this.type === 'seed' ? Math.sin(this.t * 6) * 0.25 : 0);
+      ctx.fillStyle = 'rgba(0,0,0,0.25)'; Draw.rr(ctx, -this.w / 2 + 2, -this.h / 2 + 3, this.w, this.h, 4); ctx.fill();
+      ctx.fillStyle = '#d8a860'; Draw.rr(ctx, -this.w / 2, -this.h / 2, this.w, this.h, 4); ctx.fill();          // cardboard box
+      ctx.fillStyle = '#c0904a'; ctx.fillRect(-4, -this.h / 2, 8, this.h);                                         // tape
+      ctx.fillStyle = '#fffaf0'; Draw.rr(ctx, -this.w / 2 + 4, -this.h / 2 + 4, this.w - 8, this.h - 8, 3); ctx.fill();   // paper label
+      ctx.fillStyle = '#e0202a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const txt = this.text || 'BABY!'; ctx.font = `900 ${txt.length > 14 ? 6.5 : txt.length > 9 ? 8 : 10}px Nunito, sans-serif`; ctx.fillText(txt, 0, 0.5);
+    }
     else if (this.type === 'seed' && this.skin) {
       ctx.translate(cx, cy); ctx.rotate(this.t * 8);
       if (this.skin === 'rock') { ctx.fillStyle = shade(ctx, -2, -2, 10, '#c8b8a0', '#7a6a58', '#2a221c'); Draw.poly(ctx, [-9, -4, -3, -9, 6, -7, 9, 2, 3, 9, -7, 6]); }
