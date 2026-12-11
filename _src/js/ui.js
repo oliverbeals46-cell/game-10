@@ -531,7 +531,7 @@ const UI = {
     this.refreshMenu();
     return true;
   },
-  // the EMPLOYEE code: +1,000 tokens, ONE time per device. (Only its fingerprint is stored.)
+  // the EMPLOYEE code: +1,000 tokens EVERY time you type it. (Only its fingerprint is stored.)
   EMPLOYEE_HASH: 'e9b2216ecab7cfd7ac9c86b4464454ac56078168e5edae120ff6b247c403e1de',
   async redeemEmployee(raw, msg) {
     try {
@@ -539,10 +539,9 @@ const UI = {
       const hash = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
       if (hash !== this.EMPLOYEE_HASH) return false;
     } catch (e) { return false; }
-    const d = Save.data, first = !d.employeeTokens;
-    if (first) { d.employeeTokens = true; d.shards += 1000; Save.write(); Sfx.play('buy'); setTimeout(() => Sfx.play('buy'), 180); }
-    else Sfx.play('deny');
-    msg.textContent = first ? 'EMPLOYEE CODE! +1,000 tokens!' : 'Employee code already used on this device. (The 1,000 tokens only come once.)';
+    const d = Save.data;
+    d.shards += 1000; Save.write(); Sfx.play('buy'); setTimeout(() => Sfx.play('buy'), 180);   // +1,000 EVERY time it's typed
+    msg.textContent = 'EMPLOYEE CODE! +1,000 tokens!';
     this.refreshMenu();
     return true;
   },
