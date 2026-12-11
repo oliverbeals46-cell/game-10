@@ -107,7 +107,8 @@ const Save = {
     for (const [id, lv] of Object.entries(ATK_LEVEL)) if (d.superCode || (d.attacks3[id] && allBeaten(lv))) d.unlocks[id] = true;
     // Dec 11, 2026: EVERYONE gets Wisp Bolt (now weak) and Spin Slash. Spirit Swarm ONLY comes from the super secret code.
     d.unlocks.wisp = true; d.unlocks.spin = true;
-    if (!d.superCode) delete d.unlocks.batswarm;
+    if (!d.superCode && !d.bensOnly) delete d.unlocks.batswarm;   // Spirit Swarm: only from the super secret code or BENSONLY
+    if (d.bensOnly) d.unlocks.batswarm = true;
     // Records: total shards ever collected. Old saves start from their best shards per level.
     if (typeof d.shardsEarned !== 'number') d.shardsEarned = Object.values(d.shardBest || {}).reduce((a, b) => a + (+b || 0), 0);
     // Mystery Packs and Make-Your-Own heads
@@ -255,7 +256,7 @@ function mergeSaves(a, b) {
   r.shardsEarned = Math.max(older.shardsEarned || 0, newer.shardsEarned || 0);
   r.adminFix = !!(older.adminFix || newer.adminFix);
   if (!newer.adminFix && older.adminFix) r.revoked = older.revoked;
-  for (const k of ['srCode', 'v2', 'srRemoved', 'worldGift', 'superCode', 'collabUsed']) r[k] = !!(older[k] || newer[k]);
+  for (const k of ['srCode', 'v2', 'srRemoved', 'worldGift', 'superCode', 'collabUsed', 'bensOnly']) r[k] = !!(older[k] || newer[k]);
   // money: an old (pre-token) copy never brings shards back
   if (!newer.tokensV && older.tokensV) { r.shards = older.shards; r.shardsEarned = older.shardsEarned; r.oldShards = older.oldShards; }
   r.tokensV = newer.tokensV || older.tokensV;
