@@ -939,6 +939,9 @@ class FriendBoss extends GraveWarden {
 function drawFriendHair(ctx, L, hy, t, f) {
   if (L.hairStyle === 'spiky') return drawSpikyHair(ctx, L, hy, f);
   if (L.hairStyle === 'oliver') return drawOliverHair(ctx, L, hy, f);
+  if (L.hairStyle === 'crop') return drawCropHair(ctx, L, hy, f);
+  if (L.hairStyle === 'quiff') return drawQuiffHair(ctx, L, hy, f);
+  if (L.hairStyle === 'fluffy') return drawFluffyHair(ctx, L, hy, f);
   if (L.hairStyle === 'benmullet') return drawBenHair(ctx, L, hy, f);
   const H = f ? '#ffffff' : L.hair, D = f ? '#ffffff' : tint(L.hair, -0.35), Hi = f ? '#ffffff' : tint(L.hair, 0.18);
   if (L.hairStyle === 'short') {
@@ -1012,16 +1015,21 @@ function drawBenHair(ctx, L, hy, f) {
   const P = (arr) => arr.map(([x, y]) => [x, hy + y]);
   // outline: SHARP bumps across the top, then the curly fringe along the forehead
   const top = [];
-  const N = 13;
+  const N = L.tightSpikes ? 15 : 13;
   for (let i = 0; i <= N; i++) {
-    const a = Math.PI * (1.04 + 0.92 * i / N), r = i % 2 ? 23.6 : 20.6;        // every other point pokes out = a sharp bump
-    top.push([Math.cos(a) * r * 0.98, hy - 4 + Math.sin(a) * r * 0.86]);
+    const a = Math.PI * (1.04 + 0.92 * i / N), r = L.tightSpikes ? (i % 2 ? 22.6 : 20.3) : (i % 2 ? 23.6 : 20.6);   // every other point pokes out = a sharp bump (smaller when tight)
+    top.push([Math.cos(a) * r * (L.tightSpikes ? 0.95 : 0.98), hy - 4 + Math.sin(a) * r * (L.tightSpikes ? 0.82 : 0.86)]);
   }
   for (const [x, y] of [[18, 1], [15, -4], [11, -6.5], [6, -7.5], [1, -8], [-4, -7.5], [-9, -6.5], [-13, -5], [-15.5, -3], [-18, 1]]) top.push([x, hy + y]);
   const shape = () => { ctx.beginPath(); top.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); };
   ctx.fillStyle = DD; ctx.save(); ctx.translate(0, 0.8); shape(); ctx.fill(); ctx.restore();
   ctx.fillStyle = D; shape(); ctx.fill();
-  if (L.smoothHair) { if (!f) { ctx.save(); shape(); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,0.5)'; Draw.ell(ctx, -4, hy - 19, 10, 2.8, -0.2); ctx.restore(); } }   // smooth: just a soft shine
+  if (L.strandTex && !f) {   // straight strands running up into each spike + a shine
+    ctx.save(); shape(); ctx.clip(); ctx.lineCap = 'round';
+    for (let i = 1; i <= N; i += 2) { const [tx, ty] = top[i]; for (const k of [-2.5, 0, 2.5]) { ctx.strokeStyle = k ? 'rgba(130,122,110,0.35)' : 'rgba(255,255,255,0.9)'; ctx.lineWidth = k ? 0.7 : 0.9; ctx.beginPath(); ctx.moveTo(tx * 0.3 + k, hy - 8); ctx.quadraticCurveTo(tx * 0.65 + k * 0.5, hy - 14, tx * 0.97, ty + 2); ctx.stroke(); } }
+    ctx.fillStyle = 'rgba(255,255,255,0.45)'; Draw.ell(ctx, -4, hy - 19, 9, 2.4, -0.2); ctx.restore();
+  }
+  else if (L.smoothHair) { if (!f) { ctx.save(); shape(); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,0.5)'; Draw.ell(ctx, -4, hy - 19, 10, 2.8, -0.2); ctx.restore(); } }   // smooth: just a soft shine
   else { ctx.save(); shape(); ctx.clip();
   benCurls(ctx, f, L, 26, -19, 19, hy - 24, hy - 6, 0);
   ctx.restore(); }
@@ -1121,6 +1129,51 @@ function drawOliverHair(ctx, L, hy, f) {
   ctx.fillStyle = H; ctx.beginPath(); ctx.moveTo(-17, hy - 2); ctx.quadraticCurveTo(-10, hy - 11, 0, hy - 10.5); ctx.quadraticCurveTo(11, hy - 11, 17.5, hy - 3); ctx.quadraticCurveTo(10, hy - 7.5, 0, hy - 7.6); ctx.quadraticCurveTo(-10, hy - 7.5, -17, hy - 2); ctx.fill();
 }
 
+// shared: neat short base + sides for the styles below
+function hairBase(ctx, L, hy, f, D) {
+  ctx.fillStyle = D; ctx.beginPath(); ctx.arc(0, hy - 3, 19.5, Math.PI * 1.02, Math.PI * 1.98); ctx.quadraticCurveTo(12, hy - 9, 0, hy - 9.5); ctx.quadraticCurveTo(-12, hy - 9, -19.4, hy - 1); ctx.fill();
+  ctx.globalAlpha = f ? 1 : 0.5; Draw.ell(ctx, -16.6, hy - 1, 2.2, 4.6); Draw.ell(ctx, 16.6, hy - 1, 2.2, 4.6); ctx.globalAlpha = 1;
+}
+const strandLines = (ctx, f, pts) => { if (f) return; ctx.lineCap = 'round'; for (const [x0, y0, x1, y1, x2, y2, light] of pts) { ctx.strokeStyle = light ? 'rgba(255,255,255,0.9)' : 'rgba(125,118,106,0.4)'; ctx.lineWidth = light ? 0.9 : 0.7; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(x1, y1, x2, y2); ctx.stroke(); } };
+// B: TEXTURED CROP - short and piece-y, with a messy fringe falling forward onto the forehead
+function drawCropHair(ctx, L, hy, f) {
+  const H = f ? '#fff' : L.hair, D = f ? '#fff' : tint(L.hair, -0.22);
+  hairBase(ctx, L, hy, f, D);
+  ctx.fillStyle = f ? '#fff' : lin(ctx, 0, hy - 26, 0, hy - 4, [H, tint(L.hair, -0.08)]);
+  ctx.beginPath(); ctx.moveTo(-19, hy - 2); ctx.quadraticCurveTo(-21, hy - 22, 0, hy - 25); ctx.quadraticCurveTo(21, hy - 23, 19.5, hy - 3);
+  for (const [x, y] of [[16, -5], [14, -2], [11, -6], [8, -1.5], [5, -6], [2, -2], [-1, -6.5], [-4, -2.5], [-7, -6.5], [-10, -3], [-13, -6.5], [-16, -3]]) ctx.lineTo(x, hy + y);   // piece-y fringe
+  ctx.closePath(); ctx.fill();
+  const pts = []; for (let i = 0; i < 12; i++) { const x = -15 + i * 2.8; pts.push([x - 2, hy - 22 + Math.abs(x) * 0.2, x, hy - 14, x + 1.5, hy - 4 - (i % 2) * 2.5, i % 3 === 0]); }
+  strandLines(ctx, f, pts);
+  if (!f) { ctx.fillStyle = 'rgba(255,255,255,0.5)'; Draw.ell(ctx, -3, hy - 19, 9, 2.2, -0.15); }
+}
+// C: QUIFF - swept up and back into a tall styled front
+function drawQuiffHair(ctx, L, hy, f) {
+  const H = f ? '#fff' : L.hair, D = f ? '#fff' : tint(L.hair, -0.22), DD = f ? '#fff' : tint(L.hair, -0.36);
+  hairBase(ctx, L, hy, f, D);
+  ctx.fillStyle = DD; ctx.beginPath(); ctx.moveTo(-18, hy - 4); ctx.quadraticCurveTo(-18, hy - 22, -2, hy - 25); ctx.quadraticCurveTo(12, hy - 33, 20, hy - 26); ctx.quadraticCurveTo(22, hy - 16, 17, hy - 9); ctx.quadraticCurveTo(6, hy - 11, -6, hy - 9); ctx.quadraticCurveTo(-14, hy - 8, -18, hy - 4); ctx.fill();
+  ctx.fillStyle = f ? '#fff' : lin(ctx, 0, hy - 32, 0, hy - 8, [H, tint(L.hair, -0.06)]);
+  ctx.beginPath(); ctx.moveTo(-18, hy - 5); ctx.quadraticCurveTo(-17, hy - 21, -1, hy - 24); ctx.quadraticCurveTo(11, hy - 31.5, 19, hy - 25.5); ctx.quadraticCurveTo(21, hy - 16, 15.5, hy - 10); ctx.quadraticCurveTo(5, hy - 12.5, -6, hy - 10); ctx.quadraticCurveTo(-13, hy - 9, -18, hy - 5); ctx.fill();
+  const pts = []; for (let i = 0; i < 9; i++) { const k = i / 8; pts.push([-16 + k * 4, hy - 7 - k * 2, -4 + k * 10, hy - 18 - k * 6, 8 + k * 10, hy - 22 - k * 5, i % 3 === 1]); }
+  strandLines(ctx, f, pts);
+  if (!f) { ctx.fillStyle = 'rgba(255,255,255,0.5)'; Draw.ell(ctx, 6, hy - 26, 7, 1.8, -0.35); }
+}
+// D: FLUFFY MESSY - soft, tousled and full on top, with wispy bits (like the photo)
+function drawFluffyHair(ctx, L, hy, f) {
+  const H = f ? '#fff' : L.hair, D = f ? '#fff' : tint(L.hair, -0.2), DD = f ? '#fff' : tint(L.hair, -0.34);
+  hairBase(ctx, L, hy, f, D);
+  const blob = (pts, col) => { ctx.fillStyle = col; ctx.beginPath(); pts.forEach(([x, y], i) => { const [nx, ny] = pts[(i + 1) % pts.length]; if (!i) ctx.moveTo(x, hy + y); ctx.quadraticCurveTo(x + (nx - x) * 0.5 + (ny - y) * 0.25, hy + y + (ny - y) * 0.5 - (nx - x) * 0.25, nx, hy + ny); }); ctx.fill(); };
+  const out = [[-19, -3], [-20, -12], [-16, -20], [-9, -25], [-1, -27], [7, -26], [14, -22], [19, -15], [20, -6], [16, -7], [12, -9], [7, -7], [2, -9.5], [-3, -7.5], [-8, -9], [-13, -6.5]];
+  ctx.save(); ctx.translate(0.5, 0.9); blob(out, DD); ctx.restore(); blob(out, f ? '#fff' : lin(ctx, 0, hy - 27, 0, hy - 6, [H, tint(L.hair, -0.07)]));
+  if (!f) {
+    ctx.strokeStyle = H; ctx.lineWidth = 0.9; ctx.lineCap = 'round';   // wispy bits sticking out
+    for (const [x, y, dx, dy] of [[-12, -23, -3, -3], [-3, -26.5, -1, -4], [6, -26, 2, -4], [13, -22.5, 3, -3], [18, -15, 4, -1.5], [-18, -14, -4, -1]]) { ctx.beginPath(); ctx.moveTo(x, hy + y); ctx.quadraticCurveTo(x + dx * 0.4, hy + y + dy, x + dx, hy + y + dy * 0.7); ctx.stroke(); }
+    const pts = []; for (let i = 0; i < 14; i++) { const x = -16 + i * 2.5; pts.push([x - 1.5, hy - 23 + Math.abs(x) * 0.25, x + 1, hy - 16, x - 0.5, hy - 9, i % 3 === 0]); }
+    strandLines(ctx, f, pts);
+    ctx.fillStyle = 'rgba(255,255,255,0.45)'; Draw.ell(ctx, -4, hy - 21, 8, 2.3, -0.2);
+  }
+}
+
 // an iPad (Edit God's favourite thing to throw)
 function drawIpad(ctx, x, y, rot, f) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
@@ -1192,7 +1245,7 @@ class SilasBoss extends FriendBoss {
 // and plays BASEBALL (super-fast fastballs right at you).
 class OliverBoss extends FriendBoss {
   constructor(x, y, arena) {
-    super(x, y, arena, { height: 124, build: 0.84, skin: '#f2d4c2', shortChin: true, hair: '#f8f6f2', lightHair: true, noMullet: true, hairStyle: 'oliver', jupiterFace: true, centerFace: true, sharpJaw: true, glasses: true, eyes: '#5a86c0', brows: '#b8a890', lips: '#d88a88', chain: true, gloves: true, shirt: '#8a5e3c', shortSleeves: true, pants: '#3a3e4a', shoes: '#f4f4f4', fx: ['#ffffff', '#ff6a5a', '#6a0a0a'] });
+    super(x, y, arena, { height: 124, build: 0.84, skin: '#f2d4c2', shortChin: true, hair: '#f8f6f2', lightHair: true, noMullet: true, strandTex: true, tightSpikes: true, hairStyle: 'benmullet', jupiterFace: true, centerFace: true, sharpJaw: true, glasses: true, eyes: '#5a86c0', brows: '#b8a890', lips: '#d88a88', chain: true, gloves: true, shirt: '#8a5e3c', shortSleeves: true, pants: '#3a3e4a', shoes: '#f4f4f4', fx: ['#ffffff', '#ff6a5a', '#6a0a0a'] });
     this.name = 'OLIVER';
     this.moves = ['fastball', 'punch', 'leap', 'fastball', 'punch'];
   }
