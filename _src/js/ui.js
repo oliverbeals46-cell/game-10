@@ -11,6 +11,7 @@ const UI = {
     this.refreshMenu();
     this.show('menu');
     if (!this.dailyInfo().claimed) this.openDaily();   // pop up the daily reward once a day
+    Save.grantSudieSkins();   // Sudie bosses you already beat give you their skins
     IDEAS.claimPrize();                                 // did YOUR idea win Idea of the Week? +500 tokens
   },
 
@@ -375,7 +376,7 @@ const UI = {
   },
 
   // Level select: replay any level you've reached. Levels unlock in order.
-  // SUDIE SPECTACULAR: 10 level cards. Level 1 is always open; beat a level to open the next.
+  // SUDIE SPECTACULAR: 14 level cards. Level 1 is always open; beat a level to open the next.
   openSudie() {
     const crest = document.querySelector('.sudie-crest'); if (crest) crest.src = (location.pathname.includes('/_src/') ? '../' : '') + 'images/sudie-crest.png';
     const grid = document.getElementById('sudie-grid'); grid.innerHTML = '';
@@ -725,6 +726,7 @@ const UI = {
       c.btn.className = '';
       if (eq) { c.btn.textContent = 'Equipped'; c.btn.classList.add('on'); }
       else if (owned) c.btn.textContent = 'Equip';
+      else if (c.h.sudieWin) { c.btn.textContent = `Beat ${c.h.name.toUpperCase()} on Sudie ${c.h.sudieWin - SUDIE_FIRST + 1}`; c.btn.classList.add('locked'); }
       else if (c.h.pocket) { c.btn.textContent = `${c.h.pocket}: Pocket Monster Pack only`; c.btn.classList.add('locked'); }
       else if (c.h.streak) { c.btn.textContent = `Streak: Day ${Math.min(this.dailyInfo().claimed ? this.dailyInfo().day : this.dailyInfo().day - 1, c.h.streak)} / ${c.h.streak}`; c.btn.classList.add('locked'); }
       else if (c.h.set && !setOnSale(c.h.set)) {
@@ -817,7 +819,7 @@ const UI = {
     if (d.equipped === h.id) return;
     if (d.owned.includes(h.id)) { d.equipped = h.id; Sfx.play('click'); }
     else if (h.set && !setOnSale(h.set)) { Sfx.play('deny'); return; }
-    else if (h.streak || h.pocket) { Sfx.play('deny'); return; }   // streak skins and Pocket Monsters can't be bought   // streak skins can't be bought, only earned
+    else if (h.streak || h.pocket || h.sudieWin) { Sfx.play('deny'); return; }   // streak skins and Pocket Monsters can't be bought   // streak skins can't be bought, only earned
     else if (d.shards >= h.price) { d.shards -= h.price; d.owned.push(h.id); d.equipped = h.id; if (Array.isArray(d.revoked)) d.revoked = d.revoked.filter((x) => x !== h.id); Save.gotHead(h.id); QUESTS.track('buyhead'); Sfx.play('buy'); }
     else { Sfx.play('deny'); return; }
     Save.write();
@@ -858,7 +860,7 @@ const UI = {
       100: 'The Iron Beast rolls to a stop, and its red light goes out. The fog lifts... for the first time, you can see the sun coming up. LEVEL 100! You are a legend.',
       90: 'CHECKMATE. The giant King topples over and cracks in half. The board goes dark... for now.',
     };
-    document.querySelector('#screen-victory .sub').textContent = sd ? (sd === SUDIE_COUNT ? 'You beat SUDIE SPECTACULAR! Every friend, every hallway. You run this school now.' : SUDIE_LEVELS[sd - 1].boss ? `${SUDIE_LEVELS[sd - 1].name} is beaten! On to the next hallway.` : 'You made it through the hallway!') : STORY_END[Game.levelNum] || 'You made it to the portal!';
+    document.querySelector('#screen-victory .sub').textContent = sd ? (sd === SUDIE_COUNT ? 'You beat SUDIE SPECTACULAR! Even the GIANT. Every friend, every hallway. You run this school now.' : SUDIE_LEVELS[sd - 1].boss ? `${SUDIE_LEVELS[sd - 1].name} is beaten! On to the next hallway.` : 'You made it through the hallway!') : STORY_END[Game.levelNum] || 'You made it to the portal!';
     if (sd) document.querySelector('#screen-victory .unlock').classList.add('hidden');
     nb.classList.toggle('hidden', !!Game.def.holiday);
     document.querySelector('#screen-victory .unlock').classList.toggle('hidden', !!Game.def.holiday);

@@ -1,7 +1,7 @@
 // SUDIE SPECTACULAR: 10 levels at school (white bricks, green lockers, the green-and-yellow SUDIE lion).
-// Every 2nd level ends with one of your friends as the boss: Baby Phonk, Ben, Silas, then Oliver. Level 10: LUCY, the final boss.
-// It has its own button on the menu. Level numbers 3001–3010 (saved as l3001 ... l3010).
-const SUDIE_FIRST = 3001, SUDIE_COUNT = 10;
+// Every 2nd level ends with one of your friends as the boss: Baby Phonk, Ben, Silas, Oliver, Lucy, Calvin. Level 14: JEFFERY the giant, the final boss.
+// It has its own button on the menu. Level numbers 3001–3014 (saved as l3001 ... l3014).
+const SUDIE_FIRST = 3001, SUDIE_COUNT = 14;
 const SUDIE_LEVELS = [
   { base: 5 },
   { base: 6, boss: 'editgod', name: 'BABY PHONK', title: 'Baby Phonk to Adult Phonk', sign: 'BABY PHONK is past this gate. He throws iPads, and his phonk is LOUD. Hit him hard enough and he grows up into ADULT PHONK!' },
@@ -12,7 +12,11 @@ const SUDIE_LEVELS = [
   { base: 15 },
   { base: 18, boss: 'oliver', name: 'OLIVER', sign: 'OLIVER is past this gate. He boxes, and he throws fastballs SUPER fast. Good luck!' },
   { base: 17 },
-  { base: 16, boss: 'lucy', name: 'LUCY', title: '5th Grade Trauma', sign: 'LUCY, the FINAL boss, is past this gate. She is mean and SO annoying: taps, love bombs, pencil whacks and sticky notes. Good luck!' },
+  { base: 16, boss: 'lucy', name: 'LUCY', title: '5th Grade Trauma', sign: 'LUCY is past this gate. She is mean and SO annoying: taps, love bombs, pencil whacks and sticky notes. Good luck!' },
+  { base: 19 },
+  { base: 20, boss: 'calvin', name: 'CALVIN', title: 'Kindergarten Insults', sign: 'CALVIN is past this gate. He throws BOXES full of kindergarten insults. Slash them before they hit you!' },
+  { base: 21 },
+  { base: 22, boss: 'jeffery', name: 'JEFFERY', title: 'The Giant', sign: 'JEFFERY, the FINAL boss, is past this gate. He is as tall as a SKYSCRAPER. Watch for his shadow: that is where he STOMPS. Jump the shockwaves!' },
 ];
 const isSudie = (n) => n >= SUDIE_FIRST && n < SUDIE_FIRST + SUDIE_COUNT;
 

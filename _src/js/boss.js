@@ -865,7 +865,8 @@ class FriendBoss extends GraveWarden {
     } else { Draw.rr(ctx, -17 + walk * 0.6, -54, 15, 46, 4); ctx.fill(); Draw.rr(ctx, 2 - walk * 0.6, -54, 15, 46, 4); ctx.fill(); }
     // shirt / hoodie
     ctx.fillStyle = f ? '#fff' : lin(ctx, -26, 0, 26, 0, [tint(L.shirt, 0.15), L.shirt, tint(L.shirt, -0.35)]);
-    if (L.fit) { ctx.beginPath(); ctx.moveTo(-27, -90 + bob); ctx.quadraticCurveTo(-27, -101 + bob, -15, -101 + bob); ctx.lineTo(15, -101 + bob); ctx.quadraticCurveTo(27, -101 + bob, 27, -90 + bob); ctx.lineTo(21, -52 + bob); ctx.quadraticCurveTo(20, -48 + bob, 16, -48 + bob); ctx.lineTo(-16, -48 + bob); ctx.quadraticCurveTo(-20, -48 + bob, -21, -52 + bob); ctx.closePath(); ctx.fill();   // strong V shape
+    if (L.fit) { ctx.save(); if (L.buff) ctx.scale(1.18, 1); ctx.beginPath(); ctx.moveTo(-27, -90 + bob); ctx.quadraticCurveTo(-27, -101 + bob, -15, -101 + bob); ctx.lineTo(15, -101 + bob); ctx.quadraticCurveTo(27, -101 + bob, 27, -90 + bob); ctx.lineTo(21, -52 + bob); ctx.quadraticCurveTo(20, -48 + bob, 16, -48 + bob); ctx.lineTo(-16, -48 + bob); ctx.quadraticCurveTo(-20, -48 + bob, -21, -52 + bob); ctx.closePath(); ctx.fill(); ctx.restore();   // strong V shape
+      if (L.buff && !f) { ctx.strokeStyle = 'rgba(0,0,0,0.2)'; ctx.lineWidth = 1.1; for (const y of [-72, -64, -56]) { Draw.line(ctx, -6, y + bob, -1, y + bob + 0.6); Draw.line(ctx, 1, y + bob + 0.6, 6, y + bob); } Draw.line(ctx, 0, -78 + bob, 0, -52 + bob); }   // abs
       if (!f) { ctx.strokeStyle = 'rgba(0,0,0,0.18)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-19, -88 + bob); ctx.quadraticCurveTo(-12, -80 + bob, -6, -84 + bob); ctx.moveTo(19, -88 + bob); ctx.quadraticCurveTo(12, -80 + bob, 6, -84 + bob); ctx.stroke(); } }   // chest
     else { Draw.rr(ctx, -25, -100 + bob, 50, 52, 12); ctx.fill(); }
     if (L.print && !f) { ctx.fillStyle = L.print; for (let i = 0; i < 5; i++) Draw.rr(ctx, -15 + i * 6.4, -86 + bob + Math.abs(i - 2) * 1.2, 4.6, 7, 1.2), ctx.fill(); }   // green letters across the shirt
@@ -879,13 +880,27 @@ class FriendBoss extends GraveWarden {
       ctx.strokeStyle = '#e8c040'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(-9, -100 + bob); ctx.quadraticCurveTo(-2, -82 + bob, 1, -80 + bob); ctx.quadraticCurveTo(4, -82 + bob, 9, -100 + bob); ctx.stroke();
       ctx.fillStyle = shade(ctx, 0, -78 + bob, 4, '#fff0a0', '#e8c040', '#8a6a10'); Draw.rr(ctx, -1.6, -80 + bob, 4.4, 6, 1.4); ctx.fill();
     }
+    if (L.hoodie) {   // a hoodie: the hood bunched up behind the neck
+      ctx.fillStyle = c(tint(L.shirt, -0.12)); Draw.rr(ctx, -15, -106 + bob, 30, 12, 6); ctx.fill();
+      ctx.strokeStyle = c(tint(L.shirt, -0.3)); ctx.lineWidth = 1; Draw.line(ctx, -25, -66 + bob, 25, -66 + bob);
+    }
+    if (L.lanyard && !f) {   // a school lanyard
+      ctx.strokeStyle = L.lanyard; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-8, -100 + bob); ctx.lineTo(-3, -64 + bob); ctx.moveTo(8, -100 + bob); ctx.lineTo(3, -64 + bob); ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.font = '700 2.4px sans-serif'; ctx.save(); ctx.translate(-6, -84 + bob); ctx.rotate(1.43); ctx.fillText('SUDIE', 0, 0); ctx.restore();
+    }
     if (L.trim) { ctx.fillStyle = c(L.trim); ctx.fillRect(-25, -54 + bob, 50, 5); Draw.rr(ctx, -8, -78 + bob, 16, 10, 3); ctx.fill(); }
     // arms: the front arm goes up when attacking
     const up = busy ? -1 : 0, swing = Math.sin(this.anim * 4) * 3;
-    ctx.strokeStyle = c(L.shirt); ctx.lineWidth = L.fit ? 16 : 13; ctx.lineCap = 'round';
+    ctx.strokeStyle = c(L.sleeves || L.shirt); ctx.lineWidth = L.buff ? 22 : L.fit ? 16 : 13; ctx.lineCap = 'round';   // (sleeves: a long-sleeve shirt under a t-shirt)
     Draw.line(ctx, L.fit ? -22 : -20, -92 + bob, -30, -60 + swing);
     const hx = up ? 34 : 30, hy = up ? -118 + Math.sin(t * 14) * 4 : -60 - swing;
     Draw.line(ctx, L.fit ? 22 : 20, -92 + bob, hx, hy);
+    if (L.buff) {   // SUPER BUFF: big biceps and forearms bulging under the sleeves
+      ctx.fillStyle = c(L.sleeves || L.shirt);
+      Draw.ell(ctx, -27, -78 + bob, 9, 12, 0.25); Draw.ell(ctx, (20 + hx) / 2 + 5, (-92 + bob + hy) / 2 + (up ? 0 : 4), 9, 12, up ? -0.9 : -0.25);
+      if (!f) { ctx.fillStyle = 'rgba(255,255,255,0.12)'; Draw.ell(ctx, -29, -82 + bob, 3, 6, 0.25); Draw.ell(ctx, (20 + hx) / 2 + 3, (-92 + bob + hy) / 2, 3, 6, -0.25); }
+    }
+    if (L.sleeves) { ctx.strokeStyle = c(L.shirt); ctx.lineWidth = L.buff ? 22 : 15; Draw.line(ctx, -20, -92 + bob, -24, -82 + bob); Draw.line(ctx, 20, -92 + bob, 20 + (hx - 20) * 0.28, -92 + bob + (hy + 92 - bob) * 0.28); }
     if (L.shortSleeves) { ctx.strokeStyle = c(L.skin); ctx.lineWidth = 9; Draw.line(ctx, -25, -76 + bob, -30, -60 + swing); Draw.line(ctx, (20 + hx) / 2 + 2, (-92 + bob + hy) / 2, hx, hy); }
     ctx.restore();
     if (L.gloves) {   // boxing gloves
@@ -986,7 +1001,7 @@ class FriendBoss extends GraveWarden {
       ctx.strokeStyle = c('#1e120a'); ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(x - 3.5, ey + 0.4); ctx.quadraticCurveTo(x, ey - 2.6, x + 3.6, ey + 0.1); ctx.stroke();   // upper lid + lashes
       ctx.strokeStyle = c(tint(L.skin, -0.25)); ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(x - 3, ey - 2.3); ctx.quadraticCurveTo(x, ey - 4, x + 3, ey - 2.4); ctx.stroke();   // eyelid crease
     }
-    else for (const x of [-6 + ex, 7 + ex]) {
+    else if (!L.calmFace) for (const x of [-6 + ex, 7 + ex]) {
       ctx.fillStyle = c('#ffffff'); Draw.ell(ctx, x, ey, 3.6, 2.6);                       // eye whites (almond shaped)
       ctx.fillStyle = iris; Draw.circ(ctx, x + 0.6, ey + 0.2, 2.1);                         // brown eyes
       ctx.fillStyle = c('#120a06'); Draw.circ(ctx, x + 0.6, ey + 0.2, 1);
@@ -1145,6 +1160,7 @@ function drawBenHair(ctx, L, hy, f) {
 // a face drawn the same way as the Jupiter Crew heads (CaseOh, Joe Bartolozzi...): bold brows, big bright eyes, soft shading
 function drawJupiterFace(ctx, L, hy, f, angry) {
   const c = (col) => (f ? '#ffffff' : col), skin = L.skin;
+  if (L.calmFace) return drawCalmFace(ctx, L, hy, f, angry);
   // eyes: bright whites, brown irises, a sparkle
   for (const x of [-6.6, 6.6]) {
     ctx.fillStyle = c('#ffffff'); Draw.ell(ctx, x, hy - 0.5, 4.3, 3.1);
@@ -1166,6 +1182,40 @@ function drawJupiterFace(ctx, L, hy, f, angry) {
   if (angry) { Draw.rr(ctx, -4, hy + 10, 8, 1.8, 0.9); ctx.fill(); }
   else { ctx.beginPath(); ctx.moveTo(-4.6, hy + 10.2); ctx.quadraticCurveTo(-2, hy + 8.6, 0, hy + 9.4); ctx.quadraticCurveTo(2, hy + 8.6, 4.6, hy + 10.2); ctx.quadraticCurveTo(0, hy + 14, -4.6, hy + 10.2); ctx.fill();
     ctx.strokeStyle = c(tint(L.lips || '#c87a78', -0.35)); ctx.lineWidth = 0.7; Draw.line(ctx, -4.2, hy + 10.2, 4.2, hy + 10.2); }
+}
+
+// Jeffery's face (from his photo): calm, relaxed eyes with heavy lids, straight brows, a straight nose
+// and a small closed mouth with a tiny smirk.
+function drawCalmFace(ctx, L, hy, f, angry) {
+  const c = (col) => (f ? '#ffffff' : col), skin = L.skin;
+  if (L.grin) {   // Calvin: happy squinty eyes, rosy cheeks and a big closed-mouth grin
+    ctx.strokeStyle = c('#2a1a10'); ctx.lineWidth = 1.3; ctx.lineCap = 'round';
+    for (const x of [-6.4, 6.4]) { ctx.beginPath(); ctx.moveTo(x - 3.6, hy + 0.6); ctx.quadraticCurveTo(x, hy - 2.6, x + 3.6, hy + 0.6); ctx.stroke(); }
+    ctx.fillStyle = c(L.brows); for (const x of [-6.4, 6.4]) { ctx.save(); ctx.translate(x, hy - 5.2); ctx.rotate(x < 0 ? -0.12 : 0.12); Draw.rr(ctx, -3.8, -0.7, 7.6, 1.4, 0.7); ctx.fill(); ctx.restore(); }
+    ctx.fillStyle = c(tint(skin, -0.18)); Draw.ell(ctx, 0, hy + 5.4, 2.8, 1.5);
+    ctx.fillStyle = c(tint(skin, -0.4)); Draw.ell(ctx, -1.2, hy + 5.9, 0.6, 0.35); Draw.ell(ctx, 1.2, hy + 5.9, 0.6, 0.35);
+    if (!f) { ctx.fillStyle = 'rgba(235,100,100,0.38)'; Draw.ell(ctx, -9.4, hy + 5, 3.8, 2.6); Draw.ell(ctx, 9.4, hy + 5, 3.8, 2.6); }   // rosy cheeks
+    ctx.fillStyle = c(L.lips); ctx.beginPath(); ctx.moveTo(-6.6, hy + 8.2); ctx.quadraticCurveTo(0, hy + 14.6, 6.8, hy + 7.8); ctx.quadraticCurveTo(0, hy + 12, -6.6, hy + 8.2); ctx.fill();   // big grin (lower lip)
+    ctx.strokeStyle = c('#7a2e2e'); ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-6.8, hy + 8); ctx.quadraticCurveTo(0, hy + 12.4, 7, hy + 7.6); ctx.stroke();   // the smile line
+    ctx.strokeStyle = c(tint(skin, -0.25)); ctx.lineWidth = 0.6; ctx.beginPath(); ctx.arc(-7.4, hy + 8.2, 1.2, 1.2, 2.8); ctx.arc(7.6, hy + 7.8, 1.2, 0.3, 1.9); ctx.stroke();   // dimples
+    return;
+  }
+  for (const x of [-6.4, 6.4]) {
+    ctx.fillStyle = c('#ffffff'); Draw.ell(ctx, x, hy, 3.9, 2.2);
+    ctx.fillStyle = c(L.eyes); Draw.circ(ctx, x + 0.2, hy + 0.2, 1.9);
+    ctx.fillStyle = c('#120a06'); Draw.circ(ctx, x + 0.2, hy + 0.2, 1);
+    ctx.fillStyle = c('#ffffff'); Draw.circ(ctx, x + 0.9, hy - 0.4, 0.5);
+    ctx.fillStyle = c(tint(skin, -0.06)); ctx.beginPath(); ctx.ellipse(x, hy - 0.2, 4.3, 2.6, 0, Math.PI, Math.PI * 2); ctx.fill();   // heavy upper lid (relaxed look)
+    ctx.strokeStyle = c(tint(skin, -0.55)); ctx.lineWidth = 0.9; Draw.line(ctx, x - 4, hy - 0.1, x + 4, hy - 0.4);                   // lash line
+    ctx.strokeStyle = c(tint(skin, -0.2)); ctx.lineWidth = 0.5; ctx.beginPath(); ctx.ellipse(x, hy + 1.6, 3.2, 1, 0, 0.2, Math.PI - 0.2); ctx.stroke();   // under-eye
+  }
+  ctx.fillStyle = c(L.brows); for (const x of [-6.4, 6.4]) { ctx.save(); ctx.translate(x, hy - 4.6); ctx.rotate(angry ? (x < 0 ? 0.25 : -0.25) : (x < 0 ? -0.04 : 0.04)); Draw.rr(ctx, -4, -0.8, 8, 1.6, 0.8); ctx.fill(); ctx.restore(); }   // straight brows
+  ctx.strokeStyle = c(tint(skin, -0.25)); ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(-0.6, hy + 0.5); ctx.lineTo(-1, hy + 5.4); ctx.stroke();   // straight nose
+  ctx.fillStyle = c(tint(skin, -0.18)); Draw.ell(ctx, 0, hy + 6, 2.6, 1.3);
+  ctx.fillStyle = c(tint(skin, -0.4)); Draw.ell(ctx, -1.2, hy + 6.4, 0.6, 0.35); Draw.ell(ctx, 1.2, hy + 6.4, 0.6, 0.35);
+  if (!f) { ctx.fillStyle = 'rgba(230,130,120,0.16)'; Draw.ell(ctx, -9, hy + 5, 3, 2); Draw.ell(ctx, 9, hy + 5, 3, 2); }
+  ctx.fillStyle = c(L.lips); ctx.beginPath(); ctx.moveTo(-3.6, hy + 10); ctx.quadraticCurveTo(0, hy + 9.2, 3.8, hy + 9.6); ctx.quadraticCurveTo(0, hy + 11.6, -3.6, hy + 10); ctx.fill();   // small closed mouth
+  ctx.strokeStyle = c(tint(L.lips, -0.4)); ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(-3.6, hy + 10); ctx.quadraticCurveTo(0, hy + 10.2, angry ? 3.4 : 3.9, angry ? hy + 10.4 : hy + 9.5); ctx.stroke();   // a tiny smirk
 }
 
 // Oliver's hair: full and thick like Ben's, but STRAIGHT, white-blond and SPIKED UP, with smooth strands and a shine
@@ -1240,7 +1290,9 @@ function drawSilasHair(ctx, L, hy, f) {
   // outline: a messy bumpy top, sides over the top of the ears, and wavy locks hanging over the forehead
   const top = [];
   for (let i = 0; i <= 14; i++) { const a = Math.PI * (1.0 + i / 14), r = i % 2 ? 21.6 : 19.6; top.push([Math.cos(a) * r * 0.93, hy - 4 + Math.sin(a) * r * 0.98 + (i % 3 === 0 ? 1 : 0)]); }
-  const fringe = [[18, 3], [17.5, -2], [16.5, -8], [14.5, -6.5], [12, -9.5], [9, -7], [6, -10], [3, -7.5], [0, -10.5], [-3, -8], [-6, -10.5], [-9, -7.5], [-12, -10], [-15, -7], [-16.5, -9], [-17.5, -2], [-18, 3]];
+  const fringe = L.bangs   // Jeffery: fuller, longer bangs swept to one side, down to his eyebrows
+    ? [[19, 5], [18.8, -1], [17.4, -3.5], [14.6, -2.6], [11.8, -4.6], [8.8, -3], [5.8, -5], [2.6, -4], [-0.6, -6], [-3.8, -5.4], [-7, -7.4], [-10.2, -6.8], [-13.2, -8.6], [-16, -7.2], [-18, -3], [-19, 5]]
+    : [[18, 3], [17.5, -2], [16.5, -8], [14.5, -6.5], [12, -9.5], [9, -7], [6, -10], [3, -7.5], [0, -10.5], [-3, -8], [-6, -10.5], [-9, -7.5], [-12, -10], [-15, -7], [-16.5, -9], [-17.5, -2], [-18, 3]];
   const pts = [...top, ...fringe.map(([x, y]) => [x, hy + y])];
   const shape = () => { ctx.beginPath(); pts.forEach(([x, y], i) => { if (!i) ctx.moveTo(x, y); else { const [px, py] = pts[i - 1]; ctx.quadraticCurveTo((px + x) / 2 + (i % 2 ? 1 : -1) * 0.8, (py + y) / 2 + (i % 2 ? -0.8 : 0.8), x, y); } }); ctx.closePath(); };
   hairBase(ctx, L, hy, f, D);   // the hair sits right on his scalp (no gap)
@@ -1248,6 +1300,14 @@ function drawSilasHair(ctx, L, hy, f) {
   ctx.fillStyle = f ? '#fff' : lin(ctx, 0, hy - 28, 0, hy - 4, [tint(L.hair, 0.15), L.hair, tint(L.hair, -0.1)]); shape(); ctx.fill();
   if (!f) {
     ctx.save(); shape(); ctx.clip(); ctx.lineCap = 'round';
+    if (L.bangs) {   // Jeffery: straight, chunky locks sweeping across to one side, with light streaks
+      for (let i = 0; i < 16; i++) {
+        const x = -20 + i * 2.7;
+        ctx.strokeStyle = i % 3 === 0 ? 'rgba(255,225,180,0.28)' : 'rgba(0,0,0,0.26)'; ctx.lineWidth = i % 3 === 0 ? 1.2 : 0.7;
+        ctx.beginPath(); ctx.moveTo(x * 0.5 + 4, hy - 26); ctx.quadraticCurveTo(x * 0.8 + 2, hy - 16, x - 3.5, hy - 4); ctx.stroke();
+      }
+      ctx.restore(); return;
+    }
     for (let i = 0; i < 12; i++) {   // soft wavy strands flowing down into the fringe locks
       const x = -16 + i * 3, w = ((i * 5) % 3) - 1;
       ctx.strokeStyle = 'rgba(0,0,0,0.32)'; ctx.lineWidth = 0.7;
@@ -1505,6 +1565,131 @@ class LucyBoss extends FriendBoss {
       pr.skin = 'note'; pr.noteCol = ['#ffe85a', '#ff9ac8', '#8ae0ff', '#a8ff8a'][this.notes % 4]; g.projectiles.push(pr);
       Sfx.play('spit'); this.notes--; this.timer = 0.12;
       if (this.notes <= 0) { this.state = 'recover'; this.timer = 0.6; }
+    }
+  }
+}
+
+// SUDIE BOSS SKINS: a head made from the real boss drawing (a little bust: face, hair and the top of the shirt).
+const SUDIE_SKIN = { sd_phonk: 'editgod', sd_ben: 'ben', sd_silas: 'silas', sd_oliver: 'oliver', sd_lucy: 'lucy', sd_calvin: 'calvin', sd_jeffery: 'jeffery' };
+const sudieSkinCache = {};
+function sudieSkinImg(id) {
+  if (sudieSkinCache[id]) return sudieSkinCache[id];
+  const K = 4, W = 80, H = 64, cv = document.createElement('canvas'); cv.width = W * K; cv.height = H * K;
+  const x = cv.getContext('2d');
+  const b = new (bossClass(SUDIE_SKIN[id]))(0, 0, { x1: 0, x2: 2000, floorY: 400, ceilY: 0 });
+  b.state = 'idle'; b.facing = 1; b.anim = 0; b.lineT = 0; b.flash = 0; b.lift = 0; b.onGround = true; b.vx = 0;   // standing still (no Baby Phonk aura)
+  const s = b.h / 128;   // draw every friend at normal size
+  x.scale(K, K); x.translate(W / 2, 34); x.scale(1 / s, 1 / s); x.translate(0, 124 * s);
+  b.x = -b.w / 2; b.y = -b.h; b.draw(x, 0);
+  const white = document.createElement('canvas'); white.width = cv.width; white.height = cv.height;
+  const wx = white.getContext('2d'); wx.drawImage(cv, 0, 0); wx.globalCompositeOperation = 'source-in'; wx.fillStyle = '#ffffff'; wx.fillRect(0, 0, cv.width, cv.height);
+  return (sudieSkinCache[id] = { cv, white });
+}
+function drawSudieSkin(ctx, id, flash) {
+  const img = sudieSkinImg(id);
+  ctx.drawImage(flash ? img.white : img.cv, -22, -19.5, 44, 35.2);
+}
+
+// JEFFERY (a friend of Oliver's, who asked to be in the game): a GIANT, as tall as a skyscraper. He STOMPS.
+// Shaggy brown hair with bangs, a gray t-shirt over a black long-sleeve shirt.
+class JefferyBoss extends FriendBoss {
+  constructor(x, y, arena) {
+    super(x, y, arena, { height: 360, build: 0.86, skin: '#f2d6c6', hair: '#6e4a2a', hairStyle: 'silas', bangs: true, jupiterFace: true, centerFace: true, calmFace: true, eyes: '#4a2c18', brows: '#5a3a22', lips: '#d8a09a', shirt: '#8e9298', sleeves: '#1e1e22', pants: '#3a4660', shoes: '#2a2a2e', fx: ['#ffffff', '#c8c8d0', '#3a3a44'] });
+    this.name = 'JEFFERY'; this.w = 84 * 360 / 128 * 0.86;
+    this.maxHp = this.hp = 34;
+    this.noTouch = true;   // he's so tall you can run right between his legs: only his STOMPS, shockwaves and falling ceiling hurt
+    this.lift = 0; this.moves = ['stomp', 'quake', 'walk', 'stomp'];
+  }
+  toIdle() { this.state = 'idle'; this.timer = this.phase === 2 ? 0.5 : 0.8; }
+  chooseAttack() {
+    const opts = this.moves.filter((a) => a !== this.last), a = opts[Math.floor(Math.random() * opts.length)];
+    this.last = a;
+    if (a === 'stomp') { this.stomps = this.phase === 2 ? 3 : 2; this.startStomp(); this.say(['STOMP!', 'Look out below!', 'Tiny!', 'I can see the whole school from up here!'][Math.floor(Math.random() * 4)]); }
+    if (a === 'quake') { this.state = 'tele_quake'; this.timer = 0.6; this.say(['EARTHQUAKE!', 'Watch the ceiling!'][Math.floor(Math.random() * 2)]); }
+    if (a === 'walk') { this.state = 'walk'; this.timer = 1.6; this.say(['Coming through!', 'Giant steps!'][Math.floor(Math.random() * 2)]); }
+  }
+  startStomp() { this.state = 'tele_stomp'; this.timer = this.phase === 2 ? 0.7 : 0.9; this.stompX = null; Sfx.play('growl'); }
+  hurt(dmg, g) { const p1 = this.phase === 1, r = super.hurt(dmg, g); if (p1 && this.phase === 2) this.say('Now I stomp FASTER!'); return r; }
+  update(dt, g) {
+    super.update(dt, g);
+    const A = this.arena, p = g.player, pc = p.x + p.w / 2, bc = this.x + this.w / 2;
+    // STOMP: he lifts up and steps over to where you are. A shadow shows where his feet will land.
+    if (this.state === 'tele_stomp') {
+      if (this.stompX === null) this.stompX = clamp(pc, A.x1 + this.w / 2, A.x2 - this.w / 2);
+      this.facing = this.stompX < bc ? -1 : 1;
+      this.lift = approach(this.lift, 70, 300 * dt);
+      this.x = approach(this.x, this.stompX - this.w / 2, Math.max(60, Math.abs(this.stompX - bc) / Math.max(0.05, this.timer)) * dt);
+      this.vx = 0;
+      if (this.timer <= 0) { this.state = 'stomp_fall'; this.timer = 0.12; }
+    }
+    if (this.state === 'stomp_fall') {
+      this.lift = approach(this.lift, 0, 900 * dt);
+      if (this.lift <= 0) {
+        g.shake = Math.max(g.shake, 14); Sfx.play('slam'); g.dust(this.stompX, A.floorY, 16);
+        if (Math.abs(pc - this.stompX) < 72 && p.y + p.h > A.floorY - 60) p.hurt(g, 1, this.stompX);
+        for (const d of [-1, 1]) { const w = new Projectile('wave', this.stompX + d * 64 - 13, A.floorY - 26, d * (this.phase === 2 ? 420 : 340), 0); g.projectiles.push(w); }   // shockwaves (jump over them!)
+        this.stomps--;
+        if (this.stomps > 0) this.startStomp(); else { this.state = 'recover'; this.timer = 1.1; }
+      }
+    }
+    // EARTHQUAKE: he jumps and lands so hard that ceiling tiles fall down
+    if (this.state === 'tele_quake') { this.squash = Math.min(1, (0.6 - this.timer) * 2); if (this.timer <= 0) { this.state = 'quake'; this.timer = 0.35; this.lift = 0; this.squash = 0; } }
+    if (this.state === 'quake') {
+      this.lift = Math.sin((0.35 - this.timer) / 0.35 * Math.PI) * 50;
+      if (this.timer <= 0) {
+        this.lift = 0; g.shake = Math.max(g.shake, 16); Sfx.play('rumble');
+        const n = this.phase === 2 ? 7 : 5, xs = [pc];
+        for (let i = 1; i < n; i++) xs.push(rand(A.x1 + 30, A.x2 - 30));
+        for (const x of xs) { const d = new Projectile('debris', clamp(x, A.x1 + 12, A.x2 - 30) - 9, A.ceilY + 8, 0, 0); d.warn = 0.75; g.projectiles.push(d); }
+        this.state = 'recover'; this.timer = 1.2;
+      }
+    }
+    // WALK: big slow giant steps toward you
+    if (this.state === 'walk') {
+      this.facing = pc < bc ? -1 : 1; this.vx = this.facing * (this.phase === 2 ? 150 : 110);
+      if (this.timer <= 0 || this.hitWallL || this.hitWallR) { this.vx = 0; this.state = 'recover'; this.timer = 0.6; }
+    }
+  }
+  draw(ctx, t) {
+    if (this.state === 'tele_stomp' && this.stompX !== null) {   // the shadow where his feet are about to land
+      const k = 1 - Math.max(0, this.timer) / 0.9;
+      ctx.fillStyle = `rgba(0,0,0,${0.2 + k * 0.35})`; Draw.ell(ctx, this.stompX, this.arena.floorY - 2, 70 + k * 20, 9);
+      ctx.strokeStyle = `rgba(255,60,40,${0.4 + Math.sin(t * 30) * 0.3})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(this.stompX, this.arena.floorY - 2, 72, 10, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.save(); ctx.translate(0, -(this.lift || 0)); super.draw(ctx, t); ctx.restore();
+  }
+}
+
+// CALVIN (a friend of Oliver's, who said yes to being in the game): light brown hair with side-swept bangs,
+// rosy cheeks, a big grin, a gray hoodie and a blue lanyard. He throws boxes full of KINDERGARTEN INSULTS.
+const CALVIN_INSULTS = ['COOTIES!', 'POOPY HEAD!', 'BABY!', 'STINKY FEET!', 'NAP TIME!', 'CRYBABY!', 'NO TAKE BACKS!', 'YOU SMELL LIKE GLUE!', "I'M RUBBER, YOU'RE GLUE!", 'DOO-DOO BRAIN!', 'BOOGER BREATH!', 'NANNY NANNY BOO BOO!'];
+class CalvinBoss extends FriendBoss {
+  constructor(x, y, arena) {
+    super(x, y, arena, { height: 126, build: 0.86, skin: '#f2cfc0', hair: '#a8865a', hairStyle: 'silas', bangs: true, jupiterFace: true, centerFace: true, calmFace: true, grin: true, eyes: '#4a3a28', brows: '#8a6a44', lips: '#d88a84', shirt: '#5e6a6e', hoodie: true, lanyard: '#1e2e6a', pants: '#3a3e4a', shoes: '#f0f0f0', fx: ['#ffffff', '#ffe060', '#6a5a0a'] });
+    this.name = 'CALVIN'; this.maxHp = this.hp = 30;
+    this.moves = ['insult', 'insultrain', 'leap', 'insult', 'charge'];
+  }
+  chooseAttack() {
+    super.chooseAttack();
+    if (this.state === 'tele_insult') { this.timer = 0.45; this.boxes = this.phase === 2 ? 4 : 3; this.say(['Hey, catch!', 'Special delivery!', 'Read this!'][Math.floor(Math.random() * 3)]); }
+    if (this.state === 'tele_insultrain') { this.timer = 0.5; this.boxes = this.phase === 2 ? 6 : 4; this.say(['INSULT STORM!', 'Kindergarten time!'][Math.floor(Math.random() * 2)]); }
+  }
+  hurt(dmg, g) { const p1 = this.phase === 1, r = super.hurt(dmg, g); if (p1 && this.phase === 2) this.say("I'm rubber, you're glue!"); return r; }
+  update(dt, g) {
+    super.update(dt, g);
+    const p = g.player, pcx = p.x + p.w / 2, pcy = p.y + p.h / 2, bc = this.x + this.w / 2;
+    if (this.state === 'tele_insult' && this.timer <= 0) {   // insult boxes thrown straight at you (slash them!)
+      this.facing = pcx < bc ? -1 : 1;
+      const sx = bc + this.facing * 30, sy = this.y + 36, a = Math.atan2(pcy - sy, pcx - sx), sp = this.phase === 2 ? 470 : 390;
+      const pr = new Projectile('bullet', sx - 36, sy - 13, Math.cos(a) * sp, Math.sin(a) * sp); pr.skin = 'insult'; pr.text = CALVIN_INSULTS[Math.floor(Math.random() * CALVIN_INSULTS.length)]; pr.w = 72; pr.h = 26; pr.life = 3; g.projectiles.push(pr);
+      Sfx.play('giggle'); this.boxes--;
+      if (this.boxes > 0) this.timer = 0.45; else { this.state = 'recover'; this.timer = 0.9; }
+    }
+    if (this.state === 'tele_insultrain' && this.timer <= 0) {   // insult boxes lobbed up high that rain down on you
+      this.facing = pcx < bc ? -1 : 1;
+      const pr = new Projectile('seed', bc - 36, this.y + 10, clamp((pcx - bc) * rand(0.6, 1.3), -620, 620), rand(-720, -560)); pr.skin = 'insult'; pr.text = CALVIN_INSULTS[Math.floor(Math.random() * CALVIN_INSULTS.length)]; pr.w = 72; pr.h = 26; pr.grav = 1100; g.projectiles.push(pr);
+      Sfx.play('spit'); this.boxes--;
+      if (this.boxes > 0) this.timer = 0.22; else { this.state = 'recover'; this.timer = 0.9; }
     }
   }
 }
