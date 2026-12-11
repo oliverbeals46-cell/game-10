@@ -1626,7 +1626,6 @@ class Chaser {
 }
 
 /* =========================== PROJECTILES =========================== */
-const MATH_BITS = ['7×8', '2+2', 'x²', '÷', '12÷4', 'π', '9×9', '√16', '5-3', '3x=9'];   // Miss Neal's math
 class Projectile {
   constructor(type, x, y, vx, vy) {
     this.type = type; this.x = x; this.y = y; this.vx = vx; this.vy = vy;
@@ -1714,7 +1713,6 @@ class Projectile {
       if (this.skin === 'rock') { ctx.fillStyle = shade(ctx, -2, -2, 10, '#c8b8a0', '#7a6a58', '#2a221c'); Draw.poly(ctx, [-9, -4, -3, -9, 6, -7, 9, 2, 3, 9, -7, 6]); }
       else if (this.skin === 'gear') { ctx.fillStyle = shade(ctx, 0, 0, 9, '#fff0b0', '#c8a040', '#4a3a10'); for (let k = 0; k < 8; k++) { ctx.rotate(Math.PI / 4); ctx.fillRect(5, -2, 4, 4); } Draw.circ(ctx, 0, 0, 6); ctx.fillStyle = '#2a2008'; Draw.circ(ctx, 0, 0, 2); }
       else if (this.skin === 'shell') { ctx.rotate(-this.t * 8 + Math.atan2(this.vy, this.vx)); ctx.fillStyle = shade(ctx, 0, -2, 9, '#e8c070', '#a07a2a', '#3a2808'); Draw.rr(ctx, -8, -4, 12, 8, 2); ctx.fill(); Draw.ell(ctx, 4, 0, 6, 4); }
-      else if (this.skin === 'math') { ctx.rotate(-this.t * 8 + this.t * 3); const q = MATH_BITS[(this.mathI = this.mathI ?? Math.floor(Math.random() * MATH_BITS.length))]; ctx.fillStyle = '#ffffff'; Draw.rr(ctx, -13, -8, 26, 16, 3); ctx.fill(); ctx.strokeStyle = '#3a6ad8'; ctx.lineWidth = 1; ctx.strokeRect(-13, -8, 26, 16); ctx.fillStyle = '#c8202a'; ctx.font = '900 8px Nunito, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(q, 0, 3); ctx.textAlign = 'left'; }
       else if (this.skin === 'pet') { ctx.rotate(-this.t * 8 + this.t * 5); ctx.scale(1.35, 1.35); drawHead(ctx, this.pet || 'ralph', this.t, {}); }
       else if (this.skin === 'comic') { ctx.rotate(-this.t * 8 + this.t * 6); ctx.fillStyle = '#fff4d0'; ctx.fillRect(-8, -10, 16, 20); ctx.fillStyle = '#e8202a'; ctx.fillRect(-8, -10, 16, 6); ctx.fillStyle = '#ffd040'; ctx.font = '900 5px sans-serif'; ctx.fillText('POW', -6.5, -5); ctx.fillStyle = '#3a8ae8'; ctx.fillRect(-6, -2, 6, 5); ctx.fillStyle = '#ff9a3a'; ctx.fillRect(1, -2, 5, 5); ctx.fillStyle = '#5ac83a'; ctx.fillRect(-6, 4, 12, 4); ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 0.8; ctx.strokeRect(-8, -10, 16, 20); }
       else if (this.skin === 'pencil') { ctx.rotate(-this.t * 8 + this.t * 14); ctx.fillStyle = '#ffc830'; ctx.fillRect(-10, -2, 16, 4); ctx.fillStyle = '#ff8aa0'; ctx.fillRect(-13, -2, 3, 4); ctx.fillStyle = '#c8c8c8'; ctx.fillRect(-10, -2, 1.5, 4); ctx.fillStyle = '#f0d2a0'; Draw.poly(ctx, [6, -2, 11, 0, 6, 2]); ctx.fillStyle = '#2a2a2a'; Draw.poly(ctx, [9.4, -0.6, 11, 0, 9.4, 0.6]); }

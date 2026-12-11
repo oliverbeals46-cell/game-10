@@ -838,12 +838,6 @@ class FriendBoss extends GraveWarden {
       }
       ctx.restore();
     }
-    if (L.hairStyle === 'long') {   // long hair BEHIND her body, hanging DOWN past her shoulders: mostly straight, a soft wave at the ends
-      const D = f ? '#fff' : tint(L.hair, -0.1);
-      ctx.fillStyle = D; ctx.beginPath(); ctx.moveTo(-21, -136 + bob); ctx.quadraticCurveTo(-29, -104 + bob, -27, -70 + bob);
-      for (let i = 0; i <= 6; i++) ctx.quadraticCurveTo(-27 + i * 9 - 4.5, -64 + (i % 2 ? 3 : -1) + bob, -27 + i * 9, -70 + (i % 2 ? 0 : 2) + bob);   // soft wavy ends
-      ctx.quadraticCurveTo(29, -104 + bob, 21, -136 + bob); ctx.closePath(); ctx.fill();
-    }
     ctx.save(); ctx.scale(B, 1);
     const walk = this.state === 'charge' ? Math.sin(this.anim * 22) * 9 : 0;
     // shoes and legs
@@ -911,13 +905,6 @@ class FriendBoss extends GraveWarden {
         ctx.stroke(); ctx.restore();
       }
       ctx.fillStyle = f ? '#fff' : '#3a2a20'; Draw.rr(ctx, -6, -3, 11, 6, 2); ctx.fill();   // handle
-      ctx.restore();
-    }
-    if (L.prop === 'soda' && !this.dying) {   // a can of soda (dark red, no logo)
-      ctx.save(); ctx.translate(-30 * B, -58 + swing); ctx.rotate(-0.15);
-      ctx.fillStyle = f ? '#fff' : lin(ctx, -4, 0, 4, 0, ['#a01a2a', '#6a0a18', '#3a0410']); Draw.rr(ctx, -4.2, -11, 8.4, 14, 1.8); ctx.fill();
-      ctx.fillStyle = f ? '#fff' : '#c8c8cc'; ctx.fillRect(-4, -12, 8, 1.6); ctx.fillRect(-4, 2.4, 8, 1.4);
-      if (!f) { ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(-2.8, -10, 1.4, 11); ctx.fillStyle = '#e8e0d0'; Draw.ell(ctx, 0, -5, 2.4, 3); }
       ctx.restore();
     }
     if (L.prop === 'mic' && !this.dying) {   // a microphone in his hand
@@ -1017,7 +1004,6 @@ function drawFriendHair(ctx, L, hy, t, f) {
   if (L.hairStyle === 'spiky') return drawSpikyHair(ctx, L, hy, f);
   if (L.hairStyle === 'oliver') return drawOliverHair(ctx, L, hy, f);
   if (L.hairStyle === 'silas') return drawSilasHair(ctx, L, hy, f);
-  if (L.hairStyle === 'long') return drawLongHair(ctx, L, hy, f);
   if (L.hairStyle === 'crop') return drawCropHair(ctx, L, hy, f);
   if (L.hairStyle === 'quiff') return drawQuiffHair(ctx, L, hy, f);
   if (L.hairStyle === 'fluffy') return drawFluffyHair(ctx, L, hy, f);
@@ -1242,18 +1228,6 @@ function drawSilasHair(ctx, L, hy, f) {
 }
 
 // shoulder-length black hair with a side part, framing the face
-function drawLongHair(ctx, L, hy, f) {   // long black hair with a side part: mostly straight, falling down past her face, a soft wave
-  const H = f ? '#fff' : L.hair, Hi = f ? '#fff' : tint(L.hair, 0.45);
-  ctx.fillStyle = H;
-  ctx.beginPath(); ctx.moveTo(-25, hy + 46); ctx.quadraticCurveTo(-27, hy + 20, -24, hy - 6); ctx.quadraticCurveTo(-25, hy - 14, -18, hy - 21); ctx.quadraticCurveTo(-6, hy - 30, 8, hy - 27); ctx.quadraticCurveTo(23, hy - 21, 22, hy - 2); ctx.quadraticCurveTo(26, hy + 20, 25, hy + 46);
-  ctx.quadraticCurveTo(21, hy + 50, 17, hy + 45); ctx.quadraticCurveTo(17, hy + 26, 15.5, hy + 18); ctx.quadraticCurveTo(16, hy, 13, hy - 10); ctx.quadraticCurveTo(4, hy - 13, -6, hy - 18); ctx.quadraticCurveTo(-13, hy - 8, -15, hy + 4); ctx.quadraticCurveTo(-16, hy + 14, -17, hy + 20); ctx.quadraticCurveTo(-17, hy + 30, -17.5, hy + 45); ctx.quadraticCurveTo(-21, hy + 50, -25, hy + 46); ctx.closePath(); ctx.fill();   // hair hanging down over her shoulders
-  if (!f) {   // long straight strands with a soft shine
-    ctx.strokeStyle = Hi; ctx.lineWidth = 0.9; ctx.globalAlpha = 0.45; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(-6, hy - 23); ctx.quadraticCurveTo(-17, hy - 14, -19, hy + 4); ctx.quadraticCurveTo(-22, hy + 24, -21, hy + 42);
-    ctx.moveTo(5, hy - 25); ctx.quadraticCurveTo(17, hy - 18, 19.5, hy + 2); ctx.quadraticCurveTo(22, hy + 24, 21, hy + 42); ctx.stroke(); ctx.globalAlpha = 1;
-  }
-}
-
 // shared: neat short base + sides for the styles below
 function hairBase(ctx, L, hy, f, D) {
   ctx.fillStyle = D; ctx.beginPath(); ctx.arc(0, hy - 3, 19.5, Math.PI * 1.02, Math.PI * 1.98); ctx.quadraticCurveTo(12, hy - 9, 0, hy - 9.5); ctx.quadraticCurveTo(-12, hy - 9, -19.4, hy - 1); ctx.fill();
@@ -1442,28 +1416,6 @@ class OliverBoss extends FriendBoss {
       }
       if (this.timer <= 0 || this.hitWallL || this.hitWallR) { this.vx = 0; this.state = 'recover'; this.timer = 0.8; g.shake = Math.max(g.shake, 6); }
     }
-  }
-}
-
-// MISS NEAL: a very, VERY tall teacher with long curly black hair, a pink shirt, jeans and a can of soda.
-// She throws MATH at you. "Get in a straight line!" = a beam along the floor (jump it).
-// "Get in a longitudinal line!" = tall columns shoot up from the floor. "I'll wait." = she waits... then math rains down.
-class MissNeal extends FriendBoss {
-  constructor(x, y, arena) {
-    super(x, y, arena, { height: 210, build: 1.08, skin: '#eec4a4', hair: '#141016', hairStyle: 'long', jupiterFace: true, centerFace: true, eyes: '#3a2414', brows: '#141016', lips: '#c86a7a', shirt: '#f27aa8', pants: '#3a5a9a', shoes: '#2a2a30', prop: 'soda', fx: ['#ffffff', '#ff7ab0', '#6a1a4a'] });
-    this.name = 'MISS NEAL'; this.maxHp = this.hp = 34;
-    this.moves = ['spit', 'sweep', 'pillars', 'wait', 'spit']; this.shotSkin = 'math'; this.debrisSkin = 'math';
-  }
-  chooseAttack() {
-    super.chooseAttack();
-    if (this.state === 'tele_spit') this.say(['Solve THIS!', 'Show your work!', 'Pop quiz!', 'Math time!'][Math.floor(Math.random() * 4)]);
-    if (this.state === 'tele_sweep') this.say('Get in a STRAIGHT line!');
-    if (this.state === 'tele_pillars') this.say('Get in a LONGITUDINAL line!');
-    if (this.state === 'tele_wait') { this.say("I'll wait."); this.timer = 1.8; }
-  }
-  update(dt, g) {
-    super.update(dt, g);
-    if (this.state === 'tele_wait') { this.vx = 0; if (this.timer <= 0) { this.say('...TIME IS UP!'); g.spawnDebris(this.phase === 2 ? 8 : 5); Sfx.play('rumble'); this.state = 'recover'; this.timer = 1.2; } }
   }
 }
 
