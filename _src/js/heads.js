@@ -332,9 +332,9 @@ function drawNewFusion(ctx, f, t, flash, glowOn) {
 // which grow out from behind. Each fusion is mixed its own way, so no two come out the same.
 const FZ_BOX = 72, FZ_SCALE = 4, FZ_CX = 36, FZ_CY = 40;   // drawing area around a head (in head units)
 const fzCache = {};
-function fzRender(id) {   // draws one head big, off screen, and reads its pixels
+function fzRender(id, sx = 1, sy = 1) {   // draws one head big, off screen, and reads its pixels
   const n = FZ_BOX * FZ_SCALE, cv = document.createElement('canvas'); cv.width = cv.height = n;
-  const x = cv.getContext('2d'); x.translate(FZ_CX * FZ_SCALE, FZ_CY * FZ_SCALE); x.scale(FZ_SCALE, FZ_SCALE);
+  const x = cv.getContext('2d'); x.translate(FZ_CX * FZ_SCALE, FZ_CY * FZ_SCALE); x.scale(FZ_SCALE * sx, FZ_SCALE * sy);
   drawHead(x, id, 0, { noShadow: true });
   return x.getImageData(0, 0, n, n);
 }
@@ -353,14 +353,36 @@ function fzMainColors(px) {   // the 2 colours a head is mostly made of (outline
   const two = list.find((c) => far(c, one) > 90) || one.map((v) => v * 0.55);
   return [one, two];
 }
+function fzBodySize(px, n) {   // width and height of a head's main body (tall hats/horns above it don't count)
+  let x0 = n, x1 = 0, y0 = n, y1 = 0;
+  const top = (FZ_CY - 15) * FZ_SCALE, bot = (FZ_CY + 15) * FZ_SCALE;
+  for (let y = top; y < bot; y++) for (let x = 0; x < n; x++) if (px[(y * n + x) * 4 + 3] > 120) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  return x1 > x0 ? [x1 - x0, y1 - y0] : [100, 100];
+}
+function fzEdgeDist(mask, n) {   // how far (in pixels) each pixel is from the outside of the head
+  const D = new Float32Array(n * n); const BIG = 1e6;
+  for (let i = 0; i < n * n; i++) D[i] = mask[i] ? BIG : 0;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = y * n + x; if (!D[i]) continue;
+    let v = D[i]; if (x > 0) v = Math.min(v, D[i - 1] + 1); if (y > 0) { v = Math.min(v, D[i - n] + 1); if (x > 0) v = Math.min(v, D[i - n - 1] + 1.414); if (x < n - 1) v = Math.min(v, D[i - n + 1] + 1.414); } D[i] = x === 0 || y === 0 ? 0 : v; }
+  for (let y = n - 1; y >= 0; y--) for (let x = n - 1; x >= 0; x--) { const i = y * n + x; if (!D[i]) continue;
+    let v = D[i]; if (x < n - 1) v = Math.min(v, D[i + 1] + 1); if (y < n - 1) { v = Math.min(v, D[i + n] + 1); if (x < n - 1) v = Math.min(v, D[i + n + 1] + 1.414); if (x > 0) v = Math.min(v, D[i + n - 1] + 1.414); } D[i] = x === n - 1 || y === n - 1 ? 0 : v; }
+  return D;
+}
 const fzLum = (c) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2] + 1;
 function fzBuild(f) {
   const shapeId = f.swap ? f.b : f.a, colourId = f.swap ? f.a : f.b;
-  const S = fzRender(shapeId), C = fzRender(colourId);
-  const sp = S.data, cp = C.data, n = S.width;
+  const C = fzRender(colourId), S0 = fzRender(shapeId), n = C.width;
+  // the new shape: stretched part of the way toward the other head's size
+  let h0 = 0; for (const ch of String(f.id)) h0 = (h0 * 31 + ch.charCodeAt(0)) >>> 0;
+  const [sw, sh] = fzBodySize(S0.data, n), [cw, ch2] = fzBodySize(C.data, n), pull = 0.45 + ((h0 >> 7) % 4) * 0.08;
+  const clampS = (v) => Math.max(0.82, Math.min(1.22, v));
+  const sx = clampS(1 + (cw / sw - 1) * pull), sy = clampS(1 + (ch2 / sh - 1) * pull);
+  const S = (Math.abs(sx - 1) > 0.02 || Math.abs(sy - 1) > 0.02) ? fzRender(shapeId, sx, sy) : S0;
+  const sp = S.data, cp = C.data;
+  const takeFace = f.face !== undefined ? f.face : (h0 >> 5) % 2 === 0;   // about half of all fusions wear the OTHER head's face
   const [s1, s2] = fzMainColors(sp), [c1, c2] = fzMainColors(cp);
   // how much of the colour head's paint goes on (different for every fusion)
-  let h = 0; for (const ch of String(f.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const h = h0;
   const mix = [1, 0.9, 0.8, 0.95, 0.85][h % 5];
   const crossed = (h >> 3) % 3 === 0;   // sometimes the colours swap places (main <-> second colour)
   const t1 = crossed ? c2 : c1, t2 = crossed ? c1 : c2;
@@ -396,6 +418,25 @@ function fzBuild(f) {
     } else if (!grow[j] && cp[i + 3] > 0) {
       // the colour head's ears / horns / hat / hair, sticking out from behind
       o[i] = cp[i]; o[i + 1] = cp[i + 1]; o[i + 2] = cp[i + 2]; o[i + 3] = cp[i + 3];
+    }
+  }
+  if (takeFace) {
+    const inC = new Uint8Array(n * n);
+    for (let i = 0, j = 0; i < cp.length; i += 4, j++) if (cp[i + 3] > 120) inC[j] = 1;
+    const dS = fzEdgeDist(inS, n), dC = fzEdgeDist(inC, n), E = 2.6 * FZ_SCALE;
+    const detail = (p, i, m1, m2) => { const r = p[i], g = p[i + 1], b = p[i + 2]; return r + g + b < 60 || Math.min(near(r, g, b, m1), near(r, g, b, m2)) >= 130; };
+    // a) paint over this head's own face with its new skin colour (taken from the skin just around it)
+    const skin = [0, 0, 0]; let cnt = 0;
+    for (let i = 0, j = 0; i < sp.length; i += 4, j++) if (dS[j] > E && !detail(sp, i, s1, s2) && near(sp[i], sp[i + 1], sp[i + 2], s1) < near(sp[i], sp[i + 1], sp[i + 2], s2)) { skin[0] += o[i]; skin[1] += o[i + 1]; skin[2] += o[i + 2]; cnt++; }
+    if (cnt) { skin[0] /= cnt; skin[1] /= cnt; skin[2] /= cnt; } else { skin[0] = t1[0]; skin[1] = t1[1]; skin[2] = t1[2]; }
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const j = y * n + x, i = j * 4;
+      if (dS[j] > E && detail(sp, i, s1, s2)) { const sh2 = 1.12 - (y / n) * 0.3; o[i] = Math.min(255, skin[0] * sh2); o[i + 1] = Math.min(255, skin[1] * sh2); o[i + 2] = Math.min(255, skin[2] * sh2); }
+    }
+    // b) the other head's face (eyes, mouth, markings) goes on, wherever it lands inside the new head
+    for (let j = 0; j < n * n; j++) {
+      const i = j * 4;
+      if (inS[j] && dS[j] > E * 0.6 && dC[j] > E && cp[i + 3] > 120 && detail(cp, i, c1, c2)) { o[i] = cp[i]; o[i + 1] = cp[i + 1]; o[i + 2] = cp[i + 2]; o[i + 3] = 255; }
     }
   }
   const cv = document.createElement('canvas'); cv.width = cv.height = n; cv.getContext('2d').putImageData(out, 0, 0);
