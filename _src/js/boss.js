@@ -939,6 +939,7 @@ class FriendBoss extends GraveWarden {
 function drawFriendHair(ctx, L, hy, t, f) {
   if (L.hairStyle === 'spiky') return drawSpikyHair(ctx, L, hy, f);
   if (L.hairStyle === 'oliver') return drawOliverHair(ctx, L, hy, f);
+  if (L.hairStyle === 'silas') return drawSilasHair(ctx, L, hy, f);
   if (L.hairStyle === 'crop') return drawCropHair(ctx, L, hy, f);
   if (L.hairStyle === 'quiff') return drawQuiffHair(ctx, L, hy, f);
   if (L.hairStyle === 'fluffy') return drawFluffyHair(ctx, L, hy, f);
@@ -1129,6 +1130,32 @@ function drawOliverHair(ctx, L, hy, f) {
   ctx.fillStyle = H; ctx.beginPath(); ctx.moveTo(-17, hy - 2); ctx.quadraticCurveTo(-10, hy - 11, 0, hy - 10.5); ctx.quadraticCurveTo(11, hy - 11, 17.5, hy - 3); ctx.quadraticCurveTo(10, hy - 7.5, 0, hy - 7.6); ctx.quadraticCurveTo(-10, hy - 7.5, -17, hy - 2); ctx.fill();
 }
 
+// Silas's hair: thick, dark, messy and wavy, with a heavy fringe falling over his forehead and strands sticking up
+function drawSilasHair(ctx, L, hy, f) {
+  const H = f ? '#fff' : L.hair, D = f ? '#fff' : tint(L.hair, -0.35);
+  // outline: a messy bumpy top, sides over the top of the ears, and wavy locks hanging over the forehead
+  const top = [];
+  for (let i = 0; i <= 14; i++) { const a = Math.PI * (1.0 + i / 14), r = i % 2 ? 23.2 : 21; top.push([Math.cos(a) * r, hy - 4 + Math.sin(a) * r * 0.95 + (i % 3 === 0 ? 1 : 0)]); }
+  const fringe = [[21, 4], [19, -2], [17, -8], [14.5, -6.5], [12, -9.5], [9, -7], [6, -10], [3, -7.5], [0, -10.5], [-3, -8], [-6, -10.5], [-9, -7.5], [-12, -10], [-15, -7], [-17.5, -9], [-19.5, -2], [-21, 4]];
+  const pts = [...top, ...fringe.map(([x, y]) => [x, hy + y])];
+  const shape = () => { ctx.beginPath(); pts.forEach(([x, y], i) => { if (!i) ctx.moveTo(x, y); else { const [px, py] = pts[i - 1]; ctx.quadraticCurveTo((px + x) / 2 + (i % 2 ? 1 : -1) * 0.8, (py + y) / 2 + (i % 2 ? -0.8 : 0.8), x, y); } }); ctx.closePath(); };
+  ctx.fillStyle = D; ctx.save(); ctx.translate(0.5, 1); shape(); ctx.fill(); ctx.restore();
+  ctx.fillStyle = f ? '#fff' : lin(ctx, 0, hy - 28, 0, hy - 4, [tint(L.hair, 0.15), L.hair, tint(L.hair, -0.1)]); shape(); ctx.fill();
+  if (!f) {
+    ctx.save(); shape(); ctx.clip(); ctx.lineCap = 'round';
+    for (let i = 0; i < 12; i++) {   // soft wavy strands flowing down into the fringe locks
+      const x = -16 + i * 3, w = ((i * 5) % 3) - 1;
+      ctx.strokeStyle = 'rgba(0,0,0,0.32)'; ctx.lineWidth = 0.7;
+      ctx.beginPath(); ctx.moveTo(x * 0.55, hy - 25); ctx.bezierCurveTo(x * 0.75 + w * 2.5, hy - 19, x - w * 2.5, hy - 14, x + w, hy - 8); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(170,130,100,0.4)'; ctx.lineWidth = 1;   // a few lighter strands for shine
+    for (const x of [-9, -2, 6]) { ctx.beginPath(); ctx.moveTo(x * 0.6, hy - 24); ctx.bezierCurveTo(x * 0.8 + 2, hy - 19, x - 2, hy - 15, x + 1, hy - 11); ctx.stroke(); }
+    ctx.restore();
+    ctx.strokeStyle = H; ctx.lineWidth = 1.3;   // a couple of small messy wisps on top
+    ctx.beginPath(); ctx.moveTo(1, hy - 25.5); ctx.quadraticCurveTo(3, hy - 30, 0.5, hy - 31); ctx.moveTo(-6, hy - 24.5); ctx.quadraticCurveTo(-8, hy - 28, -6.5, hy - 29.5); ctx.stroke();
+  }
+}
+
 // shared: neat short base + sides for the styles below
 function hairBase(ctx, L, hy, f, D) {
   ctx.fillStyle = D; ctx.beginPath(); ctx.arc(0, hy - 3, 19.5, Math.PI * 1.02, Math.PI * 1.98); ctx.quadraticCurveTo(12, hy - 9, 0, hy - 9.5); ctx.quadraticCurveTo(-12, hy - 9, -19.4, hy - 1); ctx.fill();
@@ -1137,6 +1164,7 @@ function hairBase(ctx, L, hy, f, D) {
 const strandLines = (ctx, f, pts) => { if (f) return; ctx.lineCap = 'round'; for (const [x0, y0, x1, y1, x2, y2, light] of pts) { ctx.strokeStyle = light ? 'rgba(255,255,255,0.9)' : 'rgba(125,118,106,0.4)'; ctx.lineWidth = light ? 0.9 : 0.7; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(x1, y1, x2, y2); ctx.stroke(); } };
 // B: TEXTURED CROP - short and piece-y, with a messy fringe falling forward onto the forehead
 function drawCropHair(ctx, L, hy, f) {
+  if (L.spikyFringe) return drawStyledCrop(ctx, L, hy, f);
   const H = f ? '#fff' : L.hair, D = f ? '#fff' : tint(L.hair, -0.22);
   hairBase(ctx, L, hy, f, D);
   ctx.fillStyle = f ? '#fff' : lin(ctx, 0, hy - 26, 0, hy - 4, [H, tint(L.hair, -0.08)]);
@@ -1147,6 +1175,28 @@ function drawCropHair(ctx, L, hy, f) {
   strandLines(ctx, f, pts);
   if (!f) { ctx.fillStyle = 'rgba(255,255,255,0.5)'; Draw.ell(ctx, -3, hy - 19, 9, 2.2, -0.15); }
 }
+// a STYLED textured crop: neat short sides, textured top with a little lift, and a spiky fringe lying on the forehead
+function drawStyledCrop(ctx, L, hy, f) {
+  const H = f ? '#fff' : L.hair, D = f ? '#fff' : tint(L.hair, -0.3), Hi = f ? '#fff' : tint(L.hair, 0.5);
+  hairBase(ctx, L, hy, f, D);
+  const pts = [[-19.5, -2], [-20.5, -11], [-17, -19], [-10, -24.5], [-2, -26.5], [6, -26], [13, -22.5], [18, -16], [20, -8], [19.5, -2]];
+  const fringe = [[17.5, -8], [15.5, -5.5], [13.5, -10], [11, -6], [9, -10.5], [6, -6.5], [4, -11], [1, -7], [-1, -11], [-4, -7], [-6, -10.5], [-9, -6.5], [-11, -10], [-14, -6.5], [-16.5, -9]];   // sharp locks pointing down
+  const all = [...pts, ...fringe].map(([x, y]) => [x, hy + y]);
+  const shape = () => { ctx.beginPath(); all.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); };
+  ctx.fillStyle = f ? '#fff' : tint(L.hair, -0.45); ctx.save(); ctx.translate(0.4, 0.9); shape(); ctx.fill(); ctx.restore();
+  ctx.fillStyle = f ? '#fff' : lin(ctx, 0, hy - 27, 0, hy, [tint(L.hair, 0.15), L.hair, tint(L.hair, -0.08)]); shape(); ctx.fill();
+  if (!f) {
+    ctx.save(); shape(); ctx.clip(); ctx.lineCap = 'round';
+    for (let i = 0; i < 15; i += 1) {   // textured strands: from the crown, forward and down into each spiky lock
+      const k = i / 14, tx = 16 - k * 32, sx = tx * 0.45 + 2;
+      ctx.strokeStyle = i % 3 === 1 ? 'rgba(170,130,100,0.55)' : 'rgba(0,0,0,0.38)'; ctx.lineWidth = i % 3 === 1 ? 0.9 : 0.7;
+      ctx.beginPath(); ctx.moveTo(sx + (i % 4) * 1.2 - 2, hy - 24 + (i % 3)); ctx.quadraticCurveTo(tx * 0.8 + 1.5, hy - 16, tx, hy - (i % 2 ? 6 : 10)); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(170,130,100,0.28)'; Draw.ell(ctx, 1, hy - 21, 9, 2.2, -0.1);   // a styled shine
+    ctx.restore();
+  }
+}
+
 // C: QUIFF - swept up and back into a tall styled front
 function drawQuiffHair(ctx, L, hy, f) {
   const H = f ? '#fff' : L.hair, D = f ? '#fff' : tint(L.hair, -0.22), DD = f ? '#fff' : tint(L.hair, -0.36);
@@ -1222,10 +1272,10 @@ class BenBoss extends FriendBoss {
   }
 }
 
-// SILAS: black curly hair and a big grin. He SHOOTS OUT EMMAS that bite you if you get too close!
+// SILAS: thick, dark, messy wavy hair with a heavy fringe, a gray t-shirt. He SHOOTS OUT EMMAS that bite you if you get too close!
 class SilasBoss extends FriendBoss {
   constructor(x, y, arena) {
-    super(x, y, arena, { height: 128, skin: '#f2c9a6', hair: '#18141a', hairStyle: 'curly', shirt: '#c8323c', trim: '#ffffff', pants: '#3a3a44', shoes: '#1a1a1a', eyes: '#3a2414', fx: ['#ffffff', '#ffb060', '#6a2a0a'] });
+    super(x, y, arena, { height: 126, build: 0.86, skin: '#eec5a6', hair: '#2a1c14', hairStyle: 'crop', spikyFringe: true, jupiterFace: true, centerFace: true, sharpJaw: true, eyes: '#3a2414', brows: '#1e130c', lips: '#d68a84', shirt: '#8a8e94', shortSleeves: true, pants: '#3a3e4a', shoes: '#1a1a1a', fx: ['#ffffff', '#ffb060', '#6a2a0a'] });
     this.name = 'SILAS';
     this.moves = ['pups', 'charge', 'leap', 'pups'];
   }
