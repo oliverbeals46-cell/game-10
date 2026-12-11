@@ -531,6 +531,21 @@ const UI = {
     this.refreshMenu();
     return true;
   },
+  // the EMPLOYEE code: +1,000 tokens, ONE time per device. (Only its fingerprint is stored.)
+  EMPLOYEE_HASH: 'e9b2216ecab7cfd7ac9c86b4464454ac56078168e5edae120ff6b247c403e1de',
+  async redeemEmployee(raw, msg) {
+    try {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('hallowheads-employee:' + raw.toLowerCase().replace(/[^a-z0-9]/g, '')));
+      const hash = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+      if (hash !== this.EMPLOYEE_HASH) return false;
+    } catch (e) { return false; }
+    const d = Save.data, first = !d.employeeTokens;
+    if (first) { d.employeeTokens = true; d.shards += 1000; Save.write(); Sfx.play('buy'); setTimeout(() => Sfx.play('buy'), 180); }
+    else Sfx.play('deny');
+    msg.textContent = first ? 'EMPLOYEE CODE! +1,000 tokens!' : 'Employee code already used on this device. (The 1,000 tokens only come once.)';
+    this.refreshMenu();
+    return true;
+  },
   openCode() {
     this.show('code');
     const inp = document.getElementById('code-input');
@@ -549,6 +564,7 @@ const UI = {
     if (!this.CODE_HASHES.includes(hash)) {
       if (await this.redeemSuper(inp.value, msg)) { inp.value = ''; return; }
       if (await this.redeemCollab(inp.value, msg)) { inp.value = ''; return; }
+      if (await this.redeemEmployee(inp.value, msg)) { inp.value = ''; return; }
       if (Save.importCode(inp.value)) { Sfx.play('buy'); msg.textContent = 'Backup code loaded! Your progress is back.'; inp.value = ''; this.refreshMenu(); return; }
       Sfx.play('deny'); msg.textContent = 'Wrong code.'; inp.value = ''; return;
     }
