@@ -869,6 +869,20 @@ class FriendBoss extends GraveWarden {
       drawGlove(ctx, hx * B, hy, Math.atan2(hy - (-92 + bob), hx * B - (L.fit ? 22 : 20) * B), f);
     } else { ctx.fillStyle = c(L.skin); Draw.circ(ctx, -30 * B, -58 + swing, 6.5); Draw.circ(ctx, hx * B, hy, 6.5); }
     if (L.prop === 'ipad' && !this.dying) drawIpad(ctx, hx * B + 6, hy - 6, up ? -0.5 : 0.3, f);
+    if (L.prop === 'taki' && !this.dying) {   // a GIANT Taki: a rolled-up spicy tortilla chip used as a sword
+      const sw = this.state === 'swing' ? -1.9 + (1 - this.timer / 0.36) * 3.2 : this.state === 'tele_taki' ? -2.1 : -0.5;
+      ctx.save(); ctx.translate(hx * B, hy); ctx.rotate(sw);
+      ctx.fillStyle = f ? '#fff' : lin(ctx, 0, -6, 0, 6, ['#ff7a3a', '#d8321e', '#8a1210']); Draw.rr(ctx, 2, -5.5, 66, 11, 5.5); ctx.fill();   // the rolled chip
+      ctx.fillStyle = f ? '#fff' : '#f0a05a'; Draw.ell(ctx, 68, 0, 3, 5.5);                                                                   // open end of the roll
+      ctx.fillStyle = f ? '#fff' : '#5a0a08'; Draw.ell(ctx, 68, 0, 1.6, 3.4);
+      if (!f) {
+        ctx.strokeStyle = 'rgba(90,10,8,0.55)'; ctx.lineWidth = 1; for (let k = 10; k < 64; k += 8) { ctx.beginPath(); ctx.moveTo(k, -5.5); ctx.quadraticCurveTo(k + 4, 0, k + 1, 5.5); ctx.stroke(); }   // rolled edges
+        ctx.fillStyle = '#ffd040'; for (let k = 0; k < 18; k++) Draw.circ(ctx, 6 + (k * 37) % 60, -4 + (k * 13) % 8, 0.7);   // spicy powder
+        if (this.state === 'swing') { ctx.strokeStyle = 'rgba(255,140,60,0.5)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(0, 0, 60, -0.9, 0.5); ctx.stroke(); }   // swoosh
+      }
+      ctx.fillStyle = f ? '#fff' : '#3a2a20'; Draw.rr(ctx, -6, -3, 10, 6, 2); ctx.fill();   // handle
+      ctx.restore();
+    }
     if (L.prop === 'mic' && !this.dying) {   // a microphone in his hand
       ctx.save(); ctx.translate(hx * B, hy); ctx.rotate(up ? -0.4 : -0.9);
       ctx.fillStyle = f ? '#fff' : '#1a1a1e'; Draw.rr(ctx, -1.8, -2, 3.6, 12, 1.4); ctx.fill();
@@ -882,7 +896,20 @@ class FriendBoss extends GraveWarden {
     ctx.fillStyle = c(tint(L.skin, -0.12)); ctx.fillRect(-6, -108 + bob, 12, 10);
     const hy0 = -124 + bob;
     ctx.fillStyle = f ? '#fff' : shade(ctx, -4, hy0 - 6, 24, tint(L.skin, 0.18), L.skin, tint(L.skin, -0.4));
-    if (L.razorJaw) {   // a REALLY sharp jawline: straight lines to strong jaw corners and a pointed chin
+    if (L.chadJaw) {   // a KNIFE-SHARP Giga Chad jaw: pointy corners that stick out, straight blade edges to a sharp chin
+      ctx.beginPath(); ctx.moveTo(0, hy0 - 21); ctx.bezierCurveTo(13, hy0 - 21, 18, hy0 - 10, 18, hy0 + 2);
+      ctx.lineTo(21.5, hy0 + 12.5); ctx.lineTo(3, hy0 + 26.5); ctx.lineTo(0, hy0 + 27.5); ctx.lineTo(-3, hy0 + 26.5); ctx.lineTo(-21.5, hy0 + 12.5); ctx.lineTo(-18, hy0 + 2);
+      ctx.bezierCurveTo(-18, hy0 - 10, -13, hy0 - 21, 0, hy0 - 21); ctx.fill();
+      if (!f) {
+        ctx.fillStyle = 'rgba(60,32,16,0.28)';   // hard shadow under each blade of the jaw
+        Draw.poly(ctx, [21.5, hy0 + 12.5, 3, hy0 + 26.5, 3, hy0 + 23.5, 17, hy0 + 12]); Draw.poly(ctx, [-21.5, hy0 + 12.5, -3, hy0 + 26.5, -3, hy0 + 23.5, -17, hy0 + 12]);
+        Draw.poly(ctx, [18, hy0 + 3, 12, hy0 + 6, 16, hy0 + 11.5, 21, hy0 + 12]); Draw.poly(ctx, [-18, hy0 + 3, -12, hy0 + 6, -16, hy0 + 11.5, -21, hy0 + 12]);   // cheekbone cuts
+        ctx.strokeStyle = 'rgba(50,25,12,0.6)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(18, hy0 + 2); ctx.lineTo(21.3, hy0 + 12.4); ctx.lineTo(0, hy0 + 27.3); ctx.lineTo(-21.3, hy0 + 12.4); ctx.lineTo(-18, hy0 + 2); ctx.stroke();   // razor edges
+        ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, hy0 + 22.5); ctx.lineTo(0, hy0 + 27); ctx.stroke();   // chin cleft
+        ctx.fillStyle = 'rgba(255,255,255,0.22)'; Draw.poly(ctx, [-20, hy0 + 12, -6, hy0 + 22, -5, hy0 + 20.5, -17.5, hy0 + 11]); Draw.ell(ctx, -9, hy0 + 2, 3, 1.3, -0.4); Draw.ell(ctx, 9, hy0 + 2, 3, 1.3, 0.4);   // sharp shine on the edge
+      }
+    }
+    else if (L.razorJaw) {   // a REALLY sharp jawline: straight lines to strong jaw corners and a pointed chin
       ctx.beginPath(); ctx.moveTo(0, hy0 - 21); ctx.bezierCurveTo(13, hy0 - 21, 18, hy0 - 10, 17.6, hy0 + 2);
       ctx.lineTo(16.4, hy0 + 12); ctx.lineTo(4, hy0 + 22.5); ctx.lineTo(0, hy0 + 23.6); ctx.lineTo(-4, hy0 + 22.5); ctx.lineTo(-16.4, hy0 + 12); ctx.lineTo(-17.6, hy0 + 2);
       ctx.bezierCurveTo(-18, hy0 - 10, -13, hy0 - 21, 0, hy0 - 21); ctx.fill();
@@ -1240,7 +1267,7 @@ function drawIpad(ctx, x, y, rot, f) {
 // EDIT GOD: black hair, a bit shorter than the others. He THROWS iPADS. Epic music plays in his fight.
 class EditGod extends FriendBoss {
   constructor(x, y, arena) {
-    super(x, y, arena, { height: 116, build: 0.62, razorJaw: true, skin: '#f0c8a0', hair: '#141218', hairStyle: 'short', shirt: '#22222c', trim: '#3ad0ff', pants: '#2a2a34', shoes: '#ffffff', eyes: '#2a1a10', prop: 'ipad', fx: ['#ffffff', '#3ad0ff', '#1a2a6a'] });
+    super(x, y, arena, { height: 116, build: 0.62, chadJaw: true, skin: '#f0c8a0', hair: '#141218', hairStyle: 'short', shirt: '#22222c', trim: '#3ad0ff', pants: '#2a2a34', shoes: '#ffffff', eyes: '#2a1a10', prop: 'ipad', fx: ['#ffffff', '#3ad0ff', '#1a2a6a'] });
     this.name = 'EDIT GOD'; this.music = 'chad';
     this.moves = ['spit', 'charge', 'leap', 'spit']; this.shotSkin = 'ipad';
   }
@@ -1279,13 +1306,28 @@ class BenBoss extends FriendBoss {
 // SILAS: thick, dark, messy wavy hair with a heavy fringe, a gray t-shirt. He SHOOTS OUT EMMAS that bite you if you get too close!
 class SilasBoss extends FriendBoss {
   constructor(x, y, arena) {
-    super(x, y, arena, { height: 126, build: 0.86, skin: '#eec5a6', hair: '#2a1c14', hairStyle: 'silas', jupiterFace: true, centerFace: true, sharpJaw: true, eyes: '#3a2414', brows: '#1e130c', lips: '#d68a84', shirt: '#8a8e94', shortSleeves: true, pants: '#3a3e4a', shoes: '#1a1a1a', fx: ['#ffffff', '#ffb060', '#6a2a0a'] });
+    super(x, y, arena, { height: 126, build: 0.86, skin: '#eec5a6', hair: '#2a1c14', hairStyle: 'silas', jupiterFace: true, centerFace: true, sharpJaw: true, eyes: '#3a2414', brows: '#1e130c', lips: '#d68a84', shirt: '#8a8e94', shortSleeves: true, pants: '#3a3e4a', shoes: '#1a1a1a', prop: 'taki', fx: ['#ffffff', '#ffb060', '#6a2a0a'] });
     this.name = 'SILAS';
-    this.moves = ['pups', 'charge', 'leap', 'pups'];
+    this.moves = ['taki', 'pups', 'charge', 'taki', 'leap', 'pups'];   // taki = swings his giant Taki sword
   }
-  chooseAttack() { super.chooseAttack(); if (this.state === 'tele_pups') this.say(['Get em, Emma!', 'EMMA ATTACK!', 'Watch out, she bites!'][Math.floor(Math.random() * 3)]); }
+  chooseAttack() {
+    super.chooseAttack();
+    if (this.state === 'tele_pups') this.say(['Get em, Emma!', 'EMMA ATTACK!', 'Watch out, she bites!'][Math.floor(Math.random() * 3)]);
+    if (this.state === 'tele_taki') { this.say(['TAKI SWORD!', 'Too spicy for you!', 'Taste the Taki!'][Math.floor(Math.random() * 3)]); this.timer = 0.6; this.slashes = this.phase === 2 ? 3 : 2; }
+  }
   update(dt, g) {
     super.update(dt, g);
+    const p = g.player, pc = p.x + p.w / 2, bc = this.x + this.w / 2;
+    if (this.state === 'tele_taki') { this.facing = pc < bc ? -1 : 1; this.vx = this.facing * 120; if (this.timer <= 0) { this.state = 'swing'; this.timer = 0.36; this.hitDone = false; Sfx.play('spin'); } }
+    if (this.state === 'swing') {   // thrash the Taki sword: hits everything in a big arc in front of him
+      this.vx = this.facing * 260;
+      const reach = { x: this.facing > 0 ? bc : bc - 150, y: this.y - 20, w: 150, h: this.h + 20 };
+      if (!this.hitDone && this.timer < 0.24 && rectsOverlap(reach, { x: p.x, y: p.y, w: p.w, h: p.h })) { this.hitDone = true; p.hurt(g, 1, bc); }
+      if (this.timer <= 0) {
+        this.slashes--; g.shake = Math.max(g.shake, 5);
+        if (this.slashes > 0) { this.state = 'tele_taki'; this.timer = 0.32; } else { this.state = 'recover'; this.timer = 0.8; this.vx = 0; }
+      }
+    }
     if (this.state === 'tele_pups' && this.timer <= 0) {
       const alive = g.enemies.filter((e) => e instanceof EmmaPup && !e.dead).length;
       const n = Math.min(this.phase === 2 ? 3 : 2, 6 - alive), bc = this.x + this.w / 2;
