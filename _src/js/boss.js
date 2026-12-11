@@ -877,7 +877,7 @@ class FriendBoss extends GraveWarden {
     }
     if (L.prop === 'whistle' && busy && !f) { ctx.fillStyle = '#ffd040'; Draw.circ(ctx, 18, -112 + bob, 3.5); }
     // neck and head
-    if (L.hairStyle === 'benmullet') drawBenBack(ctx, L, -124 + bob, f);   // his mullet, behind his head
+    if (L.hairStyle === 'benmullet' && !L.noMullet) drawBenBack(ctx, L, -124 + bob, f);   // his mullet, behind his head
     ctx.fillStyle = c(tint(L.skin, -0.12)); ctx.fillRect(-6, -108 + bob, 12, 10);
     const hy0 = -124 + bob;
     ctx.fillStyle = f ? '#fff' : shade(ctx, -4, hy0 - 6, 24, tint(L.skin, 0.18), L.skin, tint(L.skin, -0.4));
@@ -1019,9 +1019,10 @@ function drawBenHair(ctx, L, hy, f) {
   const shape = () => { ctx.beginPath(); top.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); };
   ctx.fillStyle = DD; ctx.save(); ctx.translate(0, 0.8); shape(); ctx.fill(); ctx.restore();
   ctx.fillStyle = D; shape(); ctx.fill();
-  ctx.save(); shape(); ctx.clip();
+  if (L.smoothHair) { if (!f) { ctx.save(); shape(); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,0.5)'; Draw.ell(ctx, -4, hy - 19, 10, 2.8, -0.2); ctx.restore(); } }   // smooth: just a soft shine
+  else { ctx.save(); shape(); ctx.clip();
   benCurls(ctx, f, L, 26, -19, 19, hy - 24, hy - 6, 0);
-  ctx.restore();
+  ctx.restore(); }
   // short hair above both ears
   ctx.fillStyle = L.lightHair && !f ? tint(L.hair, -0.12) : D; ctx.globalAlpha = f ? 1 : 0.5; Draw.ell(ctx, -16.5, hy - 1, 2.6, 5, 0.1); Draw.ell(ctx, 16.5, hy - 1, 2.6, 5, -0.1); ctx.globalAlpha = 1;
 }
@@ -1162,7 +1163,7 @@ class SilasBoss extends FriendBoss {
 // and plays BASEBALL (super-fast fastballs right at you).
 class OliverBoss extends FriendBoss {
   constructor(x, y, arena) {
-    super(x, y, arena, { height: 124, build: 0.84, skin: '#f2d4c2', hair: '#f2ead8', lightHair: true, hairStyle: 'benmullet', jupiterFace: true, centerFace: true, sharpJaw: true, glasses: true, eyes: '#5a86c0', brows: '#b8a890', lips: '#d88a88', chain: true, gloves: true, shirt: '#8a5e3c', shortSleeves: true, pants: '#3a3e4a', shoes: '#f4f4f4', fx: ['#ffffff', '#ff6a5a', '#6a0a0a'] });
+    super(x, y, arena, { height: 124, build: 0.84, skin: '#f2d4c2', hair: '#f8f6f2', lightHair: true, noMullet: true, smoothHair: true, hairStyle: 'benmullet', jupiterFace: true, centerFace: true, sharpJaw: true, glasses: true, eyes: '#5a86c0', brows: '#b8a890', lips: '#d88a88', chain: true, gloves: true, shirt: '#8a5e3c', shortSleeves: true, pants: '#3a3e4a', shoes: '#f4f4f4', fx: ['#ffffff', '#ff6a5a', '#6a0a0a'] });
     this.name = 'OLIVER';
     this.moves = ['fastball', 'punch', 'leap', 'fastball', 'punch'];
   }
