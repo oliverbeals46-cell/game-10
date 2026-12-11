@@ -938,6 +938,7 @@ class FriendBoss extends GraveWarden {
 // hair styles: 'short' (straight), 'mullet' (very curly, long at the back), 'curly'
 function drawFriendHair(ctx, L, hy, t, f) {
   if (L.hairStyle === 'spiky') return drawSpikyHair(ctx, L, hy, f);
+  if (L.hairStyle === 'oliver') return drawOliverHair(ctx, L, hy, f);
   if (L.hairStyle === 'benmullet') return drawBenHair(ctx, L, hy, f);
   const H = f ? '#ffffff' : L.hair, D = f ? '#ffffff' : tint(L.hair, -0.35), Hi = f ? '#ffffff' : tint(L.hair, 0.18);
   if (L.hairStyle === 'short') {
@@ -1093,6 +1094,33 @@ function drawGlove(ctx, x, y, ang, f) {
   ctx.restore();
 }
 
+// Oliver's own hair: white, swept UP and FORWARD in layered pointy locks, with fine straight strands (no curls)
+function drawOliverHair(ctx, L, hy, f) {
+  const H = f ? '#fff' : L.hair, M = f ? '#fff' : tint(L.hair, -0.1), D = f ? '#fff' : tint(L.hair, -0.24), DD = f ? '#fff' : tint(L.hair, -0.38);
+  // short neat base over the scalp and sides
+  ctx.fillStyle = D; ctx.beginPath(); ctx.arc(0, hy - 3, 19.4, Math.PI * 1.02, Math.PI * 1.98); ctx.quadraticCurveTo(12, hy - 9, 0, hy - 9.5); ctx.quadraticCurveTo(-12, hy - 9, -19.3, hy - 1); ctx.fill();
+  ctx.globalAlpha = f ? 1 : 0.5; Draw.ell(ctx, -16.6, hy - 1, 2.2, 4.6); Draw.ell(ctx, 16.6, hy - 1, 2.2, 4.6); ctx.globalAlpha = 1;
+  // one lock: a tapered blade of hair from its root (x, y) to a sharp tip, with strands inside
+  const lock = (x, y, ang, len, wid, col, strands) => {
+    ctx.save(); ctx.translate(x, hy + y); ctx.rotate(ang);
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, -wid); ctx.quadraticCurveTo(len * 0.55, -wid * 0.9, len, 0); ctx.quadraticCurveTo(len * 0.5, wid * 1.1, 0, wid); ctx.closePath(); ctx.fill();
+    if (strands && !f) {
+      ctx.lineCap = 'round';
+      for (const k of [-0.55, 0, 0.55]) { ctx.strokeStyle = 'rgba(120,112,100,0.42)'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(1, k * wid); ctx.quadraticCurveTo(len * 0.5, k * wid * 0.8, len * 0.92, k * wid * 0.15); ctx.stroke(); }
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(2, -wid * 0.3); ctx.quadraticCurveTo(len * 0.45, -wid * 0.45, len * 0.75, -wid * 0.12); ctx.stroke();   // shine
+    }
+    ctx.restore();
+  };
+  // back layer (darker), then middle, then front locks: everything sweeps up and toward his face
+  const up = -Math.PI / 2;
+  const sw = 0.32;   // everything leans forward a little (styled, not an explosion)
+  for (const [x, y, a, len, w] of [[-16, -7, up - 0.6, 8, 4.4], [-10, -12, up - 0.3, 9.5, 4.6], [-3, -14, up - 0.05, 10, 4.6], [4, -14, up + 0.2, 10, 4.6], [11, -11, up + 0.45, 9, 4.4], [16, -6, up + 0.75, 7.5, 4]]) lock(x, y, a + sw, len, w, DD, false);
+  for (const [x, y, a, len, w] of [[-17, -4, up - 0.7, 8, 4.4], [-12, -9, up - 0.4, 10, 4.8], [-5, -11, up - 0.15, 11, 5], [2, -11, up + 0.1, 11.5, 5], [9, -9, up + 0.35, 10.5, 4.8], [15, -5, up + 0.65, 9, 4.4]]) lock(x, y, a + sw, len, w, M, true);
+  for (const [x, y, a, len, w] of [[-9, -7, up - 0.25, 9, 4.6], [-1, -8, up + 0.05, 10, 4.8], [7, -7, up + 0.3, 9.5, 4.6], [13.5, -4, up + 0.6, 7.5, 4]]) lock(x, y, a + sw, len, w, H, true);
+  // a neat hairline over the forehead
+  ctx.fillStyle = H; ctx.beginPath(); ctx.moveTo(-17, hy - 2); ctx.quadraticCurveTo(-10, hy - 11, 0, hy - 10.5); ctx.quadraticCurveTo(11, hy - 11, 17.5, hy - 3); ctx.quadraticCurveTo(10, hy - 7.5, 0, hy - 7.6); ctx.quadraticCurveTo(-10, hy - 7.5, -17, hy - 2); ctx.fill();
+}
+
 // an iPad (Edit God's favourite thing to throw)
 function drawIpad(ctx, x, y, rot, f) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
@@ -1164,7 +1192,7 @@ class SilasBoss extends FriendBoss {
 // and plays BASEBALL (super-fast fastballs right at you).
 class OliverBoss extends FriendBoss {
   constructor(x, y, arena) {
-    super(x, y, arena, { height: 124, build: 0.84, skin: '#f2d4c2', shortChin: true, hair: '#f8f6f2', lightHair: true, noMullet: true, smoothHair: true, hairStyle: 'benmullet', jupiterFace: true, centerFace: true, sharpJaw: true, glasses: true, eyes: '#5a86c0', brows: '#b8a890', lips: '#d88a88', chain: true, gloves: true, shirt: '#8a5e3c', shortSleeves: true, pants: '#3a3e4a', shoes: '#f4f4f4', fx: ['#ffffff', '#ff6a5a', '#6a0a0a'] });
+    super(x, y, arena, { height: 124, build: 0.84, skin: '#f2d4c2', shortChin: true, hair: '#f8f6f2', lightHair: true, noMullet: true, hairStyle: 'oliver', jupiterFace: true, centerFace: true, sharpJaw: true, glasses: true, eyes: '#5a86c0', brows: '#b8a890', lips: '#d88a88', chain: true, gloves: true, shirt: '#8a5e3c', shortSleeves: true, pants: '#3a3e4a', shoes: '#f4f4f4', fx: ['#ffffff', '#ff6a5a', '#6a0a0a'] });
     this.name = 'OLIVER';
     this.moves = ['fastball', 'punch', 'leap', 'fastball', 'punch'];
   }
