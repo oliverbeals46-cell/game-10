@@ -1777,6 +1777,16 @@ class Projectile {
       ctx.globalAlpha = 0.85; setGlow(ctx, '#9af0ff', 14);
       ctx.fillStyle = '#e8fcff'; Draw.circ(ctx, cx, cy - 2, 7); Draw.poly(ctx, [cx - 7, cy - 2, cx + 7, cy - 2, cx + 5, cy + 8, cx + 2, cy + 5, cx, cy + 9, cx - 2, cy + 5, cx - 5, cy + 8]);
       clearGlow(ctx); ctx.fillStyle = '#1a3a4a'; Draw.circ(ctx, cx - 2.5, cy - 3, 1.4); Draw.circ(ctx, cx + 2.5, cy - 3, 1.4); ctx.globalAlpha = 1;
+    } else if (this.type === 'bullet' && this.skin === 'baseball') {   // Oliver's fastball
+      ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.fillRect(this.vx > 0 ? this.x - 26 : this.x + this.w, this.y + this.h / 2 - 2, 26, 4);   // speed streak
+      ctx.translate(cx, cy); ctx.rotate(this.t * 25); ctx.fillStyle = shade(ctx, -2, -2, 8, '#ffffff', '#f0ece0', '#a8a090'); Draw.circ(ctx, 0, 0, this.w / 2);
+      ctx.strokeStyle = '#d8202a'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.arc(-6, 0, 5, -0.9, 0.9); ctx.stroke(); ctx.beginPath(); ctx.arc(6, 0, 5, Math.PI - 0.9, Math.PI + 0.9); ctx.stroke();
+    } else if (this.type === 'bullet' && this.skin === 'glove') {   // a flying boxing punch
+      ctx.fillStyle = 'rgba(255,90,60,0.3)'; for (let k = 1; k <= 3; k++) Draw.circ(ctx, cx - Math.sign(this.vx) * k * 9, cy, 8 - k * 1.5);
+      ctx.translate(cx, cy); ctx.scale(Math.sign(this.vx) || 1, 1);
+      ctx.fillStyle = shade(ctx, 2, -3, 12, '#ff6a5a', '#d8202a', '#6a0a0a'); Draw.rr(ctx, -9, -8, 18, 16, 7); ctx.fill();
+      ctx.fillStyle = '#c01a22'; Draw.rr(ctx, -6, -9, 9, 6, 3); ctx.fill();                       // thumb
+      ctx.fillStyle = '#f0f0f0'; ctx.fillRect(-12, -6, 4, 12);                                     // white cuff
     } else if (this.type === 'bullet') {
       ctx.fillStyle = 'rgba(255,200,80,0.35)'; ctx.fillRect(this.vx > 0 ? this.x - 14 : this.x + this.w, this.y + 1, 14, 2); // tracer
       ctx.fillStyle = '#e8c060'; Draw.rr(ctx, this.x, this.y, this.w, this.h, 2); ctx.fill();

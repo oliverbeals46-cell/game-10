@@ -17,13 +17,13 @@ const HOLIDAY = {
   },
   1003: {
     id: 'friends', season: 'Friends Fight', icon: '🎮', title: 'Friends Fight', mania: true,
-    waves: [['editgod'], ['ben'], ['silas']],   // one friend per wave (add more friends here!)
+    waves: [['editgod'], ['ben'], ['silas'], ['oliver']],   // one friend per wave (Oliver is the last boss)
     arenaName: 'FRIENDS FIGHT', finalTitle: 'LAST FRIEND',
-    blurb: 'Your friends are the bosses! EDIT GOD throws iPads, BEN calls monsters to attack you, and SILAS shoots out Emmas that BITE. Beat them all, one after another!',
-    sign: 'FRIENDS FIGHT! Your friends are the bosses: Edit God, Ben and Silas. Touching a boss hurts! If you die, you start the friend you were on again. Good luck!',
+    blurb: 'Your friends are the bosses! EDIT GOD throws iPads, BEN throws pets, comics and pencils, SILAS shoots out Emmas that BITE, and OLIVER boxes and throws fastballs. Beat them all, one after another!',
+    sign: 'FRIENDS FIGHT! Your friends are the bosses: Edit God, Ben, Silas and Oliver. Touching a boss hurts! If you die, you start the friend you were on again. Good luck!',
     winToast: 'FRIENDS FIGHT BEATEN! YOU BEAT ALL YOUR FRIENDS!',
     winTitle: 'FRIENDS FIGHT BEATEN!',
-    winText: 'Edit God, Ben and Silas are all out of moves. GG! You are the boss of your friends now.',
+    winText: 'Edit God, Ben, Silas and Oliver are all out of moves. GG! You are the boss of your friends now.',
     reward: 200,
   },
 };
@@ -356,5 +356,5 @@ class CoopaChoopa extends GraveWarden {
 function bossClass(id) {
   return { warden: GraveWarden, giggles: MrGiggles, hag: MireHag, widow: FrozenWidow, troll: Troll, clock: ClockBoss, saint: SaintBoss,
     voidking: VoidKing, tank: IronBeast, lighteater: LightEater, gobbles: SirGobbles, coopa: CoopaChoopa,
-    editgod: EditGod, ben: BenBoss, silas: SilasBoss }[id] || GraveWarden;
+    editgod: EditGod, ben: BenBoss, silas: SilasBoss, oliver: OliverBoss }[id] || GraveWarden;
 }
