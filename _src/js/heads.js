@@ -327,13 +327,38 @@ function drawNewFusion(ctx, f, t, flash, glowOn) {
   if (f.top === 'wizard') { ctx.fillStyle = c(tint(sec, -0.35)); Draw.poly(ctx, [-12, -7, 13, -7, 4, -12, 8, -27, -3, -12]); ctx.fillStyle = c('#ffd040'); Draw.circ(ctx, 2, -16, 1.2); Draw.circ(ctx, 5, -21, 0.9); }
   ctx.restore();
 }
-function drawFusedHead(ctx, f, t, opts) {
-  if ((f.v || 0) < 3) {
-    if ((f.v || 0) < 2) fusionParts(f);   // older fusions become new heads too
-    fzFixEars(f);
-    if (typeof Save !== 'undefined') Save.write();
+// Dec 11, 2026: a fusion now LOOKS LIKE the two heads you picked: it's the real heads joined together.
+// Each fusion joins them its own way (left/right halves, one head's top on the other's face,
+// one head's eyes in the other's face, or a slanted cut), with a glowing seam where they meet.
+function fzRegion(ctx, f, keep) {   // the part of the picture that shows the SECOND head
+  const cut = f.cut || 0;
+  if (!keep) ctx.beginPath();
+  switch (f.style) {
+    case 'top': ctx.rect(-40, -40, 80, 35 + cut * 0.3); break;                   // its top (hair, ears, hat) on the other's face
+    case 'band': ctx.rect(-40, -6 + cut * 0.2, 80, 9); break;                    // its eyes in the other's face
+    case 'core': { const r = Math.max(6.5, f.r || 7); ctx.moveTo(1 + r, 0); ctx.arc(1, 0, r, 0, Math.PI * 2); ctx.closePath(); break; }  // its face inside the other head
+    case 'diag': case 'checker': {                                               // a slanted cut
+      ctx.save(); ctx.rotate(0.55 + (f.ang || 0) * 0.3); ctx.rect(cut * 0.3, -40, 40, 80); ctx.restore(); break;
+    }
+    default: ctx.rect(0.8 + cut * 0.3, -40, 40, 80);                              // split: left half + right half
   }
-  drawNewFusion(ctx, f, t, !!opts.flash, opts.glow !== false && !opts.flash);
+}
+function drawFusedHead(ctx, f, t, opts) {
+  const base = f.swap ? f.b : f.a, other = f.swap ? f.a : f.b;
+  const sub = { flash: opts.flash, glow: opts.glow, noShadow: true };
+  ctx.save();
+  // first head everywhere EXCEPT the second head's part
+  ctx.save(); ctx.beginPath(); ctx.rect(-40, -40, 80, 80); fzRegion(ctx, f, true); ctx.clip('evenodd'); drawHead(ctx, base, t, sub); ctx.restore();
+  // second head only in its part
+  ctx.save(); fzRegion(ctx, f); ctx.clip(); drawHead(ctx, other, t, sub); ctx.restore();
+  // glowing seam where they join (kept on the head)
+  if (!opts.flash) {
+    ctx.save(); ctx.beginPath(); ctx.arc(0.5, -1, 12.5, 0, Math.PI * 2); ctx.clip();
+    fzRegion(ctx, f); ctx.strokeStyle = f.tint || '#ff3a3a'; ctx.globalAlpha = 0.75; ctx.lineWidth = 0.9;
+    if (opts.glow !== false) setGlow(ctx, f.tint || '#ff3a3a', 6);
+    ctx.stroke(); clearGlow(ctx); ctx.restore();
+  }
+  ctx.restore();
 }
 
 function customAsHead(c) {
@@ -471,7 +496,7 @@ function drawHead(ctx, id, t, opts = {}) {
   ctx.lineJoin = 'round';
 
   // soft contact shadow under every head (sits on the shoulders)
-  if (!flash) { ctx.fillStyle = 'rgba(0,0,0,0.35)'; Draw.ell(ctx, 1, 11, 10, 3); }
+  if (!flash && !opts.noShadow) { ctx.fillStyle = 'rgba(0,0,0,0.35)'; Draw.ell(ctx, 1, 11, 10, 3); }
 
   if (typeof id === 'string' && id.startsWith('sr_')) { drawSkullrun(ctx, id, t, flash); ctx.restore(); return; }
   const mine = customHead(id);
