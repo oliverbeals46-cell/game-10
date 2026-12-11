@@ -906,18 +906,19 @@ class FriendBoss extends GraveWarden {
     ctx.fillStyle = c(tint(L.skin, -0.12)); ctx.fillRect(-6, -108 + bob, 12, 10);
     const hy0 = -124 + bob;
     ctx.fillStyle = f ? '#fff' : shade(ctx, -4, hy0 - 6, 24, tint(L.skin, 0.18), L.skin, tint(L.skin, -0.4));
-    if (L.chadJaw) {   // a LONG, VERY SHARP jaw: wide pointy corners and long blade edges down to a sharp chin point
+    if (L.chadJaw) {   // a LONG, VERY SHARP jaw: pointy jaw corners, sharp edges in to a separate SQUARE chin with its own corners
       ctx.beginPath(); ctx.moveTo(0, hy0 - 21); ctx.bezierCurveTo(13, hy0 - 21, 18, hy0 - 10, 18, hy0 + 2);
-      ctx.lineTo(23, hy0 + 13); ctx.lineTo(1.2, hy0 + 37); ctx.lineTo(0, hy0 + 38.5); ctx.lineTo(-1.2, hy0 + 37); ctx.lineTo(-23, hy0 + 13); ctx.lineTo(-18, hy0 + 2);
+      ctx.lineTo(23, hy0 + 13); ctx.lineTo(7.5, hy0 + 30); ctx.lineTo(6.5, hy0 + 37); ctx.lineTo(-6.5, hy0 + 37); ctx.lineTo(-7.5, hy0 + 30); ctx.lineTo(-23, hy0 + 13); ctx.lineTo(-18, hy0 + 2);
       ctx.bezierCurveTo(-18, hy0 - 10, -13, hy0 - 21, 0, hy0 - 21); ctx.fill();
       if (!f) {
         ctx.fillStyle = 'rgba(60,32,16,0.3)';   // hard shadow under each blade of the jaw
-        Draw.poly(ctx, [23, hy0 + 13, 1.2, hy0 + 37, 1.2, hy0 + 32, 18, hy0 + 12.5]); Draw.poly(ctx, [-23, hy0 + 13, -1.2, hy0 + 37, -1.2, hy0 + 32, -18, hy0 + 12.5]);
+        Draw.poly(ctx, [23, hy0 + 13, 7.5, hy0 + 30, 7, hy0 + 26, 18, hy0 + 12.5]); Draw.poly(ctx, [-23, hy0 + 13, -7.5, hy0 + 30, -7, hy0 + 26, -18, hy0 + 12.5]);
         Draw.poly(ctx, [18, hy0 + 3, 12, hy0 + 6, 17, hy0 + 12, 22.5, hy0 + 12.8]); Draw.poly(ctx, [-18, hy0 + 3, -12, hy0 + 6, -17, hy0 + 12, -22.5, hy0 + 12.8]);   // cheekbone cuts
-        ctx.strokeStyle = 'rgba(45,22,10,0.7)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(18, hy0 + 2); ctx.lineTo(22.8, hy0 + 13); ctx.lineTo(0, hy0 + 38.3); ctx.lineTo(-22.8, hy0 + 13); ctx.lineTo(-18, hy0 + 2); ctx.stroke();   // razor edges
-        ctx.fillStyle = 'rgba(255,255,255,0.3)'; Draw.poly(ctx, [-21.5, hy0 + 13, -2, hy0 + 34, -1.6, hy0 + 32, -19, hy0 + 12]);   // a sharp shine along the edge, like a blade
+        ctx.fillStyle = 'rgba(60,32,16,0.2)'; Draw.poly(ctx, [7.5, hy0 + 30, 6.5, hy0 + 37, -6.5, hy0 + 37, -5.5, hy0 + 34.5, 5.5, hy0 + 34.5]);   // under the chin
+        ctx.strokeStyle = 'rgba(45,22,10,0.7)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(18, hy0 + 2); ctx.lineTo(22.8, hy0 + 13); ctx.lineTo(7.4, hy0 + 30); ctx.lineTo(6.4, hy0 + 36.8); ctx.lineTo(-6.4, hy0 + 36.8); ctx.lineTo(-7.4, hy0 + 30); ctx.lineTo(-22.8, hy0 + 13); ctx.lineTo(-18, hy0 + 2); ctx.stroke();   // razor edges
+        ctx.strokeStyle = 'rgba(45,22,10,0.4)'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(-7.4, hy0 + 30); ctx.lineTo(7.4, hy0 + 30); ctx.moveTo(0, hy0 + 32); ctx.lineTo(0, hy0 + 36.6); ctx.stroke();   // chin top edge + cleft
+        ctx.fillStyle = 'rgba(255,255,255,0.3)'; Draw.poly(ctx, [-21.5, hy0 + 13, -8, hy0 + 28, -7.4, hy0 + 26.5, -19, hy0 + 12]);   // a sharp shine along the edge, like a blade
         Draw.ell(ctx, -9, hy0 + 2, 3, 1.3, -0.4); Draw.ell(ctx, 9, hy0 + 2, 3, 1.3, 0.4);
-        ctx.fillStyle = 'rgba(255,255,255,0.9)'; Draw.poly(ctx, [-0.6, hy0 + 36.5, 0.6, hy0 + 36.5, 0, hy0 + 38.6]);   // the gleaming chin tip
       }
     }
     else if (L.razorJaw) {   // a REALLY sharp jawline: straight lines to strong jaw corners and a pointed chin
