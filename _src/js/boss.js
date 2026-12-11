@@ -838,6 +838,14 @@ class FriendBoss extends GraveWarden {
       }
       ctx.restore();
     }
+    if (L.ponytail) {   // her curly hair pulled back into a big curly PONYTAIL behind her head
+      const D = f ? '#fff' : tint(L.hair, -0.18), hy0 = -124 + bob;
+      const tail = [[-14, hy0 - 16], [-24, hy0 - 22], [-33, hy0 - 16], [-37, hy0 - 4], [-36, hy0 + 10], [-31, hy0 + 22], [-25, hy0 + 26], [-21, hy0 + 16], [-20, hy0 + 2], [-16, hy0 - 6]];
+      ctx.fillStyle = f ? '#fff' : tint(L.hair, -0.4); ctx.save(); ctx.translate(0.6, 1); scallop(ctx, tail, 2.4); ctx.fill(); ctx.restore();
+      ctx.fillStyle = D; scallop(ctx, tail, 2.4); ctx.fill();
+      if (!f) { ctx.save(); scallop(ctx, tail, 2.4); ctx.clip(); benCurls(ctx, f, L, 22, -38, -16, hy0 - 22, hy0 + 26, 4); ctx.restore(); }
+      ctx.fillStyle = f ? '#fff' : (L.tie || '#c83aff'); Draw.rr(ctx, -21, hy0 - 15, 6, 9, 2.5); ctx.fill();   // hair tie
+    }
     if (L.longCurls) {   // LONG curly hair behind her, down past her shoulders (drawn behind her body)
       const D = f ? '#fff' : tint(L.hair, -0.25), hy0 = -124 + bob;
       const back = [[-19, hy0 - 12], [-24, hy0 + 2], [-25, hy0 + 16], [-23, hy0 + 28], [-16, hy0 + 33], [-6, hy0 + 34], [6, hy0 + 34], [16, hy0 + 33], [23, hy0 + 28], [25, hy0 + 16], [24, hy0 + 2], [19, hy0 - 12]];   // compact: just past her chin, close to her head
@@ -1445,7 +1453,7 @@ class OliverBoss extends FriendBoss {
 // She TAPS you over and over, throws LOVE BOMBS (homing hearts that explode), WHACKS you with a pencil and throws STICKY NOTES.
 class LucyBoss extends FriendBoss {
   constructor(x, y, arena) {
-    super(x, y, arena, { height: 120, build: 0.8, skin: '#9a6a48', hair: '#6a3a18', hairStyle: 'benmullet', noMullet: true, tightSpikes: true, longCurls: true, jupiterFace: true, centerFace: true, eyes: '#2a160a', brows: '#2a160a', lips: '#b05a5a', shirt: '#9a5ad8', shortSleeves: true, pants: '#3a4a6a', shoes: '#f4f4f4', prop: 'pencil', fx: ['#ffffff', '#ff3a7a', '#8a0a3a'] });
+    super(x, y, arena, { height: 120, build: 0.8, skin: '#9a6a48', hair: '#6a3a18', hairStyle: 'benmullet', noMullet: true, tightSpikes: true, ponytail: true, tie: '#ff4aa0', jupiterFace: true, centerFace: true, eyes: '#2a160a', brows: '#2a160a', lips: '#b05a5a', shirt: '#9a5ad8', shortSleeves: true, pants: '#3a4a6a', shoes: '#f4f4f4', prop: 'pencil', fx: ['#ffffff', '#ff3a7a', '#8a0a3a'] });
     this.name = 'LUCY'; this.maxHp = this.hp = 30;   // the same health as the Grave Warden
     this.moves = ['tap', 'love', 'pencil', 'notes', 'tap', 'love'];
   }
