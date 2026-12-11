@@ -865,7 +865,7 @@ class FriendBoss extends GraveWarden {
     if (L.shortSleeves) { ctx.strokeStyle = c(L.skin); ctx.lineWidth = 9; Draw.line(ctx, -25, -76 + bob, -30, -60 + swing); Draw.line(ctx, (20 + hx) / 2 + 2, (-92 + bob + hy) / 2, hx, hy); }
     ctx.restore();
     if (L.gloves) {   // boxing gloves
-      for (const [gx, gy] of [[-30 * B, -58 + swing], [hx * B, hy]]) { ctx.fillStyle = f ? '#fff' : shade(ctx, gx - 2, gy - 3, 10, '#ff6a5a', '#d8202a', '#6a0a0a'); Draw.circ(ctx, gx, gy, 9); ctx.fillStyle = c('#f0f0f0'); ctx.fillRect(gx - 5, gy + 6, 10, 3.5); }
+      for (const [gx, gy] of [[-30 * B, -58 + swing], [hx * B, hy]]) drawGlove(ctx, gx, gy, f);
     } else { ctx.fillStyle = c(L.skin); Draw.circ(ctx, -30 * B, -58 + swing, 6.5); Draw.circ(ctx, hx * B, hy, 6.5); }
     if (L.prop === 'ipad' && !this.dying) drawIpad(ctx, hx * B + 6, hy - 6, up ? -0.5 : 0.3, f);
     if (L.prop === 'mic' && !this.dying) {   // a microphone in his hand
@@ -992,13 +992,13 @@ function benCurls(ctx, f, L, n, x0, x1, y0, y1, seed) {
   for (let i = 0; i < n; i++) {
     const u = ((i + seed) * 0.618) % 1, v = ((i + seed) * 0.414 + 0.13) % 1, a = (i + seed) * 2.1;
     const x = x0 + u * (x1 - x0), y = y0 + v * (y1 - y0);
-    ctx.strokeStyle = f ? '#fff' : 'rgba(25,12,4,0.42)'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(x, y, 1.5, a, a + Math.PI * 0.9); ctx.stroke();
-    ctx.strokeStyle = f ? '#fff' : L.hair; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.arc(x - 0.4, y - 0.5, 1.2, a + 0.3, a + Math.PI * 0.9); ctx.stroke();
+    ctx.strokeStyle = f ? '#fff' : L.lightHair ? 'rgba(150,135,110,0.5)' : 'rgba(25,12,4,0.42)'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(x, y, 1.5, a, a + Math.PI * 0.9); ctx.stroke();
+    ctx.strokeStyle = f ? '#fff' : L.lightHair ? '#ffffff' : L.hair; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.arc(x - 0.4, y - 0.5, 1.2, a + 0.3, a + Math.PI * 0.9); ctx.stroke();
   }
 }
 // the mullet, BEHIND his head: long curls down the back of his neck, showing on both sides
 function drawBenBack(ctx, L, hy, f) {
-  const D = f ? '#fff' : tint(L.hair, -0.4);
+  const D = f ? '#fff' : tint(L.hair, L.lightHair ? -0.14 : -0.4);
   ctx.fillStyle = D; scallop(ctx, [[-16, hy - 4], [-19.5, hy + 4], [-19.5, hy + 13], [-17.5, hy + 21], [-12, hy + 25], [-5, hy + 26], [0, hy + 25], [5, hy + 26], [12, hy + 25], [17.5, hy + 21], [19.5, hy + 13], [19.5, hy + 4], [16, hy - 4]], 2.2); ctx.fill();
   ctx.save(); scallop(ctx, [[-16, hy - 4], [-19.5, hy + 4], [-19.5, hy + 13], [-17.5, hy + 21], [-12, hy + 25], [12, hy + 25], [17.5, hy + 21], [19.5, hy + 13], [19.5, hy + 4], [16, hy - 4]], 2.2); ctx.clip();
   benCurls(ctx, f, L, 20, -20, 20, hy + 2, hy + 26, 3);
@@ -1006,7 +1006,7 @@ function drawBenBack(ctx, L, hy, f) {
 }
 // the top: the mullet's darker colour and curl texture, flat and styled, with a short curly fringe
 function drawBenHair(ctx, L, hy, f) {
-  const D = f ? '#fff' : tint(L.hair, -0.4), DD = f ? '#fff' : tint(L.hair, -0.55);
+  const D = f ? '#fff' : L.lightHair ? L.hair : tint(L.hair, -0.4), DD = f ? '#fff' : tint(L.hair, L.lightHair ? -0.2 : -0.55);
   const P = (arr) => arr.map(([x, y]) => [x, hy + y]);
   // outline: SHARP bumps across the top, then the curly fringe along the forehead
   const top = [];
@@ -1023,7 +1023,7 @@ function drawBenHair(ctx, L, hy, f) {
   benCurls(ctx, f, L, 26, -19, 19, hy - 24, hy - 6, 0);
   ctx.restore();
   // short hair above both ears
-  ctx.fillStyle = D; ctx.globalAlpha = f ? 1 : 0.5; Draw.ell(ctx, -16.5, hy - 1, 2.6, 5, 0.1); Draw.ell(ctx, 16.5, hy - 1, 2.6, 5, -0.1); ctx.globalAlpha = 1;
+  ctx.fillStyle = L.lightHair && !f ? tint(L.hair, -0.12) : D; ctx.globalAlpha = f ? 1 : 0.5; Draw.ell(ctx, -16.5, hy - 1, 2.6, 5, 0.1); Draw.ell(ctx, 16.5, hy - 1, 2.6, 5, -0.1); ctx.globalAlpha = 1;
 }
 
 // a face drawn the same way as the Jupiter Crew heads (CaseOh, Joe Bartolozzi...): bold brows, big bright eyes, soft shading
@@ -1077,6 +1077,18 @@ function drawSpikyHair(ctx, L, hy, f) {
     ctx.restore();
   }
   ctx.fillStyle = D; ctx.globalAlpha = f ? 1 : 0.45; Draw.ell(ctx, -16.5, hy - 1, 2.2, 4.6); Draw.ell(ctx, 16.5, hy - 1, 2.2, 4.6); ctx.globalAlpha = 1;   // neat sides
+}
+
+// a boxing glove: a rounded mitt with a thumb, laces and a white cuff
+function drawGlove(ctx, x, y, f) {
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = f ? '#fff' : '#f2f2f2'; Draw.rr(ctx, -4.6, 4.2, 9.2, 4.4, 1.6); ctx.fill();                                    // white cuff
+  ctx.fillStyle = f ? '#fff' : shade(ctx, -1.5, -3, 9, '#ff7060', '#d42028', '#701018'); Draw.rr(ctx, -6, -6.5, 12, 11.5, 5); ctx.fill();   // the mitt
+  ctx.fillStyle = f ? '#fff' : '#b8161e'; Draw.rr(ctx, 3.2, -2.5, 4, 6.5, 2); ctx.fill();                                          // thumb
+  if (!f) { ctx.strokeStyle = 'rgba(80,0,0,0.45)'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(-4, -1); ctx.quadraticCurveTo(0, 0.5, 3, -1); ctx.stroke();   // knuckle line
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.6; for (const k of [-2, 0, 2]) Draw.line(ctx, k - 0.8, 3, k + 0.8, 4.4);   // laces
+    ctx.fillStyle = 'rgba(255,255,255,0.35)'; Draw.ell(ctx, -2.5, -4, 2.6, 1.3, -0.3); }
+  ctx.restore();
 }
 
 // an iPad (Edit God's favourite thing to throw)
@@ -1150,7 +1162,7 @@ class SilasBoss extends FriendBoss {
 // and plays BASEBALL (super-fast fastballs right at you).
 class OliverBoss extends FriendBoss {
   constructor(x, y, arena) {
-    super(x, y, arena, { height: 124, build: 0.84, skin: '#f2d4c2', hair: '#ece6dc', hairStyle: 'spiky', jupiterFace: true, centerFace: true, glasses: true, eyes: '#5a86c0', brows: '#b8a890', lips: '#d88a88', chain: true, gloves: true, shirt: '#8a5e3c', shortSleeves: true, pants: '#3a3e4a', shoes: '#f4f4f4', fx: ['#ffffff', '#ff6a5a', '#6a0a0a'] });
+    super(x, y, arena, { height: 124, build: 0.84, skin: '#f2d4c2', hair: '#f2ead8', lightHair: true, hairStyle: 'benmullet', jupiterFace: true, centerFace: true, sharpJaw: true, glasses: true, eyes: '#5a86c0', brows: '#b8a890', lips: '#d88a88', chain: true, gloves: true, shirt: '#8a5e3c', shortSleeves: true, pants: '#3a3e4a', shoes: '#f4f4f4', fx: ['#ffffff', '#ff6a5a', '#6a0a0a'] });
     this.name = 'OLIVER';
     this.moves = ['fastball', 'punch', 'leap', 'fastball', 'punch'];
   }
