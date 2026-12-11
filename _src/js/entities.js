@@ -5,7 +5,31 @@ const PHYS = {
   DASH_SPEED: 640, DASH_T: 0.16, POGO: 640, PAD: 1100,
 };
 const BOLT_CD = 1.1;
-const BARK_LOAD = 5;   // Emma: seconds to load her bark before she can pounce
+const BARK_LOAD = 5;
+// POCKET MONSTER attacks (L / V). Cooldowns in seconds.
+const PK_CD = { leaf: 0.8, bubble: 0.9, rock: 1.0, fire: 0.9, zap: 1.2, ice: 1.0, star: 2.4 };
+function pkShot(g, kind, x, y, vx, vy, dmg, life, w, h, grav) {
+  const p = new Projectile('pk', x - w / 2, y - h / 2, vx, vy); p.pk = kind; p.dmg = dmg; p.life = life; p.w = w; p.h = h; p.grav = grav || 0; g.projectiles.push(p); return p;
+}
+function pkAttack(pl, g, kind) {
+  const f = pl.facing, cx = pl.x + pl.w / 2, cy = pl.y + 14, fx = cx + f * 22;
+  if (kind === 'leaf') { for (const a of [-170, 0, 170]) pkShot(g, 'leaf', fx, cy, f * 640, a, 1, 0.75, 16, 12); Sfx.play('swing'); }
+  else if (kind === 'bubble') { pkShot(g, 'bubble', fx + f * 6, cy, f * 320, 0, 2, 1.9, 26, 26); Sfx.play('pad'); }
+  else if (kind === 'rock') { pkShot(g, 'rock', fx, cy - 6, f * 520, -390, 2.5, 2, 18, 18, 1300); Sfx.play('swing'); }
+  else if (kind === 'fire') { pkShot(g, 'fire', fx, cy, f * 780, 0, 2.5, 1, 20, 18); Sfx.play('spit'); }
+  else if (kind === 'ice') { for (const a of [-45, 45]) pkShot(g, 'ice', fx, cy, f * 840, a, 2, 0.9, 24, 10); Sfx.play('shard'); }
+  else if (kind === 'zap') {   // lightning drops on the closest monster (or the boss) nearby
+    let best = null, bd = 560 * 560;
+    for (const e of g.enemies) { if (e.dead) continue; const d = (e.x + e.w / 2 - cx) ** 2 + (e.y + e.h / 2 - cy) ** 2; if (d < bd) { bd = d; best = { x: e.x + e.w / 2, y: e.y + e.h / 2 }; } }
+    for (const b of g.bossList()) { const hb = b.hitbox(), d = (hb.x + hb.w / 2 - cx) ** 2 + (hb.y + hb.h / 2 - cy) ** 2; if (d < bd) { bd = d; best = { x: hb.x + hb.w / 2, y: hb.y + hb.h / 2 }; } }
+    const tx = best ? best.x : cx + f * 200, ty = best ? best.y : pl.y + pl.h - 20;
+    pkShot(g, 'zap', tx, ty, 0, 0, 3, 0.3, 44, 64);
+    g.shake = Math.max(g.shake, 4); Sfx.play('bolt');
+  } else if (kind === 'star') {   // METEOR SHOWER
+    for (let i = 0; i < 5; i++) { const s = pkShot(g, 'star', cx + f * (70 + i * 75) + rand(-20, 20), pl.y - 300 - i * 45, f * 70, 680, 2.5, 1.8, 22, 22); s.spin = rand(-8, 8); }
+    g.shake = Math.max(g.shake, 5); Sfx.play('roar');
+  }
+}   // Emma: seconds to load her bark before she can pounce
 
 const approach = (v, t, a) => (v < t ? Math.min(v + a, t) : Math.max(v - a, t));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -205,6 +229,10 @@ class Player {
     // Emma's BARK POUNCE: press L or V to start loading her bark (it takes 5 seconds and loads while you play).
     // When it's loaded she barks, then press L or V again to POUNCE forward and crash into monsters. (Works from the start.)
     this.pounceT = (this.pounceT || 0) - dt;
+    if (this.st.pkAtk) {   // POCKET MONSTER attack on L / V (instead of Wisp Bolt)
+      this.pkCd = (this.pkCd || 0) - dt;
+      if (I.pressed('spell') && this.pkCd <= 0) { this.pkCd = PK_CD[this.st.pkAtk] || 1; pkAttack(this, g, this.st.pkAtk); }
+    } else
     if (this.st.pounce) {
       if (this.barkLoad > 0 && this.barkLoad < BARK_LOAD) {
         this.barkLoad += dt;
@@ -1626,6 +1654,23 @@ class Chaser {
 }
 
 /* =========================== PROJECTILES =========================== */
+function pkDraw(ctx, p, cx, cy, t) {
+  const k = p.pk;
+  if (k === 'leaf') { ctx.translate(cx, cy); ctx.rotate(p.t * 16); ctx.fillStyle = shade(ctx, -2, -2, 8, '#c8ffb0', '#4ac84a', '#1a5a1a'); Draw.ell(ctx, 0, 0, 7, 3.4); ctx.strokeStyle = '#1a5a1a'; ctx.lineWidth = 0.8; Draw.line(ctx, -6, 0, 6, 0); }
+  else if (k === 'bubble') { ctx.globalAlpha = 0.85; setGlow(ctx, '#7ad8ff', 10); ctx.fillStyle = 'rgba(150,220,255,0.35)'; Draw.circ(ctx, cx, cy, 12); clearGlow(ctx); ctx.strokeStyle = '#d8f6ff'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(cx, cy, 12, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,0.85)'; Draw.ell(ctx, cx - 4, cy - 5, 3, 1.8, -0.6); }
+  else if (k === 'rock') { ctx.translate(cx, cy); ctx.rotate(p.t * 9); ctx.fillStyle = shade(ctx, -2, -2, 10, '#d8d4c8', '#8a867c', '#2a2820'); Draw.poly(ctx, [-9, -4, -3, -9, 6, -7, 9, 2, 3, 9, -7, 6]); ctx.fillStyle = '#5a9a3a'; Draw.ell(ctx, -2, -6, 3, 1.4); }
+  else if (k === 'fire') { setGlow(ctx, '#ff6a00', 16); const d = Math.sign(p.vx) || 1; ctx.fillStyle = 'rgba(255,120,20,0.7)'; Draw.poly(ctx, [cx - d * 22, cy, cx, cy - 8, cx, cy + 8]); ctx.fillStyle = shade(ctx, cx, cy, 10, '#fff8c0', '#ffa020', '#c02800'); Draw.circ(ctx, cx, cy, 9); clearGlow(ctx); }
+  else if (k === 'ice') { ctx.translate(cx, cy); ctx.rotate(Math.atan2(p.vy, p.vx)); setGlow(ctx, '#7ae0ff', 10); ctx.fillStyle = lin(ctx, -12, 0, 12, 0, ['#3a8ac0', '#bff4ff', '#ffffff']); Draw.poly(ctx, [-12, 0, -2, -5, 12, 0, -2, 5]); clearGlow(ctx); }
+  else if (k === 'star') { ctx.fillStyle = 'rgba(255,220,120,0.35)'; for (let i = 1; i <= 3; i++) Draw.circ(ctx, cx - p.vx * 0.02 * i, cy - p.vy * 0.02 * i, 9 - i * 2); ctx.translate(cx, cy); ctx.rotate(p.t * (p.spin || 6)); setGlow(ctx, '#ffc830', 16); ctx.fillStyle = shade(ctx, -2, -2, 12, '#ffffff', '#ffd040', '#a06a00'); ctx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 4.4 : 11, a = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill(); clearGlow(ctx); }
+  else if (k === 'zap') {   // a lightning bolt from the sky
+    const a = Math.min(1, p.life / 0.15); ctx.globalAlpha = a;
+    setGlow(ctx, '#3affff', 20); ctx.strokeStyle = '#c8ffff'; ctx.lineWidth = 4; ctx.lineJoin = 'round';
+    ctx.beginPath(); let y = cy - 320, x = cx + 18; ctx.moveTo(x, y); const seed = Math.floor(p.t * 30);
+    while (y < cy + 20) { y += 26; x = cx + ((Math.sin(y * 0.7 + seed) * 16) | 0); ctx.lineTo(x, Math.min(y, cy + 20)); }
+    ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6; ctx.stroke(); clearGlow(ctx);
+    ctx.fillStyle = 'rgba(200,255,255,0.5)'; Draw.ell(ctx, cx, cy + 20, 26 * a, 7 * a);
+  }
+}
 class Projectile {
   constructor(type, x, y, vx, vy) {
     this.type = type; this.x = x; this.y = y; this.vx = vx; this.vy = vy;
@@ -1645,11 +1690,27 @@ class Projectile {
     if (type === 'spirit') { this.w = 16; this.h = 16; this.grav = 0; this.life = 2.2; this.dmg = 1; this.hostile = false; }   // Spirit Swarm, each spirit (was 3)
     if (type === 'bullet') { this.w = 10; this.h = 4; this.grav = 0; this.life = 2.2; this.hostile = true; this.breakable = true; }
     if (type === 'gunshot') { this.w = 14; this.h = 4; this.grav = 0; this.life = 0.7; this.dmg = 0.7; this.hostile = false; }   // CaseOh's machine gun (was 1.6)
+    if (type === 'pk') { this.w = 16; this.h = 16; this.grav = 0; this.life = 1; this.dmg = 1; this.hostile = false; }   // Pocket Monster attacks (set up in pkShot)
     if (type === 'pwave') { this.w = 26; this.h = 26; this.grav = 0; this.life = 0.75; this.dmg = 1.5; this.hostile = false; }   // Ground Slam (was 4)
   }
   update(dt, g) {
     this.t += dt; this.life -= dt;
     if (this.life <= 0) { this.dead = true; return; }
+    if (this.type === 'pk') {   // Pocket Monster attacks
+      if (this.pk === 'zap') return;   // lightning stays put
+      if (this.pk === 'bubble') this.vy = Math.cos(this.t * 7) * 70 - 20;
+      if (this.pk === 'fire' && Math.random() < 0.7) g.particles.push(makeParticle(this.x + this.w / 2, this.y + this.h / 2 + rand(-4, 4), -this.vx * 0.15, rand(-40, 10), 0.35, Math.random() < 0.5 ? '#ffd040' : '#ff6a1a', rand(1.5, 3), 0));
+      if (this.pk === 'star' && Math.random() < 0.6) g.particles.push(makeParticle(this.x + this.w / 2, this.y + this.h / 2, rand(-20, 20), -60, 0.4, '#fff0a0', rand(1, 2.4), 0));
+      this.vy += (this.grav || 0) * dt; this.x += this.vx * dt; this.y += this.vy * dt;
+      const pcx = this.x + this.w / 2, pcy = this.y + this.h / 2;
+      if (g.world.solidAt(pcx, pcy)) {
+        this.dead = true;
+        const col = { leaf: '#6ad86a', bubble: '#bff0ff', rock: '#a8a49a', fire: '#ff8a1a', ice: '#c8f4ff', star: '#ffd040' }[this.pk] || '#ffffff';
+        g.burst(pcx, pcy, this.pk === 'star' ? 14 : 7, col, this.pk === 'star' ? 240 : 140);
+        if (this.pk === 'star') { g.shake = Math.max(g.shake, 3); g.ring(pcx, pcy, '#ffd040', 40); }
+      }
+      return;
+    }
     // ---- boss special attacks ----
     if (this.type === 'pillar' || this.type === 'beam') {
       if (this.warn > 0) { this.warn -= dt; if (this.warn <= 0) { this.harmless = false; if (this.type === 'pillar') { g.shake = Math.max(g.shake, 6); Sfx.play('slam'); } else Sfx.play('bolt'); } }
@@ -1708,7 +1769,8 @@ class Projectile {
   draw(ctx, t) {
     const cx = this.x + this.w / 2, cy = this.y + this.h / 2;
     ctx.save();
-    if (this.type === 'seed' && this.skin) {
+    if (this.type === 'pk') pkDraw(ctx, this, cx, cy, t);
+    else if (this.type === 'seed' && this.skin) {
       ctx.translate(cx, cy); ctx.rotate(this.t * 8);
       if (this.skin === 'rock') { ctx.fillStyle = shade(ctx, -2, -2, 10, '#c8b8a0', '#7a6a58', '#2a221c'); Draw.poly(ctx, [-9, -4, -3, -9, 6, -7, 9, 2, 3, 9, -7, 6]); }
       else if (this.skin === 'gear') { ctx.fillStyle = shade(ctx, 0, 0, 9, '#fff0b0', '#c8a040', '#4a3a10'); for (let k = 0; k < 8; k++) { ctx.rotate(Math.PI / 4); ctx.fillRect(5, -2, 4, 4); } Draw.circ(ctx, 0, 0, 6); ctx.fillStyle = '#2a2008'; Draw.circ(ctx, 0, 0, 2); }

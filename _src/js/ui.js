@@ -93,7 +93,15 @@ const UI = {
 
   // ---------- MYSTERY PACKS: a spinner that lands on a random head (or a rare Fusion Token) ----------
   PACK_PRICE: 800, PACK_DUP: 200, PACK_TOKEN: 0.08,
-  rarity(h) { return h.price <= 1100 ? ['Common', '#b4c8d8', 6] : h.price <= 1400 ? ['Rare', '#4aa3ff', 3] : ['Epic', '#c060ff', 1.5]; },
+  PK_PRICE: 2000, PK_DUP: 500,   // the Pocket Monster Pack
+  PK_RARITY: { Common: ['Common', '#b4c8d8', 10], Rare: ['Rare', '#4aa3ff', 6], Epic: ['Epic', '#c060ff', 3.5], Legendary: ['Legendary', '#ffd040', 1.6] },
+  rollPocket() {
+    const pool = HEADS.filter((h) => h.pocket);
+    let r = Math.random() * pool.reduce((a, h) => a + this.rarity(h)[2], 0);
+    for (const h of pool) { r -= this.rarity(h)[2]; if (r <= 0) return h; }
+    return pool[pool.length - 1];
+  },
+  rarity(h) { if (h.pocket) return this.PK_RARITY[h.pocket]; return h.price <= 1100 ? ['Common', '#b4c8d8', 6] : h.price <= 1400 ? ['Rare', '#4aa3ff', 3] : ['Epic', '#c060ff', 1.5]; },
   rollHead() {
     const pool = HEADS.filter((h) => h.price > 0 && h.id !== 'caseoh');   // CaseOh can only be BOUGHT (20,000)
     let r = Math.random() * pool.reduce((a, h) => a + this.rarity(h)[2], 0);
@@ -124,15 +132,16 @@ const UI = {
     drawHead(ctx, item.id, 0.5);
   },
 
-  openPack() {
-    const d = Save.data;
-    if (d.shards < this.PACK_PRICE) { Sfx.play('deny'); return; }
-    d.shards -= this.PACK_PRICE;
+  openPack(kind) {
+    const d = Save.data, pk = kind === 'pocket', price = pk ? this.PK_PRICE : this.PACK_PRICE;
+    if (d.shards < price) { Sfx.play('deny'); return; }
+    d.shards -= price;
     QUESTS.track('pack');
-    const res = this.rollPack();
+    const res = pk ? { head: this.rollPocket() } : this.rollPack();
+    res.back = pk ? this.PK_DUP : this.PACK_DUP;
     // the prize is saved straight away, so closing the game mid-spin never loses it
     if (res.token) d.fuseTokens = (d.fuseTokens || 0) + 1;
-    else if (d.owned.includes(res.head.id)) { res.dup = true; d.shards += this.PACK_DUP; }
+    else if (d.owned.includes(res.head.id)) { res.dup = true; d.shards += res.back; }
     else { d.owned.push(res.head.id); if (Array.isArray(d.revoked)) d.revoked = d.revoked.filter((x) => x !== res.head.id); Save.gotHead(res.head.id); }
     Save.write();
     this.updateShop();
@@ -140,9 +149,9 @@ const UI = {
     const reel = document.getElementById('reel'), N = 36, WIN = 30, STEP = 96, VIEW = 680;
     reel.innerHTML = '';
     for (let i = 0; i < N; i++) {
-      const it = i === WIN ? res : (Math.random() < 0.06 ? { token: true } : { head: this.rollHead() });
+      const it = i === WIN ? res : pk ? { head: this.rollPocket() } : (Math.random() < 0.06 ? { token: true } : { head: this.rollHead() });
       const cell = document.createElement('div');
-      cell.className = 'reel-item ' + (it.token ? 'legend' : this.rarity(it.head)[0].toLowerCase());
+      cell.className = 'reel-item ' + (it.token ? 'legend' : this.rarity(it.head)[0].toLowerCase().replace('legendary', 'legend'));
       const cv = document.createElement('canvas'); cv.width = 80; cv.height = 80;
       this.drawIcon(cv, it.token ? it : it.head);
       cell.appendChild(cv); reel.appendChild(cell);
@@ -210,8 +219,8 @@ const UI = {
     }
     const h = res.head, [rname, rcol] = this.rarity(h);
     this.packHead = { id: h.id, accent: h.accent, dummy: Game.makeDummy(h.id) };
-    this.showPrize(rname.toUpperCase(), rcol, h.name, res.dup ? `You already had it, so you get ${this.PACK_DUP} tokens back.` : `NEW HEAD! ${h.perk}`);
-    document.getElementById('pack-reveal').className = rname.toLowerCase();
+    this.showPrize(rname.toUpperCase(), rcol, h.name, res.dup ? `You already had it, so you get ${res.back || this.PACK_DUP} tokens back.` : `NEW ${h.pocket ? 'POCKET MONSTER' : 'HEAD'}! ${h.perk}`);
+    document.getElementById('pack-reveal').className = rname.toLowerCase().replace('legendary', 'legend');
     Sfx.play('buy');
     if (!res.dup) this.prizeButton('Equip', () => { Save.data.equipped = h.id; Save.write(); back(); });
     this.prizeButton('OK', back);
@@ -230,8 +239,9 @@ const UI = {
     const p = card('Mystery Pack', `Spin for a random head! Rare chance (8%) to win a <b>Fusion Token</b>. Already have it? ${this.PACK_DUP} tokens back.`, '', '', () => this.openPack());
     const f = card('Fusion Lab', `Fusion Tokens: <b>${this.tokenText()}</b>. Mix 2 of your heads into a whole new one!${Save.data.srCode ? ' Skull Run skins too!' : ''}`, 'Fuse Heads',
       this.hasTokens() ? 'buy' : 'locked', () => { if (this.hasTokens()) { Sfx.play('click'); this.openFuse(); } else Sfx.play('deny'); });
-    this.packBtn = p.b;
-    const cards = [{ cv: p.cv, kind: 'pack' }, { cv: f.cv, kind: 'token' }];
+    const pm = card('Pocket Monster Pack', `Catch a random <b>Pocket Monster</b>! Each one has its own attack on L / V. Common, Rare, Epic, or a super rare <b>LEGENDARY</b>. Already have it? ${this.PK_DUP} tokens back.`, '', '', () => this.openPack('pocket'));
+    this.packBtn = p.b; this.pkBtn = pm.b;
+    const cards = [{ cv: p.cv, kind: 'pack' }, { cv: pm.cv, kind: 'pocket' }, { cv: f.cv, kind: 'token' }];
     for (const c of [...(d.fused || []), ...(d.custom || [])]) if (d.owned.includes(c.id)) cards.push({ h: customAsHead(c) });
     return cards;
   },
@@ -641,6 +651,7 @@ const UI = {
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.clearRect(0, 0, 240, 200);
         if (c.kind === 'pack') { this.drawPackBox(ctx, t); continue; }
+        if (c.kind === 'pocket') { this.drawPocketBox(ctx, t); continue; }
         if (c.kind === 'token') { this.drawToken(ctx, 120, 100, 54, t); continue; }
         const g = ctx.createRadialGradient(120, 110, 10, 120, 110, 100);
         g.addColorStop(0, c.h.accent + '44'); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -679,12 +690,28 @@ const UI = {
     ctx.fillText('?', 0, 3); clearGlow(ctx);
   },
 
+  drawPocketBox(ctx, t) {   // a green-and-gold pack with three Pocket Monsters peeking out
+    const g = ctx.createRadialGradient(120, 105, 10, 120, 105, 100);
+    g.addColorStop(0, 'rgba(120,255,160,0.3)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 240, 200);
+    ctx.save(); ctx.translate(120, 118 + Math.sin(t * 2) * 4); ctx.rotate(Math.sin(t * 1.3) * 0.05);
+    for (const [id, x, y] of [['pk_sprout', -38, -44], ['pk_starwyrm', 0, -54], ['pk_embit', 38, -44]]) { ctx.save(); ctx.translate(x, y); ctx.scale(2.1, 2.1); drawHead(ctx, id, t + x); ctx.restore(); }
+    ctx.fillStyle = lin(ctx, 0, -40, 0, 50, ['#2ab86a', '#0e5a34']); Draw.rr(ctx, -58, -34, 116, 84, 12); ctx.fill();
+    ctx.fillStyle = '#ffd040'; ctx.fillRect(-58, -6, 116, 12);
+    ctx.fillStyle = '#ffffff'; setGlow(ctx, '#ffd040', 10); ctx.font = '900 20px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('POCKET', 0, -18); ctx.fillText('MONSTERS', 0, 26); clearGlow(ctx);
+    ctx.restore();
+  },
   updateShop() {
     const d = Save.data;
     document.getElementById('shop-candy').textContent = `Tokens: ${this.coinText(d.shards)}`;
     if (this.packBtn && this.packBtn.isConnected) {
       this.packBtn.textContent = `Open - ${this.PACK_PRICE} tokens`;
       this.packBtn.className = d.shards >= this.PACK_PRICE ? 'buy' : 'locked';
+    }
+    if (this.pkBtn && this.pkBtn.isConnected) {
+      this.pkBtn.textContent = `Open - ${this.PK_PRICE} tokens`;
+      this.pkBtn.className = d.shards >= this.PK_PRICE ? 'buy' : 'locked';
     }
     for (const c of this.shopCards) {
       if (!c.h) continue;
@@ -698,6 +725,7 @@ const UI = {
       c.btn.className = '';
       if (eq) { c.btn.textContent = 'Equipped'; c.btn.classList.add('on'); }
       else if (owned) c.btn.textContent = 'Equip';
+      else if (c.h.pocket) { c.btn.textContent = `${c.h.pocket}: Pocket Monster Pack only`; c.btn.classList.add('locked'); }
       else if (c.h.streak) { c.btn.textContent = `Streak: Day ${Math.min(this.dailyInfo().claimed ? this.dailyInfo().day : this.dailyInfo().day - 1, c.h.streak)} / ${c.h.streak}`; c.btn.classList.add('locked'); }
       else if (c.h.set && !setOnSale(c.h.set)) {
         c.btn.textContent = `Back ${HEAD_SETS.find((s) => s.id === c.h.set).season}`;
@@ -789,7 +817,7 @@ const UI = {
     if (d.equipped === h.id) return;
     if (d.owned.includes(h.id)) { d.equipped = h.id; Sfx.play('click'); }
     else if (h.set && !setOnSale(h.set)) { Sfx.play('deny'); return; }
-    else if (h.streak) { Sfx.play('deny'); return; }   // streak skins can't be bought, only earned
+    else if (h.streak || h.pocket) { Sfx.play('deny'); return; }   // streak skins and Pocket Monsters can't be bought   // streak skins can't be bought, only earned
     else if (d.shards >= h.price) { d.shards -= h.price; d.owned.push(h.id); d.equipped = h.id; if (Array.isArray(d.revoked)) d.revoked = d.revoked.filter((x) => x !== h.id); Save.gotHead(h.id); QUESTS.track('buyhead'); Sfx.play('buy'); }
     else { Sfx.play('deny'); return; }
     Save.write();
