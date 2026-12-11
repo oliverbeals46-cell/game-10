@@ -1713,6 +1713,7 @@ class Projectile {
       if (this.skin === 'rock') { ctx.fillStyle = shade(ctx, -2, -2, 10, '#c8b8a0', '#7a6a58', '#2a221c'); Draw.poly(ctx, [-9, -4, -3, -9, 6, -7, 9, 2, 3, 9, -7, 6]); }
       else if (this.skin === 'gear') { ctx.fillStyle = shade(ctx, 0, 0, 9, '#fff0b0', '#c8a040', '#4a3a10'); for (let k = 0; k < 8; k++) { ctx.rotate(Math.PI / 4); ctx.fillRect(5, -2, 4, 4); } Draw.circ(ctx, 0, 0, 6); ctx.fillStyle = '#2a2008'; Draw.circ(ctx, 0, 0, 2); }
       else if (this.skin === 'shell') { ctx.rotate(-this.t * 8 + Math.atan2(this.vy, this.vx)); ctx.fillStyle = shade(ctx, 0, -2, 9, '#e8c070', '#a07a2a', '#3a2808'); Draw.rr(ctx, -8, -4, 12, 8, 2); ctx.fill(); Draw.ell(ctx, 4, 0, 6, 4); }
+      else if (this.skin === 'note') { ctx.rotate(-this.t * 8 + this.t * 4); ctx.fillStyle = this.noteCol || '#ffe85a'; ctx.fillRect(-8, -8, 16, 16); ctx.fillStyle = 'rgba(0,0,0,0.12)'; Draw.poly(ctx, [8, 4, 8, 8, 4, 8]); ctx.strokeStyle = 'rgba(60,60,120,0.5)'; ctx.lineWidth = 0.8; for (const y of [-3, 0, 3]) Draw.line(ctx, -5, y, 5, y); }   // a sticky note
       else if (this.skin === 'pet') { ctx.rotate(-this.t * 8 + this.t * 5); ctx.scale(1.35, 1.35); drawHead(ctx, this.pet || 'ralph', this.t, {}); }
       else if (this.skin === 'comic') { ctx.rotate(-this.t * 8 + this.t * 6); ctx.fillStyle = '#fff4d0'; ctx.fillRect(-8, -10, 16, 20); ctx.fillStyle = '#e8202a'; ctx.fillRect(-8, -10, 16, 6); ctx.fillStyle = '#ffd040'; ctx.font = '900 5px sans-serif'; ctx.fillText('POW', -6.5, -5); ctx.fillStyle = '#3a8ae8'; ctx.fillRect(-6, -2, 6, 5); ctx.fillStyle = '#ff9a3a'; ctx.fillRect(1, -2, 5, 5); ctx.fillStyle = '#5ac83a'; ctx.fillRect(-6, 4, 12, 4); ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 0.8; ctx.strokeRect(-8, -10, 16, 20); }
       else if (this.skin === 'pencil') { ctx.rotate(-this.t * 8 + this.t * 14); ctx.fillStyle = '#ffc830'; ctx.fillRect(-10, -2, 16, 4); ctx.fillStyle = '#ff8aa0'; ctx.fillRect(-13, -2, 3, 4); ctx.fillStyle = '#c8c8c8'; ctx.fillRect(-10, -2, 1.5, 4); ctx.fillStyle = '#f0d2a0'; Draw.poly(ctx, [6, -2, 11, 0, 6, 2]); ctx.fillStyle = '#2a2a2a'; Draw.poly(ctx, [9.4, -0.6, 11, 0, 9.4, 0.6]); }
@@ -1765,6 +1766,13 @@ class Projectile {
       }
       else if (sk === 'mine') { ctx.fillStyle = shade(ctx, -5, -5, R, '#7a7a6a', '#44463a', '#14140e'); Draw.circ(ctx, 0, 0, R - 6); ctx.fillStyle = '#2a2a22'; for (let k = 0; k < 8; k++) { ctx.rotate(Math.PI / 4); ctx.fillRect(R - 9, -3, 9, 6); } ctx.fillStyle = Math.sin(t * 20) > 0 ? '#ff2a1a' : '#4a0a06'; Draw.circ(ctx, 0, 0, 4); }
       else { ctx.fillStyle = shade(ctx, -6, -6, R, C[0], C[1], C[2]); Draw.circ(ctx, 0, 0, R); ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 3; for (let k = 0; k < 5; k++) { ctx.rotate(1.25); ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(R * 0.7, 8); ctx.stroke(); } }
+    } else if (this.type === 'orb' && this.skin === 'heart') {   // Lucy's LOVE BOMB: a glowing heart with a fuse
+      ctx.translate(cx, cy); const pulse = 1 + Math.sin(this.t * 14) * 0.08; ctx.scale(pulse, pulse);
+      setGlow(ctx, '#ff3a7a', 16); ctx.fillStyle = shade(ctx, -3, -4, 11, '#ffb0c8', '#ff3a7a', '#8a0a3a');
+      ctx.beginPath(); ctx.moveTo(0, 9); ctx.bezierCurveTo(-13, 0, -9, -12, 0, -5); ctx.bezierCurveTo(9, -12, 13, 0, 0, 9); ctx.fill(); clearGlow(ctx);
+      ctx.strokeStyle = '#3a2a20'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(0, -5); ctx.quadraticCurveTo(3, -10, 1, -13); ctx.stroke();
+      ctx.fillStyle = Math.sin(this.t * 30) > 0 ? '#ffd040' : '#ff7a1a'; Draw.circ(ctx, 1, -13.5, 1.8);   // the sparking fuse
+      ctx.fillStyle = 'rgba(255,255,255,0.7)'; Draw.ell(ctx, -4, -4, 2, 1.3, -0.5);
     } else if (this.type === 'orb') {
       const C = this.col || ['#fff', '#ccc', '#555'];
       setGlow(ctx, C[1], 16); ctx.fillStyle = shade(ctx, cx - 3, cy - 3, 10, C[0], C[1], C[2]); Draw.circ(ctx, cx, cy, 9); clearGlow(ctx);

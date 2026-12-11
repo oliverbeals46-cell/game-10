@@ -1,5 +1,5 @@
 // SUDIE SPECTACULAR: 10 levels at school (white bricks, green lockers, the green-and-yellow SUDIE lion).
-// Every 2nd level ends with one of your friends as the boss: Baby Phonk, Ben, Silas, then Oliver.
+// Every 2nd level ends with one of your friends as the boss: Baby Phonk, Ben, Silas, then Oliver. Level 10: LUCY, the final boss.
 // It has its own button on the menu. Level numbers 3001–3010 (saved as l3001 ... l3010).
 const SUDIE_FIRST = 3001, SUDIE_COUNT = 10;
 const SUDIE_LEVELS = [
@@ -12,7 +12,7 @@ const SUDIE_LEVELS = [
   { base: 15 },
   { base: 18, boss: 'oliver', name: 'OLIVER', sign: 'OLIVER is past this gate. He boxes, and he throws fastballs SUPER fast. Good luck!' },
   { base: 17 },
-  { base: 19 },
+  { base: 16, boss: 'lucy', name: 'LUCY', title: '5th Grade Trauma', sign: 'LUCY, the FINAL boss, is past this gate. She is mean and SO annoying: taps, love bombs, pencil whacks and sticky notes. Good luck!' },
 ];
 const isSudie = (n) => n >= SUDIE_FIRST && n < SUDIE_FIRST + SUDIE_COUNT;
 

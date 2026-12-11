@@ -218,18 +218,27 @@ kbd {
 .chess-tip { font-size: 12px; color: #a89cc0; margin-top: 6px; }
 
 /* ---------- Holiday Exclusives ---------- */
+.sudie-panel { background: linear-gradient(180deg, #1c2a5e 0%, #14204a 55%, #0e1838 100%) !important; border: 3px solid #f2c14e !important; box-shadow: 0 0 0 4px #2a8a4a, 0 18px 50px rgba(0,0,0,0.6) !important; }
+.sudie-head { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 6px; }
+.sudie-crest { width: 84px; height: 64px; object-fit: cover; border-radius: 10px 10px 40px 40px; border: 3px solid #f2c14e; background: #1c2a5e; }
+.sudie-head h2.sudie-title { margin: 0; font-family: Nunito, sans-serif !important; font-weight: 900; font-size: 40px; letter-spacing: 2px; color: #ffd84a !important; -webkit-text-stroke: 2px #1e6a3a; text-shadow: 0 4px 0 #1e6a3a, 0 0 18px rgba(255,216,74,0.35) !important; }
+.sudie-sub { margin: 4px 0 0; color: #cfe8d6; font-weight: 700; font-size: 14px; }
+.sudie-grid { display: grid; grid-template-columns: repeat(5, 118px); gap: 14px; justify-content: center; margin: 12px auto 10px; padding: 14px 18px; background: linear-gradient(180deg, #ecebe6, #d8d6cf); border-radius: 12px; box-shadow: inset 0 0 0 3px #b8b6ae; width: max-content; }
+.sudie-card { position: relative; height: 162px; border-radius: 6px; cursor: pointer; background: linear-gradient(90deg, #2a7a42, #33904e 45%, #2a7a42); border: 3px solid #1e5a30; box-shadow: inset -4px 0 0 rgba(0,0,0,0.18), 0 4px 0 #1e4a2a; display: flex; flex-direction: column; align-items: center; padding-top: 6px; transition: transform 0.12s; }
+.sudie-card:not(.locked):hover { transform: translateY(-3px); box-shadow: inset -4px 0 0 rgba(0,0,0,0.18), 0 7px 0 #1e4a2a, 0 0 16px rgba(255,216,74,0.6); }
+.sudie-card.boss { background: linear-gradient(90deg, #237036, #2c8446 45%, #237036); border-color: #f2c14e; }
+.locker-vents { display: flex; flex-direction: column; gap: 3px; width: 62%; margin-top: 4px; }
+.locker-vents i { display: block; height: 3px; border-radius: 2px; background: rgba(0,0,0,0.35); }
+.locker-num { margin-top: 6px; width: 34px; height: 34px; border-radius: 50%; background: #ffd84a; color: #1e5a30; font-weight: 900; font-size: 20px; line-height: 34px; text-align: center; box-shadow: 0 2px 0 #b8901a; }
+.sudie-card canvas { width: 58px; height: 58px; margin-top: 2px; border-radius: 50%; background: radial-gradient(circle, rgba(255,216,74,0.35), rgba(0,0,0,0.2)); }
+.locker-name { margin-top: 2px; padding: 0 5px; font-size: 10px; font-weight: 900; color: #ffe880; text-align: center; line-height: 1.15; text-shadow: 0 1px 0 #0e3a1e; }
+.locker-name.parkour { margin-top: 26px; color: #e8f4ea; letter-spacing: 1px; }
+.locker-handle { position: absolute; right: 9px; top: 82px; width: 5px; height: 20px; border-radius: 3px; background: #d8d8d0; box-shadow: 0 1px 0 #7a7a72; }
+.locker-star { position: absolute; top: -10px; right: -8px; font-size: 26px; color: #ffd84a; text-shadow: 0 2px 0 #b8901a, 0 0 8px rgba(255,216,74,0.8); transform: rotate(12deg); }
+.locker-lock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 34px; background: rgba(10,20,14,0.55); border-radius: 3px; }
+.sudie-card.locked { cursor: default; filter: saturate(0.6); }
+.sudie-back { background: linear-gradient(180deg, #ffd84a, #e8b020) !important; color: #1e5a30 !important; border-color: #1e6a3a !important; }
 .sudie-btn { background: linear-gradient(180deg, #3aa85a, #1e6a3a) !important; color: #ffe060 !important; border-color: #ffd030 !important; }
-.sudie-title { color: #ffd030 !important; font-family: Nunito, sans-serif !important; font-weight: 900; text-shadow: 0 0 12px rgba(58,168,90,0.8), 2px 2px 0 #1e6a3a; }
-.sudie-grid { display: grid; grid-template-columns: repeat(5, 120px); gap: 12px; justify-content: center; margin: 16px 0; }
-.sudie-card { height: 96px; border-radius: 12px; border: 2px solid #3aa85a; background: rgba(58,168,90,0.14); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; }
-.sudie-card b { font-size: 30px; color: #ffd030; }
-.sudie-card span { font-size: 12px; font-weight: 900; color: #e8f4ea; text-align: center; padding: 0 6px; }
-.sudie-card .sudie-name { font-size: 10px; color: #ffd030; font-style: italic; line-height: 1.1; }
-.sudie-card em { font-size: 11px; font-style: normal; color: #9ad8a8; }
-.sudie-card.boss { border-color: #ffd030; background: rgba(255,208,48,0.12); }
-.sudie-card.done { box-shadow: inset 0 0 0 2px rgba(255,255,255,0.25); }
-.sudie-card.locked { opacity: 0.4; cursor: default; }
-.sudie-card:not(.locked):hover { transform: translateY(-2px); }
 .holiday-btn { background: linear-gradient(180deg, #ff9a3a, #c8501a) !important; color: #fff8e8 !important; }
 .holiday-grid { display: flex; gap: 18px; justify-content: center; margin: 14px 0; flex-wrap: wrap; }
 .holiday-card { width: 300px; background: rgba(255, 160, 60, 0.12); border: 2px solid #ffb030; border-radius: 14px; padding: 14px 16px; text-align: center; }
