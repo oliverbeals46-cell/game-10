@@ -843,6 +843,12 @@ class FriendBoss extends GraveWarden {
     ctx.fillStyle = f ? '#fff' : lin(ctx, -26, 0, 26, 0, [tint(L.shirt, 0.15), L.shirt, tint(L.shirt, -0.35)]);
     Draw.rr(ctx, -25, -100 + bob, 50, 52, 12); ctx.fill();
     if (L.print && !f) { ctx.fillStyle = L.print; for (let i = 0; i < 5; i++) Draw.rr(ctx, -15 + i * 6.4, -86 + bob + Math.abs(i - 2) * 1.2, 4.6, 7, 1.2), ctx.fill(); }   // green letters across the shirt
+    if (L.suit) {   // a suit: white shirt, red tie, dark lapels
+      ctx.fillStyle = c('#f4f4f0'); Draw.poly(ctx, [-8, -100 + bob, 8, -100 + bob, 0, -74 + bob]);
+      ctx.fillStyle = c(L.tie || '#c8202a'); Draw.poly(ctx, [-2, -98 + bob, 2, -98 + bob, 3.2, -78 + bob, 0, -73 + bob, -3.2, -78 + bob]); Draw.poly(ctx, [-3, -100 + bob, 3, -100 + bob, 2, -96 + bob, -2, -96 + bob]);
+      ctx.fillStyle = c(tint(L.shirt, -0.3)); Draw.poly(ctx, [-8, -100 + bob, -13, -96 + bob, -3, -72 + bob]); Draw.poly(ctx, [8, -100 + bob, 13, -96 + bob, 3, -72 + bob]);
+      ctx.fillStyle = c('#d8d8d8'); Draw.circ(ctx, 0, -66 + bob, 1.4); Draw.circ(ctx, 0, -58 + bob, 1.4);   // buttons
+    }
     if (L.trim) { ctx.fillStyle = c(L.trim); ctx.fillRect(-25, -54 + bob, 50, 5); Draw.rr(ctx, -8, -78 + bob, 16, 10, 3); ctx.fill(); }
     // arms: the front arm goes up when attacking
     const up = busy ? -1 : 0, swing = Math.sin(this.anim * 4) * 3;
@@ -854,6 +860,13 @@ class FriendBoss extends GraveWarden {
     ctx.restore();
     ctx.fillStyle = c(L.skin); Draw.circ(ctx, -30 * B, -58 + swing, 6.5); Draw.circ(ctx, hx * B, hy, 6.5);
     if (L.prop === 'ipad' && !this.dying) drawIpad(ctx, hx * B + 6, hy - 6, up ? -0.5 : 0.3, f);
+    if (L.prop === 'mic' && !this.dying) {   // a microphone in his hand
+      ctx.save(); ctx.translate(hx * B, hy); ctx.rotate(up ? -0.4 : -0.9);
+      ctx.fillStyle = f ? '#fff' : '#1a1a1e'; Draw.rr(ctx, -1.8, -2, 3.6, 12, 1.4); ctx.fill();
+      ctx.fillStyle = f ? '#fff' : shade(ctx, -1, -6, 5, '#f0f0f0', '#a0a0a8', '#3a3a44'); Draw.circ(ctx, 0, -5, 4.2);
+      if (!f) { ctx.strokeStyle = 'rgba(40,40,50,0.5)'; ctx.lineWidth = 0.5; for (const d of [-2, 0, 2]) { Draw.line(ctx, d, -9, d, -1); Draw.line(ctx, -4, -5 + d, 4, -5 + d); } }
+      ctx.restore();
+    }
     if (L.prop === 'whistle' && busy && !f) { ctx.fillStyle = '#ffd040'; Draw.circ(ctx, 18, -112 + bob, 3.5); }
     // neck and head
     if (L.hairStyle === 'benmullet') drawBenBack(ctx, L, -124 + bob, f);   // his mullet, behind his head
@@ -1046,25 +1059,28 @@ class EditGod extends FriendBoss {
 // BEN: curly brown hair, gray t-shirt, khaki shorts and bright green shoes. He's great with animals, so he CALLS MONSTERS from the game to attack.
 class BenBoss extends FriendBoss {
   constructor(x, y, arena) {
-    super(x, y, arena, { height: 124, build: 0.74, skin: '#d9a682', hair: '#9a6c3a', hairStyle: 'benmullet', jupiterFace: true, centerFace: true, sharpJaw: true, thickBrows: true, brows: '#2e1a0c', longFace: true, freckles: true, lips: '#d88a88', eyes: '#3a2414', shirt: '#8a9096', print: '#2e7a5a', shortSleeves: true, trim: null, pants: '#c8b48a', shorts: true, shoes: '#7ae03a', prop: 'whistle', fx: ['#ffffff', '#8aff6a', '#1a5a2a'] });
+    super(x, y, arena, { height: 124, build: 0.74, skin: '#d9a682', hair: '#9a6c3a', hairStyle: 'benmullet', jupiterFace: true, centerFace: true, sharpJaw: true, thickBrows: true, brows: '#2e1a0c', longFace: true, freckles: true, lips: '#d88a88', eyes: '#3a2414', shirt: '#262c3e', suit: true, tie: '#c8202a', trim: null, pants: '#262c3e', shoes: '#7ae03a', prop: 'mic', fx: ['#ffffff', '#8aff6a', '#1a5a2a'] });
     this.name = 'BEN';
-    this.moves = ['summon', 'charge', 'leap', 'summon'];
+    this.moves = ['pets', 'spit', 'charge', 'pets', 'leap', 'spit'];   // pets = throws Rosie, Ralph and MJ; spit = comics and pencils
   }
-  chooseAttack() { super.chooseAttack(); if (this.state === 'tele_summon') this.say(['Go get em, buddies!', 'Here, boy!', 'My pets will handle this!'][Math.floor(Math.random() * 3)]); }
+  chooseAttack() {
+    super.chooseAttack();
+    if (this.state === 'tele_pets') this.say(['Fetch, Rosie!', 'Go, Ralph!', 'MJ, get em!', 'Pet attack!'][Math.floor(Math.random() * 4)]);
+    if (this.state === 'tele_spit') this.say(['Read this!', 'Pencil storm!', 'Comic time!'][Math.floor(Math.random() * 3)]);
+  }
   update(dt, g) {
+    if (this.state === 'spit') this.shotSkin = Math.random() < 0.5 ? 'comic' : 'pencil';   // every throw is a comic or a pencil
     super.update(dt, g);
-    if (this.state === 'tele_summon' && this.timer <= 0) {
-      const A = this.arena, alive = g.enemies.filter((e) => e.summoned && !e.dead).length;
-      const n = Math.min(this.phase === 2 ? 3 : 2, 5 - alive);
+    if (this.state === 'tele_pets' && this.timer <= 0) {   // throws Rosie, Ralph and MJ at you
+      const pc = g.player.x + g.player.w / 2, bc = this.x + this.w / 2, pets = ['rosie', 'ralph', 'mj'];
+      const n = this.phase === 2 ? 3 : 2, off = Math.floor(Math.random() * 3);   // a different pet each throw
       for (let i = 0; i < n; i++) {
-        const type = ['crawler', 'skitter', 'bat', 'icewisp', 'frostmite'][Math.floor(Math.random() * 5)];
-        const x = rand(A.x1 + 60, A.x2 - 90), fly = type === 'bat' || type === 'icewisp';
-        const e = type === 'bat' ? new Bat(x, A.ceilY + 70) : type === 'icewisp' ? new IceWisp(x, A.ceilY + 70) : type === 'skitter' ? new Skitter(x, A.floorY) : type === 'frostmite' ? new FrostMite(x, A.floorY) : new Crawler(x, A.floorY);
-        e.summoned = true; e.shards = 0; e.speedMul = 1;
-        if (fly) e.state = 'chase';
-        g.enemies.push(e); g.smoke(x + 12, (fly ? A.ceilY + 70 : A.floorY - 12), 10);
+        const vx = this.facing * clamp(Math.abs(pc - bc) * rand(0.6, 1.1), 160, 600);
+        const pr = new Projectile('seed', bc + this.facing * 30 - 10, this.y + 40, vx, rand(-640, -440));
+        pr.skin = 'pet'; pr.pet = pets[(i + off) % 3]; pr.w = pr.h = 26;
+        g.projectiles.push(pr);
       }
-      Sfx.play('aim'); this.state = 'recover'; this.timer = 1.3;
+      Sfx.play('bark'); this.state = 'recover'; this.timer = 1.1;
     }
   }
 }
