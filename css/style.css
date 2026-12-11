@@ -196,6 +196,7 @@ color: #fff; background: #120a20; border: 2px solid #5b3f8c; border-radius: 10px
 .sudie-card { height: 96px; border-radius: 12px; border: 2px solid #3aa85a; background: rgba(58,168,90,0.14); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; }
 .sudie-card b { font-size: 30px; color: #ffd030; }
 .sudie-card span { font-size: 12px; font-weight: 900; color: #e8f4ea; text-align: center; padding: 0 6px; }
+.sudie-card .sudie-name { font-size: 10px; color: #ffd030; font-style: italic; line-height: 1.1; }
 .sudie-card em { font-size: 11px; font-style: normal; color: #9ad8a8; }
 .sudie-card.boss { border-color: #ffd030; background: rgba(255,208,48,0.12); }
 .sudie-card.done { box-shadow: inset 0 0 0 2px rgba(255,255,255,0.25); }

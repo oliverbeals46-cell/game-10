@@ -1013,7 +1013,20 @@ function drawFriendHair(ctx, L, hy, t, f) {
     ctx.fillStyle = H; ctx.beginPath(); ctx.arc(0, hy - 2, 20.5, Math.PI * 1.02, Math.PI * 1.98); ctx.closePath(); ctx.fill();
     Draw.poly(ctx, [-20, hy - 4, -18, hy + 6, -14, hy - 3]);                                    // sideburn
     Draw.poly(ctx, [-6, hy - 16, 4, hy - 9, 8, hy - 15, 14, hy - 8, 19, hy - 12, 20, hy - 18]);  // spiky fringe
-    ctx.fillStyle = Hi; Draw.ell(ctx, -4, hy - 18, 7, 2.2, -0.2);
+    if (!f && L.texturedHair) {   // texture: little choppy strands and piece-y tips all over (not smooth)
+      ctx.save(); ctx.beginPath(); ctx.arc(0, hy - 2, 20.5, Math.PI * 1.02, Math.PI * 1.98); ctx.closePath(); ctx.clip();
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 26; i++) {
+        const u = (i * 0.618) % 1, v = (i * 0.37 + 0.1) % 1, x = -18 + u * 36, y = hy - 20 + v * 15, a = -0.9 + u * 1.8;
+        ctx.strokeStyle = i % 3 ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.55)'; ctx.lineWidth = i % 3 ? 0.9 : 1.1;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + Math.cos(a) * 2.5, y + 2, x + Math.cos(a) * 4.5, y + 4.2); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    if (L.texturedHair) {   // piece-y tips poking up off the top
+      ctx.fillStyle = H; for (const [x, y, a] of [[-14, -17, -0.7], [-8, -21, -0.35], [-1, -22.5, 0], [6, -21.5, 0.3], [12, -18.5, 0.6], [17, -14, 0.9]]) { ctx.save(); ctx.translate(x, hy + y); ctx.rotate(a); Draw.poly(ctx, [-2.4, 1.5, 0, -3.6, 2.4, 1.5]); ctx.restore(); }
+    }
+    ctx.fillStyle = Hi; if (!L.texturedHair) Draw.ell(ctx, -4, hy - 18, 7, 2.2, -0.2); else { ctx.globalAlpha = 0.5; Draw.ell(ctx, -5, hy - 17, 5, 1.4, -0.2); ctx.globalAlpha = 1; }
     return;
   }
   const curls = (pts, r) => { for (const [x, y] of pts) { ctx.fillStyle = D; Draw.circ(ctx, x, y + 1, r); ctx.fillStyle = H; Draw.circ(ctx, x, y, r * 0.86); ctx.strokeStyle = Hi; ctx.lineWidth = r * 0.22; ctx.beginPath(); ctx.arc(x, y, r * 0.5, Math.PI * 1.1, Math.PI * 1.7); ctx.stroke(); } };   // a little curl line, not a shiny ball
@@ -1294,12 +1307,18 @@ function drawIpad(ctx, x, y, rot, f) {
   ctx.restore();
 }
 
-// EDIT GOD: black hair, a bit shorter than the others. He THROWS iPADS. Epic music plays in his fight.
+// BABY PHONK (Nathan): black hair, a bit shorter than the others. He THROWS iPADS and his phonk plays the whole fight.
+// When he gets enraged (half health) he grows up into ADULT PHONK.
 class EditGod extends FriendBoss {
   constructor(x, y, arena) {
-    super(x, y, arena, { height: 116, build: 0.62, chadJaw: true, shades: true, rainbowAura: true, skin: '#f0c8a0', hair: '#141218', hairStyle: 'short', shirt: '#22222c', trim: '#3ad0ff', pants: '#2a2a34', shoes: '#ffffff', eyes: '#2a1a10', prop: 'ipad', fx: ['#ffffff', '#3ad0ff', '#1a2a6a'] });
-    this.name = 'EDIT GOD'; this.music = 'chad';
+    super(x, y, arena, { height: 116, build: 0.62, chadJaw: true, shades: true, rainbowAura: true, texturedHair: true, skin: '#f0c8a0', hair: '#141218', hairStyle: 'short', shirt: '#22222c', trim: '#3ad0ff', pants: '#2a2a34', shoes: '#ffffff', eyes: '#2a1a10', prop: 'ipad', fx: ['#ffffff', '#3ad0ff', '#1a2a6a'] });
+    this.name = 'BABY PHONK'; this.music = 'chad';
     this.moves = ['spit', 'charge', 'leap', 'spit']; this.shotSkin = 'ipad';
+  }
+  hurt(dmg, g) {
+    const p1 = this.phase === 1, r = super.hurt(dmg, g);
+    if (p1 && this.phase === 2) { this.name = 'ADULT PHONK'; g.toasts = g.toasts.filter((m) => !m.text.includes('SERIOUS')); g.toast('BABY PHONK grew up into ADULT PHONK!', 2.6); this.say('I am ADULT PHONK now.'); }
+    return r;
   }
   chooseAttack() { super.chooseAttack(); if (this.state === 'tele_spit') this.say(['Catch this iPad!', 'Fresh edit incoming!', 'Too smooth!', 'Edit God never misses!'][Math.floor(Math.random() * 4)]); }
 }

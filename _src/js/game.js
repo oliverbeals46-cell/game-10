@@ -887,7 +887,7 @@ const Game = {
       ctx.fillText(this.def.sudie ? `SUDIE ${this.def.sudie}` : `LEVEL ${this.def.number}`, VIEW_W / 2, 170);
       clearGlow(ctx);
       ctx.fillStyle = '#c9b8f0'; ctx.font = '700 15px Nunito, sans-serif';
-      ctx.fillText(this.def.arena ? 'A boss waits at the end...' : 'Reach the portal!', VIEW_W / 2, 215);
+      ctx.fillText(this.def.levelName ? `"${this.def.levelName}"` : this.def.arena ? 'A boss waits at the end...' : 'Reach the portal!', VIEW_W / 2, 215);
       clearGlow(ctx);
       ctx.globalAlpha = 1;
     }

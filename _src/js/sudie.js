@@ -1,10 +1,10 @@
 // SUDIE SPECTACULAR: 10 levels at school (white bricks, green lockers, the green-and-yellow SUDIE lion).
-// Every 2nd level ends with one of your friends as the boss: Edit God, Ben, Silas, then Oliver.
+// Every 2nd level ends with one of your friends as the boss: Baby Phonk, Ben, Silas, then Oliver.
 // It has its own button on the menu. Level numbers 3001–3010 (saved as l3001 ... l3010).
 const SUDIE_FIRST = 3001, SUDIE_COUNT = 10;
 const SUDIE_LEVELS = [
   { base: 5 },
-  { base: 6, boss: 'editgod', name: 'EDIT GOD', sign: 'EDIT GOD is past this gate. He throws iPads, and his phonk is LOUD. Touching him hurts!' },
+  { base: 6, boss: 'editgod', name: 'BABY PHONK', title: 'Baby Phonk to Adult Phonk', sign: 'BABY PHONK is past this gate. He throws iPads, and his phonk is LOUD. Hit him hard enough and he grows up into ADULT PHONK!' },
   { base: 9 },
   { base: 8, boss: 'ben', name: 'BEN', sign: 'BEN is past this gate. Watch out for flying Rosie, Ralph and MJ... and his comics and pencils!' },
   { base: 12 },
@@ -24,7 +24,7 @@ function buildSudieLevel(n) {
   let def;
   try { def = generateLevel(k); } finally { if (saved) BOSSES[k] = saved; else delete BOSSES[k]; }
   const i = n - SUDIE_FIRST + 1;
-  def.number = n; def.sudie = i; def.diffN = k; def.title = `Sudie ${i}`;
+  def.number = n; def.sudie = i; def.diffN = k; def.title = `Sudie ${i}`; def.levelName = S.title || '';
   def.chases = []; def.droppers = [];   // no chasing monsters or falling things in the hallways
   def.decor = [];                       // no graveyard stuff (gravestones, dead trees) at school
   if (def.arena) def.arena.school = true; // the boss room is the school gym
