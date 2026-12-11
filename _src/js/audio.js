@@ -170,7 +170,7 @@ const Sfx = (() => {
   // EDIT GOD's theme: an original BRAZILIAN PHONK track: a distorted cowbell melody, a booming 808,
   // a funk drum beat with claps and fast hi-hats.
   // BOSS SONGS: real music files, played through the game's own sound system (works on iPads/phones once you've tapped once)
-  const SONGS = { chad: 'music/edit-god-phonk.mp3', ben: 'music/ben-theme-v5.mp3' };   // chad = Baby Phonk ("Giga Chad Phonk x Slap House" by vineemusic, Pixabay); ben = Oliver's own recording
+  const SONGS = { chad: 'music/edit-god-phonk.mp3', ben: 'music/ben-theme-v6.mp3' };   // chad = Baby Phonk ("Giga Chad Phonk x Slap House" by vineemusic, Pixabay); ben = Oliver's own recording
   const songBuf = {}, songLoading = {};
   function loadSong(name) {
     if (songBuf[name] || songLoading[name] || !ctx || !SONGS[name]) return;
