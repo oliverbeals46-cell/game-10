@@ -955,19 +955,23 @@ function drawBenHair(ctx, L, hy, f) {
   // long curls down the back of the neck (behind everything)
   ctx.fillStyle = D; scallop(ctx, P([[-12, -4], [-20, -6], [-25, 2], [-26, 10], [-24, 18], [-20, 24], [-14, 26], [-11, 18], [-10, 8]]), 2.6); ctx.fill();
   // the big curly mop
-  const mop = P([[-18, 0], [-21, -8], [-21, -16], [-17, -23], [-11, -28], [-4, -31], [4, -31], [11, -28], [17, -23], [21, -16], [22, -9], [20, -4], [16, -7], [11, -8], [6, -10], [1, -9], [-4, -10], [-9, -8], [-13, -5]]);
-  ctx.fillStyle = D; ctx.save(); ctx.translate(0.6, 1); scallop(ctx, mop, 2.4); ctx.fill(); ctx.restore();
-  ctx.fillStyle = f ? '#fff' : lin(ctx, 0, hy - 32, 0, hy - 4, [tint(L.hair, 0.15), L.hair, tint(L.hair, -0.15)]); scallop(ctx, mop, 2.4); ctx.fill();
+  const mop = P([[-18, 0], [-20, -8], [-19, -15], [-15, -21], [-8, -24.5], [0, -26], [8, -25], [15, -22], [20, -17], [23, -11], [23, -5], [19, -6], [15, -5], [11, -7], [7, -6], [3, -8], [-2, -9], [-7, -8], [-11, -6], [-14, -4]]);   // flatter, styled top swept forward
+  ctx.fillStyle = D; ctx.save(); ctx.translate(0.6, 1); scallop(ctx, mop, 1.6); ctx.fill(); ctx.restore();
+  ctx.fillStyle = f ? '#fff' : lin(ctx, 0, hy - 27, 0, hy - 4, [tint(L.hair, 0.15), L.hair, tint(L.hair, -0.15)]); scallop(ctx, mop, 1.6); ctx.fill();
+  // styled curly locks swept forward over the forehead
+  const lock = (x, y, a, len) => { ctx.save(); ctx.translate(x, hy + y); ctx.rotate(a); ctx.fillStyle = f ? '#fff' : L.hair; ctx.beginPath(); ctx.moveTo(-2.4, 0); ctx.quadraticCurveTo(-2.6, len * 0.7, 0.8, len); ctx.quadraticCurveTo(3, len * 0.5, 2.4, 0); ctx.fill();
+    ctx.strokeStyle = f ? '#fff' : 'rgba(40,20,5,0.35)'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.arc(0.4, len * 0.62, 1.4, Math.PI * 1.2, Math.PI * 2.4); ctx.stroke(); ctx.restore(); };
+  lock(17, -8, -0.5, 6); lock(12, -8, -0.35, 6.5); lock(7, -8, -0.3, 5.5); lock(2, -9, -0.2, 5);
   // short faded hair above the ear
   ctx.fillStyle = D; ctx.globalAlpha = f ? 1 : 0.45; Draw.ell(ctx, -15.5, hy - 2, 3.4, 6, 0.15); ctx.globalAlpha = 1;
   // curl texture: little S-shaped ringlets inside the mop
   ctx.lineCap = 'round';
   // soft curl texture: lots of tiny, faint curved marks at different angles (not shapes you can read)
   const mark = (x, y, r, a, col, w) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(x, y, r, a, a + Math.PI * 0.9); ctx.stroke(); };
-  ctx.save(); scallop(ctx, mop, 2.4); ctx.clip();
+  ctx.save(); scallop(ctx, mop, 1.6); ctx.clip();
   for (let i = 0; i < 46; i++) {
     const u = (i * 0.618) % 1, v = (i * 0.414 + 0.13) % 1;
-    const x = -19 + u * 39, y = -29 + v * 22 + Math.abs(x) * 0.12, a = i * 2.39;
+    const x = -19 + u * 41, y = -25 + v * 19 + Math.abs(x) * 0.08, a = i * 2.39;
     mark(x, hy + y, 1.6, a, f ? '#fff' : 'rgba(40,20,5,0.28)', 0.9);
     mark(x - 0.4, hy + y - 0.5, 1.3, a + 0.3, f ? '#fff' : tint(L.hair, 0.3), 0.6);
   }
