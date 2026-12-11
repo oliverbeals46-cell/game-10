@@ -97,6 +97,14 @@ const Save = {
       const earned = { wisp: 20, spin: 40, slam: 60, phantom: 80, batswarm: 100 };
       for (const [id, lv] of Object.entries(earned)) if (d.levels && d.levels['l' + lv]) d.unlocks[id] = true;
     }
+    // ATTACK RESET (Dec 10, 2026): everyone went back to just the slash. Attacks now live in attacks3, which only
+    // fills up when you beat an attack's level after beating EVERY level before it. Checked every load, so an old
+    // copy of the save can never bring old attacks back. (The super code still gives every attack.)
+    if (!d.attacks3 || typeof d.attacks3 !== 'object') d.attacks3 = {};
+    d.unlocks = {};
+    const ATK_LEVEL = { wisp: 20, spin: 40, slam: 60, phantom: 80, batswarm: 100 };   // (save.js loads before themes.js, so the levels are listed here)
+    const allBeaten = (lv) => { for (let n = 1; n <= lv; n++) if (!(d.levels || {})['l' + n]) return false; return true; };
+    for (const [id, lv] of Object.entries(ATK_LEVEL)) if (d.superCode || (d.attacks3[id] && allBeaten(lv))) d.unlocks[id] = true;
     // Records: total shards ever collected. Old saves start from their best shards per level.
     if (typeof d.shardsEarned !== 'number') d.shardsEarned = Object.values(d.shardBest || {}).reduce((a, b) => a + (+b || 0), 0);
     // Mystery Packs and Make-Your-Own heads
@@ -222,7 +230,7 @@ function mergeSaves(a, b) {
   const r = JSON.parse(JSON.stringify(newer));
   const arr = (x) => (Array.isArray(x) ? x : []);
   r.owned = [...new Set([...arr(newer.owned), ...arr(older.owned)])];
-  for (const k of ['levels', 'unlocks', 'holiday']) {
+  for (const k of ['levels', 'unlocks', 'holiday', 'attacks3']) {
     const o = Object.assign({}, older[k] || {});
     for (const [kk, v] of Object.entries(newer[k] || {})) if (v || !(kk in o)) o[kk] = v;
     r[k] = o;

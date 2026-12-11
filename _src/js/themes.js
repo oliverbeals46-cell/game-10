@@ -247,6 +247,10 @@ const ATTACKS = [
   { level: 40, id: 'spin', name: 'Spin Slash', key: 'B', desc: 'Spin your sword all the way around you, hitting everything close by. Perfect when bosses get close.' },
   // { level: 40, ... }, { level: 60, ... } — added as those levels are built.
 ];
+// ATTACKS MUST BE EARNED: you only get an attack by beating its level AFTER beating every level before it
+// (no skipping ahead with a code). Earned attacks are kept in Save.data.attacks3 (started fresh on Dec 10, 2026).
+function chainBeaten(lv) { const L = Save.data.levels || {}; for (let n = 1; n <= lv; n++) if (!L['l' + n]) return false; return true; }
+function firstMissingLevel(lv) { const L = Save.data.levels || {}; for (let n = 1; n < lv; n++) if (!L['l' + n]) return n; return 0; }
 function nextAttack() { return ATTACKS.find((a) => !Save.data.unlocks[a.id]); }
 
 // Levels get PROGRESSIVELY HARDER. Every level is a bit tougher than the one before:
