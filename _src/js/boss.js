@@ -865,7 +865,8 @@ class FriendBoss extends GraveWarden {
     if (L.shortSleeves) { ctx.strokeStyle = c(L.skin); ctx.lineWidth = 9; Draw.line(ctx, -25, -76 + bob, -30, -60 + swing); Draw.line(ctx, (20 + hx) / 2 + 2, (-92 + bob + hy) / 2, hx, hy); }
     ctx.restore();
     if (L.gloves) {   // boxing gloves
-      for (const [gx, gy] of [[-30 * B, -58 + swing], [hx * B, hy]]) drawGlove(ctx, gx, gy, f);
+      drawGlove(ctx, -30 * B, -58 + swing, Math.atan2(-58 + swing - (-92 + bob), -30 * B - (L.fit ? -22 : -20) * B), f);
+      drawGlove(ctx, hx * B, hy, Math.atan2(hy - (-92 + bob), hx * B - (L.fit ? 22 : 20) * B), f);
     } else { ctx.fillStyle = c(L.skin); Draw.circ(ctx, -30 * B, -58 + swing, 6.5); Draw.circ(ctx, hx * B, hy, 6.5); }
     if (L.prop === 'ipad' && !this.dying) drawIpad(ctx, hx * B + 6, hy - 6, up ? -0.5 : 0.3, f);
     if (L.prop === 'mic' && !this.dying) {   // a microphone in his hand
@@ -881,8 +882,8 @@ class FriendBoss extends GraveWarden {
     ctx.fillStyle = c(tint(L.skin, -0.12)); ctx.fillRect(-6, -108 + bob, 12, 10);
     const hy0 = -124 + bob;
     ctx.fillStyle = f ? '#fff' : shade(ctx, -4, hy0 - 6, 24, tint(L.skin, 0.18), L.skin, tint(L.skin, -0.4));
-    if (L.sharpJaw) { ctx.beginPath(); ctx.moveTo(0, hy0 - 21); ctx.bezierCurveTo(13, hy0 - 21, 18, hy0 - 10, 17.5, hy0 + 2); ctx.quadraticCurveTo(17.2, hy0 + 11.5, 14.2, hy0 + 15.4); ctx.quadraticCurveTo(9.5, hy0 + 20.5, 4.6, hy0 + 22.6); ctx.quadraticCurveTo(0, hy0 + 24.4, -4.6, hy0 + 22.6); ctx.quadraticCurveTo(-9.5, hy0 + 20.5, -14.2, hy0 + 15.4); ctx.quadraticCurveTo(-17.2, hy0 + 11.5, -17.5, hy0 + 2); ctx.bezierCurveTo(-18, hy0 - 10, -13, hy0 - 21, 0, hy0 - 21); ctx.fill();
-      if (!f) { ctx.strokeStyle = 'rgba(90,50,30,0.17)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-13.8, hy0 + 14.8); ctx.quadraticCurveTo(-9.3, hy0 + 19.8, -4.8, hy0 + 21.6); ctx.moveTo(13.8, hy0 + 14.8); ctx.quadraticCurveTo(9.3, hy0 + 19.8, 4.8, hy0 + 21.6); ctx.stroke(); }   // jaw shadow
+    if (L.sharpJaw) { const J = L.shortChin ? 0.86 : 1; ctx.beginPath(); ctx.moveTo(0, hy0 - 21); ctx.bezierCurveTo(13, hy0 - 21, 18, hy0 - 10, 17.5, hy0 + 2 * J); ctx.quadraticCurveTo(17.2, hy0 + 11.5 * J, 14.2, hy0 + 15.4 * J); ctx.quadraticCurveTo(9.5, hy0 + 20.5 * J, 4.6, hy0 + 22.6 * J); ctx.quadraticCurveTo(0, hy0 + 24.4 * J, -4.6, hy0 + 22.6 * J); ctx.quadraticCurveTo(-9.5, hy0 + 20.5 * J, -14.2, hy0 + 15.4 * J); ctx.quadraticCurveTo(-17.2, hy0 + 11.5 * J, -17.5, hy0 + 2 * J); ctx.bezierCurveTo(-18, hy0 - 10, -13, hy0 - 21, 0, hy0 - 21); ctx.fill();
+      if (!f) { ctx.strokeStyle = 'rgba(90,50,30,0.17)'; ctx.lineWidth = 1.2; ctx.beginPath(); const Jy = L.shortChin ? 0.86 : 1; ctx.moveTo(-13.8, hy0 + 14.8 * Jy); ctx.quadraticCurveTo(-9.3, hy0 + 19.8 * Jy, -4.8, hy0 + 21.6 * Jy); ctx.moveTo(13.8, hy0 + 14.8 * Jy); ctx.quadraticCurveTo(9.3, hy0 + 19.8 * Jy, 4.8, hy0 + 21.6 * Jy); ctx.stroke(); }   // jaw shadow
     }
     else if (L.eggFace) { ctx.beginPath(); ctx.moveTo(0, hy0 - 21); ctx.bezierCurveTo(13, hy0 - 21, 18, hy0 - 10, 17.5, hy0 + 1); ctx.bezierCurveTo(17, hy0 + 14, 9, hy0 + 23, 0, hy0 + 23.5); ctx.bezierCurveTo(-9, hy0 + 23, -17, hy0 + 14, -17.5, hy0 + 1); ctx.bezierCurveTo(-18, hy0 - 10, -13, hy0 - 21, 0, hy0 - 21); ctx.fill(); }
     else Draw.ell(ctx, 0, hy0 + (L.longFace ? 1.5 : 0), L.longFace ? 17.5 : 19, L.longFace ? 22.5 : 21);
@@ -1080,15 +1081,15 @@ function drawSpikyHair(ctx, L, hy, f) {
   ctx.fillStyle = D; ctx.globalAlpha = f ? 1 : 0.45; Draw.ell(ctx, -16.5, hy - 1, 2.2, 4.6); Draw.ell(ctx, 16.5, hy - 1, 2.2, 4.6); ctx.globalAlpha = 1;   // neat sides
 }
 
-// a boxing glove: a rounded mitt with a thumb, laces and a white cuff
-function drawGlove(ctx, x, y, f) {
-  ctx.save(); ctx.translate(x, y);
-  ctx.fillStyle = f ? '#fff' : '#f2f2f2'; Draw.rr(ctx, -4.6, 4.2, 9.2, 4.4, 1.6); ctx.fill();                                    // white cuff
-  ctx.fillStyle = f ? '#fff' : shade(ctx, -1.5, -3, 9, '#ff7060', '#d42028', '#701018'); Draw.rr(ctx, -6, -6.5, 12, 11.5, 5); ctx.fill();   // the mitt
-  ctx.fillStyle = f ? '#fff' : '#b8161e'; Draw.rr(ctx, 3.2, -2.5, 4, 6.5, 2); ctx.fill();                                          // thumb
-  if (!f) { ctx.strokeStyle = 'rgba(80,0,0,0.45)'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(-4, -1); ctx.quadraticCurveTo(0, 0.5, 3, -1); ctx.stroke();   // knuckle line
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.6; for (const k of [-2, 0, 2]) Draw.line(ctx, k - 0.8, 3, k + 0.8, 4.4);   // laces
-    ctx.fillStyle = 'rgba(255,255,255,0.35)'; Draw.ell(ctx, -2.5, -4, 2.6, 1.3, -0.3); }
+// a boxing glove ON the hand: the white cuff sits at the wrist and the mitt covers the fist, pointing along the arm
+function drawGlove(ctx, x, y, ang, f) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang - Math.PI / 2);   // after this, +y points away from the elbow
+  ctx.fillStyle = f ? '#fff' : '#f2f2f2'; Draw.rr(ctx, -5.4, -6.5, 10.8, 5, 1.8); ctx.fill();                                    // white cuff at the wrist
+  ctx.fillStyle = f ? '#fff' : shade(ctx, -2, 1, 10, '#ff7060', '#d42028', '#701018'); Draw.rr(ctx, -7, -2.5, 14, 13, 6); ctx.fill();   // the mitt over the fist
+  ctx.fillStyle = f ? '#fff' : '#b8161e'; Draw.rr(ctx, 4.2, -1, 4.4, 7.5, 2.2); ctx.fill();                                        // thumb
+  if (!f) { ctx.strokeStyle = 'rgba(80,0,0,0.45)'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(-4.5, 6.5); ctx.quadraticCurveTo(0, 8, 4, 6.5); ctx.stroke();   // knuckle line
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.6; for (const k of [-2, 0, 2]) Draw.line(ctx, k - 0.8, -1.5, k + 0.8, 0);   // laces
+    ctx.fillStyle = 'rgba(255,255,255,0.35)'; Draw.ell(ctx, -3, 2, 1.4, 3, 0.2); }
   ctx.restore();
 }
 
@@ -1163,7 +1164,7 @@ class SilasBoss extends FriendBoss {
 // and plays BASEBALL (super-fast fastballs right at you).
 class OliverBoss extends FriendBoss {
   constructor(x, y, arena) {
-    super(x, y, arena, { height: 124, build: 0.84, skin: '#f2d4c2', hair: '#f8f6f2', lightHair: true, noMullet: true, smoothHair: true, hairStyle: 'benmullet', jupiterFace: true, centerFace: true, sharpJaw: true, glasses: true, eyes: '#5a86c0', brows: '#b8a890', lips: '#d88a88', chain: true, gloves: true, shirt: '#8a5e3c', shortSleeves: true, pants: '#3a3e4a', shoes: '#f4f4f4', fx: ['#ffffff', '#ff6a5a', '#6a0a0a'] });
+    super(x, y, arena, { height: 124, build: 0.84, skin: '#f2d4c2', shortChin: true, hair: '#f8f6f2', lightHair: true, noMullet: true, smoothHair: true, hairStyle: 'benmullet', jupiterFace: true, centerFace: true, sharpJaw: true, glasses: true, eyes: '#5a86c0', brows: '#b8a890', lips: '#d88a88', chain: true, gloves: true, shirt: '#8a5e3c', shortSleeves: true, pants: '#3a3e4a', shoes: '#f4f4f4', fx: ['#ffffff', '#ff6a5a', '#6a0a0a'] });
     this.name = 'OLIVER';
     this.moves = ['fastball', 'punch', 'leap', 'fastball', 'punch'];
   }
