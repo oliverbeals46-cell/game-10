@@ -1249,8 +1249,6 @@ function drawHead(ctx, id, t, opts = {}) {
       ctx.fillStyle = c('#ff6f8e'); Draw.ell(ctx, 1, 9 + lick, 2.4, 3.3);
       ctx.fillStyle = c('#ff9ab0'); Draw.ell(ctx, 0.4, 8.4 + lick, 1.1, 1.9);
       ctx.strokeStyle = c('#e0506e'); ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(1, 7 + lick); ctx.lineTo(1, 10.6 + lick); ctx.stroke();
-      ctx.strokeStyle = 'rgba(70,78,90,0.75)'; ctx.lineWidth = 0.45;   // whiskers
-      for (const [y, d] of [[3.6, -0.5], [4.9, 0], [6.2, 0.5]]) { Draw.line(ctx, -3, y, -12.5, y + d * 3); Draw.line(ctx, 5, y, 14.5, y + d * 3); }
       ctx.fillStyle = c('#8e98a4'); for (const [x, y] of [[-4.6, 4.2], [-5.4, 5.4], [-4.4, 6.3], [6.6, 4.2], [7.4, 5.4], [6.4, 6.3]]) Draw.circ(ctx, x, y, 0.3);   // whisker dots
       ctx.strokeStyle = c('#2a3038'); ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(1, 4); ctx.lineTo(1, 5.4); ctx.stroke();
       break;
