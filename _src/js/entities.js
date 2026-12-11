@@ -165,14 +165,14 @@ class Player {
     this.spinCd -= dt;
     if (this.spinT > 0) { this.spinT -= dt; g.resolveSpin(this); }
     if (I.pressed('spin')) {
-      if (!Save.data.unlocks.spin && !this.st.spinAlways) g.toast('Spin Slash unlocks after Level 40!', 1.8);
+      if (!Save.data.unlocks.spin && !this.st.spinAlways) g.toast('Spin Slash: beat EVERY level from 1 to 40 to unlock it!', 2.2);
       else if (this.spinCd <= 0 && this.dashT <= 0) { this.spinT = 0.32; this.spinCd = 1.4 * this.st.spinCd; this.spinHits = new Set(); Sfx.play('spin'); }
     }
 
     // Spirit Swarm (unlocks after Level 100): five ghostly spirits that hunt the closest monsters
     this.swarmCd = (this.swarmCd || 0) - dt;
     if (I.pressed('batswarm')) {
-      if (!Save.data.unlocks.batswarm) g.toast('Spirit Swarm unlocks after Level 100!', 1.8);
+      if (!Save.data.unlocks.batswarm) g.toast('Spirit Swarm: beat EVERY level from 1 to 100 to unlock it!', 2.2);
       else if (this.swarmCd <= 0) {
         this.swarmCd = 3;
         for (let k = 0; k < 5; k++) { const a = -0.8 + k * 0.4; g.projectiles.push(new Projectile('spirit', this.x + this.w / 2 - 8, this.y + 6, this.facing * Math.cos(a) * 380, Math.sin(a) * 380)); }
@@ -183,7 +183,7 @@ class Player {
     // Phantom Dash (unlocks after Level 80): a long ghostly dash through monsters and bullets
     this.phantomCd = (this.phantomCd || 0) - dt; this.phantomT = (this.phantomT || 0) - dt;
     if (I.pressed('phantom')) {
-      if (!Save.data.unlocks.phantom) g.toast('Phantom Dash unlocks after Level 80!', 1.8);
+      if (!Save.data.unlocks.phantom) g.toast('Phantom Dash: beat EVERY level from 1 to 80 to unlock it!', 2.2);
       else if (this.phantomCd <= 0) {
         this.dashDir = ix || this.facing; this.facing = this.dashDir;
         this.dashT = 0.3; this.phantomT = 0.36; this.phantomCd = 1.3; this.phantomHits = new Set(); this.jumping = false; this.platform = null;
@@ -194,7 +194,7 @@ class Player {
     // Ground Slam (unlocks after Level 60): shockwaves roll both ways along the ground
     this.slamCd -= dt;
     if (I.pressed('slam')) {
-      if (!Save.data.unlocks.slam) g.toast('Ground Slam unlocks after Level 60!', 1.8);
+      if (!Save.data.unlocks.slam) g.toast('Ground Slam: beat EVERY level from 1 to 60 to unlock it!', 2.2);
       else if (this.slamCd <= 0 && this.onGround) {
         this.slamCd = 1.5; this.landT = 0.12;
         for (const v of [-1, 1]) { const pw = new Projectile('pwave', this.x + this.w / 2 - 13 + v * 14, this.y + this.h - 26, v * 520, 0); pw.dmg = 1.5; g.projectiles.push(pw); }
@@ -234,7 +234,7 @@ class Player {
     } else
     // Wisp Bolt (unlocks after Level 20) — runs on a cooldown, no meter
     if (I.pressed('spell')) {
-      if (!Save.data.unlocks.wisp) g.toast('Wisp Bolt unlocks after Level 20!', 1.8);
+      if (!Save.data.unlocks.wisp) g.toast('Wisp Bolt: beat EVERY level from 1 to 20 to unlock it!', 2.2);
       else if (this.boltCd <= 0) {
         this.boltCd = BOLT_CD * this.st.boltCd;
         g.projectiles.push(new Projectile('wisp', this.facing > 0 ? this.x + this.w : this.x - 30, this.y + 6, this.facing * 720, 0));
