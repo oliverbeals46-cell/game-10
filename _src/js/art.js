@@ -149,6 +149,7 @@ function mulberry32(a) {
 function drawBackground(ctx, camX, camY, t) {
   const TH = THEME;
   if (TH.under) { drawUnderground(ctx, camX, camY, t, TH); return; }
+  if (TH.school) { drawSchoolBack(ctx, camX, camY, t); return; }   // Sudie Spectacular
   const g = ctx.createLinearGradient(0, 0, 0, VIEW_H);
   g.addColorStop(0, TH.sky[0]); g.addColorStop(0.45, TH.sky[1]); g.addColorStop(0.8, TH.sky[2]); g.addColorStop(1, TH.sky[3]);
   ctx.fillStyle = g; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
@@ -491,6 +492,7 @@ function drawToken(ctx, x, y, r, gold, t, still) {
 // Boss arena: a dark crypt hall with arches, chains and torches (colours follow the level's theme).
 function drawArenaBackdrop(ctx, A, t) {
   const x = (A.gateX + 1) * TILE, y = A.ceilY, w = A.x2 - x, h = A.floorY - y;
+  if (A.school) { drawSchoolGym(ctx, x, y, w, h, t); return; }   // Sudie Spectacular boss rooms
   if (A.cozy) {
     // a warm wooden barn: planks, hay bales, a leaf garland and a little feast table
     ctx.fillStyle = '#6a3a1a'; ctx.fillRect(x, y, w, h);

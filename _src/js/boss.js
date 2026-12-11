@@ -879,18 +879,32 @@ class FriendBoss extends GraveWarden {
       drawGlove(ctx, hx * B, hy, Math.atan2(hy - (-92 + bob), hx * B - (L.fit ? 22 : 20) * B), f);
     } else { ctx.fillStyle = c(L.skin); Draw.circ(ctx, -30 * B, -58 + swing, 6.5); Draw.circ(ctx, hx * B, hy, 6.5); }
     if (L.prop === 'ipad' && !this.dying) drawIpad(ctx, hx * B + 6, hy - 6, up ? -0.5 : 0.3, f);
-    if (L.prop === 'taki' && !this.dying) {   // a GIANT Taki: a rolled-up spicy tortilla chip used as a sword
+    if (L.prop === 'taki' && !this.dying) {   // a GIANT Taki: a tightly rolled, deep-red spicy tortilla chip, used as a sword
       const sw = this.state === 'swing' ? -1.9 + (1 - this.timer / 0.36) * 3.2 : this.state === 'tele_taki' ? -2.1 : -0.5;
       ctx.save(); ctx.translate(hx * B, hy); ctx.rotate(sw);
-      ctx.fillStyle = f ? '#fff' : lin(ctx, 0, -6, 0, 6, ['#ff7a3a', '#d8321e', '#8a1210']); Draw.rr(ctx, 2, -5.5, 66, 11, 5.5); ctx.fill();   // the rolled chip
-      ctx.fillStyle = f ? '#fff' : '#f0a05a'; Draw.ell(ctx, 68, 0, 3, 5.5);                                                                   // open end of the roll
-      ctx.fillStyle = f ? '#fff' : '#5a0a08'; Draw.ell(ctx, 68, 0, 1.6, 3.4);
+      if (this.state === 'swing' && !f) { ctx.strokeStyle = 'rgba(255,90,40,0.45)'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(0, 0, 62, -0.9, 0.5); ctx.stroke(); }   // swoosh
+      // the rolled tube: a little thicker at the handle, tapering toward the end, with a bumpy, crunchy edge
+      ctx.beginPath(); ctx.moveTo(4, -6.5);
+      for (let k = 0; k <= 10; k++) { const x = 4 + k * 6.4, r = 6.5 - k * 0.12; ctx.lineTo(x, -r - (k % 2 ? 0.7 : 0)); }
+      ctx.lineTo(72, -4.6); ctx.lineTo(66, 5.6);   // the end is cut at an angle
+      for (let k = 10; k >= 0; k--) { const x = 4 + k * 6.4, r = 6.5 - k * 0.12; ctx.lineTo(x, r + (k % 2 ? 0.6 : 0)); }
+      ctx.closePath();
+      ctx.fillStyle = f ? '#fff' : lin(ctx, 0, -7, 0, 7, ['#e8402a', '#b8121c', '#6a0612']); ctx.fill();
       if (!f) {
-        ctx.strokeStyle = 'rgba(90,10,8,0.55)'; ctx.lineWidth = 1; for (let k = 10; k < 64; k += 8) { ctx.beginPath(); ctx.moveTo(k, -5.5); ctx.quadraticCurveTo(k + 4, 0, k + 1, 5.5); ctx.stroke(); }   // rolled edges
-        ctx.fillStyle = '#ffd040'; for (let k = 0; k < 18; k++) Draw.circ(ctx, 6 + (k * 37) % 60, -4 + (k * 13) % 8, 0.7);   // spicy powder
-        if (this.state === 'swing') { ctx.strokeStyle = 'rgba(255,140,60,0.5)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(0, 0, 60, -0.9, 0.5); ctx.stroke(); }   // swoosh
+        ctx.save(); ctx.clip();
+        ctx.strokeStyle = 'rgba(70,4,10,0.7)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(6, 5); ctx.lineTo(68, -5); ctx.stroke();      // the long diagonal seam where the chip rolls over itself
+        ctx.strokeStyle = 'rgba(255,170,120,0.45)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(6, 3.6); ctx.lineTo(68, -6.4); ctx.stroke();
+        for (let k = 0; k < 70; k++) { const px = 5 + (k * 37) % 66, py = -6 + (k * 23) % 12; ctx.fillStyle = k % 3 ? 'rgba(120,0,20,0.6)' : 'rgba(255,120,40,0.55)'; Draw.circ(ctx, px, py, k % 4 ? 0.55 : 0.85); }   // spicy powder
+        ctx.fillStyle = 'rgba(255,200,170,0.25)'; ctx.fillRect(4, -5, 62, 2);   // a little shine on top
+        ctx.restore();
+        // the open end: you can see the chip rolled into a spiral
+        ctx.save(); ctx.translate(69, 0.5); ctx.rotate(0.55);
+        ctx.fillStyle = '#d8783a'; Draw.ell(ctx, 0, 0, 2.6, 5.6);
+        ctx.strokeStyle = '#7a0a10'; ctx.lineWidth = 0.9; ctx.beginPath();
+        for (let q = 0; q < 2.6 * Math.PI * 2; q += 0.2) { const r = 0.4 + q * 0.3; ctx.lineTo(Math.cos(q) * r * 0.45, Math.sin(q) * r); }
+        ctx.stroke(); ctx.restore();
       }
-      ctx.fillStyle = f ? '#fff' : '#3a2a20'; Draw.rr(ctx, -6, -3, 10, 6, 2); ctx.fill();   // handle
+      ctx.fillStyle = f ? '#fff' : '#3a2a20'; Draw.rr(ctx, -6, -3, 11, 6, 2); ctx.fill();   // handle
       ctx.restore();
     }
     if (L.prop === 'mic' && !this.dying) {   // a microphone in his hand
@@ -906,18 +920,16 @@ class FriendBoss extends GraveWarden {
     ctx.fillStyle = c(tint(L.skin, -0.12)); ctx.fillRect(-6, -108 + bob, 12, 10);
     const hy0 = -124 + bob;
     ctx.fillStyle = f ? '#fff' : shade(ctx, -4, hy0 - 6, 24, tint(L.skin, 0.18), L.skin, tint(L.skin, -0.4));
-    if (L.chadJaw) {   // a LONG, VERY SHARP jaw: pointy jaw corners, sharp edges in to a separate SQUARE chin with its own corners
+    if (L.chadJaw) {   // a LONG, sharp jaw: the sides of his head go straight down into a square chin (no jaw corners, no cleft)
       ctx.beginPath(); ctx.moveTo(0, hy0 - 21); ctx.bezierCurveTo(13, hy0 - 21, 18, hy0 - 10, 18, hy0 + 2);
-      ctx.lineTo(23, hy0 + 13); ctx.lineTo(7.5, hy0 + 30); ctx.lineTo(6.5, hy0 + 37); ctx.lineTo(-6.5, hy0 + 37); ctx.lineTo(-7.5, hy0 + 30); ctx.lineTo(-23, hy0 + 13); ctx.lineTo(-18, hy0 + 2);
+      ctx.lineTo(7.5, hy0 + 30); ctx.lineTo(6.5, hy0 + 37); ctx.lineTo(-6.5, hy0 + 37); ctx.lineTo(-7.5, hy0 + 30); ctx.lineTo(-18, hy0 + 2);
       ctx.bezierCurveTo(-18, hy0 - 10, -13, hy0 - 21, 0, hy0 - 21); ctx.fill();
       if (!f) {
-        ctx.fillStyle = 'rgba(60,32,16,0.3)';   // hard shadow under each blade of the jaw
-        Draw.poly(ctx, [23, hy0 + 13, 7.5, hy0 + 30, 7, hy0 + 26, 18, hy0 + 12.5]); Draw.poly(ctx, [-23, hy0 + 13, -7.5, hy0 + 30, -7, hy0 + 26, -18, hy0 + 12.5]);
-        Draw.poly(ctx, [18, hy0 + 3, 12, hy0 + 6, 17, hy0 + 12, 22.5, hy0 + 12.8]); Draw.poly(ctx, [-18, hy0 + 3, -12, hy0 + 6, -17, hy0 + 12, -22.5, hy0 + 12.8]);   // cheekbone cuts
+        ctx.fillStyle = 'rgba(60,32,16,0.26)';   // shadow along each side of the jaw
+        Draw.poly(ctx, [18, hy0 + 2, 7.5, hy0 + 30, 7, hy0 + 25, 14.5, hy0 + 5]); Draw.poly(ctx, [-18, hy0 + 2, -7.5, hy0 + 30, -7, hy0 + 25, -14.5, hy0 + 5]);
         ctx.fillStyle = 'rgba(60,32,16,0.2)'; Draw.poly(ctx, [7.5, hy0 + 30, 6.5, hy0 + 37, -6.5, hy0 + 37, -5.5, hy0 + 34.5, 5.5, hy0 + 34.5]);   // under the chin
-        ctx.strokeStyle = 'rgba(45,22,10,0.7)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(18, hy0 + 2); ctx.lineTo(22.8, hy0 + 13); ctx.lineTo(7.4, hy0 + 30); ctx.lineTo(6.4, hy0 + 36.8); ctx.lineTo(-6.4, hy0 + 36.8); ctx.lineTo(-7.4, hy0 + 30); ctx.lineTo(-22.8, hy0 + 13); ctx.lineTo(-18, hy0 + 2); ctx.stroke();   // razor edges
-        ctx.strokeStyle = 'rgba(45,22,10,0.4)'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(-7.4, hy0 + 30); ctx.lineTo(7.4, hy0 + 30); ctx.moveTo(0, hy0 + 32); ctx.lineTo(0, hy0 + 36.6); ctx.stroke();   // chin top edge + cleft
-        ctx.fillStyle = 'rgba(255,255,255,0.3)'; Draw.poly(ctx, [-21.5, hy0 + 13, -8, hy0 + 28, -7.4, hy0 + 26.5, -19, hy0 + 12]);   // a sharp shine along the edge, like a blade
+        ctx.strokeStyle = 'rgba(45,22,10,0.65)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(18, hy0 + 2); ctx.lineTo(7.4, hy0 + 30); ctx.lineTo(6.4, hy0 + 36.8); ctx.lineTo(-6.4, hy0 + 36.8); ctx.lineTo(-7.4, hy0 + 30); ctx.lineTo(-18, hy0 + 2); ctx.stroke();   // sharp edges
+        ctx.fillStyle = 'rgba(255,255,255,0.28)'; Draw.poly(ctx, [-17, hy0 + 4, -8, hy0 + 28, -7.4, hy0 + 26, -15.5, hy0 + 4]);   // a sharp shine down the edge
         Draw.ell(ctx, -9, hy0 + 2, 3, 1.3, -0.4); Draw.ell(ctx, 9, hy0 + 2, 3, 1.3, 0.4);
       }
     }

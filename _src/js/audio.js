@@ -130,7 +130,15 @@ const Sfx = (() => {
   function startMusic(name) {
     if (!ctx || music) return;
     const bus = ctx.createGain(); bus.gain.value = muted ? 0 : 0.5; bus.connect(master);
-    if (name === 'chad') return startChad(bus);
+    if (name === 'chad') {   // Edit God: the real phonk song file ("Giga Chad Phonk x Slap House" by vineemusic, from Pixabay)
+      try {
+        const a = new Audio((location.pathname.includes('/_src/') ? '../' : '') + 'music/edit-god-phonk.mp3');
+        a.loop = true; a.volume = 0.55; a.muted = muted;
+        music = { bus, timer: null, name, audio: a };
+        a.play().catch(() => { if (music && music.audio === a) { music = null; startChadSynth(bus); } });   // if the file can't play, use the built-in phonk
+        return;
+      } catch (e) { return startChadSynth(bus); }
+    }
     const bpm = 138, beat = 60 / bpm;
     const bass = [45, 45, 48, 45, 44, 44, 47, 44];          // A, C, G# (harmonic minor)
     const arp = [57, 60, 64, 63, 57, 60, 65, 64, 56, 59, 64, 62, 56, 59, 62, 65];
@@ -162,7 +170,7 @@ const Sfx = (() => {
   }
   // EDIT GOD's theme: an original BRAZILIAN PHONK track: a distorted cowbell melody, a booming 808,
   // a funk drum beat with claps and fast hi-hats.
-  function startChad(bus) {
+  function startChadSynth(bus) {
     const bpm = 128, s16 = 60 / bpm / 4, mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
     const drive = ctx.createWaveShaper(), curve = new Float32Array(1024);
     for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; curve[i] = Math.tanh(x * 4); }
@@ -195,6 +203,7 @@ const Sfx = (() => {
   }
   function stopMusic() {
     if (!music) return;
+    if (music.audio) { const a = music.audio; let v = a.volume; const fade = setInterval(() => { v -= 0.08; if (v <= 0) { a.pause(); clearInterval(fade); } else a.volume = v; }, 60); }
     clearInterval(music.timer);
     const b = music.bus; b.gain.setTargetAtTime(0, ctx.currentTime, 0.3);
     setTimeout(() => b.disconnect(), 1500);
@@ -205,7 +214,7 @@ const Sfx = (() => {
     init,
     startMusic, stopMusic,
     play(name) { if (lib[name]) lib[name](); },
-    toggle() { muted = !muted; if (music) music.bus.gain.value = muted ? 0 : 0.5; return muted; },
+    toggle() { muted = !muted; if (music) { music.bus.gain.value = muted ? 0 : 0.5; if (music.audio) music.audio.muted = muted; } return muted; },
     get muted() { return muted; },
     get musicName() { return music ? music.name : ''; },
   };

@@ -7,7 +7,7 @@
   <title>Hallow Heads</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612110059">
+  <link rel="stylesheet" href="css/style.css?v=202612110110">
 </head>
 <body>
   <div id="stage">
@@ -24,6 +24,7 @@
           <button data-action="sellheads" class="sell-menu-btn">Sell Heads</button>
         </div>
         <button data-action="holiday" class="holiday-btn">Holiday Exclusives</button>
+        <button data-action="sudie" class="sudie-btn">Sudie Spectacular</button>
         <div class="menu-pair">
           <button data-action="daily" id="btn-daily" class="daily-btn">Daily Reward</button>
           <button data-action="quests" id="btn-quests" class="quest-btn">Quests</button>
@@ -52,6 +53,16 @@
       <button data-action="pausebtn" title="Pause (Esc)">&#10073;&#10073;</button>
       <button data-action="levels" title="Exit to level select">Exit</button>
       <button data-action="toboss" id="btn-toboss" class="hidden" title="Secret code: jump to the boss (T)">Boss</button>
+    </div>
+
+    
+    <div id="screen-sudie" class="screen panel hidden">
+      <div class="card wide center">
+        <h2 class="sudie-title">Sudie Spectacular</h2>
+        <p class="sub">10 levels at school. Every 2nd level, one of your friends is the boss! Beat a level to unlock the next one.</p>
+        <div id="sudie-grid" class="sudie-grid"></div>
+        <nav class="menu row"><button data-action="menu">Back</button></nav>
+      </div>
     </div>
 
     
@@ -358,6 +369,6 @@
     </div>
   </div>
 
-  <script src="js/game.min.js?v=202612110059"></script>
+  <script src="js/game.min.js?v=202612110110"></script>
 </body>
 </html>

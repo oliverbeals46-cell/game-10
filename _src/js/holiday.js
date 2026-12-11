@@ -15,17 +15,6 @@ const HOLIDAY = {
     winText: 'COOPA CHOOPA hides in its shell and rolls away for good. You beat EVERY boss. You are a true champion!',
     reward: 200,
   },
-  1003: {
-    id: 'friends', season: 'Friends Fight', icon: '🎮', title: 'Friends Fight', mania: true,
-    waves: [['editgod'], ['ben'], ['silas'], ['oliver']],   // one friend per wave (Oliver is the last boss)
-    arenaName: 'FRIENDS FIGHT', finalTitle: 'LAST FRIEND',
-    blurb: 'Your friends are the bosses! EDIT GOD throws iPads, BEN throws pets, comics and pencils, SILAS shoots out Emmas that BITE, and OLIVER boxes and throws fastballs. Beat them all, one after another!',
-    sign: 'FRIENDS FIGHT! Your friends are the bosses: Edit God, Ben, Silas and Oliver. Touching a boss hurts! If you die, you start the friend you were on again. Good luck!',
-    winToast: 'FRIENDS FIGHT BEATEN! YOU BEAT ALL YOUR FRIENDS!',
-    winTitle: 'FRIENDS FIGHT BEATEN!',
-    winText: 'Edit God, Ben, Silas and Oliver are all out of moves. GG! You are the boss of your friends now.',
-    reward: 200,
-  },
 };
 // The waves of Ben's Boss Mania (boss ids from the main game). The last one is the final boss.
 const MANIA_WAVES = [['warden'], ['widow', 'troll'], ['clock'], ['saint', 'hag'], ['voidking'], ['giggles', 'tank'], ['lighteater'], ['coopa']];
@@ -53,16 +42,6 @@ const HOLIDAY_THEME = {
     leaves: ['#ff3a2a', '#ffb030', '#8a0a0a', '#ffd060'], dark: [20, 4, 6], ambient: 0.8,
     liquid: ['#ffdc60', '#ff7a10', '#c02a08', '#4a0a04'], bubble: [255, 200, 120], fire: ['#fff8c0', '#ffa020', '#c02800'], fireGlow: '#ff8a20',
     spike: ['#e8d8d0', '#a08080', '#3a2020', 'rgba(255,80,60,0.4)'], crystal: '#ff6040',
-  },
-  1003: {   // Friends Fight: a neon gamer night
-    sky: ['#04020e', '#120a3a', '#2a1270', '#3a6ad8'], star: '#c8f0ff', moon: [180, 230, 255],
-    far: ['#1a0e4a', '#100830'], mid: ['#100830', '#0a0520'], near: ['#080418', '#04020e'],
-    castle: '#140a3a', windows: '#3ad0ff', tree: '#0a0520', bgTree: '#1a0e4a',
-    fog: [80, 120, 255], haze: [60, 80, 200],
-    stone: [62, 60, 96], grass: ['#3a6ad8', '#2a4aa8', '#5a8aff', '#1a2a6a', '#3a6ad8'], grassTop: ['#5a8aff', '#1a2a6a'], moss: [60, 90, 200],
-    leaves: ['#3ad0ff', '#ff3a9a', '#9a3aff', '#ffffff'], dark: [6, 4, 20], ambient: 0.85,
-    liquid: ['#9af0ff', '#3ab0ff', '#1a4ab0', '#0a1a4a'], bubble: [160, 220, 255], fire: ['#ffffff', '#3ad0ff', '#1a4ab0'], fireGlow: '#3ad0ff',
-    spike: ['#e0e8ff', '#8090c0', '#202a4a', 'rgba(80,160,255,0.4)'], crystal: '#3ad0ff',
   },
 };
 

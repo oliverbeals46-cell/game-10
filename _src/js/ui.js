@@ -1,6 +1,6 @@
 // Menus, shop and overlays (HTML on top of the canvas).
 const UI = {
-  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'daily', 'records', 'fuse', 'ideas', 'sellheads', 'quests'],
+  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'sudie', 'daily', 'records', 'fuse', 'ideas', 'sellheads', 'quests'],
   shopAnim: null,
 
   init() {
@@ -338,6 +338,7 @@ const UI = {
       case 'pausebtn': Game.pause(); break;
       case 'toboss': Game.teleportToBoss(); break;
       case 'holiday': this.openHoliday(); break;
+      case 'sudie': this.openSudie(); break;
       case 'daily': this.openDaily(); break;
       case 'records': this.openRecords(); break;
       case 'code': this.openCode(); break;
@@ -364,6 +365,19 @@ const UI = {
   },
 
   // Level select: replay any level you've reached. Levels unlock in order.
+  // SUDIE SPECTACULAR: 10 level cards. Level 1 is always open; beat a level to open the next.
+  openSudie() {
+    const grid = document.getElementById('sudie-grid'); grid.innerHTML = '';
+    const L = Save.data.levels || {};
+    for (let i = 1; i <= SUDIE_COUNT; i++) {
+      const n = SUDIE_FIRST + i - 1, S = SUDIE_LEVELS[i - 1], open = i === 1 || L['l' + (n - 1)] || Save.data.superCode, done = !!L['l' + n];
+      const card = document.createElement('div'); card.className = 'sudie-card' + (S.boss ? ' boss' : '') + (open ? '' : ' locked') + (done ? ' done' : '');
+      card.innerHTML = `<b>${i}</b><span>${S.boss ? 'BOSS: ' + S.name : 'Parkour'}</span>${done ? '<em>Beaten!</em>' : open ? '' : '<em>Locked</em>'}`;
+      if (open) card.onclick = () => { Sfx.play('click'); this.show(null); Game.startLevel(n, true); this.show(null); };
+      grid.appendChild(card);
+    }
+    this.show('sudie');
+  },
   openHoliday() {
     const grid = document.getElementById('holiday-grid'); grid.innerHTML = '';
     const done = Save.data.holiday || {};
@@ -771,10 +785,11 @@ const UI = {
       document.querySelector('#screen-victory .unlock-desc').textContent = na ? `Unlocks after you beat Level ${na.level}. A new attack every 20 levels!` : '';
     }
     const nb = document.getElementById('btn-next');
-    const hasNext = !!LEVELS[Game.levelNum + 1];
+    const sd = Game.def.sudie;
+    const hasNext = sd ? sd < SUDIE_COUNT : !!LEVELS[Game.levelNum + 1];
     nb.disabled = !hasNext;
-    nb.textContent = hasNext ? `Level ${Game.levelNum + 1}` : `Level ${Game.levelNum + 1} coming soon`;
-    document.querySelector('#screen-victory h2').textContent = `Level ${Game.levelNum} Complete!`;
+    nb.textContent = sd ? (hasNext ? `Sudie ${sd + 1}` : 'Sudie Spectacular beaten!') : hasNext ? `Level ${Game.levelNum + 1}` : `Level ${Game.levelNum + 1} coming soon`;
+    document.querySelector('#screen-victory h2').textContent = sd ? `Sudie ${sd} Complete!` : `Level ${Game.levelNum} Complete!`;
     const STORY_END = {
       20: 'The Frozen Widow falls... and the ice cracks beneath you. You fall deep, deep underground. Something down there is awake.',
       30: 'The Troll crashes to the ground. Far below, you hear ticking...',
@@ -788,7 +803,8 @@ const UI = {
       100: 'The Iron Beast rolls to a stop, and its red light goes out. The fog lifts... for the first time, you can see the sun coming up. LEVEL 100! You are a legend.',
       90: 'CHECKMATE. The giant King topples over and cracks in half. The board goes dark... for now.',
     };
-    document.querySelector('#screen-victory .sub').textContent = STORY_END[Game.levelNum] || 'You made it to the portal!';
+    document.querySelector('#screen-victory .sub').textContent = sd ? (sd === SUDIE_COUNT ? 'You beat SUDIE SPECTACULAR! Every friend, every hallway. You run this school now.' : SUDIE_LEVELS[sd - 1].boss ? `${SUDIE_LEVELS[sd - 1].name} is beaten! On to the next hallway.` : 'You made it through the hallway!') : STORY_END[Game.levelNum] || 'You made it to the portal!';
+    if (sd) document.querySelector('#screen-victory .unlock').classList.add('hidden');
     nb.classList.toggle('hidden', !!Game.def.holiday);
     document.querySelector('#screen-victory .unlock').classList.toggle('hidden', !!Game.def.holiday);
     if (Game.def.holiday) {
