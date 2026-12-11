@@ -335,5 +335,5 @@ class CoopaChoopa extends GraveWarden {
 function bossClass(id) {
   return { warden: GraveWarden, giggles: MrGiggles, hag: MireHag, widow: FrozenWidow, troll: Troll, clock: ClockBoss, saint: SaintBoss,
     voidking: VoidKing, tank: IronBeast, lighteater: LightEater, gobbles: SirGobbles, coopa: CoopaChoopa,
-    editgod: EditGod, ben: BenBoss, silas: SilasBoss, oliver: OliverBoss, lucy: LucyBoss, calvin: CalvinBoss, jeffery: JefferyBoss }[id] || GraveWarden;
+    editgod: EditGod, ben: BenBoss, silas: SilasBoss, oliver: OliverBoss, lucy: LucyBoss, calvin: CalvinBoss, besoo: BesooBoss, jeffery: JefferyBoss }[id] || GraveWarden;
 }

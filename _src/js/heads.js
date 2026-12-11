@@ -72,14 +72,15 @@ const HEADS = [
   { id: 'pk_zappit',    set: 'pocket', pocket: 'Rare',      name: 'Zappit',    price: 0, accent: '#7a6aff', perk: 'RARE electric monster. Press L or V: THUNDER STRIKE! Lightning hits the closest monster', stats: { pkAtk: 'zap' } },
   { id: 'pk_frosthoot', set: 'pocket', pocket: 'Epic',      name: 'Frosthoot', price: 0, accent: '#9ae4ff', perk: 'EPIC ice owl. Press L or V: ICE SHARDS! Two shards that fly through monsters', stats: { pkAtk: 'ice' } },
   { id: 'pk_starwyrm',  set: 'pocket', pocket: 'Legendary', name: 'Starwyrm',  price: 0, accent: '#ffd040', perk: 'LEGENDARY star dragon. Press L or V: METEOR SHOWER! Stars rain down in front of you', stats: { pkAtk: 'star' } },
-  // SUDIE SPECTACULAR boss skins: beat the boss to unlock their skin
-  { id: 'sd_phonk',   set: 'sudie', name: 'Baby Phonk', price: 0, sudieWin: 3002, accent: '#c83aff', perk: 'Beat BABY PHONK on Sudie 2. Edits so fast: faster slashes', stats: { atkCd: 0.88 } },
-  { id: 'sd_ben',     set: 'sudie', name: 'Ben',        price: 0, sudieWin: 3004, accent: '#ffc830', perk: 'Beat BEN on Sudie 4. A showman: jumps higher', stats: { jump: 1.07 } },
-  { id: 'sd_silas',   set: 'sudie', name: 'Silas',      price: 0, sudieWin: 3006, accent: '#ff8a3a', perk: 'Beat SILAS on Sudie 6. Taki power: +15% damage', stats: { dmg: 1.15 } },
-  { id: 'sd_oliver',  set: 'sudie', name: 'Oliver',     price: 0, sudieWin: 3008, accent: '#ff5a4a', perk: 'Beat OLIVER on Sudie 8. Boxer and pitcher: faster slashes and a longer dash', stats: { atkCd: 0.9, dash: 1.12 } },
-  { id: 'sd_lucy',    set: 'sudie', name: 'Lucy',       price: 0, sudieWin: 3010, accent: '#ff4aa0', perk: 'Beat LUCY on Sudie 10. So annoying, monsters drop more tokens', stats: { shardMul: 1.2 } },
-  { id: 'sd_calvin',  set: 'sudie', name: 'Calvin',     price: 0, sudieWin: 3012, accent: '#ffe060', perk: 'Beat CALVIN on Sudie 12. Always grinning: survives one monster hit per checkpoint', stats: { shield: 1 } },
-  { id: 'sd_jeffery', set: 'sudie', name: 'Jeffery',    price: 0, sudieWin: 3014, accent: '#9aa0a8', perk: 'Beat JEFFERY on Sudie 14. A giant: your slashes reach farther', stats: { reach: 1.25 } },
+  // SUDIE SPECTACULAR boss skins: buy them with tokens (pricey!)
+  { id: 'sd_phonk',   set: 'sudie', name: 'Baby Phonk', price: 5000, accent: '#c83aff', perk: 'The Sudie 2 boss. Edits so fast: faster slashes', stats: { atkCd: 0.88 } },
+  { id: 'sd_ben',     set: 'sudie', name: 'Ben',        price: 5000, accent: '#ffc830', perk: 'The Sudie 4 boss. A showman: jumps higher', stats: { jump: 1.07 } },
+  { id: 'sd_silas',   set: 'sudie', name: 'Silas',      price: 5000, accent: '#ff8a3a', perk: 'The Sudie 6 boss. Taki power: +15% damage', stats: { dmg: 1.15 } },
+  { id: 'sd_oliver',  set: 'sudie', name: 'Oliver',     price: 5000, accent: '#ff5a4a', perk: 'The Sudie 8 boss. Boxer and pitcher: faster slashes and a longer dash', stats: { atkCd: 0.9, dash: 1.12 } },
+  { id: 'sd_lucy',    set: 'sudie', name: 'Lucy',       price: 5000, accent: '#ff4aa0', perk: 'The Sudie 10 boss. So annoying, monsters drop more tokens', stats: { shardMul: 1.2 } },
+  { id: 'sd_calvin',  set: 'sudie', name: 'Calvin',     price: 5000, accent: '#ffe060', perk: 'The Sudie 12 boss. Always grinning: survives one monster hit per checkpoint', stats: { shield: 1 } },
+  { id: 'sd_besoo',   set: 'sudie', name: 'Besoo',      price: 5000, accent: '#c8a8ff', perk: 'The Sudie 14 boss. So loud that chasing monsters slow down', stats: { chaseSlow: 0.25 } },
+  { id: 'sd_jeffery', set: 'sudie', name: 'Jeffery',    price: 7500, accent: '#9aa0a8', perk: 'The FINAL Sudie boss (16). A giant: your slashes reach farther', stats: { reach: 1.25 } },
   { id: 'archie',    set: 'dogs', name: 'Archie',          price: 3000, accent: '#7ad0ff', perk: 'A full-blood Siberian Husky! Born to pull sleds: runs faster and dashes farther', stats: { speed: 1.15, dash: 1.25 } },
 ];
 
@@ -93,7 +94,7 @@ const HEAD_SETS = [
   { id: 'world', name: 'World Collection' },
   { id: 'dogs', name: 'Pet Collection' },
   { id: 'pocket', name: 'Pocket Monsters' },
-  { id: 'sudie', name: 'Sudie Bosses' },                // beat a Sudie boss to unlock their skin            // only from the Pocket Monster Pack
+  { id: 'sudie', name: 'Sudie Bosses' },                // skins of every Sudie boss (bought with tokens)            // only from the Pocket Monster Pack
   { id: 'jupiter', name: 'Jupiter Crew' },
   { id: 'streak', name: 'Streak Rewards' },              // won by claiming the daily reward many days in a row
   { id: 'skullrun', name: 'Skull Run', secret: true },   // only shows after the Collab code
@@ -1343,7 +1344,7 @@ function drawHead(ctx, id, t, opts = {}) {
       ctx.strokeStyle = c('#0a0428'); ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(-1.4, 7); ctx.quadraticCurveTo(2, 8.6, 5.4, 7); ctx.stroke();
       break;
     }
-    case 'sd_phonk': case 'sd_ben': case 'sd_silas': case 'sd_oliver': case 'sd_lucy': case 'sd_calvin': case 'sd_jeffery': drawSudieSkin(ctx, id, flash); break;
+    case 'sd_phonk': case 'sd_ben': case 'sd_silas': case 'sd_oliver': case 'sd_lucy': case 'sd_calvin': case 'sd_besoo': case 'sd_jeffery': drawSudieSkin(ctx, id, flash); break;
     case 'archie': { // a full-blood Siberian Husky: gray-and-white coat, white face mask, dark forehead stripe, friendly blue eyes
       const GRAY = () => S('#8e98a4', '#5c6672', '#1c2028', -3, -5, 14);
       ctx.fillStyle = GRAY(); Draw.poly(ctx, [-10.5, -1, -8.5, -17, -1.5, -8.5]); Draw.poly(ctx, [3.5, -8.5, 10.5, -17, 11.5, -1]);   // tall pointy ears
