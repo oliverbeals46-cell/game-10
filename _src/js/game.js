@@ -814,6 +814,10 @@ const Game = {
       ctx.fillStyle = 'rgba(255,255,255,0.12)'; Draw.rr(ctx, mx + 10, my + 20, 120, 5, 2.5); ctx.fill();
       ctx.fillStyle = full ? '#ffc830' : '#b08a50'; Draw.rr(ctx, mx + 10, my + 20, Math.max(5, 120 * L / BARK_LOAD), 5, 2.5); ctx.fill();
       ctx.textAlign = 'left';
+    } else if (p.st.pkAtk) {   // Pocket Monster attack
+      const ready = (p.pkCd || 0) <= 0, nm = { leaf: 'Leaf Spin', bubble: 'Bubble Blast', rock: 'Rock Toss', fire: 'Fire Blast', zap: 'Thunder Strike', ice: 'Ice Shards', star: 'Meteor Shower' }[p.st.pkAtk];
+      ctx.font = '700 12px Nunito, sans-serif'; ctx.fillStyle = ready ? '#ffe070' : '#8a7a50';
+      ctx.fillText(ready ? `${nm} ready [V]` : `${nm} recharging...`, 18, 62);
     } else if (Save.data.unlocks.wisp) {
       const ready = p.boltCd <= 0;
       ctx.font = '700 12px Nunito, sans-serif'; ctx.fillStyle = ready ? '#9ff4ff' : '#5a7a80';

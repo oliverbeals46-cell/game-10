@@ -24,7 +24,8 @@ const IDEAS = {
   ] },
   // 4) This week's winner. The player who sent the winning idea gets PRIZE tokens (once), on their own
   //    device: their game remembers the idea they sent, and pays out when it matches the winner.
-  WINNER: { week: '2026-12-07', idea: 'a new skin pack\nmake a Pokemon skin pack with different abilities (or even attacks!)', by: 'Stargaze_NightWing' },
+  WINNER: { week: '2026-12-07', idea: 'a new skin pack\nmake a Pokemon skin pack with different abilities (or even attacks!)', by: 'Stargaze_NightWing',
+    note: "Note from Oliver: I couldn't directly add Pokemon, but I made Pocket Monsters that are similar! Find them in the Shop: Pocket Monster Pack." },
   PRIZE: 500,
 
   KEY: 'hallowheads-ideas',   // separate from the game save, so it can never touch your progress
@@ -47,6 +48,7 @@ const IDEAS = {
       const by = document.createElement('p'); by.className = 'sub'; by.textContent = w.by ? `by ${w.by}` : '';
       box.append(q, by);
       const prize = document.createElement('p'); prize.className = 'sub'; prize.textContent = `The winner gets ${this.PRIZE} tokens!`; box.append(prize);
+      if (w.note) { const n = document.createElement('p'); n.className = 'idea-quote'; n.textContent = w.note; box.append(n); }
     } else box.innerHTML = `<p class="sub">No winner picked yet this week. Send your idea! The winner gets ${this.PRIZE} tokens.</p>`;
     this.claimPrize();
     const txt = document.getElementById('idea-text'), name = document.getElementById('idea-name'), msg = document.getElementById('idea-msg'), btn = document.getElementById('idea-send');

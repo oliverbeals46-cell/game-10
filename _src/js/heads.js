@@ -64,6 +64,14 @@ const HEADS = [
   { id: 'rosie',     set: 'dogs', name: 'Rosie',           price: 1500, accent: '#e8b04a', perk: 'A golden retriever who can EAT ANYTHING: monsters and their shots get gobbled up', stats: { eatAll: 1 } },
   { id: 'frostwisp', set: 'streak', name: 'Frost Wisp', price: 0, streak: 50, accent: '#3ab0ff', perk: 'EXCLUSIVE! Only for a 50-day daily streak. A glowing Ice Wisp: hold jump to float down slowly.', stats: { floaty: 0.45 } },
   { id: 'emma',      set: 'dogs', name: 'Emma',            price: 5000, accent: '#c8a070', perk: 'A wild 2-year-old pup! Press L or V to load her BARK (5 sec), then press again to POUNCE!', stats: { pounce: 1 } },
+  // POCKET MONSTERS: only from the Pocket Monster Pack (2,000 tokens). Each has its own attack on L / V.
+  { id: 'pk_sprout',    set: 'pocket', pocket: 'Common',    name: 'Sproutle',  price: 0, accent: '#6ad86a', perk: 'COMMON grass monster. Press L or V: LEAF SPIN! Throws 3 spinning leaves', stats: { pkAtk: 'leaf' } },
+  { id: 'pk_bubbop',    set: 'pocket', pocket: 'Common',    name: 'Bubbop',    price: 0, accent: '#5ac0ff', perk: 'COMMON water monster. Press L or V: BUBBLE BLAST! A big floaty bubble', stats: { pkAtk: 'bubble' } },
+  { id: 'pk_pebblo',    set: 'pocket', pocket: 'Common',    name: 'Pebblo',    price: 0, accent: '#a8a49a', perk: 'COMMON rock monster. Press L or V: ROCK TOSS! Lobs a heavy rock', stats: { pkAtk: 'rock' } },
+  { id: 'pk_embit',     set: 'pocket', pocket: 'Rare',      name: 'Embit',     price: 0, accent: '#ff7a2a', perk: 'RARE fire monster. Press L or V: FIRE BLAST! A fast fireball', stats: { pkAtk: 'fire' } },
+  { id: 'pk_zappit',    set: 'pocket', pocket: 'Rare',      name: 'Zappit',    price: 0, accent: '#7a6aff', perk: 'RARE electric monster. Press L or V: THUNDER STRIKE! Lightning hits the closest monster', stats: { pkAtk: 'zap' } },
+  { id: 'pk_frosthoot', set: 'pocket', pocket: 'Epic',      name: 'Frosthoot', price: 0, accent: '#9ae4ff', perk: 'EPIC ice owl. Press L or V: ICE SHARDS! Two shards that fly through monsters', stats: { pkAtk: 'ice' } },
+  { id: 'pk_starwyrm',  set: 'pocket', pocket: 'Legendary', name: 'Starwyrm',  price: 0, accent: '#ffd040', perk: 'LEGENDARY star dragon. Press L or V: METEOR SHOWER! Stars rain down in front of you', stats: { pkAtk: 'star' } },
   { id: 'archie',    set: 'dogs', name: 'Archie',          price: 3000, accent: '#7ad0ff', perk: 'A full-blood Siberian Husky! Born to pull sleds: runs faster and dashes farther', stats: { speed: 1.15, dash: 1.25 } },
 ];
 
@@ -76,6 +84,7 @@ const HEAD_SETS = [
   { id: 'nightmare', name: 'Nightmare Collection' },
   { id: 'world', name: 'World Collection' },
   { id: 'dogs', name: 'Pet Collection' },
+  { id: 'pocket', name: 'Pocket Monsters' },            // only from the Pocket Monster Pack
   { id: 'jupiter', name: 'Jupiter Crew' },
   { id: 'streak', name: 'Streak Rewards' },              // won by claiming the daily reward many days in a row
   { id: 'skullrun', name: 'Skull Run', secret: true },   // only shows after the Collab code
@@ -470,6 +479,17 @@ function headById(id) {
   if (h) return h;
   const c = customHead(id);
   return c ? customAsHead(c) : HEADS[0];
+}
+// ---- Pocket Monster drawing helpers ----
+function pkEyes(ctx, c, dark, k = 1) {   // big shiny cartoon eyes
+  ctx.fillStyle = c(dark); Draw.ell(ctx, -3.4, -1.4, 1.9 * k, 2.3 * k); Draw.ell(ctx, 5.4, -1.4, 1.9 * k, 2.3 * k);
+  ctx.fillStyle = c('#ffffff'); Draw.circ(ctx, -2.8, -2.3, 0.75 * k); Draw.circ(ctx, 6, -2.3, 0.75 * k); Draw.circ(ctx, -3.9, -0.4, 0.35); Draw.circ(ctx, 4.9, -0.4, 0.35);
+}
+function pkCheeks(ctx, c, col) { ctx.globalAlpha = 0.55; ctx.fillStyle = c(col); Draw.ell(ctx, -6.6, 2.6, 1.8, 1.1); Draw.ell(ctx, 8.6, 2.6, 1.8, 1.1); ctx.globalAlpha = 1; }
+function pkOlive(ctx, c, x, y) {   // the olive freckle every Pocket Monster has under its eye
+  ctx.fillStyle = c('#6f7f2a'); Draw.ell(ctx, x, y, 1.15, 0.85, -0.3);
+  ctx.fillStyle = c('#a8b850'); Draw.ell(ctx, x - 0.35, y - 0.25, 0.4, 0.25, -0.3);
+  ctx.fillStyle = c('#d8402a'); Draw.circ(ctx, x + 0.45, y + 0.1, 0.32);
 }
 // mix a #rrggbb colour toward white (amt > 0) or black (amt < 0)
 function tint(hex, amt) {
@@ -1226,6 +1246,92 @@ function drawHead(ctx, id, t, opts = {}) {
       ctx.strokeStyle = c('#1a0e08'); ctx.lineWidth = 0.9;
       ctx.beginPath(); ctx.moveTo(1.5, 3.6); ctx.lineTo(1.5, 4.8); ctx.moveTo(-2, 5); ctx.quadraticCurveTo(1.5, 7.8, 5, 5); ctx.stroke();   // shiba smile
       if (Math.sin(t * 2) > 0.5) { ctx.fillStyle = c('#ff8a9a'); Draw.ell(ctx, 1.5, 7, 1.4, 1.6); }
+      break;
+    }
+    // ---------- POCKET MONSTERS (every one has an olive freckle under its eye) ----------
+    case 'pk_sprout': { // Sproutle: a round mint-green bunny blob with leaf ears and a sprout on top
+      const wig = Math.sin(t * 3) * 0.12;
+      ctx.fillStyle = c('#3aa83a'); Draw.ell(ctx, -6, -12, 3, 7, -0.35 + wig); Draw.ell(ctx, 7, -12, 3, 7, 0.35 - wig);   // leaf ears
+      ctx.strokeStyle = c('#1e6a1e'); ctx.lineWidth = 0.6; Draw.line(ctx, -6, -6, -8.2, -17.5); Draw.line(ctx, 7, -6, 9.2, -17.5);
+      ctx.fillStyle = S('#b8f8b0', '#6ad86a', '#1e6a1e', -3, -4, 13); Draw.ell(ctx, 0.5, 0, 11, 10.2);
+      ctx.strokeStyle = c('#2a8a2a'); ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(0.5, -10); ctx.quadraticCurveTo(0, -14, 1.5, -15.5); ctx.stroke();   // sprout
+      ctx.fillStyle = c('#4ac84a'); Draw.ell(ctx, -1, -15.6, 2.2, 1.1, -0.5); Draw.ell(ctx, 3.6, -15.8, 2.2, 1.1, 0.5);
+      ctx.fillStyle = c('#eafff0'); Draw.ell(ctx, 1, 4.5, 6, 4);                                         // pale tummy-face
+      pkEyes(ctx, c, '#1a2a1a'); pkCheeks(ctx, c, '#ff9ab8'); pkOlive(ctx, c, -3.4, 1.9);
+      ctx.strokeStyle = c('#1a2a1a'); ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(-0.6, 4); ctx.quadraticCurveTo(1, 5.6, 2.6, 4); ctx.stroke();
+      break;
+    }
+    case 'pk_bubbop': { // Bubbop: a sky-blue water-drop critter with a fin and floating bubbles
+      ctx.fillStyle = c('#2a80c8'); Draw.poly(ctx, [-2, -9, 3, -18, 6, -8]);                            // fin
+      ctx.fillStyle = S('#c8f0ff', '#5ac0ff', '#1a5a9a', -3, -5, 14);
+      ctx.beginPath(); ctx.moveTo(0.5, -14); ctx.bezierCurveTo(8, -6, 12, -2, 11.5, 2); ctx.bezierCurveTo(11, 10, -10, 10, -10.5, 2); ctx.bezierCurveTo(-11, -2, -7, -6, 0.5, -14); ctx.fill();
+      ctx.fillStyle = c('#e8faff'); Draw.ell(ctx, 0.5, 5, 6.5, 3.6);
+      ctx.fillStyle = 'rgba(255,255,255,0.6)'; Draw.ell(ctx, -5, -4, 1.6, 2.6, -0.4);
+      pkEyes(ctx, c, '#0a1a3a'); pkOlive(ctx, c, -3.4, 1.9);
+      ctx.fillStyle = c('#0a1a3a'); Draw.ell(ctx, 1, 4.6, 1.6, 1.1);                                    // little "o" mouth
+      ctx.fillStyle = c('#ff8aa8'); Draw.ell(ctx, 1, 5, 0.9, 0.6);
+      if (!flash) { ctx.strokeStyle = 'rgba(200,240,255,0.8)'; ctx.lineWidth = 0.5; for (const [x, s] of [[12, 0], [14, 1.3]]) { const y = -6 - ((t * 6 + s * 7) % 12); ctx.beginPath(); ctx.arc(x, y, 1.2 + s * 0.3, 0, Math.PI * 2); ctx.stroke(); } }
+      break;
+    }
+    case 'pk_pebblo': { // Pebblo: a lumpy gray stone with moss on top and tough little eyes
+      ctx.fillStyle = S('#d8d4c8', '#a8a49a', '#3a3830', -3, -5, 14);
+      Draw.poly(ctx, [-10, -4, -7, -10, 0, -12, 7, -10.5, 11, -4, 11.5, 4, 7, 9.5, -5, 10, -10.5, 5]);
+      ctx.fillStyle = c('#5a9a3a'); Draw.ell(ctx, -1, -10.6, 6, 2.2); Draw.ell(ctx, 4.5, -10, 3, 1.6);   // moss
+      ctx.strokeStyle = c('#5a5850'); ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(8, -6); ctx.lineTo(6, -3); ctx.lineTo(8, -1); ctx.moveTo(-8, 4); ctx.lineTo(-6, 6); ctx.stroke();   // cracks
+      ctx.fillStyle = c('#3a3830'); ctx.fillRect(-5.6, -4.4, 4.4, 1); ctx.fillRect(3.4, -4.4, 4.4, 1);   // tough brows
+      pkEyes(ctx, c, '#1a1814', 0.85); pkOlive(ctx, c, -3.4, 1.9);
+      ctx.strokeStyle = c('#1a1814'); ctx.lineWidth = 0.9; Draw.line(ctx, -1.2, 5, 3.4, 5);
+      break;
+    }
+    case 'pk_embit': { // Embit: an orange-red fire cub with round ears and a flickering flame tuft
+      const fl = Math.sin(t * 14) * 0.8;
+      G('#ff8a1a', 10); ctx.fillStyle = c('#ffb020'); Draw.poly(ctx, [-5, -9, -3, -15 - fl, 0, -11, 1, -19 + fl, 3, -11, 5.5, -16 - fl, 6.5, -9]);
+      ctx.fillStyle = c('#fff0a0'); Draw.poly(ctx, [-1.5, -9, 1, -15 + fl, 3.5, -9]); clearGlow(ctx);   // flame tuft
+      ctx.fillStyle = S('#ffb070', '#ff6a2a', '#7a1a08', -3, -4, 13); Draw.circ(ctx, -8, -8, 3.4); Draw.circ(ctx, 9, -8, 3.4);
+      Draw.ell(ctx, 0.5, 0, 11, 10);
+      ctx.fillStyle = c('#4a1408'); Draw.circ(ctx, -8, -8, 1.6); Draw.circ(ctx, 9, -8, 1.6);
+      ctx.fillStyle = c('#ffe8c8'); Draw.ell(ctx, 1, 4.4, 5.6, 4.2);                                      // cream muzzle
+      pkEyes(ctx, c, '#2a0a04'); pkOlive(ctx, c, -3.4, 1.9);
+      ctx.fillStyle = c('#2a0a04'); Draw.ell(ctx, 1, 2.6, 1.5, 1);
+      ctx.strokeStyle = c('#2a0a04'); ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(-1.6, 4.6); ctx.quadraticCurveTo(1, 6.6, 3.6, 4.6); ctx.stroke();
+      break;
+    }
+    case 'pk_zappit': { // Zappit: a violet orb critter with a zig-zag antenna that sparks, and cyan stripes
+      ctx.strokeStyle = c('#4a3ab0'); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(1, -9); ctx.lineTo(-1, -13); ctx.lineTo(3, -14); ctx.lineTo(0.5, -19); ctx.stroke();   // zig-zag antenna
+      if (!flash && Math.sin(t * 9) > 0.2) { G('#3affff', 10); ctx.fillStyle = '#c8ffff'; Draw.circ(ctx, 0.5, -19.5, 1.8); clearGlow(ctx); }
+      ctx.fillStyle = S('#c8b8ff', '#7a6aff', '#20145a', -3, -4, 13); Draw.ell(ctx, 0.5, 0, 11, 10.4);
+      ctx.fillStyle = c('#3ae8ff'); Draw.poly(ctx, [-10.6, -2, -7, -3.6, -6.6, -1.4]); Draw.poly(ctx, [11.6, -2, 8, -3.6, 7.6, -1.4]);   // cyan stripes
+      ctx.fillStyle = c('#ece6ff'); Draw.ell(ctx, 1, 4.6, 5.4, 3.8);
+      pkEyes(ctx, c, '#120a3a'); pkOlive(ctx, c, -3.4, 1.9);
+      ctx.strokeStyle = c('#120a3a'); ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(-1.4, 4.2); ctx.lineTo(0, 5.4); ctx.lineTo(1.2, 4.4); ctx.lineTo(2.4, 5.4); ctx.lineTo(3.6, 4.2); ctx.stroke();   // zig-zag grin
+      break;
+    }
+    case 'pk_frosthoot': { // Frosthoot: a pale icy owl with crystal ear tufts, big gold eyes and a tiny beak
+      ctx.fillStyle = c('#c8f4ff'); G('#7ae0ff', 8); Draw.poly(ctx, [-9, -6, -11, -17, -4, -9]); Draw.poly(ctx, [10, -6, 12, -17, 5, -9]); clearGlow(ctx);   // ice-crystal tufts
+      ctx.fillStyle = S('#ffffff', '#9ae4ff', '#2a6a9a', -3, -4, 13); Draw.ell(ctx, 0.5, 0, 11.5, 10.5);
+      ctx.fillStyle = c('#f4fcff'); Draw.ell(ctx, -3.6, -0.6, 4.6, 4.4); Draw.ell(ctx, 5.6, -0.6, 4.6, 4.4);   // white owl face discs
+      ctx.fillStyle = c('#ffd040'); Draw.circ(ctx, -3.6, -0.8, 2.8); Draw.circ(ctx, 5.6, -0.8, 2.8);         // gold eyes
+      ctx.fillStyle = c('#0a1a2a'); Draw.circ(ctx, -3.5, -0.7, 1.6); Draw.circ(ctx, 5.7, -0.7, 1.6);
+      ctx.fillStyle = c('#ffffff'); Draw.circ(ctx, -2.9, -1.5, 0.6); Draw.circ(ctx, 6.3, -1.5, 0.6);
+      ctx.fillStyle = c('#e8a030'); Draw.poly(ctx, [0, 3, 2, 3, 1, 5.6]);                                     // little beak
+      pkOlive(ctx, c, -3.6, 4.4);
+      ctx.fillStyle = c('#7ac8e8'); for (const [x, y] of [[-4, 7], [0, 8], [4, 7.6], [7.4, 6.4]]) Draw.poly(ctx, [x - 1, y, x + 1, y, x, y + 1.6]);   // frosty chest feathers
+      break;
+    }
+    case 'pk_starwyrm': { // Starwyrm: a LEGENDARY cosmic dragon: deep purple, golden horns, star sparkles
+      ctx.fillStyle = S('#fff0a0', '#ffc830', '#7a4a00', 0, -12, 8);                                         // golden swept-back horns
+      ctx.beginPath(); ctx.moveTo(-6, -7); ctx.quadraticCurveTo(-12, -13, -11, -20); ctx.quadraticCurveTo(-8, -13, -3, -9); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(7, -7); ctx.quadraticCurveTo(13, -13, 12, -20); ctx.quadraticCurveTo(9, -13, 4, -9); ctx.fill();
+      ctx.fillStyle = c('#7a3ad8'); Draw.poly(ctx, [-2, -10, 0.5, -15, 3, -10]);                              // crest
+      G('#9a6aff', 10); ctx.fillStyle = S('#8a6ae8', '#3a1a8a', '#0a0428', -3, -4, 14); Draw.ell(ctx, 0.5, -0.5, 11.2, 10.2); clearGlow(ctx);
+      ctx.fillStyle = S('#9a7af0', '#4a2a9a', '#10063a', 2, 4, 8); Draw.ell(ctx, 2, 4.8, 7, 4.6);              // snout
+      ctx.fillStyle = c('#0a0428'); Draw.ell(ctx, 0, 4.6, 0.7, 0.5); Draw.ell(ctx, 4, 4.6, 0.7, 0.5);         // nostrils
+      if (!flash) { ctx.fillStyle = '#ffffff'; for (const [x, y, s] of [[-7, -5, 0], [8, 2, 1.7], [-6, 4, 3.1], [5, -7, 4.4]]) { const k = 0.5 + 0.5 * Math.sin(t * 4 + s); ctx.globalAlpha = 0.4 + k * 0.6; Draw.poly(ctx, [x, y - 1.4 * k - 0.4, x + 0.4, y, x, y + 1.4 * k + 0.4, x - 0.4, y]); Draw.poly(ctx, [x - 1.4 * k - 0.4, y, x, y - 0.4, x + 1.4 * k + 0.4, y, x, y + 0.4]); } ctx.globalAlpha = 1; }
+      G('#ffc830', 8); ctx.fillStyle = c('#ffd040'); Draw.ell(ctx, -3.6, -1.6, 2.2, 1.9); Draw.ell(ctx, 5.4, -1.6, 2.2, 1.9); clearGlow(ctx);   // friendly glowing gold eyes
+      ctx.fillStyle = c('#1a0a00'); Draw.ell(ctx, -3.5, -1.5, 1, 1.4); Draw.ell(ctx, 5.5, -1.5, 1, 1.4);
+      ctx.fillStyle = c('#ffffff'); Draw.circ(ctx, -3, -2.3, 0.5); Draw.circ(ctx, 6, -2.3, 0.5);
+      pkOlive(ctx, c, -3.6, 1.4);
+      ctx.strokeStyle = c('#0a0428'); ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(-1.4, 7); ctx.quadraticCurveTo(2, 8.6, 5.4, 7); ctx.stroke();
       break;
     }
     case 'archie': { // a full-blood Siberian Husky: gray-and-white coat, white face mask, dark forehead stripe, friendly blue eyes
