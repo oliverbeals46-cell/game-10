@@ -1,5 +1,5 @@
 // SUDIE SPECTACULAR: 10 levels at school (white bricks, green lockers, the green-and-yellow SUDIE lion).
-// Every 2nd level ends with one of your friends as the boss: Baby Phonk, Ben, Silas, then Oliver.
+// Every 2nd level ends with one of your friends as the boss: Baby Phonk, Ben, Silas, then Oliver. Level 10: MISS NEAL.
 // It has its own button on the menu. Level numbers 3001–3010 (saved as l3001 ... l3010).
 const SUDIE_FIRST = 3001, SUDIE_COUNT = 10;
 const SUDIE_LEVELS = [
@@ -12,7 +12,7 @@ const SUDIE_LEVELS = [
   { base: 15 },
   { base: 18, boss: 'oliver', name: 'OLIVER', sign: 'OLIVER is past this gate. He boxes, and he throws fastballs SUPER fast. Good luck!' },
   { base: 17 },
-  { base: 19 },
+  { base: 16, boss: 'neal', name: 'MISS NEAL', title: 'Reliving Fifth Grade', sign: 'MISS NEAL is past this gate. She throws MATH. When she says get in a line... get ready to jump!' },
 ];
 const isSudie = (n) => n >= SUDIE_FIRST && n < SUDIE_FIRST + SUDIE_COUNT;
 
@@ -46,49 +46,61 @@ const SUDIE_THEME = {
   spike: ['#f0f0f0', '#a0a0a8', '#3a3a44', 'rgba(255,210,60,0.4)'], crystal: '#ffd030',
 };
 
-// the SUDIE lion: a real-looking lion head in green and yellow (a flowing mane, a strong face), over a SUDIE banner
+// the SUDIE crest: a gold lion head (sharp, angular, front-facing) on a navy shield with white stars,
+// green leaves at the bottom and SUDIE across the top. (Our own drawing in the style of the school's logo.)
+// Oliver's own crest picture (the lion part): images/sudie-crest.png. If it hasn't loaded yet, the drawn lion is used.
+const SUDIE_CREST = (() => { try { const im = new Image(); im.src = (location.pathname.includes('/_src/') ? '../' : '') + 'images/sudie-crest.png'; return im; } catch (e) { return null; } })();
 function drawSudieLion(ctx, x, y, s) {
-  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
-  const G1 = '#14522c', G2 = '#1e6e3a', G3 = '#2e8f4c', Y1 = '#ffd84a', Y2 = '#f2b824', Y3 = '#c88a10';
-  // the MANE: long flowing pointed locks all around, darker at the back, lighter in front
-  const lock = (ang, len, w, col, hi, bend = 0.5) => {   // a flowing lock of mane that curves as it goes out
-    ctx.save(); ctx.rotate(ang);
-    const tx = w * bend * 2.2, r = w * 0.55;   // a thick lock with a soft, rounded tip (fluffy, not spiky)
-    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-w, 0); ctx.bezierCurveTo(-w * 1.1, len * 0.5, tx - r * 1.3, len * 0.75, tx - r, len - r * 0.4); ctx.arc(tx, len - r * 0.4, r, Math.PI, 0, true); ctx.bezierCurveTo(tx + r * 0.6, len * 0.6, w * 1.15, len * 0.35, w, 0); ctx.closePath(); ctx.fill();
-    if (hi) { ctx.strokeStyle = hi; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(0, 6); ctx.bezierCurveTo(0, len * 0.45, w * bend * 1.5, len * 0.7, w * bend * 2.6, len * 0.92); ctx.stroke(); }
+  if (SUDIE_CREST && SUDIE_CREST.complete && SUDIE_CREST.naturalWidth) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    const shield = (k) => { ctx.beginPath(); ctx.moveTo(-56 * k, -62 * k); ctx.lineTo(56 * k, -62 * k); ctx.lineTo(56 * k, 12 * k); ctx.quadraticCurveTo(54 * k, 52 * k, 0, 78 * k); ctx.quadraticCurveTo(-54 * k, 52 * k, -56 * k, 12 * k); ctx.closePath(); };
+    ctx.fillStyle = '#f2c14e'; shield(1); ctx.fill();
+    ctx.save(); shield(0.94); ctx.clip();
+    ctx.fillStyle = '#1c2a5e'; ctx.fillRect(-60, -64, 120, 150);
+    ctx.drawImage(SUDIE_CREST, -73, -32, 136, 136 * SUDIE_CREST.naturalHeight / SUDIE_CREST.naturalWidth);   // zoomed so only the navy, stars and lion show
     ctx.restore();
-  };
-  // a big round mane, fuller and longer under the chin, with locks swirling the same way
-  for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2, down = Math.max(0, Math.sin(a + Math.PI / 2)); lock(a, 38 + down * 14 + (i % 2) * 4, 14, G1, null, 0.55); }
-  for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2 + 0.12, down = Math.max(0, Math.sin(a + Math.PI / 2)); lock(a, 32 + down * 12 + (i % 3) * 2, 13, G2, G3, 0.5); }
-  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + 0.2, down = Math.max(0, Math.sin(a + Math.PI / 2)); lock(a, 27 + down * 10, 11, G3, Y2, 0.45); }
-  ctx.fillStyle = G2; Draw.ell(ctx, 0, 4, 31, 33);
-  // ears
-  for (const sx of [-1, 1]) { ctx.fillStyle = Y2; Draw.ell(ctx, sx * 19, -24, 7, 8, sx * 0.4); ctx.fillStyle = G1; Draw.ell(ctx, sx * 19, -23, 3.5, 4.5, sx * 0.4); }
-  // the FACE: broad forehead and cheeks, narrowing into a big muzzle
-  ctx.fillStyle = lin(ctx, 0, -26, 0, 30, [Y1, Y2, Y3]);
-  ctx.beginPath(); ctx.moveTo(0, -27); ctx.bezierCurveTo(17, -27, 25, -14, 23, 2); ctx.bezierCurveTo(22, 14, 15, 22, 9, 28); ctx.quadraticCurveTo(0, 33, -9, 28); ctx.bezierCurveTo(-15, 22, -22, 14, -23, 2); ctx.bezierCurveTo(-25, -14, -17, -27, 0, -27); ctx.fill();
-  ctx.fillStyle = 'rgba(30,110,58,0.28)';   // green shading: down the nose bridge and under the cheekbones
-  Draw.poly(ctx, [-5, -18, 5, -18, 6, 4, -6, 4]); Draw.poly(ctx, [-22, 2, -12, 6, -10, 18, -16, 20]); Draw.poly(ctx, [22, 2, 12, 6, 10, 18, 16, 20]);
-  ctx.strokeStyle = 'rgba(20,82,44,0.5)'; ctx.lineWidth = 1.1;   // forehead lines
-  for (const k of [-1, 1]) { ctx.beginPath(); ctx.moveTo(k * 3, -24); ctx.quadraticCurveTo(k * 6, -17, k * 4.5, -11); ctx.stroke(); }
-  // strong brow ridge and narrow, fierce eyes
-  ctx.fillStyle = G1; for (const k of [-1, 1]) Draw.poly(ctx, [k * 3, -12, k * 17, -13, k * 18, -10, k * 4, -8]);
-  for (const k of [-1, 1]) {
-    ctx.fillStyle = '#fff6c8'; ctx.beginPath(); ctx.moveTo(k * 5, -6); ctx.quadraticCurveTo(k * 11, -10.5, k * 16, -7.5); ctx.quadraticCurveTo(k * 11, -3.5, k * 5, -6); ctx.fill();
-    ctx.fillStyle = G2; Draw.circ(ctx, k * 10.5, -6.8, 2.3); ctx.fillStyle = '#0a1a10'; Draw.ell(ctx, k * 10.5, -6.8, 0.9, 2); ctx.fillStyle = '#fff'; Draw.circ(ctx, k * 11.2, -7.6, 0.6);
-    ctx.strokeStyle = G1; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(k * 4.5, -6.2); ctx.quadraticCurveTo(k * 11, -11, k * 16.5, -7.4); ctx.stroke();
+    ctx.fillStyle = '#ffffff'; ctx.font = '900 19px Nunito, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('SUDIE', 0, -38); ctx.textAlign = 'left';
+    ctx.restore();
+    return;
   }
-  // muzzle: two puffy whisker pads, a broad nose, a mouth and chin
-  ctx.fillStyle = Y1; Draw.ell(ctx, -6.5, 14, 8, 6.5); Draw.ell(ctx, 6.5, 14, 8, 6.5); Draw.ell(ctx, 0, 24, 6, 4);
-  ctx.fillStyle = 'rgba(20,82,44,0.6)'; for (const [wx, wy] of [[-9, 13], [-6, 15], [-10, 17], [-4, 12.5], [9, 13], [6, 15], [10, 17], [4, 12.5]]) Draw.circ(ctx, wx, wy, 0.7);   // whisker dots
-  ctx.fillStyle = G1; ctx.beginPath(); ctx.moveTo(-7, 4); ctx.quadraticCurveTo(0, 2, 7, 4); ctx.quadraticCurveTo(6, 9, 0, 11); ctx.quadraticCurveTo(-6, 9, -7, 4); ctx.fill();   // broad nose
-  ctx.fillStyle = 'rgba(255,255,255,0.3)'; Draw.ell(ctx, -2, 5, 2.4, 1);
-  ctx.strokeStyle = G1; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, 11); ctx.lineTo(0, 16); ctx.moveTo(-8, 19); ctx.quadraticCurveTo(-3, 18, 0, 16); ctx.quadraticCurveTo(3, 18, 8, 19); ctx.stroke();
-  // the banner
-  ctx.fillStyle = G1; Draw.rr(ctx, -50, 46, 100, 28, 6); ctx.fill();
-  ctx.fillStyle = Y1; Draw.rr(ctx, -47, 49, 94, 22, 4); ctx.fill();
-  ctx.fillStyle = G1; ctx.font = '900 19px Nunito, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('SUDIE', 0, 67); ctx.textAlign = 'left';
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const NAVY = '#1c2a5e', GOLD = '#f2c14e', GOLD2 = '#d9a334', GREEN = '#2a8a4a';
+  // the shield
+  ctx.fillStyle = GOLD; ctx.beginPath(); ctx.moveTo(-56, -62); ctx.lineTo(56, -62); ctx.lineTo(56, 12); ctx.quadraticCurveTo(54, 52, 0, 78); ctx.quadraticCurveTo(-54, 52, -56, 12); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = NAVY; ctx.beginPath(); ctx.moveTo(-52, -58); ctx.lineTo(52, -58); ctx.lineTo(52, 12); ctx.quadraticCurveTo(50, 48, 0, 73); ctx.quadraticCurveTo(-50, 48, -52, 12); ctx.closePath(); ctx.fill();
+  // SUDIE across the top
+  ctx.fillStyle = '#ffffff'; ctx.font = '900 19px Nunito, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('SUDIE', 0, -38); ctx.textAlign = 'left';
+  // white stars down both sides
+  const star = (sx, sy, r) => { ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; ctx.lineTo(sx + Math.cos(a) * rr, sy + Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); };
+  ctx.fillStyle = '#ffffff'; for (const k of [-1, 1]) { star(k * 40, -18, 6); star(k * 42, 0, 5); star(k * 38, 17, 4.2); }
+  // the LION: an angular gold head, the mane in sharp pointed shapes falling to a point under the chin
+  ctx.save(); ctx.translate(0, 8);
+  ctx.fillStyle = GOLD;
+  ctx.beginPath(); ctx.moveTo(0, -36); ctx.lineTo(10, -33); ctx.lineTo(18, -36); ctx.lineTo(22, -28); ctx.lineTo(29, -24); ctx.lineTo(28, -14); ctx.lineTo(33, -6); ctx.lineTo(28, 2); ctx.lineTo(31, 12);
+  ctx.lineTo(23, 16); ctx.lineTo(22, 26); ctx.lineTo(12, 28); ctx.lineTo(7, 38); ctx.lineTo(0, 44); ctx.lineTo(-7, 38); ctx.lineTo(-12, 28); ctx.lineTo(-22, 26); ctx.lineTo(-23, 16); ctx.lineTo(-31, 12); ctx.lineTo(-28, 2); ctx.lineTo(-33, -6); ctx.lineTo(-28, -14); ctx.lineTo(-29, -24); ctx.lineTo(-22, -28); ctx.lineTo(-18, -36); ctx.lineTo(-10, -33); ctx.closePath(); ctx.fill();
+  // thin navy wedges split the mane into sharp locks, radiating out from the face
+  ctx.fillStyle = NAVY;
+  for (const [a, r1, r2] of [[-2.3, 20, 34], [-1.9, 21, 35], [-1.2, 21, 35], [-0.8, 20, 34], [-0.3, 22, 32], [0.3, 22, 32], [0.75, 20, 33], [1.15, 20, 36], [1.95, 20, 36], [2.4, 20, 33], [2.85, 22, 32], [3.45, 22, 32]]) {
+    const w = 0.07; Draw.poly(ctx, [Math.cos(a - w) * r1, Math.sin(a - w) * r1 - 2, Math.cos(a) * r2, Math.sin(a) * r2 - 2, Math.cos(a + w) * r1, Math.sin(a + w) * r1 - 2]);
+  }
+  // the FACE: a lighter gold shape inside the mane, outlined in navy
+  const face = [[0, -26], [9, -24], [15, -18], [16, -6], [14, 6], [10, 16], [5, 24], [0, 27], [-5, 24], [-10, 16], [-14, 6], [-16, -6], [-15, -18], [-9, -24]];
+  ctx.fillStyle = NAVY; ctx.beginPath(); face.forEach(([fx, fy], i) => (i ? ctx.lineTo(fx * 1.1, fy * 1.08) : ctx.moveTo(fx * 1.1, fy * 1.08))); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#ffd56a'; ctx.beginPath(); face.forEach(([fx, fy], i) => (i ? ctx.lineTo(fx, fy) : ctx.moveTo(fx, fy))); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = NAVY;
+  for (const k of [-1, 1]) {
+    Draw.poly(ctx, [k * 2, -11, k * 13, -14, k * 14, -11, k * 4, -8]);              // heavy brow
+    Draw.poly(ctx, [k * 4, -6, k * 12, -8.5, k * 10, -3.5]);                          // fierce eye
+    Draw.poly(ctx, [k * 3, -1, k * 9, 2, k * 6, 10, k * 3.5, 6]);                     // side of the nose
+    Draw.poly(ctx, [k * 9, 7, k * 13, 6, k * 9, 13]);                                  // whisker pad line
+  }
+  Draw.poly(ctx, [-6, 5, 6, 5, 4, 9, 0, 11, -4, 9]);                                    // broad nose
+  Draw.poly(ctx, [-0.8, 11, 0.8, 11, 0.8, 14, -0.8, 14]); Draw.poly(ctx, [-6, 16, 0, 13.5, 6, 16, 0, 15]);   // mouth
+  Draw.poly(ctx, [-2, 19, 2, 19, 0, 24]);                                                // chin
+  Draw.poly(ctx, [-1, -24, 1, -24, 0.6, -14, -0.6, -14]);                                // forehead line
+  // green leaves at the bottom
+  ctx.fillStyle = GREEN;
+  for (const k of [-1, 1]) for (let i = 0; i < 5; i++) { ctx.save(); ctx.translate(k * (44 - i * 9), 44 + i * 7); ctx.rotate(k * (0.9 + i * 0.12)); Draw.ell(ctx, 0, 0, 3.4, 7.5); ctx.restore(); }
   ctx.restore();
 }
 
@@ -114,7 +126,7 @@ function drawSchoolBack(ctx, camX, camY, t) {
   ctx.fillStyle = '#2a8a4a'; ctx.fillRect(0, sy, VIEW_W, 14); ctx.fillStyle = '#ffd030'; ctx.fillRect(0, sy + 14, VIEW_W, 6);
   // the SUDIE lion, every so often
   const lp = 1400, lx = ((-camX * 0.3) % lp + lp) % lp;
-  for (const x of [lx - lp, lx, lx + lp]) if (x > -150 && x < VIEW_W + 150) drawSudieLion(ctx, x + 200, 140 - camY * 0.3, 1.0);
+  for (const x of [lx - lp, lx, lx + lp]) if (x > -150 && x < VIEW_W + 150) drawSudieLion(ctx, x + 200, 120 - camY * 0.3, 1.25);
   // a long row of green lockers
   const ly = 290 - camY * 0.3, lw = 46, lo = (camX * 0.3) % lw;
   for (let i = -1; i < VIEW_W / lw + 2; i++) {
@@ -144,5 +156,5 @@ function drawSchoolGym(ctx, x, y, w, h, t) {
     ctx.strokeStyle = '#ff7a1a'; ctx.beginPath(); ctx.ellipse(hx, y + 162, 14, 4, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1; for (let k = -12; k <= 12; k += 6) Draw.line(ctx, hx + k, y + 163, hx + k * 0.6, y + 182);
   }
-  drawSudieLion(ctx, x + w / 2, y + h * 0.42, 1.6);   // the giant lion in the middle
+  drawSudieLion(ctx, x + w / 2, y + h * 0.36, 1.9);   // the giant crest in the middle
 }
