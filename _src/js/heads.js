@@ -64,6 +64,7 @@ const HEADS = [
   { id: 'rosie',     set: 'dogs', name: 'Rosie',           price: 1500, accent: '#e8b04a', perk: 'A golden retriever who can EAT ANYTHING: monsters and their shots get gobbled up', stats: { eatAll: 1 } },
   { id: 'frostwisp', set: 'streak', name: 'Frost Wisp', price: 0, streak: 50, accent: '#3ab0ff', perk: 'EXCLUSIVE! Only for a 50-day daily streak. A glowing Ice Wisp: hold jump to float down slowly.', stats: { floaty: 0.45 } },
   { id: 'emma',      set: 'dogs', name: 'Emma',            price: 5000, accent: '#c8a070', perk: 'A wild 2-year-old pup! Press L or V to load her BARK (5 sec), then press again to POUNCE!', stats: { pounce: 1 } },
+  { id: 'archie',    set: 'dogs', name: 'Archie',          price: 3000, accent: '#7ad0ff', perk: 'A full-blood Siberian Husky! Born to pull sleds: runs faster and dashes farther', stats: { speed: 1.15, dash: 1.25 } },
 ];
 
 
@@ -213,8 +214,8 @@ function fusionParts(f) {
   f.tint = f.eye; f.v = 2;
 }
 const FZ_EARS = ['floppy', 'cat'];
-const EAR_HEADS = ['ralph', 'rosie', 'emma', 'cash', 'mj'];   // heads that really have ears
-const POINTY_EARS = ['cash', 'mj'];                 // ... and these have pointy ones
+const EAR_HEADS = ['ralph', 'rosie', 'emma', 'cash', 'mj', 'archie'];   // heads that really have ears
+const POINTY_EARS = ['cash', 'mj', 'archie'];                 // ... and these have pointy ones
 function fzHasEars(id) {
   if (EAR_HEADS.includes(id)) return true;
   const c = customHead(id);
@@ -1225,6 +1226,25 @@ function drawHead(ctx, id, t, opts = {}) {
       ctx.strokeStyle = c('#1a0e08'); ctx.lineWidth = 0.9;
       ctx.beginPath(); ctx.moveTo(1.5, 3.6); ctx.lineTo(1.5, 4.8); ctx.moveTo(-2, 5); ctx.quadraticCurveTo(1.5, 7.8, 5, 5); ctx.stroke();   // shiba smile
       if (Math.sin(t * 2) > 0.5) { ctx.fillStyle = c('#ff8a9a'); Draw.ell(ctx, 1.5, 7, 1.4, 1.6); }
+      break;
+    }
+    case 'archie': { // a full-blood Siberian Husky: gray-and-white coat, white face mask, dark forehead stripe, icy blue eyes
+      const GRAY = () => S('#8e98a4', '#5c6672', '#1c2028', -3, -5, 14);
+      ctx.fillStyle = GRAY(); Draw.poly(ctx, [-10.5, -1, -8.5, -17, -1.5, -8.5]); Draw.poly(ctx, [3.5, -8.5, 10.5, -17, 11.5, -1]);   // tall pointy ears
+      ctx.fillStyle = c('#f2e4e4'); Draw.poly(ctx, [-8.8, -4.5, -8, -13.5, -3.8, -8.4]); Draw.poly(ctx, [5.8, -8.4, 9.8, -13.5, 9.9, -4.5]);
+      ctx.fillStyle = GRAY(); Draw.ell(ctx, 0.5, -0.5, 11.2, 10.2);                                   // head
+      ctx.fillStyle = c('#f6f8fa');                                                                  // the white husky mask
+      Draw.ell(ctx, 1, 4, 9.6, 6.4); Draw.ell(ctx, -3.6, -1.2, 3.6, 3.4); Draw.ell(ctx, 5.6, -1.2, 3.6, 3.4);
+      Draw.ell(ctx, -3.4, -5.6, 1.9, 1.1); Draw.ell(ctx, 5.4, -5.6, 1.9, 1.1);                        // white eyebrow spots
+      ctx.fillStyle = c('#5c6672'); Draw.poly(ctx, [-1.6, -10.6, 3.6, -10.6, 1.9, -3.4, 0.1, -3.4]);  // dark stripe down the forehead
+      ctx.fillStyle = c('#2a3038'); Draw.ell(ctx, -3.4, -1.3, 2.1, 2.1); Draw.ell(ctx, 5.4, -1.3, 2.1, 2.1);   // dark eye rims
+      ctx.fillStyle = c('#7ad0ff'); G('#3ab0ff', 6); Draw.ell(ctx, -3.4, -1.3, 1.6, 1.6); Draw.ell(ctx, 5.4, -1.3, 1.6, 1.6); clearGlow(ctx);   // icy blue eyes
+      ctx.fillStyle = c('#0a0e14'); Draw.circ(ctx, -3.3, -1.2, 0.75); Draw.circ(ctx, 5.5, -1.2, 0.75);
+      ctx.fillStyle = c('#ffffff'); Draw.circ(ctx, -2.8, -1.9, 0.5); Draw.circ(ctx, 6, -1.9, 0.5);
+      ctx.fillStyle = c('#14181e'); Draw.ell(ctx, 1, 2.6, 2.3, 1.6);                                  // nose
+      ctx.strokeStyle = c('#2a3038'); ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.moveTo(1, 4); ctx.lineTo(1, 5); ctx.moveTo(-2.6, 5.2); ctx.quadraticCurveTo(1, 8.2, 4.6, 5.2); ctx.stroke();   // happy husky smile
+      if (Math.sin(t * 2.4) > 0.3) { ctx.fillStyle = c('#ff8a9a'); Draw.ell(ctx, 1, 7.4, 1.5, 1.9); }   // tongue out sometimes
       break;
     }
     case 'mj': { // a black cat with a white stripe down her face
