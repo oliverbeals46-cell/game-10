@@ -105,6 +105,9 @@ const Save = {
     const ATK_LEVEL = { wisp: 20, spin: 40, slam: 60, phantom: 80, batswarm: 100 };   // (save.js loads before themes.js, so the levels are listed here)
     const allBeaten = (lv) => { for (let n = 1; n <= lv; n++) if (!(d.levels || {})['l' + n]) return false; return true; };
     for (const [id, lv] of Object.entries(ATK_LEVEL)) if (d.superCode || (d.attacks3[id] && allBeaten(lv))) d.unlocks[id] = true;
+    // Dec 11, 2026: EVERYONE gets Wisp Bolt (now weak) and Spin Slash. Spirit Swarm ONLY comes from the super secret code.
+    d.unlocks.wisp = true; d.unlocks.spin = true;
+    if (!d.superCode) delete d.unlocks.batswarm;
     // Records: total shards ever collected. Old saves start from their best shards per level.
     if (typeof d.shardsEarned !== 'number') d.shardsEarned = Object.values(d.shardBest || {}).reduce((a, b) => a + (+b || 0), 0);
     // Mystery Packs and Make-Your-Own heads

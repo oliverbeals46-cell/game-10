@@ -242,7 +242,7 @@ let THEME = null;
 // One new attack every 20 levels. Each one helps against the boss that comes after it.
 const ATTACKS = [
   { level: 20, id: 'wisp', name: 'Wisp Bolt', key: 'V', desc: 'Fire a ghostly bolt that zips through monsters. Great for hitting bosses from far away.' },
-  { level: 100, id: 'batswarm', name: 'Spirit Swarm', key: 'E', desc: 'Release a swarm of ghostly spirits that fly out and hunt down the closest monsters.' },
+  { level: 100, id: 'batswarm', secret: true, name: 'Spirit Swarm', key: 'E', desc: 'Release a swarm of ghostly spirits that fly out and hunt down the closest monsters.' },
   { level: 80, id: 'phantom', name: 'Phantom Dash', key: 'Q', desc: 'A long ghostly dash that passes straight through monsters and bullets, hurting every monster you pass.' },
   { level: 60, id: 'slam', name: 'Ground Slam', key: 'G', desc: 'Slam the ground to send shockwaves rolling both ways. Hits everything on the floor, even bosses.' },
   { level: 40, id: 'spin', name: 'Spin Slash', key: 'B', desc: 'Spin your sword all the way around you, hitting everything close by. Perfect when bosses get close.' },
@@ -252,7 +252,7 @@ const ATTACKS = [
 // (no skipping ahead with a code). Earned attacks are kept in Save.data.attacks3 (started fresh on Dec 10, 2026).
 function chainBeaten(lv) { const L = Save.data.levels || {}; for (let n = 1; n <= lv; n++) if (!L['l' + n]) return false; return true; }
 function firstMissingLevel(lv) { const L = Save.data.levels || {}; for (let n = 1; n < lv; n++) if (!L['l' + n]) return n; return 0; }
-function nextAttack() { return ATTACKS.find((a) => !Save.data.unlocks[a.id]); }
+function nextAttack() { return ATTACKS.filter((a) => !a.secret && !Save.data.unlocks[a.id]).sort((a, b) => a.level - b.level)[0]; }   // Spirit Swarm is secret: super code only
 
 // Levels get PROGRESSIVELY HARDER. Every level is a bit tougher than the one before:
 // obstacles move faster, crumbling stones fall sooner, monsters are quicker.

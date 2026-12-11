@@ -172,7 +172,7 @@ class Player {
     // Spirit Swarm (unlocks after Level 100): five ghostly spirits that hunt the closest monsters
     this.swarmCd = (this.swarmCd || 0) - dt;
     if (I.pressed('batswarm')) {
-      if (!Save.data.unlocks.batswarm) g.toast('Spirit Swarm: beat EVERY level from 1 to 100 to unlock it!', 2.2);
+      if (!Save.data.unlocks.batswarm) g.toast('Spirit Swarm is SECRET: only the super secret code unlocks it!', 2.2);
       else if (this.swarmCd <= 0) {
         this.swarmCd = 3;
         for (let k = 0; k < 5; k++) { const a = -0.8 + k * 0.4; g.projectiles.push(new Projectile('spirit', this.x + this.w / 2 - 8, this.y + 6, this.facing * Math.cos(a) * 380, Math.sin(a) * 380)); }
@@ -1637,7 +1637,7 @@ class Projectile {
     if (type === 'frostwave') { this.w = 26; this.h = 26; this.grav = 0; this.life = 3.5; }
     if (type === 'wave') { this.w = 26; this.h = 26; this.grav = 0; this.life = 3.5; }
     if (type === 'debris') { this.w = 18; this.h = 18; this.grav = 0; this.warn = 0.7; }
-    if (type === 'wisp') { this.w = 30; this.h = 18; this.grav = 0; this.life = 1.3; this.dmg = 2.5; }   // Wisp Bolt (was 6)
+    if (type === 'wisp') { this.w = 30; this.h = 18; this.grav = 0; this.life = 1.3; this.dmg = 1; }   // Wisp Bolt: everyone has it, so it's weak (was 6, then 2.5)
     if (type === 'pillar') { this.w = 40; this.h = 210; this.warn = 0.9; this.life = 1.5; this.hostile = true; this.persist = true; this.harmless = true; }
     if (type === 'roller') { this.w = 46; this.h = 46; this.life = 6; this.hostile = true; this.persist = true; this.rot = 0; }
     if (type === 'orb') { this.w = 18; this.h = 18; this.life = 4.5; this.hostile = true; this.breakable = true; }

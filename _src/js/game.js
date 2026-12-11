@@ -516,7 +516,7 @@ const Game = {
     this.wasBeaten = !!Save.data.levels[this.key];
     Save.data.levels[this.key] = true;
     Save.data.attacks3 = Save.data.attacks3 || {};
-    const atk = ATTACKS.find((a) => a.level === this.def.number && !Save.data.unlocks[a.id]);
+    const atk = ATTACKS.find((a) => !a.secret && a.level === this.def.number && !Save.data.unlocks[a.id]);
     this.newUnlock = null;
     if (atk && chainBeaten(atk.level)) { this.newUnlock = atk; Save.data.unlocks[atk.id] = true; Save.data.attacks3[atk.id] = true; }
     else if (atk) this.toast(`No ${atk.name} yet! Beat EVERY level before ${atk.level} first (start with Level ${firstMissingLevel(atk.level)}).`, 5);
