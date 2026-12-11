@@ -367,14 +367,26 @@ const UI = {
   // Level select: replay any level you've reached. Levels unlock in order.
   // SUDIE SPECTACULAR: 10 level cards. Level 1 is always open; beat a level to open the next.
   openSudie() {
+    const crest = document.querySelector('.sudie-crest'); if (crest) crest.src = (location.pathname.includes('/_src/') ? '../' : '') + 'images/sudie-crest.png';
     const grid = document.getElementById('sudie-grid'); grid.innerHTML = '';
     const L = Save.data.levels || {};
     for (let i = 1; i <= SUDIE_COUNT; i++) {
       const n = SUDIE_FIRST + i - 1, S = SUDIE_LEVELS[i - 1], open = i === 1 || L['l' + (n - 1)] || Save.data.superCode, done = !!L['l' + n];
+      // each level is a green school LOCKER: number plate, vents, handle; boss lockers show the boss's face and the level's name
       const card = document.createElement('div'); card.className = 'sudie-card' + (S.boss ? ' boss' : '') + (open ? '' : ' locked') + (done ? ' done' : '');
-      card.innerHTML = `<b>${i}</b>${S.title ? `<span class="sudie-name">${S.title}</span>` : ''}<span>${S.boss ? 'BOSS: ' + S.name : 'Parkour'}</span>${done ? '<em>Beaten!</em>' : open ? '' : '<em>Locked</em>'}`;
+      card.innerHTML = `<div class="locker-vents"><i></i><i></i><i></i><i></i></div><div class="locker-num">${i}</div>` +
+        (S.boss ? `<canvas width="96" height="96"></canvas><div class="locker-name">${S.title || S.name}</div>` : '<div class="locker-name parkour">PARKOUR</div>') +
+        '<div class="locker-handle"></div>' + (done ? '<div class="locker-star">&#9733;</div>' : '') + (open ? '' : '<div class="locker-lock">&#128274;</div>');
       if (open) card.onclick = () => { Sfx.play('click'); this.show(null); Game.startLevel(n, true); this.show(null); };
       grid.appendChild(card);
+      if (S.boss) {   // draw the boss's face on the locker
+        try {
+          const cv = card.querySelector('canvas'), c = cv.getContext('2d'), A = { x1: 0, x2: 2000, floorY: 400, ceilY: 0 };
+          const B = new (bossClass(S.boss))(0, 0, A); B.state = 'idle'; B.facing = 1; B.x = 0; B.y = 200 - B.h; B.lineT = 0;
+          const k = 1.6 * 128 / B.h;   // every face the same size
+          c.save(); c.translate(48, 54); c.scale(k, k); c.translate(-(B.x + B.w / 2), -(B.y + B.h - 124 * B.h / 128)); B.draw(c, 0); c.restore();
+        } catch (e) { /* the face is just decoration */ }
+      }
     }
     this.show('sudie');
   },

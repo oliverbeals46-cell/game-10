@@ -838,6 +838,12 @@ class FriendBoss extends GraveWarden {
       }
       ctx.restore();
     }
+    if (L.longCurls) {   // LONG curly hair behind her, down past her shoulders (drawn behind her body)
+      const D = f ? '#fff' : tint(L.hair, -0.25), hy0 = -124 + bob;
+      const back = [[-19, hy0 - 12], [-24, hy0 + 2], [-25, hy0 + 16], [-23, hy0 + 28], [-16, hy0 + 33], [-6, hy0 + 34], [6, hy0 + 34], [16, hy0 + 33], [23, hy0 + 28], [25, hy0 + 16], [24, hy0 + 2], [19, hy0 - 12]];   // compact: just past her chin, close to her head
+      ctx.fillStyle = D; scallop(ctx, back, 1.8); ctx.fill();
+      if (!f) { ctx.save(); scallop(ctx, back, 1.8); ctx.clip(); benCurls(ctx, f, L, 34, -25, 25, hy0, hy0 + 34, 5); ctx.restore(); }
+    }
     ctx.save(); ctx.scale(B, 1);
     const walk = this.state === 'charge' ? Math.sin(this.anim * 22) * 9 : 0;
     // shoes and legs
@@ -905,6 +911,15 @@ class FriendBoss extends GraveWarden {
         ctx.stroke(); ctx.restore();
       }
       ctx.fillStyle = f ? '#fff' : '#3a2a20'; Draw.rr(ctx, -6, -3, 11, 6, 2); ctx.fill();   // handle
+      ctx.restore();
+    }
+    if (L.prop === 'pencil' && !this.dying) {   // a big yellow pencil (she whacks you with it)
+      const sw = this.state === 'whack' ? -1.9 + (1 - this.timer / 0.3) * 3.0 : this.state === 'tele_pencil' ? -2.1 : -0.6;
+      ctx.save(); ctx.translate(hx * B, hy); ctx.rotate(sw);
+      if (this.state === 'whack' && !f) { ctx.strokeStyle = 'rgba(255,220,80,0.45)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(0, 0, 44, -0.9, 0.4); ctx.stroke(); }
+      ctx.fillStyle = f ? '#fff' : '#ffc830'; ctx.fillRect(2, -3.5, 36, 7); ctx.fillStyle = f ? '#fff' : '#e8a818'; ctx.fillRect(2, 1, 36, 2.5);
+      ctx.fillStyle = f ? '#fff' : '#ff8aa0'; Draw.rr(ctx, -5, -3.5, 5, 7, 1.5); ctx.fill(); ctx.fillStyle = f ? '#fff' : '#c8c8cc'; ctx.fillRect(0, -3.5, 3, 7);   // eraser + metal band
+      ctx.fillStyle = f ? '#fff' : '#f0d2a0'; Draw.poly(ctx, [38, -3.5, 46, 0, 38, 3.5]); ctx.fillStyle = f ? '#fff' : '#2a2a2a'; Draw.poly(ctx, [43.5, -1, 46, 0, 43.5, 1]);
       ctx.restore();
     }
     if (L.prop === 'mic' && !this.dying) {   // a microphone in his hand
@@ -1109,6 +1124,13 @@ function drawBenHair(ctx, L, hy, f) {
   benCurls(ctx, f, L, 26, -19, 19, hy - 24, hy - 6, 0);
   ctx.restore(); }
   // short hair above both ears
+  if (L.longCurls) {   // long curly locks hanging down in front of her shoulders
+    for (const k of [-1, 1]) {
+      const lk = [[k * 15, -6], [k * 21, -2], [k * 22.5, 8], [k * 21.5, 18], [k * 18, 24], [k * 15, 20], [k * 15.5, 10], [k * 14, 2]].map(([x, y]) => [x, hy + y]);   // compact curls by her cheeks
+      ctx.fillStyle = D; scallop(ctx, lk, 1.4); ctx.fill();
+      if (!f) { ctx.save(); scallop(ctx, lk, 1.4); ctx.clip(); benCurls(ctx, f, L, 10, k > 0 ? 13 : -23, k > 0 ? 23 : -13, hy - 4, hy + 24, k > 0 ? 7 : 2); ctx.restore(); }
+    }
+  }
   ctx.fillStyle = L.lightHair && !f ? tint(L.hair, -0.12) : D; ctx.globalAlpha = f ? 1 : 0.5; Draw.ell(ctx, -16.5, hy - 1, 2.6, 5, 0.1); Draw.ell(ctx, 16.5, hy - 1, 2.6, 5, -0.1); ctx.globalAlpha = 1;
 }
 
@@ -1415,6 +1437,66 @@ class OliverBoss extends FriendBoss {
         this.jabs++; Sfx.play('spin');
       }
       if (this.timer <= 0 || this.hitWallL || this.hitWallR) { this.vx = 0; this.state = 'recover'; this.timer = 0.8; g.shake = Math.max(g.shake, 6); }
+    }
+  }
+}
+
+// LUCY (made up by Oliver): the FINAL boss. Brown curly hair, mean and SUPER annoying. As tough as the Grave Warden.
+// She TAPS you over and over, throws LOVE BOMBS (homing hearts that explode), WHACKS you with a pencil and throws STICKY NOTES.
+class LucyBoss extends FriendBoss {
+  constructor(x, y, arena) {
+    super(x, y, arena, { height: 120, build: 0.8, skin: '#9a6a48', hair: '#6a3a18', hairStyle: 'benmullet', noMullet: true, tightSpikes: true, longCurls: true, jupiterFace: true, centerFace: true, eyes: '#2a160a', brows: '#2a160a', lips: '#b05a5a', shirt: '#9a5ad8', shortSleeves: true, pants: '#3a4a6a', shoes: '#f4f4f4', prop: 'pencil', fx: ['#ffffff', '#ff3a7a', '#8a0a3a'] });
+    this.name = 'LUCY'; this.maxHp = this.hp = 30;   // the same health as the Grave Warden
+    this.moves = ['tap', 'love', 'pencil', 'notes', 'tap', 'love'];
+  }
+  toIdle() { this.state = 'idle'; this.timer = this.phase === 2 ? 0.4 : 0.65; }   // she barely lets you breathe
+  chooseAttack() {
+    const opts = this.moves.filter((a) => a !== this.last), a = opts[Math.floor(Math.random() * opts.length)];
+    this.last = a;
+    if (a === 'tap') { this.state = 'tele_tap'; this.timer = 0.35; this.taps = this.phase === 2 ? 6 : 4; this.say(['Tap. Tap. Tap.', 'Are you annoyed yet?', 'Hey. Hey. HEY.', 'Poke!'][Math.floor(Math.random() * 4)]); }
+    if (a === 'love') { this.state = 'tele_love'; this.timer = 0.5; this.say(['LOVE BOMB!', 'I love EVERYONE!', 'Have some love!'][Math.floor(Math.random() * 3)]); }
+    if (a === 'pencil') { this.state = 'tele_pencil'; this.timer = 0.45; this.whacks = this.phase === 2 ? 3 : 2; this.say(['WHACK!', 'Pencil time!'][Math.floor(Math.random() * 2)]); }
+    if (a === 'notes') { this.state = 'tele_notes'; this.timer = 0.4; this.notes = this.phase === 2 ? 7 : 5; this.say(['Read my notes!', 'Sticky notes!'][Math.floor(Math.random() * 2)]); }
+  }
+  hurt(dmg, g) { const p1 = this.phase === 1, r = super.hurt(dmg, g); if (p1 && this.phase === 2) this.say('Now I am REALLY annoyed.'); return r; }
+  update(dt, g) {
+    super.update(dt, g);
+    const p = g.player, pc = p.x + p.w / 2, bc = this.x + this.w / 2, d = pc - bc;
+    // TAP: she runs right up to you and pokes you again and again (each poke pushes you; the last one hurts)
+    if (this.state === 'tele_tap' && this.timer <= 0) { this.state = 'tap_run'; this.timer = 1.4; }
+    if (this.state === 'tap_run') {
+      this.facing = d < 0 ? -1 : 1; this.vx = this.facing * 430 * this.spd;
+      if (Math.abs(d) < 70 || this.timer <= 0) { this.vx = 0; this.state = 'tapping'; this.timer = 0.16; }
+    }
+    if (this.state === 'tapping') {
+      this.vx = 0; this.facing = d < 0 ? -1 : 1;
+      if (this.timer <= 0) {
+        this.taps--; this.timer = 0.2; Sfx.play('step');
+        if (Math.abs(d) < 82 && Math.abs((p.y + p.h / 2) - (this.y + this.h / 2)) < 90) { p.vx = this.facing * 260; p.vy = Math.min(p.vy, -120); if (this.taps <= 0) p.hurt(g, 1, bc); }
+        if (this.taps <= 0) { this.state = 'recover'; this.timer = 0.6; }
+      }
+    }
+    // LOVE BOMBS: hearts that chase you
+    if (this.state === 'tele_love' && this.timer <= 0) {
+      const n = this.phase === 2 ? 4 : 3;
+      for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i - (n - 1) / 2) * 0.7; const pr = new Projectile('orb', bc - 9 + Math.cos(a) * 40, this.y + 10 + Math.sin(a) * 26, Math.cos(a) * 170, Math.sin(a) * 170); pr.skin = 'heart'; pr.speed = this.phase === 2 ? 210 : 170; pr.delay = 0.3 + i * 0.1; g.projectiles.push(pr); }
+      Sfx.play('bolt'); this.state = 'recover'; this.timer = 0.9;
+    }
+    // PENCIL WHACK: a quick swing right in front of her
+    if (this.state === 'tele_pencil') { this.facing = d < 0 ? -1 : 1; this.vx = this.facing * 200; if (this.timer <= 0) { this.state = 'whack'; this.timer = 0.3; this.hitDone = false; Sfx.play('spin'); } }
+    if (this.state === 'whack') {
+      this.vx = this.facing * 300;
+      const reach = { x: this.facing > 0 ? bc : bc - 110, y: this.y - 10, w: 110, h: this.h + 10 };
+      if (!this.hitDone && this.timer < 0.2 && rectsOverlap(reach, { x: p.x, y: p.y, w: p.w, h: p.h })) { this.hitDone = true; p.hurt(g, 1, bc); }
+      if (this.timer <= 0) { this.whacks--; if (this.whacks > 0) { this.state = 'tele_pencil'; this.timer = 0.25; } else { this.state = 'recover'; this.timer = 0.6; this.vx = 0; } }
+    }
+    // STICKY NOTES: a fast spray of notes at you
+    if (this.state === 'tele_notes' && this.timer <= 0) {
+      this.facing = d < 0 ? -1 : 1;
+      const pr = new Projectile('seed', bc + this.facing * 28 - 7, this.y + 40, this.facing * clamp(Math.abs(d) * rand(0.6, 1.2), 160, 640), rand(-560, -360));
+      pr.skin = 'note'; pr.noteCol = ['#ffe85a', '#ff9ac8', '#8ae0ff', '#a8ff8a'][this.notes % 4]; g.projectiles.push(pr);
+      Sfx.play('spit'); this.notes--; this.timer = 0.12;
+      if (this.notes <= 0) { this.state = 'recover'; this.timer = 0.6; }
     }
   }
 }
