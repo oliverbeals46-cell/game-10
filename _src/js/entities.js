@@ -1928,6 +1928,8 @@ class Projectile {
         ctx.translate(cx, cy);
         if (this.skin === 'gear') { ctx.rotate(this.t * 10); ctx.fillStyle = shade(ctx, 0, 0, 11, '#fff0b0', '#c8a040', '#4a3a10'); for (let k = 0; k < 8; k++) { ctx.rotate(Math.PI / 4); ctx.fillRect(6, -2.5, 5, 5); } Draw.circ(ctx, 0, 0, 8); }
         else if (this.skin === 'corn') { ctx.rotate(this.t * 5); ctx.fillStyle = '#ffd040'; Draw.ell(ctx, 0, 0, 5, 10); ctx.fillStyle = '#c8a020'; for (let k = -2; k <= 2; k++) Draw.circ(ctx, 0, k * 3.5, 1.2); ctx.fillStyle = '#7aa040'; Draw.poly(ctx, [-5, 6, 0, 14, -1, 4]); Draw.poly(ctx, [5, 6, 0, 14, 1, 4]); }
+        else if (this.skin === 'comic') { ctx.rotate(Math.sin(this.t * 7) * 0.5); ctx.fillStyle = '#fff4d0'; ctx.fillRect(-8, -10, 16, 20); ctx.fillStyle = '#e8202a'; ctx.fillRect(-8, -10, 16, 6); ctx.fillStyle = '#ffd040'; ctx.font = '900 5px sans-serif'; ctx.fillText('POW', -6.5, -5); ctx.fillStyle = '#3a8ae8'; ctx.fillRect(-6, -2, 6, 5); ctx.fillStyle = '#ff9a3a'; ctx.fillRect(1, -2, 5, 5); ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 0.8; ctx.strokeRect(-8, -10, 16, 20); }   // Ben's falling comics
+        else if (this.skin === 'ipad') { ctx.rotate(this.t * 6); drawIpad(ctx, 0, 0, 0, false); }   // Nathan's falling iPads
         else if (this.skin === 'chandelier') { setGlow(ctx, '#ffa000', 12); ctx.fillStyle = '#c8a050'; Draw.rr(ctx, -10, 0, 20, 4, 2); ctx.fill(); ctx.fillStyle = '#ffd060'; for (const d of [-6, 0, 6]) Draw.circ(ctx, d, -3, 2.5); clearGlow(ctx); }
         else { setGlow(ctx, '#b050ff', 12); ctx.fillStyle = lin(ctx, -6, 0, 6, 0, ['#f8e8ff', '#b070ff', '#3a0a8a']); Draw.poly(ctx, [-6, -10, 6, -10, 0, 12]); clearGlow(ctx); }
       } else if (this.skin === 'bomb') {

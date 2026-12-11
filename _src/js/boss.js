@@ -1426,14 +1426,44 @@ class EditGod extends FriendBoss {
   constructor(x, y, arena) {
     super(x, y, arena, { height: 116, build: 0.62, chadJaw: true, shades: true, rainbowAura: true, texturedHair: true, skin: '#f0c8a0', hair: '#141218', hairStyle: 'short', shirt: '#22222c', trim: '#3ad0ff', pants: '#2a2a34', shoes: '#ffffff', eyes: '#2a1a10', prop: 'ipad', fx: ['#ffffff', '#3ad0ff', '#1a2a6a'] });
     this.name = 'BABY PHONK'; this.music = 'chad';
-    this.moves = ['spit', 'charge', 'leap', 'spit']; this.shotSkin = 'ipad';
+    this.moves = ['spit', 'charge', 'leap', 'spit', 'ipadstorm', 'phonkdrop', 'port', 'orbs', 'rain', 'ipadstorm'];   // lots of HARD attacks
+    this.shotSkin = 'ipad'; this.debrisSkin = 'ipad';
+  }
+  update(dt, g) {
+    super.update(dt, g);
+    const A = this.arena, p = g.player, pcx = p.x + p.w / 2, pcy = p.y + p.h / 2, bc = this.x + this.w / 2;
+    // iPAD STORM: a whole fan of iPads thrown at once
+    if (this.state === 'tele_ipadstorm' && this.timer <= 0) {
+      this.facing = pcx < bc ? -1 : 1;
+      const sx = bc + this.facing * 24, sy = this.y + 40, a0 = Math.atan2(pcy - sy, pcx - sx), n = this.phase === 2 ? 7 : 5, sp = this.phase === 2 ? 520 : 440;
+      for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * 0.17; const pr = new Projectile('seed', sx - 10, sy - 10, Math.cos(a) * sp, Math.sin(a) * sp); pr.skin = 'ipad'; pr.grav = 120; pr.w = pr.h = 20; g.projectiles.push(pr); }
+      Sfx.play('swing'); this.state = 'recover'; this.timer = 1.0;
+    }
+    // PHONK DROP: the beat builds up... then the BASS DROPS: shockwaves, beams of light and (when he's Adult Phonk) homing orbs
+    if (this.state === 'tele_phonkdrop') g.shake = Math.max(g.shake, (1.1 - this.timer) * 6);
+    if (this.state === 'tele_phonkdrop' && this.timer <= 0) {
+      g.shake = 18; Sfx.play('slam'); this.say('*BASS DROP*');
+      for (const d of [-1, 1]) { const w = new Projectile('wave', bc + d * 40 - 13, A.floorY - 26, d * 430, 0); g.projectiles.push(w); }
+      setTimeout(() => { if (this.dead || this.dying) return; for (const d of [-1, 1]) { const w = new Projectile('wave', this.x + this.w / 2 + d * 40 - 13, A.floorY - 26, d * 500, 0); g.projectiles.push(w); } }, 450);
+      this.spawnPillars(g); if (this.phase === 2) this.spawnOrbs(g);
+      this.state = 'recover'; this.timer = 1.3;
+    }
   }
   hurt(dmg, g) {
     const p1 = this.phase === 1, r = super.hurt(dmg, g);
     if (p1 && this.phase === 2) { this.name = 'ADULT PHONK'; g.toasts = g.toasts.filter((m) => !m.text.includes('SERIOUS')); g.toast('BABY PHONK grew up into ADULT PHONK!', 2.6); this.say('I am ADULT PHONK now.'); }
     return r;
   }
-  chooseAttack() { super.chooseAttack(); if (this.state === 'tele_spit') this.say(['Catch this iPad!', 'Fresh edit incoming!', 'Too smooth!', 'Edit God never misses!'][Math.floor(Math.random() * 4)]); }
+  chooseAttack() {
+    super.chooseAttack();
+    const pick = (a) => a[Math.floor(Math.random() * a.length)];
+    if (this.state === 'tele_spit') this.say(pick(['Catch this iPad!', 'Fresh edit incoming!', 'Too smooth!', 'Edit God never misses!']));
+    if (this.state === 'tele_ipadstorm') { this.timer = 0.55; this.say(pick(['iPAD STORM!', 'Batch export!', 'All my iPads!'])); }
+    if (this.state === 'tele_phonkdrop') { this.timer = 1.1; this.say(pick(['3... 2... 1...', 'Wait for the drop...', 'Turn it UP!'])); }
+    if (this.state === 'tele_port') this.say(pick(['JUMP CUT!', 'Transition!']));
+    if (this.state === 'tele_orbs') this.say(pick(['Rendering...', 'Loading effects!']));
+    if (this.state === 'tele_rain') this.say(pick(['iPad RAIN!', 'Look up!']));
+  }
 }
 
 // BEN: curly brown hair, gray t-shirt, khaki shorts and bright green shoes. He's great with animals, so he CALLS MONSTERS from the game to attack.
@@ -1441,12 +1471,19 @@ class BenBoss extends FriendBoss {
   constructor(x, y, arena) {
     super(x, y, arena, { height: 126, build: 0.86, fit: true, skin: '#d9a682', hair: '#9a6c3a', hairStyle: 'benmullet', jupiterFace: true, centerFace: true, sharpJaw: true, thickBrows: true, brows: '#2e1a0c', longFace: true, freckles: true, lips: '#d88a88', eyes: '#3a2414', shirt: '#262c3e', suit: true, tie: '#c8202a', trim: null, pants: '#262c3e', shoes: '#7ae03a', prop: 'mic', fx: ['#ffffff', '#8aff6a', '#1a5a2a'] });
     this.name = 'BEN'; this.music = 'ben';   // Oliver's own recorded music plays in Ben's fight
-    this.moves = ['pets', 'spit', 'charge', 'pets', 'leap', 'spit'];   // pets = throws Rosie, Ralph and MJ; spit = comics and pencils
+    this.moves = ['pets', 'spit', 'charge', 'pets', 'leap', 'spit', 'micdrop', 'encore', 'pillars', 'rain', 'sweep', 'micdrop'];   // lots of HARD attacks
+    this.debrisSkin = 'comic';
   }
   chooseAttack() {
     super.chooseAttack();
     if (this.state === 'tele_pets') this.say(['Fetch, Rosie!', 'Go, Ralph!', 'MJ, get em!', 'Pet attack!'][Math.floor(Math.random() * 4)]);
     if (this.state === 'tele_spit') this.say(['Read this!', 'Pencil storm!', 'Comic time!'][Math.floor(Math.random() * 3)]);
+    const pick = (a) => a[Math.floor(Math.random() * a.length)];
+    if (this.state === 'tele_micdrop') { this.timer = 0.6; this.slams = this.phase === 2 ? 3 : 2; this.say(pick(['MIC DROP!', 'Drop the mic!'])); }
+    if (this.state === 'tele_encore') { this.timer = 0.4; this.volleys = this.phase === 2 ? 4 : 3; this.say(pick(['ENCORE!', 'One more time!', 'The crowd wants MORE!'])); }
+    if (this.state === 'tele_pillars') this.say(pick(['SPOTLIGHT!', 'Lights, camera, ACTION!']));
+    if (this.state === 'tele_rain') this.say(pick(['Comic book RAIN!', 'Look up!']));
+    if (this.state === 'tele_sweep') this.say(pick(['FEEDBACK!', 'Mic check!']));
   }
   update(dt, g) {
     if (this.state === 'spit') this.shotSkin = Math.random() < 0.5 ? 'comic' : 'pencil';   // every throw is a comic or a pencil
@@ -1461,6 +1498,22 @@ class BenBoss extends FriendBoss {
         g.projectiles.push(pr);
       }
       Sfx.play('bark'); this.state = 'recover'; this.timer = 1.1;
+    }
+    const A = this.arena, p = g.player, pcx = p.x + p.w / 2, pcy = p.y + p.h / 2, bc = this.x + this.w / 2;
+    // MIC DROP: he slams the mic down again and again, sending shockwaves both ways (jump them!)
+    if (this.state === 'tele_micdrop' && this.timer <= 0) {
+      g.shake = Math.max(g.shake, 13); Sfx.play('slam'); g.dust(bc, A.floorY, 12);
+      for (const d of [-1, 1]) { const w = new Projectile('wave', bc + d * 40 - 13, A.floorY - 26, d * (this.phase === 2 ? 470 : 400), 0); g.projectiles.push(w); }
+      this.slams--;
+      if (this.slams > 0) this.timer = 0.5; else { this.state = 'recover'; this.timer = 1.0; }
+    }
+    // ENCORE: fast volleys of pencils and comics, aimed right at you
+    if (this.state === 'tele_encore' && this.timer <= 0) {
+      this.facing = pcx < bc ? -1 : 1;
+      const sx = bc + this.facing * 26, sy = this.y + 40, a0 = Math.atan2(pcy - sy, pcx - sx);
+      for (const da of [-0.14, 0, 0.14]) { const pr = new Projectile('seed', sx - 9, sy - 9, Math.cos(a0 + da) * 480, Math.sin(a0 + da) * 480); pr.skin = Math.random() < 0.5 ? 'comic' : 'pencil'; pr.grav = 150; pr.w = pr.h = 18; g.projectiles.push(pr); }
+      Sfx.play('swing'); this.volleys--;
+      if (this.volleys > 0) this.timer = 0.28; else { this.state = 'recover'; this.timer = 0.9; }
     }
   }
 }
