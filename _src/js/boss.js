@@ -860,8 +860,8 @@ class FriendBoss extends GraveWarden {
     ctx.fillStyle = c(tint(L.skin, -0.12)); ctx.fillRect(-6, -108 + bob, 12, 10);
     const hy0 = -124 + bob;
     ctx.fillStyle = f ? '#fff' : shade(ctx, -4, hy0 - 6, 24, tint(L.skin, 0.18), L.skin, tint(L.skin, -0.4));
-    if (L.sharpJaw) { ctx.beginPath(); ctx.moveTo(0, hy0 - 21); ctx.bezierCurveTo(13, hy0 - 21, 18, hy0 - 10, 17.5, hy0 + 2); ctx.quadraticCurveTo(17, hy0 + 11, 13.5, hy0 + 15.5); ctx.lineTo(4, hy0 + 22.5); ctx.quadraticCurveTo(0, hy0 + 24.5, -4, hy0 + 22.5); ctx.lineTo(-13.5, hy0 + 15.5); ctx.quadraticCurveTo(-17, hy0 + 11, -17.5, hy0 + 2); ctx.bezierCurveTo(-18, hy0 - 10, -13, hy0 - 21, 0, hy0 - 21); ctx.fill();
-      if (!f) { ctx.strokeStyle = 'rgba(90,50,30,0.22)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-13, hy0 + 15); ctx.lineTo(-4, hy0 + 21.5); ctx.moveTo(13, hy0 + 15); ctx.lineTo(4, hy0 + 21.5); ctx.stroke(); }   // jaw shadow
+    if (L.sharpJaw) { ctx.beginPath(); ctx.moveTo(0, hy0 - 21); ctx.bezierCurveTo(13, hy0 - 21, 18, hy0 - 10, 17.5, hy0 + 2); ctx.quadraticCurveTo(17, hy0 + 11, 14, hy0 + 15); ctx.quadraticCurveTo(9, hy0 + 21, 5, hy0 + 22.5); ctx.quadraticCurveTo(0, hy0 + 24.5, -5, hy0 + 22.5); ctx.quadraticCurveTo(-9, hy0 + 21, -14, hy0 + 15); ctx.quadraticCurveTo(-17, hy0 + 11, -17.5, hy0 + 2); ctx.bezierCurveTo(-18, hy0 - 10, -13, hy0 - 21, 0, hy0 - 21); ctx.fill();
+      if (!f) { ctx.strokeStyle = 'rgba(90,50,30,0.12)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-13.5, hy0 + 14.5); ctx.quadraticCurveTo(-9, hy0 + 20, -5, hy0 + 21.5); ctx.moveTo(13.5, hy0 + 14.5); ctx.quadraticCurveTo(9, hy0 + 20, 5, hy0 + 21.5); ctx.stroke(); }   // jaw shadow
     }
     else if (L.eggFace) { ctx.beginPath(); ctx.moveTo(0, hy0 - 21); ctx.bezierCurveTo(13, hy0 - 21, 18, hy0 - 10, 17.5, hy0 + 1); ctx.bezierCurveTo(17, hy0 + 14, 9, hy0 + 23, 0, hy0 + 23.5); ctx.bezierCurveTo(-9, hy0 + 23, -17, hy0 + 14, -17.5, hy0 + 1); ctx.bezierCurveTo(-18, hy0 - 10, -13, hy0 - 21, 0, hy0 - 21); ctx.fill(); }
     else Draw.ell(ctx, 0, hy0 + (L.longFace ? 1.5 : 0), L.longFace ? 17.5 : 19, L.longFace ? 22.5 : 21);
