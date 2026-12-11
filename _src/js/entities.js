@@ -1637,7 +1637,7 @@ class Projectile {
     if (type === 'frostwave') { this.w = 26; this.h = 26; this.grav = 0; this.life = 3.5; }
     if (type === 'wave') { this.w = 26; this.h = 26; this.grav = 0; this.life = 3.5; }
     if (type === 'debris') { this.w = 18; this.h = 18; this.grav = 0; this.warn = 0.7; }
-    if (type === 'wisp') { this.w = 30; this.h = 18; this.grav = 0; this.life = 1.3; this.dmg = 1; }   // Wisp Bolt: everyone has it, so it's weak (was 6, then 2.5)
+    if (type === 'wisp') { this.w = 30; this.h = 18; this.grav = 0; this.life = 1.3; this.dmg = 2; }   // Wisp Bolt: everyone has it (was 6, then 2.5, then 1)
     if (type === 'pillar') { this.w = 40; this.h = 210; this.warn = 0.9; this.life = 1.5; this.hostile = true; this.persist = true; this.harmless = true; }
     if (type === 'roller') { this.w = 46; this.h = 46; this.life = 6; this.hostile = true; this.persist = true; this.rot = 0; }
     if (type === 'orb') { this.w = 18; this.h = 18; this.life = 4.5; this.hostile = true; this.breakable = true; }
