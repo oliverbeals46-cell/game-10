@@ -1228,7 +1228,7 @@ function drawHead(ctx, id, t, opts = {}) {
       if (Math.sin(t * 2) > 0.5) { ctx.fillStyle = c('#ff8a9a'); Draw.ell(ctx, 1.5, 7, 1.4, 1.6); }
       break;
     }
-    case 'archie': { // a full-blood Siberian Husky: gray-and-white coat, white face mask, dark forehead stripe, icy blue eyes
+    case 'archie': { // a full-blood Siberian Husky: gray-and-white coat, white face mask, dark forehead stripe, friendly blue eyes
       const GRAY = () => S('#8e98a4', '#5c6672', '#1c2028', -3, -5, 14);
       ctx.fillStyle = GRAY(); Draw.poly(ctx, [-10.5, -1, -8.5, -17, -1.5, -8.5]); Draw.poly(ctx, [3.5, -8.5, 10.5, -17, 11.5, -1]);   // tall pointy ears
       ctx.fillStyle = c('#f2e4e4'); Draw.poly(ctx, [-8.8, -4.5, -8, -13.5, -3.8, -8.4]); Draw.poly(ctx, [5.8, -8.4, 9.8, -13.5, 9.9, -4.5]);
@@ -1237,14 +1237,16 @@ function drawHead(ctx, id, t, opts = {}) {
       Draw.ell(ctx, 1, 4, 9.6, 6.4); Draw.ell(ctx, -3.6, -1.2, 3.6, 3.4); Draw.ell(ctx, 5.6, -1.2, 3.6, 3.4);
       Draw.ell(ctx, -3.4, -5.6, 1.9, 1.1); Draw.ell(ctx, 5.4, -5.6, 1.9, 1.1);                        // white eyebrow spots
       ctx.fillStyle = c('#5c6672'); Draw.poly(ctx, [-1.6, -10.6, 3.6, -10.6, 1.9, -3.4, 0.1, -3.4]);  // dark stripe down the forehead
-      ctx.fillStyle = c('#2a3038'); Draw.ell(ctx, -3.4, -1.3, 2.1, 2.1); Draw.ell(ctx, 5.4, -1.3, 2.1, 2.1);   // dark eye rims
-      ctx.fillStyle = c('#7ad0ff'); G('#3ab0ff', 6); Draw.ell(ctx, -3.4, -1.3, 1.6, 1.6); Draw.ell(ctx, 5.4, -1.3, 1.6, 1.6); clearGlow(ctx);   // icy blue eyes
-      ctx.fillStyle = c('#0a0e14'); Draw.circ(ctx, -3.3, -1.2, 0.75); Draw.circ(ctx, 5.5, -1.2, 0.75);
-      ctx.fillStyle = c('#ffffff'); Draw.circ(ctx, -2.8, -1.9, 0.5); Draw.circ(ctx, 6, -1.9, 0.5);
+      // friendly eyes: soft blue, big dark pupils, shiny (no glow, no dark rings)
+      ctx.fillStyle = c('#4aa8e8'); Draw.ell(ctx, -3.4, -1.2, 1.9, 2.1); Draw.ell(ctx, 5.4, -1.2, 1.9, 2.1);
+      ctx.fillStyle = c('#0e1218'); Draw.ell(ctx, -3.3, -1.1, 1.25, 1.45); Draw.ell(ctx, 5.5, -1.1, 1.25, 1.45);
+      ctx.fillStyle = c('#ffffff'); Draw.circ(ctx, -2.7, -1.9, 0.65); Draw.circ(ctx, 6.1, -1.9, 0.65); Draw.circ(ctx, -3.8, -0.5, 0.3); Draw.circ(ctx, 5, -0.5, 0.3);
       ctx.fillStyle = c('#14181e'); Draw.ell(ctx, 1, 2.6, 2.3, 1.6);                                  // nose
-      ctx.strokeStyle = c('#2a3038'); ctx.lineWidth = 0.9;
-      ctx.beginPath(); ctx.moveTo(1, 4); ctx.lineTo(1, 5); ctx.moveTo(-2.6, 5.2); ctx.quadraticCurveTo(1, 8.2, 4.6, 5.2); ctx.stroke();   // happy husky smile
-      if (Math.sin(t * 2.4) > 0.3) { ctx.fillStyle = c('#ff8a9a'); Draw.ell(ctx, 1, 7.4, 1.5, 1.9); }   // tongue out sometimes
+      ctx.fillStyle = c('#ffffff'); Draw.ell(ctx, 0.3, 2.1, 0.7, 0.4);
+      // happy open mouth with his tongue out
+      ctx.fillStyle = c('#3a1a20'); ctx.beginPath(); ctx.moveTo(-2.4, 5); ctx.quadraticCurveTo(1, 9.6, 4.4, 5); ctx.quadraticCurveTo(1, 6.2, -2.4, 5); ctx.fill();
+      ctx.fillStyle = c('#ff8a9a'); Draw.ell(ctx, 1, 8 + Math.sin(t * 6) * 0.3, 1.7, 2.1);
+      ctx.strokeStyle = c('#2a3038'); ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(1, 4); ctx.lineTo(1, 5.4); ctx.stroke();
       break;
     }
     case 'mj': { // a black cat with a white stripe down her face
