@@ -353,6 +353,8 @@ const UI = {
       case 'mp-pvp': MP.search('pvp'); break;
       case 'mp-cancel': MP.cancelSearch(); MP.cleanupConn(); MP.open(); break;
       case 'mp-again': MP.again(); break;
+      case 'mp-ai-yes': MP.playAI(); break;
+      case 'mp-ai-no': MP.keepLooking(); break;
       case 'daily': this.openDaily(); break;
       case 'records': this.openRecords(); break;
       case 'code': this.openCode(); break;

@@ -365,3 +365,6 @@ color: #fff; background: #120a20; border: 2px solid #5b3f8c; border-radius: 10px
 .home-menu button:hover, .home-menu button:focus-visible { transform: translateY(-2px) !important; }
 #screen-menu .menu-foot { position: static; margin-top: clamp(10px, 2vh, 18px); flex-wrap: wrap; gap: 6px 18px; }
 @media (max-width: 760px) { .home-menu { width: min(520px, 90vw); } }
+.mp-ai-offer { margin: 6px 0 12px; padding: 12px; border-radius: 12px; border: 2px solid #ffd040; background: rgba(60,40,0,0.35); }
+.mp-ai-offer p { margin: 0 0 10px; color: #ffe8a0; font-weight: 800; }
+.menu .mp-ai-yes { background: linear-gradient(180deg, #3aa85a, #1e6a3a); border-color: #7dffb0; }
