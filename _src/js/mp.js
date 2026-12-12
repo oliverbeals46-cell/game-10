@@ -446,17 +446,24 @@ const MP = {
   setWait(msg) { const el = document.getElementById('mp-wait-msg'); if (el) el.textContent = msg; },
 
   // ---------- finding a group ----------
-  search(mode, bossId, n) {
+  search(mode, bossId, n, opts = {}) {
     this.cancelSearch(); this.resetLobby();
-    this.mode = mode; this.bossId = bossId || null;
+    this.mode = mode; this.bossId = bossId || null; this.opts = opts;
+    this.private = !!opts.private;   // a friends-only room (from an invite)
     this.teamSize = mode === 'pvp' ? n : 0; this.total = mode === 'pvp' ? n * 2 : n;
     document.getElementById('mp-wait-title').textContent = this.matchName();
     this.setWait('Looking for other players...');
     UI.show('mpwait');
-    this.hideOffer(); this.startOfferTimer();
-    const queue = `hallowheads-mp${this.V}-${mode === 'pvp' ? 'pvp' + n : 'coop-' + bossId + '-' + n}`;
+    this.hideOffer(); if (!opts.room) this.startOfferTimer();
+    const queue = opts.room ? `hallowheads-mp${this.V}-room-${opts.room}` : `hallowheads-mp${this.V}-${mode === 'pvp' ? 'pvp' + n : 'coop-' + bossId + '-' + n}`;
+    if (opts.invited) this.setWait('Joining your friend...');
     this.finder = MPNet.find(queue, this.total - 1, {
-      hosting: () => { this.isHost = true; this.lobbyStatus(); },
+      hosting: () => {
+        if (opts.invited) { this.cancelSearch(); this.setWait('That invite has ended. Ask your friend to invite you again!'); return; }
+        this.isHost = true; this.lobbyStatus();
+        if (opts.private) this.showOffer();
+        if (opts.onHosting) opts.onHosting();
+      },
       unhost: () => { this.isHost = false; this.guests = {}; },
       guest: (conn) => this.addGuest(conn),
       joined: (conn) => this.joinedHost(conn),
@@ -471,7 +478,8 @@ const MP = {
   },
   lobbyStatus() {
     const have = 1 + Object.keys(this.guests).length;
-    this.setWait(`Found ${have} / ${this.total} players. Looking for more...`);
+    if (!this.private) this.setWait(`Found ${have} / ${this.total} players. Looking for more...`);
+    else { this.setWait(`${have} / ${this.total} players here. Waiting for friends...`); this.showOffer(); }
     for (const g of Object.values(this.guests)) g.conn.send({ t: 'lobby', have, need: this.total });
   },
   // HOST: someone joined my group
@@ -513,6 +521,12 @@ const MP = {
   showOffer() {
     if (this.active || (this.conn && !this.isHost)) return;   // players who joined someone wait for their host
     const missing = this.total - 1 - Object.keys(this.guests || {}).length;
+    if (this.private) {
+      document.getElementById('mp-ai-text').textContent = missing > 0 ? `Start now? The ${missing} empty spot${missing === 1 ? '' : 's'} will be AIs.` : 'Everyone is here!';
+      document.getElementById('mp-ai-yes').textContent = 'Start now';
+      document.getElementById('mp-ai-offer').classList.remove('hidden');
+      return;
+    }
     document.getElementById('mp-ai-text').textContent = this.mode === 'pvp'
       ? (missing === this.total - 1 ? 'Nobody found yet. Want to fight AIs instead?' : `Still ${missing} spot${missing === 1 ? '' : 's'} empty. Fill them with AIs and start?`)
       : (missing === this.total - 1 ? 'Nobody found yet. Want to team up with AIs instead?' : `Still ${missing} spot${missing === 1 ? '' : 's'} empty. Fill them with AIs and start?`);
@@ -928,7 +942,7 @@ const MP = {
     document.getElementById('mp-res-title').className = r === 'won' ? 'mp-win' : 'mp-lose';
     UI.refreshMenu(); UI.show('mpresult');
   },
-  again() { const n = this.mode === 'pvp' ? this.teamSize : this.total; this.search(this.mode, this.bossId, n); },
+  again() { const n = this.mode === 'pvp' ? this.teamSize : this.total; this.search(this.mode, this.bossId, n); },   // (play again = a normal public search)
   cleanupConn() { this.closeAll(); },
 
   // ---------- drawing (called from Game.render) ----------

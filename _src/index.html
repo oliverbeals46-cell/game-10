@@ -22,6 +22,7 @@
         <div class="home-grid">
           <button data-action="sudie" class="sudie-btn">Sudie Spectacular</button>
           <button data-action="mp" class="mp-btn">Multiplayer</button>
+          <button data-action="friends" class="friends-btn">Friends</button>
           <button data-action="holiday" class="holiday-btn">Holiday Exclusives</button>
           <button data-action="ideas" class="idea-btn">Idea of the Week</button>
           <button data-action="shop">Heads Shop</button>
@@ -50,6 +51,38 @@
       <button data-action="pausebtn" title="Pause (Esc)">&#10073;&#10073;</button>
       <button data-action="levels" title="Exit to level select">Exit</button>
       <button data-action="toboss" id="btn-toboss" class="hidden" title="Secret code: jump to the boss (T)">Boss</button>
+    </div>
+
+    <!-- FRIENDS -->
+    <div id="friend-pop" class="friend-pop hidden"><p id="friend-pop-text"></p><div id="friend-pop-actions" class="friend-pop-actions"></div></div>
+    <div id="screen-friends" class="screen panel hidden">
+      <div class="card wide center friends-panel">
+        <h2 class="friends-title">FRIENDS</h2>
+        <div class="friend-me">Your friend code: <b id="friend-code">HH-??????</b> <button data-action="friend-copy">Copy</button></div>
+        <p class="sub">Give your code to a friend, or type in theirs. You choose what to call each friend (only you see that name).</p>
+        <div class="friend-add"><input id="friend-add-code" maxlength="12" placeholder="Their code (HH-...)"><input id="friend-add-name" maxlength="16" placeholder="Their name"><button data-action="friend-add" class="buy">Add friend</button></div>
+        <p id="friend-add-msg" class="friend-msg"></p>
+        <div id="friend-list" class="friend-list"></div>
+        <nav class="menu row"><button data-action="friends-refresh">Refresh</button><button data-action="menu">Back</button></nav>
+      </div>
+    </div>
+    <div id="screen-invite" class="screen panel hidden">
+      <div class="card wide center friends-panel">
+        <h2>Invite <span id="invite-who"></span></h2>
+        <p class="sub">Pick a game. You can start any time; empty spots get AIs.</p>
+        <div id="invite-choices" class="invite-choices"></div>
+        <nav class="menu row"><button data-action="friends">Back</button></nav>
+      </div>
+    </div>
+    <div id="screen-gift" class="screen panel hidden">
+      <div class="card center friends-panel">
+        <h2>Gift to <span id="gift-who"></span> 🎁</h2>
+        <p class="sub">You have <b id="gift-have">0</b> tokens.</p>
+        <div class="gift-row"><input id="gift-amount" type="number" min="1" max="100000" placeholder="How many tokens?"><button data-action="gift-tokens" class="buy">Send tokens</button></div>
+        <div class="gift-row"><select id="gift-head"></select><button data-action="gift-head" class="buy">Buy it for them</button></div>
+        <p id="gift-msg" class="friend-msg"></p>
+        <nav class="menu row"><button data-action="friends">Back</button></nav>
+      </div>
     </div>
 
     <!-- MULTIPLAYER: 1v1 battles and co-op bosses with a random player online -->
@@ -417,5 +450,6 @@
   <script src="js/ideas.js"></script>
   <script src="js/ui.js?v=202611261746"></script>
   <script src="js/mp.js"></script>
+  <script src="js/friends.js"></script>
 </body>
 </html>

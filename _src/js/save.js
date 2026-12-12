@@ -256,6 +256,9 @@ function mergeSaves(a, b) {
   r.shardsEarned = Math.max(older.shardsEarned || 0, newer.shardsEarned || 0);
   r.adminFix = !!(older.adminFix || newer.adminFix);
   if (!newer.adminFix && older.adminFix) r.revoked = older.revoked;
+  r.friendCode = newer.friendCode || older.friendCode;   // your friend code never changes
+  { const seen = new Set(), fr = []; for (const f of [...arr(newer.friends), ...arr(older.friends)]) if (f && f.code && !seen.has(f.code)) { seen.add(f.code); fr.push(f); } r.friends = fr; }
+  r.giftsSeen = [...new Set([...arr(newer.giftsSeen), ...arr(older.giftsSeen)])].slice(-200);
   for (const k of ['srCode', 'v2', 'srRemoved', 'worldGift', 'superCode', 'collabUsed', 'bensOnly']) r[k] = !!(older[k] || newer[k]);
   // money: an old (pre-token) copy never brings shards back
   if (!newer.tokensV && older.tokensV) { r.shards = older.shards; r.shardsEarned = older.shardsEarned; r.oldShards = older.oldShards; }

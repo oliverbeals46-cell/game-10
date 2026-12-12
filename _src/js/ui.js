@@ -1,6 +1,6 @@
 // Menus, shop and overlays (HTML on top of the canvas).
 const UI = {
-  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'sudie', 'daily', 'records', 'fuse', 'ideas', 'sellheads', 'quests', 'mp', 'mpwait', 'mpresult'],
+  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'sudie', 'daily', 'records', 'fuse', 'ideas', 'sellheads', 'quests', 'mp', 'mpwait', 'mpresult', 'friends', 'invite', 'gift'],
   shopAnim: null,
 
   init() {
@@ -11,7 +11,8 @@ const UI = {
     this.refreshMenu();
     this.show('menu');
     if (!this.dailyInfo().claimed) this.openDaily();   // pop up the daily reward once a day
-    IDEAS.claimPrize();                                 // did YOUR idea win Idea of the Week? +500 tokens
+    IDEAS.claimPrize();
+    setTimeout(() => Friends.start(), 1500);   // be 'online' so friends can find you                                 // did YOUR idea win Idea of the Week? +500 tokens
   },
 
   // ---------- DAILY REWARD: starts at 10 shards, +5 for every day in a row (up to 100) ----------
@@ -350,6 +351,12 @@ const UI = {
       case 'holiday': this.openHoliday(); break;
       case 'sudie': this.openSudie(); break;
       case 'mp': MP.open(); break;
+      case 'friends': Friends.open(); break;
+      case 'friends-refresh': Friends.checkAll(); break;
+      case 'friend-add': Friends.add(); break;
+      case 'friend-copy': Friends.copyCode(); break;
+      case 'gift-tokens': Friends.sendGift('tokens'); break;
+      case 'gift-head': Friends.sendGift('head'); break;
       case 'mp-cancel': MP.cancelSearch(); MP.cleanupConn(); MP.open(); break;
       case 'mp-again': MP.again(); break;
       case 'mp-ai-yes': MP.playAI(); break;

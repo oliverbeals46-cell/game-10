@@ -441,3 +441,31 @@ kbd {
 .mp-pick { font-size: 11px; color: #b8ffd0; font-weight: 800; margin-top: 2px; }
 .mp-boss-sizes { grid-template-columns: repeat(4, 1fr) !important; }
 .mp-boss-sizes button { font-size: 14px !important; padding: 5px 0 !important; }
+
+/* ---------- FRIENDS ---------- */
+.home-grid { grid-template-columns: 1fr 1fr 1fr !important; }
+.home-menu { width: min(640px, 52vw) !important; }
+.menu .friends-btn { background: linear-gradient(180deg, #e85aa8, #8a1a5a); color: #fff; border-color: #ffa8d8; box-shadow: 0 0 16px rgba(255,90,170,0.4); }
+.friends-panel { max-width: 860px; max-height: 94vh; overflow-y: auto; }
+.friends-title { font-family: Creepster, Nunito, cursive; font-size: 42px; color: #ffa8d8; text-shadow: 0 0 16px rgba(255,90,170,0.6); margin: 0; }
+.friend-me { font-size: 18px; margin: 6px 0; } .friend-me b { font-size: 24px; color: #ffe060; letter-spacing: 2px; margin: 0 8px; }
+.friend-me button { padding: 4px 12px; border-radius: 8px; font: 800 13px Nunito, sans-serif; cursor: pointer; }
+.friend-add, .gift-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 8px 0; }
+.friend-add input, .gift-row input, .gift-row select, .friend-name-in { padding: 8px 10px; border-radius: 8px; border: 2px solid #6a4aa8; background: #1a1030; color: #fff; font: 700 15px Nunito, sans-serif; min-width: 170px; }
+.friend-add button, .gift-row button, .friend-row button, .friend-pop-actions button { padding: 8px 14px; border-radius: 8px; border: 2px solid #7a5ad8; background: #2a1a4a; color: #fff; font: 800 14px Nunito, sans-serif; cursor: pointer; }
+.friend-add button.buy, .gift-row button.buy, .friend-row button.buy, .friend-pop-actions button.buy { background: linear-gradient(180deg, #3aa85a, #1e6a3a); border-color: #7dffb0; }
+.friend-row button.gift { background: linear-gradient(180deg, #e85aa8, #8a1a5a); border-color: #ffa8d8; }
+.friend-row button:disabled { opacity: 0.35; cursor: default; }
+.friend-msg { min-height: 20px; color: #ffe8a0; font-weight: 700; margin: 4px 0; }
+.friend-list { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; text-align: left; }
+.friend-row { display: grid; grid-template-columns: 14px 1fr 90px 90px auto auto auto; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px; background: rgba(30,18,60,0.8); border: 1px solid #4a3a7a; }
+.friend-nm { font-size: 16px; } .friend-row small { color: #b8a8e0; } .friend-st { font-size: 12px; color: #c8c0e0; }
+.friend-dot { width: 12px; height: 12px; border-radius: 50%; background: #666; } .friend-dot.online { background: #5ae08a; box-shadow: 0 0 8px #5ae08a; } .friend-dot.busy { background: #ffb030; } .friend-dot.checking { background: #888; animation: mpspin 1s linear infinite; }
+.invite-choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0; }
+.invite-choices button { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-radius: 10px; color: #fff; font-family: inherit; cursor: pointer; }
+.invite-choices button b { font-size: 16px; } .invite-choices button span { font-size: 11px; opacity: 0.85; }
+.inv-pvp { border: 2px solid #ff8a8a; background: linear-gradient(180deg, #8a2a34, #4a0e18); }
+.inv-coop { border: 2px solid #7dffb0; background: linear-gradient(180deg, #2a6a4a, #123a28); }
+.friend-pop { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); z-index: 9999; min-width: 320px; max-width: 92vw; padding: 14px 18px; border-radius: 14px; border: 2px solid #ffa8d8; background: rgba(30,10,40,0.97); color: #fff; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.6), 0 0 20px rgba(255,90,170,0.4); font-family: Nunito, sans-serif; }
+.friend-pop p { margin: 0 0 10px; font-size: 16px; } .friend-pop-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+@media (max-width: 760px) { .friend-row { grid-template-columns: 14px 1fr auto auto auto; } .friend-row small, .friend-row .friend-st { display: none; } .invite-choices { grid-template-columns: repeat(2, 1fr); } }
