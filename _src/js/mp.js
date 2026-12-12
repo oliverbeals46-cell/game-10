@@ -418,6 +418,7 @@ const MP = {
     document.getElementById('mp-wait-title').textContent = mode === 'pvp' ? '1v1 BATTLE' : `CO-OP: ${this.BOSSES[bossId].name}`;
     document.getElementById('mp-wait-msg').textContent = 'Looking for another player...';
     UI.show('mpwait');
+    this.hideOffer(); this.startOfferTimer();   // after 30 seconds: offer to play with an AI
     const queue = `hallowheads-mp${this.V}-${mode === 'pvp' ? 'pvp' : 'coop-' + bossId}`;
     this.finder = MPNet.find(queue, (r) => { this.finder = null; this.connected(r); }, (why) => {
       this.finder = null;
@@ -426,8 +427,27 @@ const MP = {
         : "Couldn't reach the multiplayer server. Check your internet (some school networks block it), then try again.";
     });
   },
-  cancelSearch() { if (this.finder) { this.finder.cancel(); this.finder = null; } },
+  cancelSearch() { if (this.finder) { this.finder.cancel(); this.finder = null; } clearTimeout(this.offerT); this.hideOffer(); },
+  // ---- nobody found after 30 seconds? offer an AI ----
+  startOfferTimer() { clearTimeout(this.offerT); this.offerT = setTimeout(() => this.showOffer(), 30000); },
+  showOffer() {
+    if (!this.finder) return;
+    document.getElementById('mp-ai-text').textContent = this.mode === 'pvp' ? 'Nobody found yet. Want to 1v1 an AI instead?' : 'Nobody found yet. Want to team up with an AI instead?';
+    document.getElementById('mp-ai-yes').textContent = this.mode === 'pvp' ? 'Yes, fight an AI' : 'Yes, team up with an AI';
+    document.getElementById('mp-ai-offer').classList.remove('hidden');
+  },
+  hideOffer() { const o = document.getElementById('mp-ai-offer'); if (o) o.classList.add('hidden'); },
+  keepLooking() { this.hideOffer(); this.startOfferTimer(); },
+  playAI() {
+    const mode = this.mode, boss = this.bossId;
+    this.cancelSearch(); this.mode = mode; this.bossId = boss;
+    const pool = HEADS.filter((h) => h.price > 0 && !h.pocket && h.set !== 'sudie');
+    this.bot = true; this.conn = null; this.role = 'host'; this.gotHi = true;
+    this.remoteHead = pool.length ? pool[Math.floor(Math.random() * pool.length)].id : 'mask';
+    this.begin();
+  },
   connected({ conn, role }) {
+    clearTimeout(this.offerT); this.hideOffer(); this.bot = false;
     this.conn = conn; this.role = role; this.gotHi = false; this.ended = false;
     conn.onData((d) => this.recv(d));
     conn.onClose(() => this.lost());
@@ -436,7 +456,7 @@ const MP = {
     this.hiTimer = setTimeout(() => { if (!this.gotHi) { this.cleanupConn(); document.getElementById('mp-wait-msg').textContent = 'That player left. Try again!'; } }, 8000);
   },
   safeHead(id) { return HEADS.some((h) => h.id === id) ? id : 'mask'; },   // made-up / fused heads show as the Hollow Mask to the other player
-  send(m) { if (this.conn) this.conn.send(m); },
+  send(m) { if (this.conn && !this.bot) this.conn.send(m); },
 
   // ---- starting the fight ----
   arenaDef() {
@@ -463,7 +483,7 @@ const MP = {
     this.myLives = this.COOP_LIVES; this.theirLives = this.COOP_LIVES; this.theirDead = false;
     this.respawnT = 0; this.sendT = 0; this.snapT = 0; this.lastRecv = performance.now();
     this.countdown = 3.2; this.bossSpawned = false; this.boss = null; this.endT = 0;
-    this.targetT = 0; this.target = null;
+    this.targetT = 0; this.target = null; this.botInit = false;
     Sfx.stopMusic(); Sfx.startMusic('boss');
   },
 
@@ -478,9 +498,10 @@ const MP = {
       if (Math.ceil(this.countdown) !== before && this.countdown > 0) Sfx.play('click');
       if (this.countdown <= 0) { Sfx.play('gate'); if (this.mode === 'coop' && this.role === 'host') this.spawnBoss(g); }
     }
-    // smooth the other player toward where they really are
     const r = this.remote;
-    if (Math.abs(this.rt.x - r.x) > 220 || Math.abs(this.rt.y - r.y) > 220) { r.x = this.rt.x; r.y = this.rt.y; }
+    if (this.bot) this.botStep(dt, g);   // the AI player moves itself
+    // smooth the other player toward where they really are
+    else if (Math.abs(this.rt.x - r.x) > 220 || Math.abs(this.rt.y - r.y) > 220) { r.x = this.rt.x; r.y = this.rt.y; }
     else { r.x += (this.rt.x - r.x) * Math.min(1, dt * 16); r.y += (this.rt.y - r.y) * Math.min(1, dt * 16); }
     r.anim += dt;
     // send my player (15 times a second) and, as the co-op host, the boss (12 times a second)
@@ -506,7 +527,7 @@ const MP = {
     // the host decides when the whole team is out
     if (this.mode === 'coop' && this.role === 'host' && this.myLives <= 0 && p.dead && this.theirLives <= 0 && this.theirDead) { this.send({ t: 'lost' }); this.over('lost'); }
     // the other player stopped answering?
-    if (performance.now() - this.lastRecv > 7000) this.lost();
+    if (!this.bot && performance.now() - this.lastRecv > 7000) this.lost();
   },
   snap(o) {   // copy just the simple values (numbers, words, true/false) of a player, boss or shot
     const r = {};
@@ -548,7 +569,7 @@ const MP = {
     if (this.mode !== 'pvp' || this.theirDead || pr.hostile || pr.cosmetic || pr.net || pr.hitSet.has(r) || !rectsOverlap(pr, r)) return;
     pr.hitSet.add(r); this.hitThem((pr.dmg || 1) * g.player.st.dmg, Math.sign(pr.vx) || 1); g.sparks(r.x + r.w / 2, r.y + r.h / 2, 8, 0);
   },
-  hitThem(dmg, dir) { this.send({ t: 'hit', d: Math.round(dmg * 10) / 10, k: dir }); Sfx.play('hit'); },
+  hitThem(dmg, dir) { if (this.bot) this.botHurt(dmg, dir); else this.send({ t: 'hit', d: Math.round(dmg * 10) / 10, k: dir }); Sfx.play('hit'); },
   takeHit(dmg, dir) {   // the other player hit ME (1v1)
     const g = Game, p = g.player;
     if (!this.active || this.ended || p.dead || p.invuln > 0 || this.countdown > 0) return;
@@ -628,7 +649,7 @@ const MP = {
   over(result) {
     if (this.ended) return;
     this.ended = true; this.result = result; this.endT = 2.6;
-    const prize = result === 'won' ? (this.mode === 'pvp' ? this.WIN_PVP : this.WIN_COOP) : 0;
+    const prize = result === 'won' ? Math.round((this.mode === 'pvp' ? this.WIN_PVP : this.WIN_COOP) * (this.bot ? 0.5 : 1)) : 0;   // half prize against / with an AI
     this.prize = prize;
     if (prize) { Save.data.shards += prize; Save.data.shardsEarned = (Save.data.shardsEarned || 0) + prize; Save.write(); }
     Sfx.stopMusic(); Sfx.play(result === 'won' ? 'victory' : 'die');
@@ -646,24 +667,93 @@ const MP = {
   cleanupConn() { if (this.conn) { const c = this.conn; this.conn = null; setTimeout(() => c.close(), 300); } },
   finish() {
     this.active = false; this.cleanupConn();
+    const wasBot = this.bot;
     Game.mp = null; Game.state = 'menu'; Game.world = null; Sfx.stopMusic();
     Art.applyTheme(themeForLevel(1)); Game.menuDummy = Game.makeDummy(Save.data.equipped); Save.write();
     const r = this.result, pvp = this.mode === 'pvp';
     const title = r === 'won' ? (pvp ? 'VICTORY!' : 'TEAM VICTORY!') : r === 'lost' ? (pvp ? 'DEFEATED' : 'YOUR TEAM FELL') : r === 'left' ? 'THE OTHER PLAYER LEFT' : 'YOU LEFT THE MATCH';
-    const msg = r === 'won' ? `You won ${this.prize.toLocaleString()} tokens!` : r === 'lost' ? (pvp ? 'So close! Try again.' : `${this.BOSSES[this.bossId].name} was too strong this time. Try again!`) : 'No tokens this time.';
+    const msg = r === 'won' ? `You won ${this.prize.toLocaleString()} tokens!${wasBot ? ' (half prize with an AI)' : ''}` : r === 'lost' ? (pvp ? 'So close! Try again.' : `${this.BOSSES[this.bossId].name} was too strong this time. Try again!`) : 'No tokens this time.';
     document.getElementById('mp-res-title').textContent = title;
     document.getElementById('mp-res-msg').textContent = msg;
     document.getElementById('mp-res-title').className = r === 'won' ? 'mp-win' : 'mp-lose';
     UI.refreshMenu(); UI.show('mpresult');
   },
-  again() { if (this.mode === 'pvp') this.search('pvp'); else this.search('coop', this.bossId); },
+  again() { this.bot = false; if (this.mode === 'pvp') this.search('pvp'); else this.search('coop', this.bossId); },
+
+  // ---- the AI player (when nobody real was found) ----
+  botStep(dt, g) {
+    const r = this.remote, p = g.player, A = g.def.arena;
+    if (!this.botInit) { this.botInit = true; this.botAtk = 1; this.botShot = 2; this.botRespawn = 0; this.botRetreat = 0; this.botShots = []; r.invuln = 0; }
+    r.anim += dt;
+    if (this.theirDead) {   // knocked out: comes back (co-op) if it has lives left
+      if (this.mode === 'coop' && this.theirLives > 0 && (this.botRespawn -= dt) <= 0) { this.theirDead = false; r.dead = false; r.x = A.x2 - 140; r.y = A.floorY - 40; r.vx = r.vy = 0; r.invuln = 2; }
+      return;
+    }
+    if (this.countdown > 0 || this.ended) { r.vx = 0; }
+    r.invuln = Math.max(0, r.invuln - dt); r.attackT = Math.max(0, r.attackT - dt); r.ctrlLock = Math.max(0, (r.ctrlLock || 0) - dt);
+    this.botAtk -= dt; this.botShot -= dt; this.botRetreat -= dt;
+    const boss = g.boss && !g.boss.dead && !g.boss.dying && g.boss.state !== 'intro' && !g.boss.hidden ? g.boss : null;
+    const hb = boss ? boss.hitbox() : null;
+    const tgt = this.mode === 'pvp' ? { x: p.x + p.w / 2, y: p.y + p.h / 2, ok: !p.dead } : hb ? { x: hb.x + hb.w / 2, y: hb.y + hb.h / 2, ok: true } : { x: (A.x1 + A.x2) / 2 + 120, y: A.floorY - 30, ok: false };
+    const rc = r.x + r.w / 2, ry = r.y + r.h / 2, dx = tgt.x - rc, adx = Math.abs(dx);
+    // danger nearby? (a boss attack heading this way) -> jump it
+    let danger = false;
+    for (const q of g.projectiles) if (q.hostile && !q.harmless && Math.abs(q.x + q.w / 2 - rc) < 120 && Math.abs(q.y + q.h / 2 - ry) < 90 && Math.sign(q.vx || 0) === -Math.sign(q.x - rc || 1)) danger = true;
+    let want = 0;
+    if (!this.ended && this.countdown <= 0 && r.ctrlLock <= 0) {
+      const keep = this.mode === 'pvp' ? 30 : (hb ? hb.w / 2 + 26 : 60);
+      if (this.botRetreat > 0) want = -Math.sign(dx) || 1;
+      else if (adx > keep) want = Math.sign(dx);
+      r.vx = approach(r.vx, want * PHYS.RUN * (this.mode === 'pvp' ? 0.82 : 0.9), 2400 * dt);
+      if (want) r.facing = want; else if (dx) r.facing = Math.sign(dx);
+      if (r.onGround && (danger || (tgt.y < ry - 70 && adx < 160) || Math.random() < dt * 0.35)) { r.vy = -PHYS.JUMP; r.onGround = false; }
+    }
+    r.vy = Math.min(r.vy + PHYS.GRAV * dt, PHYS.MAXFALL);
+    moveEntity(g.world, r, dt);
+    if (this.ended || this.countdown > 0 || !tgt.ok) return;
+    // slash
+    const close = this.mode === 'pvp' ? adx < 50 && Math.abs(tgt.y - ry) < 50 : hb && rectsOverlap({ x: rc - 50, y: r.y - 10, w: 100, h: r.h + 20 }, hb);
+    if (close && this.botAtk <= 0) {
+      r.attackT = 0.14; r.attackDir = 'side'; r.facing = Math.sign(dx) || r.facing; Sfx.play('swing');
+      this.botAtk = this.mode === 'pvp' ? rand(0.55, 0.95) : rand(0.4, 0.7);
+      if (this.mode === 'pvp') { if (Math.random() < 0.8) this.takeHit(2, Math.sign(dx) || 1); if (Math.random() < 0.3) this.botRetreat = 0.5; }
+      else if (boss) { boss.hurt(2, g); g.sparks(rc + r.facing * 30, ry, 8, 0); }
+    }
+    // magic shot (from far away)
+    if (adx > 170 && this.botShot <= 0) {
+      this.botShot = rand(1.6, 2.6);
+      const pr = new Projectile('wisp', rc + r.facing * 14 - 9, ry - 8, r.facing * 560, 0);
+      pr.cosmetic = true; pr.botShot = true; pr.hitSet = new Set(); g.projectiles.push(pr); Sfx.play('bolt');
+    }
+    for (const q of g.projectiles) if (q.botShot && !q.dead && !q.spent) {
+      if (this.mode === 'pvp' && !p.dead && rectsOverlap(q, { x: p.x + 3, y: p.y + 4, w: p.w - 6, h: p.h - 4 })) { q.spent = true; q.dead = true; this.takeHit(1.5, Math.sign(q.vx) || 1); }
+      else if (this.mode === 'coop' && boss && rectsOverlap(q, hb)) { q.spent = true; q.dead = true; boss.hurt(2.5, g); }
+    }
+    // co-op: the boss can knock the AI out too
+    if (this.mode === 'coop' && r.invuln <= 0) {
+      const box = { x: r.x + 3, y: r.y + 4, w: r.w - 6, h: r.h - 4 };
+      let hurt = boss && !boss.noTouch && rectsOverlap(box, hb);
+      for (const q of g.projectiles) if (!hurt && q.hostile && !q.harmless && !q.dead && rectsOverlap(box, q)) { hurt = true; if (q.type !== 'wave' && !q.persist) q.dead = true; }
+      if (hurt) {
+        this.theirDead = true; r.dead = true; this.theirLives = Math.max(0, this.theirLives - 1); this.botRespawn = 2.5;
+        g.shatter(rc, ry, headById(r.head).accent, 8, r.y + r.h); g.smoke(rc, ry, 8); Sfx.play('die');
+        g.toast(this.theirLives > 0 ? 'Your AI teammate got knocked out!' : 'Your AI teammate is OUT!', 1.8);
+      }
+    }
+  },
+  botHurt(dmg, dir) {   // I hit the AI (1v1)
+    const r = this.remote; if (this.theirDead || r.invuln > 0 || this.ended || this.countdown > 0) return;
+    this.theirHp = Math.max(0, this.theirHp - dmg); r.invuln = 0.45; r.vx = (dir || 1) * 380; r.vy = -280; r.ctrlLock = 0.22;
+    Game.burst(r.x + r.w / 2, r.y + r.h / 2, 10, '#ff5a5a', 220);
+    if (this.theirHp <= 0) { this.theirDead = true; r.dead = true; Game.burst(r.x + r.w / 2, r.y + r.h / 2, 30, '#ffd040', 320); this.over('won'); }
+  },
 
   // ---- drawing (called from Game.render) ----
   drawWorld(ctx, t) {
     const r = this.remote; if (!r || !this.active) return;
     if (!this.theirDead) {
       drawPlayer(ctx, r, t);
-      const tag = this.mode === 'pvp' ? 'RIVAL' : 'TEAMMATE', col = this.mode === 'pvp' ? '#ff6a6a' : '#7dffb0';
+      const tag = (this.bot ? 'AI ' : '') + (this.mode === 'pvp' ? 'RIVAL' : 'TEAMMATE'), col = this.mode === 'pvp' ? '#ff6a6a' : '#7dffb0';
       ctx.font = '900 11px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = 'rgba(0,0,0,0.55)'; Draw.rr(ctx, r.x + r.w / 2 - 34, r.y - 34, 68, 16, 8); ctx.fill();
       ctx.fillStyle = col; ctx.fillText(tag, r.x + r.w / 2, r.y - 26);
@@ -680,11 +770,11 @@ const MP = {
     };
     if (this.mode === 'pvp') {
       bar(136, `YOU  ${Math.ceil(this.myHp)} / ${this.PVP_HP}`, this.myHp / this.PVP_HP, '#5ae08a', false);
-      bar(VIEW_W - 276, `RIVAL  ${Math.ceil(this.theirHp)} / ${this.PVP_HP}`, this.theirHp / this.PVP_HP, '#ff5a5a', true);
+      bar(VIEW_W - 276, `${this.bot ? 'AI RIVAL' : 'RIVAL'}  ${Math.ceil(this.theirHp)} / ${this.PVP_HP}`, this.theirHp / this.PVP_HP, '#ff5a5a', true);
     } else {
       const hearts = (n) => '♥'.repeat(Math.max(0, n)) + '♡'.repeat(Math.max(0, this.COOP_LIVES - n));
       ctx.fillStyle = 'rgba(0,0,0,0.55)'; Draw.rr(ctx, 136, 16, 200, 52, 10); ctx.fill(); Draw.rr(ctx, VIEW_W - 216, 16, 200, 52, 10); ctx.fill();
-      ctx.font = '900 13px Nunito, sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.fillText('YOU', 148, 30); ctx.textAlign = 'right'; ctx.fillText('TEAMMATE', VIEW_W - 28, 30);
+      ctx.font = '900 13px Nunito, sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.fillText('YOU', 148, 30); ctx.textAlign = 'right'; ctx.fillText(this.bot ? 'AI TEAMMATE' : 'TEAMMATE', VIEW_W - 28, 30);
       ctx.font = '900 18px Nunito, sans-serif'; ctx.fillStyle = '#ff5a7a'; ctx.textAlign = 'left'; ctx.fillText(hearts(this.myLives), 148, 52); ctx.textAlign = 'right'; ctx.fillText(hearts(this.theirLives), VIEW_W - 28, 52);
       const p = Game.player;
       if (p.dead && this.myLives > 0 && !this.ended) { ctx.textAlign = 'center'; ctx.font = '900 20px Nunito, sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(`Back in ${Math.max(0, this.respawnT).toFixed(1)}...`, VIEW_W / 2, VIEW_H / 2); }
