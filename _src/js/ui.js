@@ -350,7 +350,6 @@ const UI = {
       case 'holiday': this.openHoliday(); break;
       case 'sudie': this.openSudie(); break;
       case 'mp': MP.open(); break;
-      case 'mp-pvp': MP.search('pvp'); break;
       case 'mp-cancel': MP.cancelSearch(); MP.cleanupConn(); MP.open(); break;
       case 'mp-again': MP.again(); break;
       case 'mp-ai-yes': MP.playAI(); break;

@@ -246,7 +246,7 @@ const Game = {
     if (this.maniaNext > 0 && (this.maniaNext -= dt) <= 0) this.startManiaWave();
     for (const b of this.bossList()) {
       if (b.remote) { /* multiplayer: this boss is run on the other player's game */ }
-      else if (this.mp && MP.role === 'host') MP.bossUpdate(b, dt, this);
+      else if (this.mp && MP.isHost) MP.bossUpdate(b, dt, this);
       else b.update(dt, this);
       if (p.phantomT > 0 && !p.phantomHits.has(b) && rectsOverlap(pbox, b.hitbox())) { p.phantomHits.add(b); b.hurt(1.5 * p.st.dmg, this); }
       if (p.pounceT > 0 && !p.pounceHits.has(b) && rectsOverlap(pbox, b.hitbox())) { p.pounceHits.add(b); b.hurt(2.5 * p.st.dmg, this); }

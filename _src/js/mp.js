@@ -277,6 +277,8 @@ class PumpkinKingBoss extends MPBossBase {
 }
 
 // ---------------- the network (PeerJS online, or a test mode on one computer) ----------------
+// One player is the HOST: they wait in a "slot" and others join them (up to the team size).
+// Everybody else talks only to the host, and the host passes messages on to everyone.
 const MPNet = {
   SLOTS: 5,
   loadLib() {
@@ -290,7 +292,7 @@ const MPNet = {
       document.head.appendChild(s);
     });
   },
-  wrapPeerConn(c, peers) {   // the same simple shape for both kinds of connection
+  wrapPeerConn(c, peers) {   // the same simple shape for every kind of connection
     const h = { data: () => {}, close: () => {} }; let closed = false;
     c.on('data', (d) => h.data(d));
     const bye = () => { if (closed) return; closed = true; h.close(); };
@@ -301,15 +303,16 @@ const MPNet = {
       close: () => { closed = true; try { c.close(); } catch (e) { /* ignore */ } setTimeout(() => peers.forEach((p) => { try { p.destroy(); } catch (e) { /* ignore */ } }), 500); },
     };
   },
-  // Find a random partner in this queue. Calls back with { conn, role: 'host' | 'guest' }.
-  find(queue, onFound, onFail) {
-    if (/mplocal/.test(location.search)) return this.findLocal(queue, onFound);
-    let stop = false;
+  // Find a group in this queue. h = { joined(conn): I joined a host, hosting(): I am waiting as the host,
+  //   unhost(): I stopped hosting, guest(conn): someone joined me, fail(why) }. need = how many others I need.
+  find(queue, need, h) {
+    if (/mplocal/.test(location.search)) return this.findLocal(queue, need, h);
+    let stop = false, accepting = true;
     const all = new Set(), kill = (p) => { try { p.destroy(); } catch (e) { /* ignore */ } all.delete(p); };
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     (async () => {
       let Peer;
-      try { Peer = await this.loadLib(); } catch (e) { if (!stop) onFail('lib'); return; }
+      try { Peer = await this.loadLib(); } catch (e) { if (!stop) h.fail('lib'); return; }
       const newPeer = (id) => new Promise((res, rej) => {
         let open = false; const p = id ? new Peer(id, { debug: 0 }) : new Peer({ debug: 0 }); all.add(p);
         const to = setTimeout(() => { if (!open) { kill(p); rej(new Error('timeout')); } }, 9000);
@@ -325,7 +328,7 @@ const MPNet = {
         c.on('open', () => c.send({ t: 'join', v: MP.V }));
         c.on('data', (d) => { if (d && d.t === 'welcome') fin(c); else if (d && d.t === 'busy') { try { c.close(); } catch (e) { /* ignore */ } fin(null); } });
       });
-      const scan = async (upTo) => {   // look for someone already waiting
+      const scan = async (upTo) => {
         let me; try { me = await newPeer(); } catch (e) { return null; }
         for (let i = 1; i <= upTo && !stop; i++) { const c = await tryJoin(me, `${queue}-${i}`); if (c) return { c, me }; }
         kill(me); return null;
@@ -334,131 +337,213 @@ const MPNet = {
       while (!stop) {
         const found = await scan(this.SLOTS);
         if (stop) return;
-        if (found) { onFound({ conn: this.wrapPeerConn(found.c, [found.me]), role: 'guest' }); return; }
-        // nobody waiting: wait in the first free slot
+        if (found) { h.joined(this.wrapPeerConn(found.c, [found.me])); return; }
         let host = null, slot = 0;
         for (let i = 1; i <= this.SLOTS && !stop; i++) { try { host = await newPeer(`${queue}-${i}`); slot = i; break; } catch (e) { if (!(e && e.type === 'unavailable-id')) { fails++; break; } } }
         if (stop) return;
-        if (!host) { if (fails >= 3) { onFail('net'); return; } await sleep(2500); continue; }
-        fails = 0;
-        const got = await new Promise((res) => {
-          let matched = false, done = false;
-          const fin = (v) => { if (done) return; done = true; clearInterval(iv); clearTimeout(to); res(v); };
+        if (!host) { if (fails >= 3) { h.fail('net'); return; } await sleep(2500); continue; }
+        fails = 0; h.hosting();
+        let guests = 0;
+        const res = await new Promise((done) => {
           host.on('connection', (c) => c.on('data', (d) => {
             if (!d || d.t !== 'join') return;
-            if (matched || stop) { c.send({ t: 'busy' }); return; }
-            matched = true; c.send({ t: 'welcome' }); fin({ conn: this.wrapPeerConn(c, [host]), role: 'host' });
+            if (!accepting || stop || guests >= need) { c.send({ t: 'busy' }); return; }
+            guests++; c.send({ t: 'welcome' }); h.guest(this.wrapPeerConn(c, []));
           }));
-          const iv = setInterval(async () => {   // two people waiting at once? the one in the higher slot goes and joins the other
-            if (matched || stop || slot <= 1) return;
+          const iv = setInterval(async () => {   // two hosts waiting at once with nobody yet? the one in the higher slot joins the other
+            if (guests > 0 || stop || slot <= 1) return;
             const f2 = await scan(slot - 1);
-            if (f2 && !matched && !stop) { matched = true; kill(host); fin({ conn: this.wrapPeerConn(f2.c, [f2.me]), role: 'guest' }); }
+            if (f2 && guests === 0 && !stop) { clearAll(); accepting = false; kill(host); done({ join: f2 }); }
             else if (f2) { try { f2.c.close(); } catch (e) { /* ignore */ } kill(f2.me); }
           }, 7000);
-          const to = setTimeout(() => fin(null), 30000);
-          const chk = setInterval(() => { if (stop) { clearInterval(chk); fin(null); } }, 300);
+          const chk = setInterval(() => { if (stop) { clearAll(); done(null); } }, 300);
+          const rot = setTimeout(() => { if (guests === 0 && !stop) { clearAll(); done({ rotate: true }); } }, 30000);
+          const clearAll = () => { clearInterval(iv); clearInterval(chk); clearTimeout(rot); };
         });
-        if (got) { onFound(got); return; }
-        kill(host);
+        if (!res) return;
+        if (res.join) { h.unhost(); h.joined(this.wrapPeerConn(res.join.c, [res.join.me])); return; }
+        if (res.rotate) { kill(host); h.unhost(); }
       }
     })();
-    return { cancel: () => { stop = true; all.forEach(kill); } };
+    return { cancel: () => { stop = true; all.forEach(kill); }, stopAccepting: () => { accepting = false; } };
   },
-  // Test mode (?mplocal in the address): two tabs on the same computer find each other.
-  findLocal(queue, onFound) {
+  // Test mode (?mplocal in the address): tabs on the same computer find each other.
+  findLocal(queue, need, h) {
     const bc = new BroadcastChannel('hh-mp-local'), me = Math.random().toString(36).slice(2);
-    let paired = false;
-    const conn = (other) => {
-      const h = { data: () => {}, close: () => {} };
-      bc.onmessage = (e) => { const m = e.data; if (m.to !== me || m.from !== other) return; if (m.k === 'm') h.data(m.d); if (m.k === 'bye') h.close(); };
-      return { send: (d) => bc.postMessage({ k: 'm', to: me === other ? '' : other, from: me, d }), onData: (fn) => (h.data = fn), onClose: (fn) => (h.close = fn), close: () => { bc.postMessage({ k: 'bye', to: other, from: me }); setTimeout(() => bc.close(), 200); } };
+    let role = null, accepting = true, guests = 0, stop = false, iv = null;
+    const conns = {};
+    const mk = (other) => {
+      const c = { data: () => {}, close: () => {} }; conns[other] = c;
+      return { send: (d) => { if (!stop || role) bc.postMessage({ k: 'm', q: queue, to: other, from: me, d }); }, onData: (fn) => (c.data = fn), onClose: (fn) => (c.close = fn), close: () => { bc.postMessage({ k: 'bye', q: queue, to: other, from: me }); delete conns[other]; } };
     };
     bc.onmessage = (e) => {
-      const m = e.data; if (paired || m.q !== queue) return;
-      if (m.k === 'look' && m.from !== me && me < m.from) { paired = true; clearInterval(iv); bc.postMessage({ k: 'pair', q: queue, to: m.from, from: me }); onFound({ conn: conn(m.from), role: 'host' }); }
-      if (m.k === 'pair' && m.to === me) { paired = true; clearInterval(iv); onFound({ conn: conn(m.from), role: 'guest' }); }
+      const m = e.data; if (m.q !== queue) return;
+      if (m.k === 'm' && m.to === me && conns[m.from]) { conns[m.from].data(m.d); return; }
+      if (m.k === 'bye' && m.to === me && conns[m.from]) { const c = conns[m.from]; delete conns[m.from]; c.close(); return; }
+      if (stop) return;
+      if (m.k === 'host' && m.room && m.from !== me && (!role || (role === 'host' && guests === 0 && m.from < me))) {   // join a waiting host (two empty hosts? the bigger id joins the smaller)
+        if (role === 'host') { clearInterval(iv); h.unhost(); }
+        role = 'joining'; bc.postMessage({ k: 'join', q: queue, to: m.from, from: me });
+        setTimeout(() => { if (role === 'joining') { role = null; becomeHost(); } }, 1500);
+      }
+      if (m.k === 'join' && role === 'host' && m.to === me) {
+        if (!accepting || guests >= need) { bc.postMessage({ k: 'busy', q: queue, to: m.from, from: me }); return; }
+        guests++; const c = mk(m.from); bc.postMessage({ k: 'welcome', q: queue, to: m.from, from: me }); h.guest(c);
+      }
+      if (m.k === 'welcome' && m.to === me && role === 'joining') { role = 'guest'; h.joined(mk(m.from)); }
+      if (m.k === 'busy' && m.to === me && role === 'joining') { role = null; setTimeout(becomeHost, 600); }
     };
-    const iv = setInterval(() => bc.postMessage({ k: 'look', q: queue, from: me }), 400);
-    return { cancel: () => { clearInterval(iv); paired = true; bc.close(); } };
+    const becomeHost = () => {
+      if (role || stop) return;
+      role = 'host'; h.hosting();
+      iv = setInterval(() => bc.postMessage({ k: 'host', q: queue, from: me, room: accepting && guests < need && !stop }), 250);
+    };
+    setTimeout(becomeHost, 700 + Math.random() * 500);
+    return { cancel: () => { stop = true; role = role || 'x'; clearInterval(iv); setTimeout(() => bc.close(), 400); }, stopAccepting: () => { accepting = false; } };
   },
 };
 
 // ---------------- the match ----------------
 const MP = {
-  V: 1,
+  V: 2,
   BOSSES: {
     eclipse: { name: 'THE ECLIPSE', cls: () => EclipseBoss, theme: 60, blurb: 'A black sun with one giant eye. Solar flares, sun beams and a crushing dive.' },
     golem: { name: 'THE STORM GOLEM', cls: () => StormGolemBoss, theme: 30, blurb: 'A stone giant full of lightning. Pillars of light, rolling boulders and quakes.' },
     knight: { name: 'THE SHADOW KNIGHT', cls: () => ShadowKnightBoss, theme: 50, blurb: 'A cursed knight with a giant sword. Sword waves, teleports and charges.' },
     pumpkin: { name: 'THE PUMPKIN KING', cls: () => PumpkinKingBoss, theme: 10, blurb: 'A giant jack-o\'-lantern king. Seed storms, falling corn and leap slams.' },
   },
-  PVP_HP: 20, COOP_LIVES: 3, WIN_PVP: 300, WIN_COOP: 600,
+  PVP_SIZES: [1, 2, 3, 4], COOP_SIZES: [2, 3, 4, 5],
+  PVP_HP: 20, COOP_LIVES: 3, WIN_PVP: 300, WIN_COOP: 600, BOSS_HP_PER_PLAYER: 75,
   finder: null, conn: null, active: false,
 
-  // ---- menus ----
+  // ---------- menus ----------
   open() {
+    const pv = document.getElementById('mp-pvp-sizes'); pv.innerHTML = '';
+    for (const n of this.PVP_SIZES) {
+      const b = document.createElement('button'); b.className = 'mp-size'; b.innerHTML = `<b>${n}v${n}</b>`;
+      b.addEventListener('click', () => { Sfx.play('click'); this.search('pvp', null, n); }); pv.appendChild(b);
+    }
     const grid = document.getElementById('mp-bosses'); grid.innerHTML = '';
-    for (const [id, b] of Object.entries(this.BOSSES)) {
-      const card = document.createElement('button'); card.className = 'mp-boss';
-      card.innerHTML = `<canvas width="200" height="150"></canvas><b>${b.name}</b><span>${b.blurb}</span>`;
-      card.addEventListener('click', () => { Sfx.play('click'); this.search('coop', id); });
+    for (const [id, bo] of Object.entries(this.BOSSES)) {
+      const card = document.createElement('div'); card.className = 'mp-boss';
+      card.innerHTML = `<canvas width="200" height="130"></canvas><b>${bo.name}</b><span>${bo.blurb}</span><small class="mp-pick">Players:</small><div class="mp-boss-sizes"></div>`;
+      const row = card.querySelector('.mp-boss-sizes');
+      for (const n of this.COOP_SIZES) {
+        const b = document.createElement('button'); b.textContent = String(n); b.title = `${n} players vs ${bo.name}`;
+        b.addEventListener('click', () => { Sfx.play('click'); this.search('coop', id, n); }); row.appendChild(b);
+      }
       grid.appendChild(card);
       this.drawBossCard(card.querySelector('canvas'), id);
     }
     UI.show('mp');
   },
   drawBossCard(cv, id) {
-    const x = cv.getContext('2d'), A = { x1: 0, x2: 200, floorY: 140, ceilY: 0 }, b = new (this.BOSSES[id].cls())(0, 0, A);
-    b.state = 'idle'; b.facing = -1; const s = Math.min(1, 125 / (b.h + 40)); x.translate(100, 140); x.scale(s, s);
+    const x = cv.getContext('2d'), A = { x1: 0, x2: 200, floorY: 124, ceilY: 0 }, b = new (this.BOSSES[id].cls())(0, 0, A);
+    b.state = 'idle'; b.facing = -1; const s = Math.min(1, 110 / (b.h + 40)); x.translate(100, 124); x.scale(s, s);
     b.x = -b.w / 2; b.y = -b.h; if (id === 'eclipse') b.y = -b.h - 10; b.draw(x, 1);
   },
-  search(mode, bossId) {
-    this.cancelSearch();
+  matchName() { return this.mode === 'pvp' ? `${this.teamSize}v${this.teamSize} BATTLE` : `${this.total} PLAYERS vs ${this.BOSSES[this.bossId].name}`; },
+  setWait(msg) { const el = document.getElementById('mp-wait-msg'); if (el) el.textContent = msg; },
+
+  // ---------- finding a group ----------
+  search(mode, bossId, n) {
+    this.cancelSearch(); this.resetLobby();
     this.mode = mode; this.bossId = bossId || null;
-    document.getElementById('mp-wait-title').textContent = mode === 'pvp' ? '1v1 BATTLE' : `CO-OP: ${this.BOSSES[bossId].name}`;
-    document.getElementById('mp-wait-msg').textContent = 'Looking for another player...';
+    this.teamSize = mode === 'pvp' ? n : 0; this.total = mode === 'pvp' ? n * 2 : n;
+    document.getElementById('mp-wait-title').textContent = this.matchName();
+    this.setWait('Looking for other players...');
     UI.show('mpwait');
-    this.hideOffer(); this.startOfferTimer();   // after 30 seconds: offer to play with an AI
-    const queue = `hallowheads-mp${this.V}-${mode === 'pvp' ? 'pvp' : 'coop-' + bossId}`;
-    this.finder = MPNet.find(queue, (r) => { this.finder = null; this.connected(r); }, (why) => {
-      this.finder = null;
-      document.getElementById('mp-wait-msg').textContent = why === 'lib'
-        ? "Couldn't load multiplayer. Check your internet (some school networks block it), then try again."
-        : "Couldn't reach the multiplayer server. Check your internet (some school networks block it), then try again.";
+    this.hideOffer(); this.startOfferTimer();
+    const queue = `hallowheads-mp${this.V}-${mode === 'pvp' ? 'pvp' + n : 'coop-' + bossId + '-' + n}`;
+    this.finder = MPNet.find(queue, this.total - 1, {
+      hosting: () => { this.isHost = true; this.lobbyStatus(); },
+      unhost: () => { this.isHost = false; this.guests = {}; },
+      guest: (conn) => this.addGuest(conn),
+      joined: (conn) => this.joinedHost(conn),
+      fail: (why) => { this.setWait(why === 'lib' ? "Couldn't load multiplayer. Check your internet (some school networks block it), then try again." : "Couldn't reach the multiplayer server. Check your internet (some school networks block it), then try again."); },
     });
   },
-  cancelSearch() { if (this.finder) { this.finder.cancel(); this.finder = null; } clearTimeout(this.offerT); this.hideOffer(); },
-  // ---- nobody found after 30 seconds? offer an AI ----
+  resetLobby() { this.isHost = false; this.guests = {}; this.guestOrder = []; this.conn = null; this.me = null; this.bot = false; this.ended = false; this.active = false; this.started = false; },
+  cancelSearch() {
+    clearTimeout(this.offerT); this.hideOffer();
+    if (this.finder) { this.finder.cancel(); this.finder = null; }
+    if (!this.active) { if (this.conn) { try { this.conn.send({ t: 'bye' }); this.conn.close(); } catch (e) { /* ignore */ } } for (const g of Object.values(this.guests || {})) { try { g.conn.send({ t: 'bye' }); g.conn.close(); } catch (e) { /* ignore */ } } this.conn = null; this.guests = {}; }
+  },
+  lobbyStatus() {
+    const have = 1 + Object.keys(this.guests).length;
+    this.setWait(`Found ${have} / ${this.total} players. Looking for more...`);
+    for (const g of Object.values(this.guests)) g.conn.send({ t: 'lobby', have, need: this.total });
+  },
+  // HOST: someone joined my group
+  addGuest(conn) {
+    const id = 'p' + (++this.nextId || (this.nextId = 2));
+    const g = { id, conn, head: 'mask', ready: false, last: performance.now() };
+    this.guests[id] = g; this.guestOrder.push(id);
+    conn.onData((d) => this.fromGuest(g, d));
+    conn.onClose(() => this.guestLeft(g));
+    conn.send({ t: 'id', id, v: this.V });
+  },
+  guestLeft(g) {
+    if (!this.guests[g.id]) return;
+    delete this.guests[g.id]; this.guestOrder = this.guestOrder.filter((x) => x !== g.id);
+    if (!this.active) { this.lobbyStatus(); return; }
+    const o = this.others[g.id]; if (o && !o.out) { o.out = true; o.dead = true; o.lives = 0; o.hp = 0; Game.toast('A player left the match.', 2); this.broadcast({ t: 'out', id: g.id }); }
+  },
+  // GUEST: I joined someone's group
+  joinedHost(conn) {
+    clearTimeout(this.offerT); this.hideOffer();
+    this.isHost = false; this.conn = conn; this.lastRecv = performance.now();
+    conn.onData((d) => this.recv(d));
+    conn.onClose(() => this.hostGone());
+    conn.send({ t: 'hi', v: this.V, head: this.safeHead(Save.data.equipped) });
+    this.setWait('Joined a group! Waiting for more players...');
+  },
+  hostGone() {
+    if (this.active && !this.ended) { this.ended = true; this.result = 'left'; this.prize = 0; this.finish(); return; }
+    if (!this.active && UI && document.getElementById('screen-mpwait') && !document.getElementById('screen-mpwait').classList.contains('hidden')) {
+      this.setWait('The group fell apart. Looking again...');
+      const m = this.mode, b = this.bossId, n = this.mode === 'pvp' ? this.teamSize : this.total;
+      setTimeout(() => this.search(m, b, n), 800);
+    }
+  },
+  safeHead(id) { return HEADS.some((h) => h.id === id) ? id : 'mask'; },
+
+  // ---------- nobody (or not enough people) after 30 seconds: offer AI ----------
   startOfferTimer() { clearTimeout(this.offerT); this.offerT = setTimeout(() => this.showOffer(), 30000); },
   showOffer() {
-    if (!this.finder) return;
-    document.getElementById('mp-ai-text').textContent = this.mode === 'pvp' ? 'Nobody found yet. Want to 1v1 an AI instead?' : 'Nobody found yet. Want to team up with an AI instead?';
-    document.getElementById('mp-ai-yes').textContent = this.mode === 'pvp' ? 'Yes, fight an AI' : 'Yes, team up with an AI';
+    if (this.active || (this.conn && !this.isHost)) return;   // players who joined someone wait for their host
+    const missing = this.total - 1 - Object.keys(this.guests || {}).length;
+    document.getElementById('mp-ai-text').textContent = this.mode === 'pvp'
+      ? (missing === this.total - 1 ? 'Nobody found yet. Want to fight AIs instead?' : `Still ${missing} spot${missing === 1 ? '' : 's'} empty. Fill them with AIs and start?`)
+      : (missing === this.total - 1 ? 'Nobody found yet. Want to team up with AIs instead?' : `Still ${missing} spot${missing === 1 ? '' : 's'} empty. Fill them with AIs and start?`);
+    document.getElementById('mp-ai-yes').textContent = 'Yes, use AIs';
     document.getElementById('mp-ai-offer').classList.remove('hidden');
   },
   hideOffer() { const o = document.getElementById('mp-ai-offer'); if (o) o.classList.add('hidden'); },
   keepLooking() { this.hideOffer(); this.startOfferTimer(); },
   playAI() {
-    const mode = this.mode, boss = this.bossId;
-    this.cancelSearch(); this.mode = mode; this.bossId = boss;
-    const pool = HEADS.filter((h) => h.price > 0 && !h.pocket && h.set !== 'sudie');
-    this.bot = true; this.conn = null; this.role = 'host'; this.gotHi = true;
-    this.remoteHead = pool.length ? pool[Math.floor(Math.random() * pool.length)].id : 'mask';
-    this.begin();
+    if (this.conn && !this.isHost) return;
+    this.hideOffer(); clearTimeout(this.offerT);
+    this.isHost = true; this.startMatch();
   },
-  connected({ conn, role }) {
-    clearTimeout(this.offerT); this.hideOffer(); this.bot = false;
-    this.conn = conn; this.role = role; this.gotHi = false; this.ended = false;
-    conn.onData((d) => this.recv(d));
-    conn.onClose(() => this.lost());
-    document.getElementById('mp-wait-msg').textContent = 'Found a player! Getting ready...';
-    conn.send({ t: 'hi', v: this.V, head: this.safeHead(Save.data.equipped) });
-    this.hiTimer = setTimeout(() => { if (!this.gotHi) { this.cleanupConn(); document.getElementById('mp-wait-msg').textContent = 'That player left. Try again!'; } }, 8000);
-  },
-  safeHead(id) { return HEADS.some((h) => h.id === id) ? id : 'mask'; },   // made-up / fused heads show as the Hollow Mask to the other player
-  send(m) { if (this.conn && !this.bot) this.conn.send(m); },
 
-  // ---- starting the fight ----
+  // ---------- HOST: start the match ----------
+  startMatch() {
+    if (this.started) return;
+    this.started = true;
+    if (this.finder) this.finder.stopAccepting();
+    const humans = [{ id: 'p1', head: this.safeHead(Save.data.equipped), bot: false }, ...this.guestOrder.map((id) => ({ id, head: this.guests[id].head, bot: false }))];
+    const pool = HEADS.filter((h) => h.price > 0 && !h.pocket && h.set !== 'sudie');
+    const list = humans.slice(0, this.total);
+    for (let i = 1; list.length < this.total; i++) list.push({ id: 'b' + i, head: pool.length ? pool[Math.floor(Math.random() * pool.length)].id : 'mask', bot: true });
+    // teams: people take turns, so real players are spread over both teams
+    list.forEach((p, i) => (p.team = this.mode === 'pvp' ? (i % 2 ? 'B' : 'A') : 'A'));
+    this.me = 'p1';
+    for (const g of Object.values(this.guests)) g.conn.send({ t: 'start', roster: list, you: g.id });
+    this.begin(list);
+  },
+
+  // ---------- building the arena ----------
   arenaDef() {
     const W = 32, H = 32, tiles = new Array(W * H).fill(T.EMPTY), set = (x, y, v) => (tiles[y * W + x] = v);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (y <= 14 || y >= 30 || x === 0 || x === W - 1) set(x, y, T.SOLID);
@@ -467,67 +552,95 @@ const MP = {
     const A = { gateX: 0, triggerX: 1e9, x1: TILE, x2: (W - 1) * TILE, floorY: 30 * TILE, ceilY: 15 * TILE, camX: (W * TILE - VIEW_W) / 2, camY: 14 * TILE + 16, bossSpawn: { x: 18 * TILE, y: 16 * TILE }, mp: true };
     return { number: theme, w: W, h: H, tiles, spawn: { x: 4, y: 29 }, shards: [], bigShards: [], enemies: [], platforms: [], pads: [], droppers: [], chases: [], geysers: [], pendulums: [], firebars: [], checkpoints: [], finish: { x: -50, y: 29 }, decor: [], signs: [], arena: A, mp: true };
   },
-  begin() {
+  spawnSpot(id) {
+    const A = Game.def.arena, r = this.roster.find((p) => p.id === id), team = this.roster.filter((p) => p.team === r.team), k = team.indexOf(r);
+    const left = this.mode === 'coop' || r.team === 'A';
+    return { x: left ? A.x1 + 60 + k * 56 : A.x2 - 90 - k * 56, y: A.floorY - 40, face: left ? 1 : -1 };
+  },
+  begin(roster) {
+    this.roster = roster; this.bot = roster.some((p) => p.bot);
     const def = this.arenaDef();
     LEVELS[9001] = () => def;
     Game.mp = this; this.active = true; this.ended = false;
+    clearTimeout(this.offerT); this.hideOffer();
     UI.show(null); Game.startLevel(9001, true); UI.show(null);
     Game.titleT = 0; Game.bossLock = true; Game.updateCamera(1, true);
-    const A = def.arena, hostSide = this.role === 'host';
-    const sx = hostSide ? A.x1 + 90 : A.x2 - 120, rx = hostSide ? A.x2 - 120 : A.x1 + 90, y = A.floorY - 40;
-    const p = Game.player; p.x = sx; p.y = y; p.facing = hostSide ? 1 : -1; p.invuln = 3;
-    this.spawnX = sx;
-    this.remote = new Player(rx, y, this.remoteHead); this.remote.facing = hostSide ? -1 : 1; this.remote.hurt = () => false;
-    this.rt = { x: rx, y };
-    this.myHp = this.PVP_HP; this.theirHp = this.PVP_HP;
-    this.myLives = this.COOP_LIVES; this.theirLives = this.COOP_LIVES; this.theirDead = false;
+    const mine = roster.find((p) => p.id === this.me);
+    this.myTeam = mine.team;
+    const sp = this.spawnSpot(this.me), p = Game.player; p.x = sp.x; p.y = sp.y; p.facing = sp.face; p.invuln = 3;
+    this.others = {};
+    for (const r of roster) if (r.id !== this.me) {
+      const s = this.spawnSpot(r.id), pup = new Player(s.x, s.y, this.safeHead(r.head));
+      pup.facing = s.face; pup.hurt = () => false;
+      this.others[r.id] = { id: r.id, team: r.team, bot: r.bot, pup, rt: { x: s.x, y: s.y }, hp: this.PVP_HP, lives: this.COOP_LIVES, dead: false, out: false, ai: null, botNo: r.bot ? +r.id.slice(1) : 0 };
+    }
+    this.myHp = this.PVP_HP; this.myLives = this.COOP_LIVES; this.out = false;
     this.respawnT = 0; this.sendT = 0; this.snapT = 0; this.lastRecv = performance.now();
-    this.countdown = 3.2; this.bossSpawned = false; this.boss = null; this.endT = 0;
-    this.targetT = 0; this.target = null; this.botInit = false;
+    this.countdown = 3.2; this.endT = 0; this.targetT = 0; this.target = null;
     Sfx.stopMusic(); Sfx.startMusic('boss');
   },
+  label(o) {   // what a player is called on screen
+    if (o.bot) return `AI ${o.botNo}`;
+    return 'P' + o.id.slice(1);
+  },
+  isEnemy(o) { return this.mode === 'pvp' && o.team !== this.myTeam; },
 
-  // ---- every frame (called from Game.step) ----
+  // ---------- sending ----------
+  send(m) {   // guests send to the host; the host sends to everybody
+    if (this.isHost) this.broadcast(m); else if (this.conn) this.conn.send(m);
+  },
+  broadcast(m, except) { for (const g of Object.values(this.guests || {})) if (g.id !== except) g.conn.send(m); },
+  sendTo(id, m) { if (this.isHost) { const g = this.guests[id]; if (g) g.conn.send(m); } else if (this.conn) this.conn.send(Object.assign({ to: id }, m)); },
+
+  // ---------- every frame (called from Game.step) ----------
   step(dt, g) {
     if (!this.active) return;
     const p = g.player;
     if (this.endT > 0) { this.endT -= dt; if (this.endT <= 0) this.finish(); return; }
-    // the countdown, then the boss drops in (the host makes it)
     if (this.countdown > 0) {
       const before = Math.ceil(this.countdown); this.countdown -= dt;
       if (Math.ceil(this.countdown) !== before && this.countdown > 0) Sfx.play('click');
-      if (this.countdown <= 0) { Sfx.play('gate'); if (this.mode === 'coop' && this.role === 'host') this.spawnBoss(g); }
+      if (this.countdown <= 0) { Sfx.play('gate'); if (this.mode === 'coop' && this.isHost) this.spawnBoss(g); }
     }
-    const r = this.remote;
-    if (this.bot) this.botStep(dt, g);   // the AI player moves itself
-    // smooth the other player toward where they really are
-    else if (Math.abs(this.rt.x - r.x) > 220 || Math.abs(this.rt.y - r.y) > 220) { r.x = this.rt.x; r.y = this.rt.y; }
-    else { r.x += (this.rt.x - r.x) * Math.min(1, dt * 16); r.y += (this.rt.y - r.y) * Math.min(1, dt * 16); }
-    r.anim += dt;
-    // send my player (15 times a second) and, as the co-op host, the boss (12 times a second)
+    for (const o of Object.values(this.others)) {
+      const r = o.pup;
+      if (o.bot && this.isHost) this.botStep(o, dt, g);
+      else {
+        if (Math.abs(o.rt.x - r.x) > 220 || Math.abs(o.rt.y - r.y) > 220) { r.x = o.rt.x; r.y = o.rt.y; }
+        else { r.x += (o.rt.x - r.x) * Math.min(1, dt * 16); r.y += (o.rt.y - r.y) * Math.min(1, dt * 16); }
+        r.anim += dt;
+      }
+    }
+    // send my player (and, as host, the AIs) 15 times a second
     this.sendT -= dt;
-    if (this.sendT <= 0) { this.sendT = 1 / 15; this.send({ t: 's', p: this.snap(p), hp: this.myHp, lives: this.myLives, dead: !!p.dead }); }
-    if (this.mode === 'coop' && this.role === 'host' && g.boss) {
+    if (this.sendT <= 0) {
+      this.sendT = 1 / 15;
+      const mineMsg = { t: 's', id: this.me, p: this.snap(p), hp: this.myHp, lives: this.myLives, dead: !!p.dead, out: this.out };
+      this.send(mineMsg);
+      if (this.isHost) for (const o of Object.values(this.others)) if (o.bot) this.broadcast({ t: 's', id: o.id, p: this.snap(o.pup), hp: o.hp, lives: o.lives, dead: o.dead, out: o.out });
+    }
+    if (this.mode === 'coop' && this.isHost && g.boss) {
       this.snapT -= dt;
-      if (this.snapT <= 0) { this.snapT = 1 / 12; this.send({ t: 'b', b: this.snap(g.boss), pr: g.projectiles.filter((q) => q.hostile && !q.dead).slice(0, 60).map((q) => this.snap(q)) }); }
+      if (this.snapT <= 0) { this.snapT = 1 / 12; this.broadcast({ t: 'b', b: this.snap(g.boss), pr: g.projectiles.filter((q) => q.hostile && !q.dead).slice(0, 60).map((q) => this.snap(q)) }); }
     }
-    // my shots: show them on the other player's screen too (only for looks there)
-    for (const q of g.projectiles) if (!q.hostile && !q.net && !q.cosmetic && !q.synced) { q.synced = true; this.send({ t: 'shot', d: this.snap(q) }); }
-    // 1v1: Phantom Dash and Emma's pounce hit the other player too
-    if (this.mode === 'pvp' && !p.dead && !this.theirDead) {
+    for (const q of g.projectiles) if (!q.hostile && !q.net && !q.cosmetic && !q.synced) { q.synced = true; this.send({ t: 'shot', from: this.me, d: this.snap(q) }); }
+    // battles: Phantom Dash and Emma's pounce hit enemies too
+    if (this.mode === 'pvp' && !p.dead) {
       const pbox = { x: p.x + 3, y: p.y + 4, w: p.w - 6, h: p.h - 4 };
-      if (p.phantomT > 0 && !p.phantomHits.has(r) && rectsOverlap(pbox, r)) { p.phantomHits.add(r); this.hitThem(1.5 * p.st.dmg, p.dashDir || p.facing); }
-      if (p.pounceT > 0 && !p.pounceHits.has(r) && rectsOverlap(pbox, r)) { p.pounceHits.add(r); this.hitThem(2.5 * p.st.dmg, p.facing); }
+      for (const o of Object.values(this.others)) {
+        if (!this.isEnemy(o) || o.dead) continue;
+        if (p.phantomT > 0 && !p.phantomHits.has(o.pup) && rectsOverlap(pbox, o.pup)) { p.phantomHits.add(o.pup); this.hitPlayer(o.id, 1.5 * p.st.dmg, p.dashDir || p.facing); }
+        if (p.pounceT > 0 && !p.pounceHits.has(o.pup) && rectsOverlap(pbox, o.pup)) { p.pounceHits.add(o.pup); this.hitPlayer(o.id, 2.5 * p.st.dmg, p.facing); }
+      }
     }
-    // co-op: coming back after you get knocked out
+    // co-op: coming back after getting knocked out
     if (p.dead && this.mode === 'coop' && this.myLives > 0) {
       this.respawnT -= dt;
-      if (this.respawnT <= 0) { g.player = new Player(this.spawnX, g.def.arena.floorY - 40, Save.data.equipped); g.player.invuln = 2; }
+      if (this.respawnT <= 0) { const s = this.spawnSpot(this.me); g.player = new Player(s.x, s.y, Save.data.equipped); g.player.invuln = 2; }
     }
-    // the host decides when the whole team is out
-    if (this.mode === 'coop' && this.role === 'host' && this.myLives <= 0 && p.dead && this.theirLives <= 0 && this.theirDead) { this.send({ t: 'lost' }); this.over('lost'); }
-    // the other player stopped answering?
-    if (!this.bot && performance.now() - this.lastRecv > 7000) this.lost();
+    if (this.isHost) this.checkEnd();
+    if (!this.isHost && performance.now() - this.lastRecv > 7000) this.hostGone();
+    if (this.isHost) for (const gu of Object.values(this.guests)) if (performance.now() - gu.last > 7000) { gu.conn.close(); this.guestLeft(gu); }
   },
   snap(o) {   // copy just the simple values (numbers, words, true/false) of a player, boss or shot
     const r = {};
@@ -542,85 +655,145 @@ const MP = {
   },
   spawnBoss(g) {
     const A = g.def.arena, Cls = this.BOSSES[this.bossId].cls(), b = new Cls(A.bossSpawn.x - 60, A.bossSpawn.y, A);
-    g.startBoss(b); b.maxHp = b.hp = 150; g.bossTitleT = 3.4; this.bossSpawned = true;
+    g.startBoss(b); b.maxHp = b.hp = this.BOSS_HP_PER_PLAYER * this.total; g.bossTitleT = 3.4;
   },
-  // The host runs the boss. It takes turns chasing each player (whoever is still standing).
+  // HOST: the boss takes turns chasing different players
   bossUpdate(b, dt, g) {
-    const me = g.player, them = this.remote, themUp = !this.theirDead && this.theirLives > 0, meUp = !me.dead;
+    const me = g.player, up = [];
+    if (!me.dead) up.push('me');
+    for (const o of Object.values(this.others)) if (!o.dead && !o.out) up.push(o.id);
     this.targetT -= dt;
-    if (this.targetT <= 0 || (this.target === 'them' && !themUp) || (this.target === 'me' && !meUp)) { this.targetT = 4 + Math.random() * 3; this.target = meUp && (!themUp || Math.random() < 0.5) ? 'me' : 'them'; }
-    if (this.target === 'them' && themUp) { g.player = them; try { b.update(dt, g); } finally { g.player = me; } }
+    if (this.targetT <= 0 || !up.includes(this.target)) { this.targetT = 4 + Math.random() * 3; this.target = up.length ? up[Math.floor(Math.random() * up.length)] : 'me'; }
+    const o = this.others[this.target];
+    if (o) { g.player = o.pup; try { b.update(dt, g); } finally { g.player = me; } }
     else b.update(dt, g);
   },
+  // HOST: is the match over?
+  checkEnd() {
+    if (this.ended || this.countdown > 0) return;
+    if (this.mode === 'pvp') {
+      const alive = { A: 0, B: 0 };
+      if (!this.out) alive[this.myTeam]++;
+      for (const o of Object.values(this.others)) if (!o.out) alive[o.team]++;
+      const lose = alive.A === 0 ? 'A' : alive.B === 0 ? 'B' : null;
+      if (lose) { const win = lose === 'A' ? 'B' : 'A'; this.broadcast({ t: 'end', win }); this.over(this.myTeam === win ? 'won' : 'lost'); }
+    } else {
+      let anyone = !this.out || (Game.player && !Game.player.dead) || this.myLives > 0;
+      for (const o of Object.values(this.others)) if (!o.out) anyone = true;
+      if (!anyone) { this.broadcast({ t: 'end', win: null }); this.over('lost'); }
+    }
+  },
 
-  // ---- hitting the other player (1v1) ----
+  // ---------- hitting other players (battles) ----------
+  hitPlayer(id, dmg, dir) {
+    const o = this.others[id]; if (!o || o.dead || o.out) return;
+    dmg = Math.round(dmg * 10) / 10;
+    if (o.bot) { if (this.isHost) this.botHurt(o, dmg, dir); else this.conn.send({ t: 'hit', to: id, d: dmg, k: dir }); }
+    else this.sendTo(id, { t: 'hit', to: id, d: dmg, k: dir });
+    Sfx.play('hit');
+  },
   slash(p, box, dmg, g) {
-    if (this.mode !== 'pvp' || this.theirDead || p.hitSet.has(this.remote) || !rectsOverlap(box, this.remote)) return null;
-    p.hitSet.add(this.remote); this.hitThem(dmg, p.attackDir === 'side' ? p.facing : (this.remote.x > p.x ? 1 : -1));
-    return { x: this.remote.x + this.remote.w / 2, y: this.remote.y + this.remote.h / 2 };
+    if (this.mode !== 'pvp') return null;
+    let at = null;
+    for (const o of Object.values(this.others)) {
+      if (!this.isEnemy(o) || o.dead || p.hitSet.has(o.pup) || !rectsOverlap(box, o.pup)) continue;
+      p.hitSet.add(o.pup); this.hitPlayer(o.id, dmg, p.attackDir === 'side' ? p.facing : (o.pup.x > p.x ? 1 : -1));
+      at = { x: o.pup.x + o.pup.w / 2, y: o.pup.y + o.pup.h / 2 };
+    }
+    return at;
   },
   spin(p, g) {
-    const r = this.remote; if (this.mode !== 'pvp' || this.theirDead || p.spinHits && p.spinHits.has(r)) return;
-    const dx = r.x + r.w / 2 - (p.x + p.w / 2), dy = r.y + r.h / 2 - (p.y + p.h / 2);
-    if (dx * dx + dy * dy < 80 * 80) { if (p.spinHits) p.spinHits.add(r); this.hitThem(3 * p.st.dmg, Math.sign(dx) || 1); g.sparks(r.x + r.w / 2, r.y + r.h / 2, 10, 0); }
+    if (this.mode !== 'pvp') return;
+    for (const o of Object.values(this.others)) {
+      const r = o.pup; if (!this.isEnemy(o) || o.dead || (p.spinHits && p.spinHits.has(r))) continue;
+      const dx = r.x + r.w / 2 - (p.x + p.w / 2), dy = r.y + r.h / 2 - (p.y + p.h / 2);
+      if (dx * dx + dy * dy < 80 * 80) { if (p.spinHits) p.spinHits.add(r); this.hitPlayer(o.id, 3 * p.st.dmg, Math.sign(dx) || 1); g.sparks(r.x + r.w / 2, r.y + r.h / 2, 10, 0); }
+    }
   },
   projHit(pr, g) {
-    const r = this.remote;
-    if (this.mode !== 'pvp' || this.theirDead || pr.hostile || pr.cosmetic || pr.net || pr.hitSet.has(r) || !rectsOverlap(pr, r)) return;
-    pr.hitSet.add(r); this.hitThem((pr.dmg || 1) * g.player.st.dmg, Math.sign(pr.vx) || 1); g.sparks(r.x + r.w / 2, r.y + r.h / 2, 8, 0);
+    if (this.mode !== 'pvp' || pr.hostile || pr.cosmetic || pr.net) return;
+    for (const o of Object.values(this.others)) {
+      const r = o.pup; if (!this.isEnemy(o) || o.dead || pr.hitSet.has(r) || !rectsOverlap(pr, r)) continue;
+      pr.hitSet.add(r); this.hitPlayer(o.id, (pr.dmg || 1) * g.player.st.dmg, Math.sign(pr.vx) || 1); g.sparks(r.x + r.w / 2, r.y + r.h / 2, 8, 0);
+    }
   },
-  hitThem(dmg, dir) { if (this.bot) this.botHurt(dmg, dir); else this.send({ t: 'hit', d: Math.round(dmg * 10) / 10, k: dir }); Sfx.play('hit'); },
-  takeHit(dmg, dir) {   // the other player hit ME (1v1)
+  takeHit(dmg, dir) {   // someone hit ME (battles)
     const g = Game, p = g.player;
     if (!this.active || this.ended || p.dead || p.invuln > 0 || this.countdown > 0) return;
     this.myHp = Math.max(0, this.myHp - dmg);
     p.invuln = 0.45; p.vx = (dir || 1) * 380; p.vy = -280; p.ctrlLock = 0.18;
     g.flashRed = 0.25; g.shake = Math.max(g.shake, 6); Sfx.play('bump');
     g.burst(p.x + p.w / 2, p.y + p.h / 2, 10, '#ff5a5a', 220);
-    if (this.myHp <= 0) { this.knockout(g); this.send({ t: 'ko' }); this.over('lost'); }
+    if (this.myHp <= 0) {
+      this.knockout(g); this.out = true;
+      this.send({ t: 'out', id: this.me });
+      g.toast(this.teamSize > 1 ? "You're knocked out! Cheer on your team!" : 'You got knocked out!', 2.4);
+    }
   },
   knockout(g) {
     const p = g.player; p.dead = true; Sfx.play('die'); g.shake = 8; g.flashRed = 0.3;
     g.shatter(p.x + p.w / 2, p.y + p.h / 2, headById(p.head).accent, 8, p.y + p.h); g.smoke(p.x + p.w / 2, p.y + p.h / 2, 8);
   },
-  // co-op: I got hit by the boss or its attacks
-  localDied(g) {
+  localDied(g) {   // the boss or its attacks got ME (co-op)
     const p = g.player; if (p.dead || this.ended) return;
-    if (this.mode === 'pvp') { p.invuln = 0.5; return; }   // (nothing else can hurt you in a 1v1)
+    if (this.mode === 'pvp') { p.invuln = 0.5; return; }
     this.knockout(g);
     this.myLives = Math.max(0, this.myLives - 1); this.respawnT = 2.5;
-    g.toast(this.myLives > 0 ? `You got knocked out! ${this.myLives} ${this.myLives === 1 ? 'life' : 'lives'} left` : 'You are OUT! Your teammate is still fighting...', 2.4);
+    if (this.myLives <= 0) this.out = true;
+    g.toast(this.myLives > 0 ? `You got knocked out! ${this.myLives} ${this.myLives === 1 ? 'life' : 'lives'} left` : 'You are OUT! Your team is still fighting...', 2.4);
   },
-  bossDefeated(b) { if (this.role === 'host' && !this.ended) { this.send({ t: 'won' }); this.over('won'); } },
+  bossDefeated(b) { if (this.isHost && !this.ended) { this.broadcast({ t: 'end', win: 'A' }); this.over('won'); } },
 
-  // ---- messages from the other player ----
+  // ---------- messages ----------
+  fromGuest(gu, d) {   // HOST: a message from one of my players
+    if (!d || !d.t) return;
+    gu.last = performance.now();
+    switch (d.t) {
+      case 'hi':
+        if (d.v !== this.V) { gu.conn.send({ t: 'old' }); setTimeout(() => gu.conn.close(), 300); this.guestLeft(gu); return; }
+        gu.head = this.safeHead(d.head); gu.ready = true;
+        this.lobbyStatus();
+        if (Object.keys(this.guests).length >= this.total - 1 && Object.values(this.guests).every((x) => x.ready)) this.startMatch();
+        return;
+      case 's': d.id = gu.id; this.recv(d); this.broadcast(d, gu.id); return;
+      case 'shot': d.from = gu.id; this.recv(d); this.broadcast(d, gu.id); return;
+      case 'out': d.id = gu.id; this.recv(d); this.broadcast(d, gu.id); return;
+      case 'hit': if (d.to === this.me) this.takeHit(d.d, d.k); else { const o = this.others[d.to]; if (o && o.bot) this.botHurt(o, d.d, d.k); else this.sendTo(d.to, d); } return;
+      case 'bhit': if (this.active && Game.boss && !Game.boss.dead) Game.boss.hurt(d.d, Game); return;
+      case 'bye': gu.conn.close(); this.guestLeft(gu); return;
+    }
+  },
   recv(d) {
     if (!d || !d.t) return;
     this.lastRecv = performance.now();
     const g = Game;
     switch (d.t) {
-      case 'hi':
-        if (this.gotHi) return;
-        if (d.v !== this.V) { this.cleanupConn(); document.getElementById('mp-wait-msg').textContent = 'That player has an older version of the game. Refresh and try again!'; return; }
-        this.gotHi = true; clearTimeout(this.hiTimer); this.remoteHead = this.safeHead(d.head); this.begin(); break;
+      case 'id': this.me = d.id; if (d.v !== this.V) { this.setWait('Your game is out of date. Refresh the page and try again!'); } return;
+      case 'old': this.setWait('That group has a newer version of the game. Refresh the page and try again!'); return;
+      case 'lobby': if (!this.active) this.setWait(`Joined a group! ${d.have} / ${d.need} players. Waiting for more...`); return;
+      case 'start':
+        if (this.active) return;
+        if (this.finder) { /* keep my connection; stop looking */ }
+        this.me = d.you; this.started = true; this.begin(d.roster); return;
       case 's': {
-        if (!this.active || !this.remote) return;
-        const r = this.remote, P = d.p || {};
+        if (!this.active) return;
+        const o = this.others[d.id]; if (!o) return;
+        const r = o.pup, P = d.p || {};
         for (const k in P) if (k !== 'x' && k !== 'y' && k !== 'head' && k !== 'anim') r[k] = P[k];
-        r.head = this.safeHead(P.head);
-        this.rt.x = P.x; this.rt.y = P.y;
-        this.theirHp = d.hp; this.theirLives = d.lives; this.theirDead = !!d.dead;
-        break;
+        r.head = this.safeHead(P.head); o.rt.x = P.x; o.rt.y = P.y;
+        o.hp = d.hp; o.lives = d.lives; o.dead = !!d.dead; o.out = !!d.out;
+        return;
       }
-      case 'b': {   // co-op guest: the boss and its attacks, from the host
-        if (!this.active || this.role !== 'guest' || this.ended) return;
+      case 'out': { const o = this.others[d.id]; if (o) { o.out = true; o.dead = true; o.hp = 0; g.burst(o.pup.x + o.pup.w / 2, o.pup.y + o.pup.h / 2, 24, '#ffd040', 300); } return; }
+      case 'b': {   // co-op: the boss and its attacks, from the host
+        if (!this.active || this.isHost || this.ended) return;
         let b = this.boss;
         if (!b) {
           const A = g.def.arena, Cls = this.BOSSES[this.bossId].cls();
           b = this.boss = new Cls(A.bossSpawn.x, A.bossSpawn.y, A); b.remote = true;
-          b.hurt = (dmg, gg) => {   // my hits go to the host's boss
+          b.hurt = (dmg, gg) => {
             if (b.dying || b.state === 'intro' || b.hidden) return false;
-            this.send({ t: 'bhit', d: Math.round(dmg * 10) / 10 }); b.flash = 0.1;
+            this.conn.send({ t: 'bhit', d: Math.round(dmg * 10) / 10 }); b.flash = 0.1;
             gg.burst(b.x + b.w / 2 + rand(-20, 20), b.y + b.h / 2 + rand(-20, 20), 8, b.fx[1], 220); return true;
           };
           g.startBoss(b); g.bossTitleT = 3.4;
@@ -628,164 +801,190 @@ const MP = {
         Object.assign(b, d.b);
         g.projectiles = g.projectiles.filter((q) => !q.net);
         for (const q of d.pr || []) { const pr = Object.assign(new Projectile(q.type, q.x, q.y, q.vx, q.vy), q); pr.net = true; pr.hitSet = new Set(); g.projectiles.push(pr); }
-        break;
+        return;
       }
-      case 'bhit': if (this.active && this.role === 'host' && g.boss && !g.boss.dead) g.boss.hurt(d.d, g); break;
       case 'shot': {
-        if (!this.active || !d.d) return;
+        if (!this.active || !d.d || d.from === this.me) return;
         const q = d.d, pr = Object.assign(new Projectile(q.type, q.x, q.y, q.vx, q.vy), q);
         pr.cosmetic = true; pr.hostile = false; pr.harmless = true; pr.dmg = 0; pr.hitSet = new Set(); pr.synced = true; g.projectiles.push(pr);
-        break;
+        return;
       }
-      case 'hit': this.takeHit(d.d, d.k); break;
-      case 'ko': if (this.active && !this.ended) { g.burst(this.remote.x + this.remote.w / 2, this.remote.y + this.remote.h / 2, 30, '#ffd040', 320); this.theirDead = true; this.over('won'); } break;
-      case 'won': if (this.active && !this.ended) this.over('won'); break;
-      case 'lost': if (this.active && !this.ended) this.over('lost'); break;
-      case 'bye': this.lost(); break;
+      case 'hit': if (!d.to || d.to === this.me) this.takeHit(d.d, d.k); return;
+      case 'end': if (this.active && !this.ended) this.over(d.win === null ? 'lost' : (d.win === this.myTeam ? 'won' : 'lost')); return;
+      case 'bye': this.hostGone(); return;
     }
   },
 
-  // ---- the end ----
+  // ---------- AI players (run by the host) ----------
+  botStep(o, dt, g) {
+    const r = o.pup, A = g.def.arena;
+    if (!o.ai) { o.ai = { atk: 1 + Math.random(), shot: 2 + Math.random() * 2, respawn: 0, retreat: 0 }; r.invuln = 0; }
+    const ai = o.ai;
+    r.anim += dt;
+    if (o.dead) {
+      if (this.mode === 'coop' && o.lives > 0 && (ai.respawn -= dt) <= 0) { const s = this.spawnSpot(o.id); o.dead = false; r.dead = false; r.x = s.x; r.y = s.y; r.vx = r.vy = 0; r.invuln = 2; }
+      return;
+    }
+    r.invuln = Math.max(0, r.invuln - dt); r.attackT = Math.max(0, r.attackT - dt); r.ctrlLock = Math.max(0, (r.ctrlLock || 0) - dt);
+    ai.atk -= dt; ai.shot -= dt; ai.retreat -= dt;
+    const boss = g.boss && !g.boss.dead && !g.boss.dying && g.boss.state !== 'intro' && !g.boss.hidden ? g.boss : null;
+    const hb = boss ? boss.hitbox() : null;
+    // who to go after: the nearest enemy (battles) or the boss (co-op)
+    let tgt = null;
+    if (this.mode === 'pvp') {
+      const cands = [];
+      if (!g.player.dead && this.myTeam !== o.team) cands.push({ id: this.me, x: g.player.x + g.player.w / 2, y: g.player.y + g.player.h / 2 });
+      for (const e of Object.values(this.others)) if (e.team !== o.team && !e.dead && !e.out) cands.push({ id: e.id, x: e.pup.x + e.pup.w / 2, y: e.pup.y + e.pup.h / 2 });
+      let best = 1e9; for (const c of cands) { const d = Math.abs(c.x - (r.x + r.w / 2)) + Math.abs(c.y - (r.y + r.h / 2)) * 0.5; if (d < best) { best = d; tgt = c; } }
+    } else if (hb) tgt = { id: 'boss', x: hb.x + hb.w / 2, y: hb.y + hb.h / 2 };
+    const rc = r.x + r.w / 2, ry = r.y + r.h / 2;
+    const tx = tgt ? tgt.x : (A.x1 + A.x2) / 2 + (o.botNo % 2 ? 140 : -140), ty = tgt ? tgt.y : ry, dx = tx - rc, adx = Math.abs(dx);
+    let danger = false;
+    for (const q of g.projectiles) if (q.hostile && !q.harmless && Math.abs(q.x + q.w / 2 - rc) < 120 && Math.abs(q.y + q.h / 2 - ry) < 90) danger = true;
+    if (!this.ended && this.countdown <= 0 && r.ctrlLock <= 0) {
+      const keep = this.mode === 'pvp' ? 30 : (hb ? hb.w / 2 + 26 : 60);
+      let want = 0;
+      if (ai.retreat > 0) want = -Math.sign(dx) || 1; else if (adx > keep) want = Math.sign(dx);
+      r.vx = approach(r.vx, want * PHYS.RUN * (this.mode === 'pvp' ? 0.82 : 0.9), 2400 * dt);
+      if (want) r.facing = want; else if (dx) r.facing = Math.sign(dx);
+      if (r.onGround && (danger || (ty < ry - 70 && adx < 160) || Math.random() < dt * 0.35)) { r.vy = -PHYS.JUMP; r.onGround = false; }
+    } else r.vx = approach(r.vx, 0, 2400 * dt);
+    r.vy = Math.min(r.vy + PHYS.GRAV * dt, PHYS.MAXFALL);
+    moveEntity(g.world, r, dt);
+    if (this.ended || this.countdown > 0 || !tgt) return;
+    const close = this.mode === 'pvp' ? adx < 50 && Math.abs(ty - ry) < 50 : rectsOverlap({ x: rc - 50, y: r.y - 10, w: 100, h: r.h + 20 }, hb);
+    if (close && ai.atk <= 0) {
+      r.attackT = 0.14; r.attackDir = 'side'; r.facing = Math.sign(dx) || r.facing; Sfx.play('swing');
+      ai.atk = this.mode === 'pvp' ? rand(0.55, 0.95) : rand(0.4, 0.7);
+      if (this.mode === 'pvp') { if (Math.random() < 0.8) this.botHitsPlayer(tgt.id, 2, Math.sign(dx) || 1); if (Math.random() < 0.3) ai.retreat = 0.5; }
+      else { boss.hurt(2, g); g.sparks(rc + r.facing * 30, ry, 8, 0); }
+    }
+    if (adx > 170 && ai.shot <= 0) {   // a magic shot from far away
+      ai.shot = rand(1.6, 2.6);
+      const pr = new Projectile('wisp', rc + r.facing * 14 - 9, ry - 8, r.facing * 560, 0);
+      pr.cosmetic = true; pr.botShot = o.id; pr.botTeam = o.team; pr.hitSet = new Set(); g.projectiles.push(pr); Sfx.play('bolt');
+      this.broadcast({ t: 'shot', from: o.id, d: this.snap(pr) });
+    }
+    for (const q of g.projectiles) if (q.botShot === o.id && !q.dead && !q.spent) {
+      if (this.mode === 'pvp') {
+        const p = g.player;
+        if (o.team !== this.myTeam && !p.dead && rectsOverlap(q, { x: p.x + 3, y: p.y + 4, w: p.w - 6, h: p.h - 4 })) { q.spent = q.dead = true; this.takeHit(1.5, Math.sign(q.vx) || 1); continue; }
+        for (const e of Object.values(this.others)) if (e.team !== o.team && !e.dead && !e.out && rectsOverlap(q, e.pup)) { q.spent = q.dead = true; this.botHitsPlayer(e.id, 1.5, Math.sign(q.vx) || 1); break; }
+      } else if (boss && rectsOverlap(q, hb)) { q.spent = q.dead = true; boss.hurt(2.5, g); }
+    }
+    if (this.mode === 'coop' && r.invuln <= 0) {   // the boss can knock AIs out too
+      const box = { x: r.x + 3, y: r.y + 4, w: r.w - 6, h: r.h - 4 };
+      let hurt = boss && !boss.noTouch && rectsOverlap(box, hb);
+      for (const q of g.projectiles) if (!hurt && q.hostile && !q.harmless && !q.dead && rectsOverlap(box, q)) { hurt = true; if (q.type !== 'wave' && !q.persist) q.dead = true; }
+      if (hurt) {
+        o.dead = true; r.dead = true; o.lives = Math.max(0, o.lives - 1); ai.respawn = 2.5; if (o.lives <= 0) o.out = true;
+        g.shatter(rc, ry, headById(r.head).accent, 8, r.y + r.h); g.smoke(rc, ry, 8); Sfx.play('die');
+      }
+    }
+  },
+  botHitsPlayer(id, dmg, dir) {   // an AI hits someone (host only)
+    if (id === this.me) { this.takeHit(dmg, dir); return; }
+    const o = this.others[id]; if (!o) return;
+    if (o.bot) this.botHurt(o, dmg, dir); else this.sendTo(id, { t: 'hit', to: id, d: dmg, k: dir });
+  },
+  botHurt(o, dmg, dir) {   // an AI gets hit (host only)
+    const r = o.pup; if (o.dead || o.out || r.invuln > 0 || this.ended || this.countdown > 0) return;
+    o.hp = Math.max(0, o.hp - dmg); r.invuln = 0.45; r.vx = (dir || 1) * 380; r.vy = -280; r.ctrlLock = 0.22;
+    Game.burst(r.x + r.w / 2, r.y + r.h / 2, 10, '#ff5a5a', 220);
+    if (o.hp <= 0) { o.dead = o.out = true; r.dead = true; Game.burst(r.x + r.w / 2, r.y + r.h / 2, 30, '#ffd040', 320); this.broadcast({ t: 'out', id: o.id }); }
+  },
+
+  // ---------- the end ----------
   over(result) {
     if (this.ended) return;
     this.ended = true; this.result = result; this.endT = 2.6;
-    const prize = result === 'won' ? Math.round((this.mode === 'pvp' ? this.WIN_PVP : this.WIN_COOP) * (this.bot ? 0.5 : 1)) : 0;   // half prize against / with an AI
+    const prize = result === 'won' ? Math.round((this.mode === 'pvp' ? this.WIN_PVP : this.WIN_COOP) * (this.bot ? 0.5 : 1)) : 0;   // half prize when AIs played
     this.prize = prize;
     if (prize) { Save.data.shards += prize; Save.data.shardsEarned = (Save.data.shardsEarned || 0) + prize; Save.write(); }
     Sfx.stopMusic(); Sfx.play(result === 'won' ? 'victory' : 'die');
-    Game.toast(result === 'won' ? (this.mode === 'pvp' ? 'YOU WIN THE BATTLE!' : 'TEAM VICTORY!') : (this.mode === 'pvp' ? 'You got knocked out!' : 'Your team was defeated...'), 2.6);
+    Game.toast(result === 'won' ? (this.mode === 'pvp' ? 'YOUR TEAM WINS!' : 'TEAM VICTORY!') : (this.mode === 'pvp' ? 'Your team got knocked out!' : 'Your team was defeated...'), 2.6);
+    if (this.teamSize === 1 && result === 'won') Game.toasts[Game.toasts.length - 1].text = 'YOU WIN THE BATTLE!';
   },
-  lost() {   // the other player left or the connection broke
-    if (this.ended || !this.conn) { if (!this.active) this.cleanupConn(); return; }
-    if (!this.active) { this.cleanupConn(); document.getElementById('mp-wait-msg').textContent = 'That player left. Try again!'; return; }
-    this.ended = true; this.result = 'left'; this.prize = 0; this.finish();
+  leave() {
+    if (!this.active) { this.cancelSearch(); return; }
+    if (this.isHost) this.broadcast({ t: 'bye' }); else if (this.conn) this.conn.send({ t: 'bye' });
+    this.ended = true; this.result = 'quit'; this.prize = 0; this.finish();
   },
-  leave() {   // I quit the match
-    if (!this.active) { this.cleanupConn(); return; }
-    this.send({ t: 'bye' }); this.ended = true; this.result = 'quit'; this.prize = 0; this.finish();
+  closeAll() {
+    const c = this.conn, gs = Object.values(this.guests || {}), f = this.finder;
+    this.conn = null; this.guests = {}; this.finder = null;
+    setTimeout(() => { if (c) c.close(); gs.forEach((x) => x.conn.close()); if (f) f.cancel(); }, 300);
   },
-  cleanupConn() { if (this.conn) { const c = this.conn; this.conn = null; setTimeout(() => c.close(), 300); } },
   finish() {
-    this.active = false; this.cleanupConn();
-    const wasBot = this.bot;
+    if (!Game.mp) return;
+    this.active = false; const wasBot = this.bot; this.closeAll();
     Game.mp = null; Game.state = 'menu'; Game.world = null; Sfx.stopMusic();
     Art.applyTheme(themeForLevel(1)); Game.menuDummy = Game.makeDummy(Save.data.equipped); Save.write();
     const r = this.result, pvp = this.mode === 'pvp';
-    const title = r === 'won' ? (pvp ? 'VICTORY!' : 'TEAM VICTORY!') : r === 'lost' ? (pvp ? 'DEFEATED' : 'YOUR TEAM FELL') : r === 'left' ? 'THE OTHER PLAYER LEFT' : 'YOU LEFT THE MATCH';
-    const msg = r === 'won' ? `You won ${this.prize.toLocaleString()} tokens!${wasBot ? ' (half prize with an AI)' : ''}` : r === 'lost' ? (pvp ? 'So close! Try again.' : `${this.BOSSES[this.bossId].name} was too strong this time. Try again!`) : 'No tokens this time.';
+    const title = r === 'won' ? (pvp ? 'VICTORY!' : 'TEAM VICTORY!') : r === 'lost' ? (pvp ? 'DEFEATED' : 'YOUR TEAM FELL') : r === 'left' ? 'THE HOST LEFT' : 'YOU LEFT THE MATCH';
+    const msg = r === 'won' ? `You won ${this.prize.toLocaleString()} tokens!${wasBot ? ' (half prize when AIs play)' : ''}` : r === 'lost' ? (pvp ? 'So close! Try again.' : `${this.BOSSES[this.bossId].name} was too strong this time. Try again!`) : 'No tokens this time.';
     document.getElementById('mp-res-title').textContent = title;
     document.getElementById('mp-res-msg').textContent = msg;
     document.getElementById('mp-res-title').className = r === 'won' ? 'mp-win' : 'mp-lose';
     UI.refreshMenu(); UI.show('mpresult');
   },
-  again() { this.bot = false; if (this.mode === 'pvp') this.search('pvp'); else this.search('coop', this.bossId); },
+  again() { const n = this.mode === 'pvp' ? this.teamSize : this.total; this.search(this.mode, this.bossId, n); },
+  cleanupConn() { this.closeAll(); },
 
-  // ---- the AI player (when nobody real was found) ----
-  botStep(dt, g) {
-    const r = this.remote, p = g.player, A = g.def.arena;
-    if (!this.botInit) { this.botInit = true; this.botAtk = 1; this.botShot = 2; this.botRespawn = 0; this.botRetreat = 0; this.botShots = []; r.invuln = 0; }
-    r.anim += dt;
-    if (this.theirDead) {   // knocked out: comes back (co-op) if it has lives left
-      if (this.mode === 'coop' && this.theirLives > 0 && (this.botRespawn -= dt) <= 0) { this.theirDead = false; r.dead = false; r.x = A.x2 - 140; r.y = A.floorY - 40; r.vx = r.vy = 0; r.invuln = 2; }
-      return;
-    }
-    if (this.countdown > 0 || this.ended) { r.vx = 0; }
-    r.invuln = Math.max(0, r.invuln - dt); r.attackT = Math.max(0, r.attackT - dt); r.ctrlLock = Math.max(0, (r.ctrlLock || 0) - dt);
-    this.botAtk -= dt; this.botShot -= dt; this.botRetreat -= dt;
-    const boss = g.boss && !g.boss.dead && !g.boss.dying && g.boss.state !== 'intro' && !g.boss.hidden ? g.boss : null;
-    const hb = boss ? boss.hitbox() : null;
-    const tgt = this.mode === 'pvp' ? { x: p.x + p.w / 2, y: p.y + p.h / 2, ok: !p.dead } : hb ? { x: hb.x + hb.w / 2, y: hb.y + hb.h / 2, ok: true } : { x: (A.x1 + A.x2) / 2 + 120, y: A.floorY - 30, ok: false };
-    const rc = r.x + r.w / 2, ry = r.y + r.h / 2, dx = tgt.x - rc, adx = Math.abs(dx);
-    // danger nearby? (a boss attack heading this way) -> jump it
-    let danger = false;
-    for (const q of g.projectiles) if (q.hostile && !q.harmless && Math.abs(q.x + q.w / 2 - rc) < 120 && Math.abs(q.y + q.h / 2 - ry) < 90 && Math.sign(q.vx || 0) === -Math.sign(q.x - rc || 1)) danger = true;
-    let want = 0;
-    if (!this.ended && this.countdown <= 0 && r.ctrlLock <= 0) {
-      const keep = this.mode === 'pvp' ? 30 : (hb ? hb.w / 2 + 26 : 60);
-      if (this.botRetreat > 0) want = -Math.sign(dx) || 1;
-      else if (adx > keep) want = Math.sign(dx);
-      r.vx = approach(r.vx, want * PHYS.RUN * (this.mode === 'pvp' ? 0.82 : 0.9), 2400 * dt);
-      if (want) r.facing = want; else if (dx) r.facing = Math.sign(dx);
-      if (r.onGround && (danger || (tgt.y < ry - 70 && adx < 160) || Math.random() < dt * 0.35)) { r.vy = -PHYS.JUMP; r.onGround = false; }
-    }
-    r.vy = Math.min(r.vy + PHYS.GRAV * dt, PHYS.MAXFALL);
-    moveEntity(g.world, r, dt);
-    if (this.ended || this.countdown > 0 || !tgt.ok) return;
-    // slash
-    const close = this.mode === 'pvp' ? adx < 50 && Math.abs(tgt.y - ry) < 50 : hb && rectsOverlap({ x: rc - 50, y: r.y - 10, w: 100, h: r.h + 20 }, hb);
-    if (close && this.botAtk <= 0) {
-      r.attackT = 0.14; r.attackDir = 'side'; r.facing = Math.sign(dx) || r.facing; Sfx.play('swing');
-      this.botAtk = this.mode === 'pvp' ? rand(0.55, 0.95) : rand(0.4, 0.7);
-      if (this.mode === 'pvp') { if (Math.random() < 0.8) this.takeHit(2, Math.sign(dx) || 1); if (Math.random() < 0.3) this.botRetreat = 0.5; }
-      else if (boss) { boss.hurt(2, g); g.sparks(rc + r.facing * 30, ry, 8, 0); }
-    }
-    // magic shot (from far away)
-    if (adx > 170 && this.botShot <= 0) {
-      this.botShot = rand(1.6, 2.6);
-      const pr = new Projectile('wisp', rc + r.facing * 14 - 9, ry - 8, r.facing * 560, 0);
-      pr.cosmetic = true; pr.botShot = true; pr.hitSet = new Set(); g.projectiles.push(pr); Sfx.play('bolt');
-    }
-    for (const q of g.projectiles) if (q.botShot && !q.dead && !q.spent) {
-      if (this.mode === 'pvp' && !p.dead && rectsOverlap(q, { x: p.x + 3, y: p.y + 4, w: p.w - 6, h: p.h - 4 })) { q.spent = true; q.dead = true; this.takeHit(1.5, Math.sign(q.vx) || 1); }
-      else if (this.mode === 'coop' && boss && rectsOverlap(q, hb)) { q.spent = true; q.dead = true; boss.hurt(2.5, g); }
-    }
-    // co-op: the boss can knock the AI out too
-    if (this.mode === 'coop' && r.invuln <= 0) {
-      const box = { x: r.x + 3, y: r.y + 4, w: r.w - 6, h: r.h - 4 };
-      let hurt = boss && !boss.noTouch && rectsOverlap(box, hb);
-      for (const q of g.projectiles) if (!hurt && q.hostile && !q.harmless && !q.dead && rectsOverlap(box, q)) { hurt = true; if (q.type !== 'wave' && !q.persist) q.dead = true; }
-      if (hurt) {
-        this.theirDead = true; r.dead = true; this.theirLives = Math.max(0, this.theirLives - 1); this.botRespawn = 2.5;
-        g.shatter(rc, ry, headById(r.head).accent, 8, r.y + r.h); g.smoke(rc, ry, 8); Sfx.play('die');
-        g.toast(this.theirLives > 0 ? 'Your AI teammate got knocked out!' : 'Your AI teammate is OUT!', 1.8);
-      }
-    }
-  },
-  botHurt(dmg, dir) {   // I hit the AI (1v1)
-    const r = this.remote; if (this.theirDead || r.invuln > 0 || this.ended || this.countdown > 0) return;
-    this.theirHp = Math.max(0, this.theirHp - dmg); r.invuln = 0.45; r.vx = (dir || 1) * 380; r.vy = -280; r.ctrlLock = 0.22;
-    Game.burst(r.x + r.w / 2, r.y + r.h / 2, 10, '#ff5a5a', 220);
-    if (this.theirHp <= 0) { this.theirDead = true; r.dead = true; Game.burst(r.x + r.w / 2, r.y + r.h / 2, 30, '#ffd040', 320); this.over('won'); }
-  },
-
-  // ---- drawing (called from Game.render) ----
+  // ---------- drawing (called from Game.render) ----------
   drawWorld(ctx, t) {
-    const r = this.remote; if (!r || !this.active) return;
-    if (!this.theirDead) {
-      drawPlayer(ctx, r, t);
-      const tag = (this.bot ? 'AI ' : '') + (this.mode === 'pvp' ? 'RIVAL' : 'TEAMMATE'), col = this.mode === 'pvp' ? '#ff6a6a' : '#7dffb0';
+    if (!this.active) return;
+    for (const o of Object.values(this.others)) {
+      if (o.dead || o.out) continue;
+      const r = o.pup; drawPlayer(ctx, r, t);
+      const enemy = this.isEnemy(o), col = enemy ? '#ff6a6a' : '#7dffb0', tag = this.label(o);
       ctx.font = '900 11px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillStyle = 'rgba(0,0,0,0.55)'; Draw.rr(ctx, r.x + r.w / 2 - 34, r.y - 34, 68, 16, 8); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,0.55)'; Draw.rr(ctx, r.x + r.w / 2 - 26, r.y - 34, 52, 16, 8); ctx.fill();
       ctx.fillStyle = col; ctx.fillText(tag, r.x + r.w / 2, r.y - 26);
+      if (this.mode === 'pvp') { ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(r.x + r.w / 2 - 18, r.y - 14, 36, 4); ctx.fillStyle = col; ctx.fillRect(r.x + r.w / 2 - 18, r.y - 14, 36 * Math.max(0, o.hp / this.PVP_HP), 4); }
     }
   },
   drawHUD(ctx) {
     if (!this.active) return;
     ctx.save(); ctx.textBaseline = 'middle';
-    const bar = (x, label, frac, col, right) => {
-      ctx.fillStyle = 'rgba(0,0,0,0.55)'; Draw.rr(ctx, x, 16, 260, 40, 10); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.font = '900 13px Nunito, sans-serif'; ctx.textAlign = right ? 'right' : 'left'; ctx.fillText(label, right ? x + 250 : x + 10, 28);
-      ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(x + 10, 40, 240, 8);
-      ctx.fillStyle = col; const w = 240 * Math.max(0, frac); ctx.fillRect(right ? x + 250 - w : x + 10, 40, w, 8);
-    };
+    const others = Object.values(this.others);
     if (this.mode === 'pvp') {
-      bar(136, `YOU  ${Math.ceil(this.myHp)} / ${this.PVP_HP}`, this.myHp / this.PVP_HP, '#5ae08a', false);
-      bar(VIEW_W - 276, `${this.bot ? 'AI RIVAL' : 'RIVAL'}  ${Math.ceil(this.theirHp)} / ${this.PVP_HP}`, this.theirHp / this.PVP_HP, '#ff5a5a', true);
+      const mine = [{ name: 'YOU', hp: this.myHp, out: this.out, me: true }, ...others.filter((o) => !this.isEnemy(o)).map((o) => ({ name: this.label(o), hp: o.hp, out: o.out }))];
+      const theirs = others.filter((o) => this.isEnemy(o)).map((o) => ({ name: this.label(o), hp: o.hp, out: o.out }));
+      const panel = (x, title, list, col, right) => {
+        const h = 26 + list.length * 18;
+        ctx.fillStyle = 'rgba(0,0,0,0.55)'; Draw.rr(ctx, x, 16, 240, h, 10); ctx.fill();
+        ctx.fillStyle = col; ctx.font = '900 12px Nunito, sans-serif'; ctx.textAlign = right ? 'right' : 'left'; ctx.fillText(title, right ? x + 230 : x + 10, 28);
+        list.forEach((m, i) => {
+          const y = 46 + i * 18;
+          ctx.fillStyle = m.out ? '#777' : '#fff'; ctx.font = `${m.me ? 900 : 700} 11px Nunito, sans-serif`; ctx.textAlign = 'left'; ctx.fillText(m.out ? `${m.name} (out)` : m.name, x + 10, y);
+          ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(x + 80, y - 3, 150, 7);
+          ctx.fillStyle = m.out ? '#555' : col; ctx.fillRect(x + 80, y - 3, 150 * Math.max(0, m.hp / this.PVP_HP), 7);
+        });
+      };
+      panel(136, this.teamSize === 1 ? 'YOU' : 'YOUR TEAM', mine, '#5ae08a', false);
+      panel(VIEW_W - 256, this.teamSize === 1 ? 'RIVAL' : 'ENEMY TEAM', theirs, '#ff5a5a', true);
     } else {
       const hearts = (n) => '♥'.repeat(Math.max(0, n)) + '♡'.repeat(Math.max(0, this.COOP_LIVES - n));
-      ctx.fillStyle = 'rgba(0,0,0,0.55)'; Draw.rr(ctx, 136, 16, 200, 52, 10); ctx.fill(); Draw.rr(ctx, VIEW_W - 216, 16, 200, 52, 10); ctx.fill();
-      ctx.font = '900 13px Nunito, sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.fillText('YOU', 148, 30); ctx.textAlign = 'right'; ctx.fillText(this.bot ? 'AI TEAMMATE' : 'TEAMMATE', VIEW_W - 28, 30);
-      ctx.font = '900 18px Nunito, sans-serif'; ctx.fillStyle = '#ff5a7a'; ctx.textAlign = 'left'; ctx.fillText(hearts(this.myLives), 148, 52); ctx.textAlign = 'right'; ctx.fillText(hearts(this.theirLives), VIEW_W - 28, 52);
+      const list = [{ name: 'YOU', lives: this.myLives, me: true }, ...others.map((o) => ({ name: this.label(o), lives: o.lives }))];
+      const h = 18 + list.length * 20;
+      ctx.fillStyle = 'rgba(0,0,0,0.55)'; Draw.rr(ctx, 136, 16, 190, h, 10); ctx.fill();
+      list.forEach((m, i) => {
+        const y = 30 + i * 20;
+        ctx.font = `${m.me ? 900 : 700} 12px Nunito, sans-serif`; ctx.textAlign = 'left'; ctx.fillStyle = m.lives > 0 ? '#fff' : '#777'; ctx.fillText(m.name, 148, y);
+        ctx.font = '900 15px Nunito, sans-serif'; ctx.fillStyle = '#ff5a7a'; ctx.fillText(hearts(m.lives), 210, y);
+      });
       const p = Game.player;
       if (p.dead && this.myLives > 0 && !this.ended) { ctx.textAlign = 'center'; ctx.font = '900 20px Nunito, sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(`Back in ${Math.max(0, this.respawnT).toFixed(1)}...`, VIEW_W / 2, VIEW_H / 2); }
-      if (p.dead && this.myLives <= 0 && !this.ended) { ctx.textAlign = 'center'; ctx.font = '900 20px Nunito, sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText("You're out! Cheer on your teammate!", VIEW_W / 2, VIEW_H / 2); }
+      if (p.dead && this.myLives <= 0 && !this.ended) { ctx.textAlign = 'center'; ctx.font = '900 20px Nunito, sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText("You're out! Cheer on your team!", VIEW_W / 2, VIEW_H / 2); }
     }
+    if (this.mode === 'pvp' && this.out && !this.ended) { ctx.textAlign = 'center'; ctx.font = '900 20px Nunito, sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText("You're knocked out! Cheer on your team!", VIEW_W / 2, VIEW_H / 2); }
     if (this.countdown > 0) {
       const n = Math.ceil(this.countdown); ctx.textAlign = 'center';
       setGlow(ctx, '#ffd040', 20); ctx.fillStyle = '#fff'; ctx.font = '80px Creepster, Nunito, cursive';
       ctx.fillText(n > 3 ? '3' : String(n), VIEW_W / 2, VIEW_H / 2 - 40); clearGlow(ctx);
-      ctx.font = '900 18px Nunito, sans-serif'; ctx.fillStyle = '#ffe8a0'; ctx.fillText(this.mode === 'pvp' ? 'Knock out your RIVAL to win!' : 'Beat the boss TOGETHER!', VIEW_W / 2, VIEW_H / 2 + 20);
-    } else if (Game.time < 4.2 && this.countdown <= 0 && this.mode === 'pvp') {
+      ctx.font = '900 18px Nunito, sans-serif'; ctx.fillStyle = '#ffe8a0'; ctx.fillText(this.mode === 'pvp' ? (this.teamSize === 1 ? 'Knock out your RIVAL to win!' : 'Knock out the whole ENEMY TEAM to win!') : 'Beat the boss TOGETHER!', VIEW_W / 2, VIEW_H / 2 + 20);
+    } else if (Game.time < 4.2 && this.mode === 'pvp') {
       ctx.textAlign = 'center'; setGlow(ctx, '#ff5a3a', 20); ctx.fillStyle = '#fff'; ctx.font = '70px Creepster, Nunito, cursive'; ctx.fillText('FIGHT!', VIEW_W / 2, VIEW_H / 2 - 40); clearGlow(ctx);
     }
     ctx.restore();
