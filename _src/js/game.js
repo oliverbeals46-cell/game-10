@@ -131,16 +131,17 @@ const Game = {
     if (document.activeElement) document.activeElement.blur();
   },
 
-  pause() { if (this.state !== 'playing') return; this.state = 'paused'; UI.show('pause'); },
+  pause() { if (this.mp) return; if (this.state !== 'playing') return; this.state = 'paused'; UI.show('pause'); },
   resume() { this.state = 'playing'; UI.show(null); this.last = performance.now(); if (document.activeElement) document.activeElement.blur(); },
   // Save mid-level progress so closing the tab never loses it.
   saveResume() {
+    if (this.mp) return;   // multiplayer is never saved mid-match
     if (!this.world || this.completed || this.def.holiday) return;
     const lit = this.checkpoints.filter((c) => c.lit).length;
     Save.setResume({ level: this.levelNum, checkpoint: lit, time: this.stats.time, deaths: this.stats.deaths, shards: this.stats.shards, taken: this.taken });
   },
-  exitToLevels() { const sudie = this.def && this.def.sudie; this.saveResume(); this.state = 'menu'; this.world = null; Sfx.stopMusic(); Save.write(); Art.applyTheme(themeForLevel(1)); this.menuDummy = this.makeDummy(Save.data.equipped); if (sudie) UI.openSudie(); else UI.openLevels(); },
-  quitToMenu() { this.saveResume(); this.state = 'menu'; this.world = null; Art.applyTheme(themeForLevel(1)); Sfx.stopMusic(); Save.write(); this.menuDummy = this.makeDummy(Save.data.equipped); UI.refreshMenu(); UI.show('menu'); },
+  exitToLevels() { if (this.mp) { MP.leave(); return; } const sudie = this.def && this.def.sudie; this.saveResume(); this.state = 'menu'; this.world = null; Sfx.stopMusic(); Save.write(); Art.applyTheme(themeForLevel(1)); this.menuDummy = this.makeDummy(Save.data.equipped); if (sudie) UI.openSudie(); else UI.openLevels(); },
+  quitToMenu() { if (this.mp) { MP.leave(); return; } this.saveResume(); this.state = 'menu'; this.world = null; Art.applyTheme(themeForLevel(1)); Sfx.stopMusic(); Save.write(); this.menuDummy = this.makeDummy(Save.data.equipped); UI.refreshMenu(); UI.show('menu'); },
 
   /* ---------------- main loop ---------------- */
   loop(now) {
@@ -150,7 +151,7 @@ const Game = {
     if (this.state === 'playing') {
       this.acc += dt;
       let n = 0;
-      while (this.acc >= STEP && n < 6) { this.step(STEP); Input.endStep(); this.acc -= STEP; n++; }
+      while (this.acc >= STEP && n < 6 && this.state === 'playing' && this.world) { this.step(STEP); Input.endStep(); this.acc -= STEP; n++; }
       if (n >= 6) this.acc = 0;
     } else {
       Input.endStep();
@@ -169,11 +170,12 @@ const Game = {
     this.toasts = this.toasts.filter((m) => m.t > 0);
     if (this.freeze > 0) { this.freeze -= dt; return; }
     this.updateParticles(dt);
+    if (this.mp) { MP.step(dt, this); if (!this.world) return; }   // MULTIPLAYER
 
     for (const pl of this.platforms) pl.update(dt, this);
 
     const p = this.player;
-    if (p.dead) {
+    if (p.dead && !this.mp) {
       this.deathT -= dt;
       if (this.deathT <= 0) this.respawn();
       return;
@@ -204,8 +206,8 @@ const Game = {
       }
     }
 
-    p.update(dt, this);
-    if (p.dead) return;
+    if (!(this.mp && p.dead)) p.update(dt, this);
+    if (p.dead && !this.mp) return;
     this.footsteps(p, dt);
     const pbox = { x: p.x + 3, y: p.y + 4, w: p.w - 6, h: p.h - 4 };
 
@@ -243,7 +245,9 @@ const Game = {
     // Boss Mania: a short breather between waves, then the next bosses drop in
     if (this.maniaNext > 0 && (this.maniaNext -= dt) <= 0) this.startManiaWave();
     for (const b of this.bossList()) {
-      b.update(dt, this);
+      if (b.remote) { /* multiplayer: this boss is run on the other player's game */ }
+      else if (this.mp && MP.role === 'host') MP.bossUpdate(b, dt, this);
+      else b.update(dt, this);
       if (p.phantomT > 0 && !p.phantomHits.has(b) && rectsOverlap(pbox, b.hitbox())) { p.phantomHits.add(b); b.hurt(1.5 * p.st.dmg, this); }
       if (p.pounceT > 0 && !p.pounceHits.has(b) && rectsOverlap(pbox, b.hitbox())) { p.pounceHits.add(b); b.hurt(2.5 * p.st.dmg, this); }
       if (b.friendly) { if (!b.dead && !b.dying && b.state !== 'intro' && rectsOverlap(pbox, b.hitbox())) b.tag(this); }
@@ -256,7 +260,7 @@ const Game = {
 
     for (const pr of this.projectiles) {
       pr.update(dt, this);
-      if (pr.dead) continue;
+      if (pr.dead || pr.cosmetic) continue;   // (cosmetic = the other player's shot, just for looks)
       if (pr.hostile) {
         if (p.st.eatAll && !p.dead && !pr.harmless && pr.type !== 'wave' && !pr.persist && rectsOverlap(pbox, pr)) { pr.dead = true; this.eat(pr); continue; }
         if (!pr.harmless && rectsOverlap(pbox, pr) && p.hurt(this, 1, pr.x + pr.w / 2) && pr.type !== 'wave' && !pr.persist) pr.dead = true;
@@ -267,6 +271,7 @@ const Game = {
         for (const b of this.bossList()) if (!pr.hitSet.has(b) && rectsOverlap(pr, b.hitbox())) {
           pr.hitSet.add(b); b.hurt(pr.dmg * p.st.dmg, this); this.freeze = 0.04;
         }
+        if (this.mp) MP.projHit(pr, this);
       }
     }
     this.projectiles = this.projectiles.filter((pr) => !pr.dead);
@@ -400,6 +405,7 @@ const Game = {
       p.hitSet.add(b);
       if (b.hurt(dmg, this)) { hit = true; const hb = b.hitbox(); hitAt = { x: clamp(p.x + p.w / 2 + p.facing * 30, hb.x, hb.x + hb.w), y: clamp(p.y + p.h / 2, hb.y, hb.y + hb.h) }; }
     }
+    if (this.mp) { const h = MP.slash(p, box, dmg, this); if (h) { hit = true; hitAt = h; } }   // 1v1: slash the other player
     for (const pr of this.projectiles) {
       if (pr.hostile && pr.breakable && !pr.dead && rectsOverlap(box, pr)) {
         pr.dead = true; hit = true;
@@ -431,6 +437,7 @@ const Game = {
     for (const e of this.enemies) if (!e.dead && !p.spinHits.has(e) && near(e)) { p.spinHits.add(e); e.hurt(dmg, Math.sign(e.x - p.x) || 1, this); this.sparks(e.x + e.w / 2, e.y + e.h / 2, 8, Math.atan2(e.y - p.y, e.x - p.x)); }
     for (const b of this.bossList()) if (!b.dying && !p.spinHits.has(b) && near(b.hitbox())) { p.spinHits.add(b); if (b.hurt(dmg, this)) { this.sparks(cx + p.facing * 40, cy, 12, 0); this.freeze = 0.05; } }
     for (const pr of this.projectiles) if (pr.hostile && pr.breakable && !pr.dead && near(pr)) { pr.dead = true; this.burst(pr.x + pr.w / 2, pr.y + pr.h / 2, 6, '#ffffff', 160); }
+    if (this.mp) MP.spin(p, this);
   },
 
   pogo(p) {
@@ -475,6 +482,7 @@ const Game = {
 
   // Obby death: quick flash, then back to the last checkpoint. Health is infinite; only deaths are counted.
   playerDied() {
+    if (this.mp) { MP.localDied(this); return; }
     const p = this.player;
     if (p.dead || this.completed) return;
     p.dead = true;
@@ -621,6 +629,7 @@ const Game = {
     this.boss = null;
   },
   onBossDefeated(b) {
+    if (this.mp) { MP.bossDefeated(b); return; }
     const A = this.def.arena;
     this.enemies = this.enemies.filter((e) => !e.summoned);   // monsters and pups a boss called in go away
     if (A && A.mania && this.maniaWave < this.maniaWaves().length - 1) {
@@ -727,6 +736,7 @@ const Game = {
     for (const q of this.geysers) if (onScreen(q.cx)) q.draw(ctx, t, this.time);
     for (const q of this.pendulums) if (onScreen(q.ax)) q.draw(ctx, t, this.time);
     drawPlayer(ctx, p, t);
+    if (this.mp) MP.drawWorld(ctx, t);
     for (const c of this.chasers) c.draw(ctx, t);
     for (const f of this.firebars) if (onScreen(f.cx)) f.draw(ctx, t);
     for (const pr of this.projectiles) pr.draw(ctx, t);
@@ -799,6 +809,7 @@ const Game = {
   },
 
   drawHUD(ctx) {
+    if (this.mp) { MP.drawHUD(ctx); return; }
     const p = this.player;
     // shards (top-left): total you own, and how many you've grabbed in this level
     ctx.fillStyle = 'rgba(8,5,16,0.55)'; Draw.rr(ctx, 14, 14, 110, 34, 10); ctx.fill();
