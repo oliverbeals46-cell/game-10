@@ -392,7 +392,7 @@ const MP = {
     knight: { name: 'THE SHADOW KNIGHT', cls: () => ShadowKnightBoss, theme: 50, blurb: 'A cursed knight with a giant sword. Sword waves, teleports and charges.' },
     pumpkin: { name: 'THE PUMPKIN KING', cls: () => PumpkinKingBoss, theme: 10, blurb: 'A giant jack-o\'-lantern king. Seed storms, falling corn and leap slams.' },
   },
-  PVP_HP: 20, COOP_LIVES: 3, WIN_PVP: 1500, WIN_COOP: 3000,
+  PVP_HP: 20, COOP_LIVES: 3, WIN_PVP: 300, WIN_COOP: 600,
   finder: null, conn: null, active: false,
 
   // ---- menus ----
