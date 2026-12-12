@@ -25,6 +25,7 @@
         </div>
         <button data-action="holiday" class="holiday-btn">Holiday Exclusives</button>
         <button data-action="sudie" class="sudie-btn">Sudie Spectacular</button>
+        <button data-action="mp" class="mp-btn">Multiplayer</button>
         <div class="menu-pair">
           <button data-action="daily" id="btn-daily" class="daily-btn">Daily Reward</button>
           <button data-action="quests" id="btn-quests" class="quest-btn">Quests</button>
@@ -53,6 +54,33 @@
       <button data-action="pausebtn" title="Pause (Esc)">&#10073;&#10073;</button>
       <button data-action="levels" title="Exit to level select">Exit</button>
       <button data-action="toboss" id="btn-toboss" class="hidden" title="Secret code: jump to the boss (T)">Boss</button>
+    </div>
+
+    <!-- MULTIPLAYER: 1v1 battles and co-op bosses with a random player online -->
+    <div id="screen-mp" class="screen panel hidden">
+      <div class="card wide center mp-panel">
+        <h2 class="mp-title">MULTIPLAYER</h2>
+        <p class="sub">Play online with a random player. No names, no chat: just the game.</p>
+        <button data-action="mp-pvp" class="mp-pvp"><b>1v1 BATTLE</b><span>Fight another player with your attacks. Win: +1,500 tokens</span></button>
+        <h3 class="mp-sub">CO-OP BOSS FIGHTS <small>(team up against a boss that only lives in multiplayer. Win: +3,000 tokens)</small></h3>
+        <div id="mp-bosses" class="mp-bosses"></div>
+        <nav class="menu row"><button data-action="menu">Back</button></nav>
+      </div>
+    </div>
+    <div id="screen-mpwait" class="screen panel hidden">
+      <div class="card center">
+        <h2 id="mp-wait-title">MULTIPLAYER</h2>
+        <div class="mp-spinner"></div>
+        <p id="mp-wait-msg" class="sub">Looking for another player...</p>
+        <nav class="menu row"><button data-action="mp-cancel">Cancel</button></nav>
+      </div>
+    </div>
+    <div id="screen-mpresult" class="screen panel hidden">
+      <div class="card center">
+        <h2 id="mp-res-title">VICTORY!</h2>
+        <p id="mp-res-msg" class="sub"></p>
+        <nav class="menu row"><button data-action="mp-again">Play again</button><button data-action="mp">Multiplayer</button><button data-action="menu">Menu</button></nav>
+      </div>
     </div>
 
     <!-- SUDIE SPECTACULAR: 10 school levels, a friend boss every 2nd level -->
@@ -388,5 +416,6 @@
   <script src="js/quests.js"></script>
   <script src="js/ideas.js"></script>
   <script src="js/ui.js?v=202611261746"></script>
+  <script src="js/mp.js"></script>
 </body>
 </html>

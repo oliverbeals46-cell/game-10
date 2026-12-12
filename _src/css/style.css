@@ -381,3 +381,21 @@ kbd {
 .quest-row button.buy { cursor: pointer; color: #2a1800; border-color: #ffd040; background: linear-gradient(180deg, #ffe070, #e8a020); box-shadow: 0 0 10px rgba(255, 200, 40, 0.45); }
 .quest-row button.buy:hover { filter: brightness(1.1); }
 .quest-row button:disabled { opacity: 0.8; }
+
+/* ---------- MULTIPLAYER ---------- */
+.menu .mp-btn { background: linear-gradient(180deg, #3a7aff, #1a3aa8); color: #fff; border-color: #7aa8ff; box-shadow: 0 0 18px rgba(80,140,255,0.45); }
+.mp-panel { max-width: 920px; }
+.mp-title { font-family: Creepster, Nunito, cursive; font-size: 44px; color: #9ac0ff; text-shadow: 0 0 18px rgba(90,150,255,0.7); margin: 0; }
+.mp-pvp { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; padding: 14px; margin: 10px 0 6px; border-radius: 14px; border: 2px solid #ff6a6a; background: linear-gradient(180deg, #5a1a24, #2a0a12); color: #fff; cursor: pointer; font-family: inherit; }
+.mp-pvp b { font-size: 22px; letter-spacing: 2px; color: #ffb0b0; } .mp-pvp span { font-size: 13px; opacity: 0.85; }
+.mp-pvp:hover { transform: translateY(-2px); box-shadow: 0 0 20px rgba(255,90,90,0.5); }
+.mp-sub { margin: 14px 0 8px; color: #b8ffd0; } .mp-sub small { color: #c8c0e0; font-weight: 600; font-size: 12px; }
+.mp-bosses { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.mp-boss { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px; border-radius: 12px; border: 2px solid #4a3a7a; background: rgba(20,12,40,0.85); color: #fff; cursor: pointer; font-family: inherit; }
+.mp-boss:hover { border-color: #b8ffd0; transform: translateY(-2px); box-shadow: 0 0 16px rgba(120,255,180,0.35); }
+.mp-boss canvas { width: 100%; max-width: 200px; height: auto; }
+.mp-boss b { font-size: 13px; color: #ffd890; } .mp-boss span { font-size: 11px; opacity: 0.8; line-height: 1.25; }
+.mp-spinner { width: 46px; height: 46px; margin: 14px auto; border-radius: 50%; border: 5px solid rgba(255,255,255,0.15); border-top-color: #9ac0ff; animation: mpspin 0.9s linear infinite; }
+@keyframes mpspin { to { transform: rotate(360deg); } }
+.mp-win { color: #ffd040; text-shadow: 0 0 18px rgba(255,200,60,0.7); } .mp-lose { color: #ff8a8a; }
+@media (max-width: 760px) { .mp-bosses { grid-template-columns: repeat(2, 1fr); } }

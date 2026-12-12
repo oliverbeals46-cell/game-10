@@ -1,6 +1,6 @@
 // Menus, shop and overlays (HTML on top of the canvas).
 const UI = {
-  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'sudie', 'daily', 'records', 'fuse', 'ideas', 'sellheads', 'quests'],
+  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'sudie', 'daily', 'records', 'fuse', 'ideas', 'sellheads', 'quests', 'mp', 'mpwait', 'mpresult'],
   shopAnim: null,
 
   init() {
@@ -349,6 +349,10 @@ const UI = {
       case 'toboss': Game.teleportToBoss(); break;
       case 'holiday': this.openHoliday(); break;
       case 'sudie': this.openSudie(); break;
+      case 'mp': MP.open(); break;
+      case 'mp-pvp': MP.search('pvp'); break;
+      case 'mp-cancel': MP.cancelSearch(); MP.cleanupConn(); MP.open(); break;
+      case 'mp-again': MP.again(); break;
       case 'daily': this.openDaily(); break;
       case 'records': this.openRecords(); break;
       case 'code': this.openCode(); break;
