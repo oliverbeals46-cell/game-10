@@ -277,11 +277,99 @@ class PumpkinKingBoss extends MPBossBase {
 }
 
 // ---------------- the network ----------------
-// Every message goes through the PeerJS server over a normal secure web connection (wss, port 443),
-// the same kind of connection websites use, so it also works on networks that block direct
-// device-to-device (WebRTC) connections, like many school networks.
+// Messages go through free public MQTT servers over a secure web connection (wss), like Skull Run.
 // Each player opens a "relay" with an id. Hosts use ids like hallowheads-mp2-pvp1-1 (a "slot").
 // Test mode (?mplocal in the address): tabs on the same computer use a pretend relay instead.
+// The "bus": post a message on a topic, everyone listening to that topic gets it.
+// Online it uses free public MQTT servers over a secure web connection (wss, like a normal website),
+// two at once so the game still works if one is down or blocked. Nothing to sign up for, no keys.
+// Test mode (?mplocal): tabs on the same computer talk through a BroadcastChannel instead.
+const MQTT_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];   // (the same free public servers Skull Run uses)
+class MqttLink {   // one tiny MQTT 3.1.1 client (QoS 0 only)
+  constructor(url, bus) { this.url = url; this.bus = bus; this.ok = false; this.pid = 1; this.subs = new Set(); this.acks = {}; this.connect(); }
+  connect() {
+    if (this.dead) return;
+    let ws; try { ws = new WebSocket(this.url, 'mqtt'); } catch (e) { this.retry(); return; }
+    this.ws = ws; ws.binaryType = 'arraybuffer'; this.buf = new Uint8Array(0);
+    ws.onopen = () => {
+      const id = 'hh' + Math.random().toString(36).slice(2, 14);
+      this.raw(0x10, [...this.str('MQTT'), 4, 0x02, 0, 40, ...this.str(id)]);   // CONNECT: clean session, keepalive 40 s
+    };
+    ws.onmessage = (e) => this.read(new Uint8Array(e.data));
+    ws.onclose = () => { this.ok = false; clearInterval(this.pingT); if (this.ws === ws) this.retry(); };
+    ws.onerror = () => { try { ws.close(); } catch (x) { /* ignore */ } };
+  }
+  retry() { if (!this.dead) setTimeout(() => this.connect(), 2000 + Math.random() * 1500); }
+  close() { this.dead = true; clearInterval(this.pingT); try { this.ws.close(); } catch (e) { /* ignore */ } }
+  str(s) { const b = new TextEncoder().encode(s); return [b.length >> 8, b.length & 255, ...b]; }
+  raw(head, body) {
+    const len = []; let n = body.length;
+    do { let d = n % 128; n = Math.floor(n / 128); if (n > 0) d |= 128; len.push(d); } while (n > 0);
+    const out = new Uint8Array(1 + len.length + body.length); out[0] = head; out.set(len, 1); out.set(body, 1 + len.length);
+    if (this.ws && this.ws.readyState === 1) this.ws.send(out);
+  }
+  sub(topic) { this.subs.add(topic); if (!this.ok) return; const id = this.pid = (this.pid % 65000) + 1; this.acks[id] = topic; this.raw(0x82, [id >> 8, id & 255, ...this.str(topic), 0]); }
+  unsub(topic) { this.subs.delete(topic); if (!this.ok) return; const id = this.pid = (this.pid % 65000) + 1; this.raw(0xa2, [id >> 8, id & 255, ...this.str(topic)]); }
+  pub(topic, bytes) { if (this.ok) this.raw(0x30, [...this.str(topic), ...bytes]); }
+  read(chunk) {
+    const b = new Uint8Array(this.buf.length + chunk.length); b.set(this.buf); b.set(chunk, this.buf.length); let i = 0;
+    while (i < b.length) {
+      let len = 0, mul = 1, j = i + 1, d;
+      do { if (j >= b.length) { this.buf = b.slice(i); return; } d = b[j++]; len += (d & 127) * mul; mul *= 128; } while (d & 128);
+      if (j + len > b.length) break;
+      const h0 = b[i], type = h0 >> 4, body = b.subarray(j, j + len); i = j + len;
+      if (type === 2) {   // CONNACK
+        if (body[1] !== 0) { try { this.ws.close(); } catch (e) { /* ignore */ } continue; }
+        this.ok = true; for (const t of [...this.subs]) this.sub(t);   // (re)subscribe to everything
+        clearInterval(this.pingT); this.pingT = setInterval(() => this.raw(0xc0, []), 20000);
+        this.bus.linkUp();
+      } else if (type === 9) {   // SUBACK
+        const id = (body[0] << 8) | body[1], t = this.acks[id]; delete this.acks[id]; if (t) this.bus.subbed(t);
+      } else if (type === 3) {   // PUBLISH
+        const tl = (body[0] << 8) | body[1], topic = new TextDecoder().decode(body.subarray(2, 2 + tl));
+        let p = 2 + tl; if ((h0 >> 1) & 3) p += 2;
+        this.bus.got(topic, body.subarray(p));
+      }
+    }
+    this.buf = b.slice(i);
+  }
+}
+const Bus = {
+  local() { return /mplocal/.test(location.search); },
+  handlers: {}, seen: new Set(), seenQ: [], waits: [], ackWaits: {},
+  start() {
+    if (this.on) return; this.on = true;
+    if (this.local()) { this.bc = new BroadcastChannel('hh-bus'); this.bc.onmessage = (e) => this.deliver(e.data.t, e.data.m); this.up = true; return; }
+    const q = new URLSearchParams(location.search).get('mqtt');   // (tests point this at a test server)
+    this.links = (q ? q.split(',') : MQTT_BROKERS).map((u) => new MqttLink(u, this));
+  },
+  // wait until at least one server is connected (false after `ms`)
+  ready(ms = 9000) {
+    this.start(); if (this.up || (this.links && this.links.some((l) => l.ok))) return Promise.resolve(true);
+    return new Promise((res) => { const w = (ok) => { clearTimeout(to); res(ok); }, to = setTimeout(() => { this.waits = this.waits.filter((x) => x !== w); res(false); }, ms); this.waits.push(w); });
+  },
+  linkUp() { const w = this.waits; this.waits = []; w.forEach((f) => f(true)); },
+  subbed(t) { const w = this.ackWaits[t]; if (w) { delete this.ackWaits[t]; w(); } },
+  // listen to a topic; resolves once a server has confirmed it
+  sub(topic, fn) {
+    this.start(); this.handlers[topic] = fn;
+    if (this.bc) return Promise.resolve();
+    return new Promise((res) => { const to = setTimeout(res, 2500); this.ackWaits[topic] = () => { clearTimeout(to); res(); }; this.links.forEach((l) => l.sub(topic)); });
+  },
+  unsub(topic) { delete this.handlers[topic]; if (this.links) this.links.forEach((l) => l.unsub(topic)); },
+  pub(topic, obj) {
+    this.start(); const m = Object.assign({ mid: Math.random().toString(36).slice(2, 11) }, obj);
+    if (this.bc) { this.bc.postMessage({ t: topic, m }); return; }
+    const bytes = new TextEncoder().encode(JSON.stringify(m)); this.links.forEach((l) => l.pub(topic, bytes));
+  },
+  got(topic, bytes) { let m; try { m = JSON.parse(new TextDecoder().decode(bytes)); } catch (e) { return; } this.deliver(topic, m); },
+  deliver(topic, m) {
+    if (!m || !m.mid || this.seen.has(m.mid)) return;   // the same message arrives once from each server
+    this.seen.add(m.mid); this.seenQ.push(m.mid); if (this.seenQ.length > 3000) this.seen.delete(this.seenQ.shift());
+    const h = this.handlers[topic]; if (h) h(m);
+  },
+};
+
 class RelayBase {
   constructor() { this.handlers = new Set(); this.conns = {}; }
   _in(src, data) {
@@ -297,56 +385,32 @@ class RelayBase {
   }
 }
 const Relay = {
-  local() { return /mplocal/.test(location.search); },
-  open(id) { return this.local() ? this.openLocal(id) : this.openPeer(id); },
-  async openPeer(id) {
-    const Peer = await MPNet.loadLib();
-    return new Promise((res, rej) => {
-      const p = id ? new Peer(id, { debug: 0 }) : new Peer({ debug: 0 }), r = new RelayBase(); let open = false;
-      const sock = () => p.socket || p._socket;
-      r.send = (dst, data) => { const s = sock(); if (s && !p.destroyed) { try { s.send({ type: 'CANDIDATE', dst, payload: { hh: data } }); } catch (e) { /* ignore */ } } };
-      const tidy = setInterval(() => { try { if (p._lostMessages) p._lostMessages.clear(); } catch (e) { /* ignore */ } }, 5000);   // PeerJS keeps relay messages it doesn't know; throw them away
-      r.destroy = () => { clearInterval(tidy); try { p.destroy(); } catch (e) { /* ignore */ } };
-      p.on('open', (pid) => {
-        open = true; r.id = pid;
-        sock().on('message', (m) => { if (m && m.type === 'CANDIDATE' && m.src && m.payload && m.payload.hh !== undefined) r._in(m.src, m.payload.hh); });
-        res(r);
-      });
-      p.on('error', (e) => { if (!open) { try { p.destroy(); } catch (x) { /* ignore */ } rej(e); } });
-      p.on('disconnected', () => { if (!p.destroyed) { try { p.reconnect(); } catch (e) { /* ignore */ } } });
-      setTimeout(() => { if (!open) { try { p.destroy(); } catch (x) { /* ignore */ } rej(new Error('timeout')); } }, 10000);
+  TOPIC: 'hallowheads7/',
+  local() { return Bus.local(); },
+  // open a relay with this id (null = a random one). Fails with { type: 'unavailable-id' } if someone online already has it.
+  async open(id) {
+    if (!(await Bus.ready())) throw new Error('net');
+    const me = id || 'r' + Math.random().toString(36).slice(2, 14), topic = this.TOPIC + me, r = new RelayBase(), nonce = Math.random();
+    let ok = false, lost = false;
+    await Bus.sub(topic, (m) => {
+      if (m.k === 'claim' && m.nonce !== nonce && (ok || (!lost && nonce < m.nonce))) Bus.pub(topic, { k: 'taken', nonce: m.nonce });
+      else if (m.k === 'taken' && m.nonce === nonce && !ok) lost = true;
+      else if (m.k === 'msg' && ok) r._in(m.src, m.data);
     });
-  },
-  openLocal(id) {
-    return new Promise((res, rej) => {
-      const bc = new BroadcastChannel('hh-relay'), me = id || 'r' + Math.random().toString(36).slice(2), r = new RelayBase(), nonce = Math.random();
-      let ok = false, done = false;
-      bc.onmessage = (e) => {
-        const m = e.data;
-        if (m.k === 'claim' && m.id === me && (ok || (!done && nonce < m.nonce))) bc.postMessage({ k: 'taken', id: me, nonce: m.nonce });
-        if (m.k === 'taken' && m.id === me && !ok && m.nonce === nonce && !done) { done = true; bc.close(); rej({ type: 'unavailable-id' }); }
-        if (m.k === 'msg' && m.dst === me && ok) r._in(m.src, m.data);
-      };
-      r.send = (dst, data) => { if (ok) bc.postMessage({ k: 'msg', dst, src: me, data }); };
-      r.destroy = () => { ok = false; try { bc.close(); } catch (e) { /* ignore */ } };
-      bc.postMessage({ k: 'claim', id: me, nonce });
-      setTimeout(() => { if (done) return; done = true; ok = true; r.id = me; res(r); }, 250);
-    });
+    r.id = me;
+    r.send = (dst, data) => { if (ok) Bus.pub(this.TOPIC + dst, { k: 'msg', src: me, data }); };
+    r.destroy = () => { if (!ok) return; ok = false; Bus.unsub(topic); };
+    if (id) {   // someone already using this id answers "taken"
+      Bus.pub(topic, { k: 'claim', nonce });
+      await new Promise((res) => setTimeout(res, Bus.bc ? 250 : 1200));
+      if (lost) { Bus.unsub(topic); throw { type: 'unavailable-id' }; }
+    }
+    ok = true;
+    return r;
   },
 };
 const MPNet = {
   SLOTS: 4,
-  loadLib() {
-    return new Promise((res, rej) => {
-      const P = window.Peer || (window.peerjs && window.peerjs.Peer);
-      if (P) return res(P);
-      const s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
-      s.onload = () => { const L = window.Peer || (window.peerjs && window.peerjs.Peer); L ? res(L) : rej(new Error('nolib')); };
-      s.onerror = () => rej(new Error('nolib'));
-      document.head.appendChild(s);
-    });
-  },
   // Find a group in this queue. h = { joined(conn), hosting(), unhost(), guest(conn), fail(why) }. need = how many others.
   find(queue, need, h) {
     let stop = false, accepting = true;
@@ -416,7 +480,7 @@ const MPNet = {
 
 // ---------------- the match ----------------
 const MP = {
-  V: 3,
+  V: 4,
   BOSSES: {
     eclipse: { name: 'THE ECLIPSE', cls: () => EclipseBoss, theme: 60, blurb: 'A black sun with one giant eye. Solar flares, sun beams and a crushing dive.' },
     golem: { name: 'THE STORM GOLEM', cls: () => StormGolemBoss, theme: 30, blurb: 'A stone giant full of lightning. Pillars of light, rolling boulders and quakes.' },
