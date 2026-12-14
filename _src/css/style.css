@@ -500,8 +500,8 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 .pibble-title { color: #ffd0ec; letter-spacing: 3px; text-shadow: 0 0 14px #ff6ac0; }
 .pibble-sub { color: #f0d8ff; margin: 0; }
 .pibble-story { font-style: italic; color: #fff2fa; max-width: 700px; margin: 8px auto; }
-.pibble-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 10px 0; }
-.pib-card { position: relative; height: 112px; border-radius: 16px; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.5), rgba(200,230,255,0.15) 45%, rgba(120,80,200,0.3)); border: 2px solid rgba(255,255,255,0.7); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.pibble-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin: 8px 0; max-height: 46vh; overflow: auto; }
+.pib-card { position: relative; height: 84px; border-radius: 16px; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.5), rgba(200,230,255,0.15) 45%, rgba(120,80,200,0.3)); border: 2px solid rgba(255,255,255,0.7); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .pib-card.boss { border-color: #9aff6a; }
 .pib-card.locked { filter: grayscale(0.8) brightness(0.6); cursor: default; }
 .pib-card canvas { width: 72px; height: 60px; }
@@ -531,3 +531,5 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 .scene-text { font: 700 17px/1.5 Nunito, sans-serif; margin: 0; }
 #screen-scene.camp-sudie .card { border-color: #3aaa4a; } #screen-scene.camp-pibble .card { border-color: #ff9ad0; }
 .camp-card, .camp-card b, .camp-card span, .camp-card em { color: #fff !important; }
+.pib-card canvas { width: 52px !important; height: 44px !important; } .pib-name { font-size: 9px !important; } .pib-name.parkour { font-size: 10px !important; }
+.pibble-grid { max-height: 38vh !important; } .pib-card { height: 70px !important; } .pibble-story { margin: 4px auto !important; font-size: 14px; } .pibble-sub { font-size: 13px; }
