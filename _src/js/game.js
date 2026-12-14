@@ -18,7 +18,7 @@ const Game = {
     this.menuDummy = this.makeDummy(Save.data.equipped);
 
     Input.onKey((e) => {
-      if (e.code === 'Escape' || e.code === 'KeyP') {
+      if ((e.code === 'Escape' || e.code === 'KeyP') && !Cutscene.on) {   // (Esc during a cutscene just skips it)
         if (this.state === 'playing') this.pause();
         else if (this.state === 'paused') this.resume();
       }
@@ -117,6 +117,7 @@ const Game = {
       this.titleT = 0;
       this.toast(cp ? `Welcome back! Continuing from checkpoint ${r.checkpoint}` : 'Welcome back!', 2.6);
     }
+    Cutscene.on = false; Cutscene.bars = 0; Cutscene.levelStart(this, !!(r && r.level === n));
     // Holiday bosses only give shards the FIRST time you beat them. After that you play just for fun.
     this.noShards = !!(def.holiday && (Save.data.holiday || {})[HOLIDAY[n].id]);
     if (this.noShards) { this.pickups = []; this.shardTotal = 0; }
@@ -162,6 +163,7 @@ const Game = {
   },
 
   step(dt) {
+    if (Cutscene.on) { Cutscene.step(dt); return; }   // story time: the game waits
     if (this.preview) { this.stepPreview(dt); return; }
     this.time += dt;
     this.titleT -= dt; this.flashRed -= dt; this.bossTitleT -= dt;
@@ -294,6 +296,7 @@ const Game = {
       if (!c.lit && Math.abs(p.x + p.w / 2 - c.x) < 26 && Math.abs(p.y + p.h - c.y) < 40) {
         for (const o of this.checkpoints) if (o.n < c.n) o.lit = true;
         c.lit = true;
+        Cutscene.checkpoint(this, c.n);
         this.checkpoint = { x: c.x - 10, y: c.y - 30 };
         p.shield = p.st.shield;
         Sfx.play('checkpoint'); QUESTS.track('checkpoint');
@@ -592,6 +595,7 @@ const Game = {
     this.world.gateClosed = true;
     Sfx.play('gate');
     Sfx.stopMusic(); Sfx.startMusic(this.boss.music || 'boss');   // Edit God brings his own music
+    Cutscene.bossStart(this);
   },
   spawnShockwaves(b) {
     const y = b.y + b.h - 26, cx = b.x + b.w / 2, sp = b.phase === 2 ? 420 : 340, ty = b.waveType || 'wave';
@@ -650,6 +654,7 @@ const Game = {
       return;
     }
     this.bossDefeated = true;
+    Cutscene.bossDown(this);
     this.bossLock = false; this.world.gateClosed = false; this.world.exitOpen = true; this.projectiles = [];
     const H0 = HOLIDAY[this.def.number];
     if (A && A.mania && H0) {
@@ -775,6 +780,7 @@ const Game = {
 
     this.drawHUD(ctx);
     this.drawOverlays(ctx);
+    Cutscene.draw(ctx, performance.now() / 1000);
     if (this.preview) {
       const left = Math.max(0, Math.ceil(this.preview.dur - this.preview.t));
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
