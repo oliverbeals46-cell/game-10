@@ -471,3 +471,19 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 .camp-card, .camp-card b, .camp-card span, .camp-card em { color: #fff !important; }
 .pib-card canvas { width: 52px !important; height: 44px !important; } .pib-name { font-size: 9px !important; } .pib-name.parkour { font-size: 10px !important; }
 .pibble-grid { max-height: 38vh !important; } .pib-card { height: 70px !important; } .pibble-story { margin: 4px auto !important; font-size: 14px; } .pibble-sub { font-size: 13px; }
+.bi-btn { background: linear-gradient(180deg, #e0302a, #8a1010) !important; color: #fff !important; }
+.bi-panel { max-height: 92vh; overflow: auto; }
+.bi-make { display: flex; gap: 14px; align-items: center; justify-content: center; text-align: left; }
+.bi-make canvas { background: radial-gradient(circle, #3a2a6a, #1a1030); border-radius: 16px; border: 2px solid #6a4aa0; }
+.bi-fields { display: grid; gap: 5px; width: min(460px, 60vw); }
+.bi-fields input, .bi-fields select { padding: 5px 8px; border-radius: 8px; border: 1px solid #6a5aa0; background: #1a1330; color: #fff; font: 700 13px Nunito, sans-serif; }
+.bi-row { display: flex; gap: 8px; align-items: center; font-weight: 800; flex-wrap: wrap; }
+.bi-colors { display: flex; gap: 4px; flex-wrap: wrap; }
+.bi-color { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.3) !important; padding: 0 !important; cursor: pointer; }
+.bi-color.on { border: 3px solid #fff !important; transform: scale(1.15); }
+.bi-photo-btn { font: 800 12px Nunito, sans-serif; background: #2a4a8a; padding: 4px 8px; border-radius: 8px; cursor: pointer; }
+.bi-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; text-align: left; margin-top: 6px; }
+.bi-card { display: flex; gap: 8px; background: rgba(0,0,0,0.3); border: 1px solid #4a3a7a; border-radius: 12px; padding: 6px; }
+.bi-card.you { border-color: #ffd23a; }
+.bi-card b { display: block; color: #ffd0d0; } .bi-card small { opacity: 0.75; }
+.bi-card ul { margin: 2px 0 0; padding-left: 16px; font: 600 12px/1.3 Nunito, sans-serif; }

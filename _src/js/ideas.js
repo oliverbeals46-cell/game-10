@@ -112,7 +112,7 @@ const IDEAS = {
       const head = (rows.shift() || []).map((h) => h.toLowerCase());
       const col = (word, fallback) => { const i = head.findIndex((h) => h.includes(word)); return i >= 0 ? i : fallback; };
       const ti = col('time', 0), ii = col('idea', 1), ni = col('name', 2), week = this.weekKey();
-      const ideas = rows.filter((r) => { const d = this.parseTime(r[ti]); return !isNaN(d) && this.weekKey(d) === week && (r[ii] || '').trim() && this.okay(r[ii]) && this.okay(r[ni]); }).reverse().slice(0, 40);
+      const ideas = rows.filter((r) => { const d = this.parseTime(r[ti]); return !isNaN(d) && this.weekKey(d) === week && (r[ii] || '').trim() && !(r[ii] || '').trim().startsWith('[BOSS]') && this.okay(r[ii]) && this.okay(r[ni]); }).reverse().slice(0, 40);
       const shown = ideas.map((r) => [r[ii] || '', r[ni] || '']);
       const mine = this.myIdea();   // your own idea shows right away, even before Google updates the sheet
       if (mine && !shown.some(([i]) => i.trim() === mine.idea.trim())) shown.unshift([mine.idea, (mine.by ? mine.by + ' ' : '') + '(you)']);
