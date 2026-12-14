@@ -3,11 +3,11 @@
 // YOU choose what to call each friend (that name stays on your own device, it is never sent).
 // While the game is open you are "online": friends can see you, invite you to multiplayer
 // games, and send you gifts (tokens, or a head they bought for you). There is no chat.
-// It works without a server: friends' games talk straight to each other (PeerJS), so invites
-// and gifts only work while BOTH of you have the game open.
+// Messages go through the multiplayer server (see Relay in mp.js), so invites and gifts
+// only work while BOTH of you have the game open.
 // =====================================================================================
 const Friends = {
-  peer: null, started: false, starting: null, status: {}, popups: [], seenGifts: null,
+  relay: null, started: false, starting: null, status: {}, popups: [], waiting: {},
 
   code() {
     const d = Save.data;
@@ -21,53 +21,32 @@ const Friends = {
   list() { const d = Save.data; if (!Array.isArray(d.friends)) d.friends = []; return d.friends; },
   clean(code) { const s = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); const k = s.startsWith('HH') ? s.slice(2) : s; return k.length === 6 ? 'HH-' + k : null; },
   peerId(code) { return 'hallowheads-u-' + code.replace('-', '').toLowerCase(); },
-  local() { return /mplocal/.test(location.search); },
 
-  // ---------- going online ----------
+  // ---------- going online (through the multiplayer server, so it works on school networks too) ----------
   start() {
     if (this.started) return this.starting || Promise.resolve();
-    this.started = true;
+    this.started = true; this.waiting = {};
     const me = this.code();
-    if (this.local()) {
-      this.bc = new BroadcastChannel('hh-friends-local');
-      this.bc.onmessage = (e) => {
-        const m = e.data; if (m.to !== me) return;
-        if (m.reply) { const w = this.waiting && this.waiting[m.rid]; if (w) { delete this.waiting[m.rid]; w(m.d); } return; }
-        this.recv(m.d, (r) => this.bc.postMessage({ to: m.from, from: me, reply: true, rid: m.rid, d: r }));
-      };
-      this.waiting = {};
-      return (this.starting = Promise.resolve());
-    }
-    this.starting = MPNet.loadLib().then((Peer) => new Promise((res) => {
-      const p = new Peer(this.peerId(me), { debug: 0 });
-      p.on('open', () => { this.peer = p; res(); });
-      p.on('error', (e) => { if (e && e.type === 'unavailable-id') { this.peer = null; } res(); });   // (the game is open in another tab)
-      p.on('disconnected', () => { try { p.reconnect(); } catch (e) { /* ignore */ } });
-      p.on('connection', (c) => c.on('data', (d) => this.recv(d, (r) => { try { c.send(r); } catch (e) { /* ignore */ } })));
-      this.rawPeer = p;
-    })).catch(() => { /* no internet: friends just show offline */ });
+    const wire = (r) => r.onMsg((src, m) => {
+      if (!m || !m.rid) return;
+      if (m.reply) { const w = this.waiting[m.rid]; if (w) { delete this.waiting[m.rid]; w(m.d); } return; }
+      this.recv(m.d, (rep) => r.send(src, { rid: m.rid, reply: true, d: rep }));
+    });
+    this.starting = Relay.open(this.peerId(me))
+      .then((r) => { this.relay = r; wire(r); })
+      .catch(() => Relay.open(null).then((r) => { this.relay = r; wire(r); }))   // (game open in another tab: still able to call friends)
+      .catch(() => { this.relay = null; this.started = false; });
     return this.starting;
   },
   // send one message to a friend and wait for their answer (null = they're offline)
   async call(code, msg, ms = 5000) {
     await this.start();
-    const me = this.code(); msg = Object.assign({ from: me, v: MP.V }, msg);
-    if (this.local()) {
-      return new Promise((res) => {
-        const rid = Math.random().toString(36).slice(2), to = setTimeout(() => { delete this.waiting[rid]; res(null); }, ms);
-        this.waiting[rid] = (d) => { clearTimeout(to); res(d); };
-        this.bc.postMessage({ to: code, from: me, rid, d: msg });
-      });
-    }
-    const p = this.rawPeer; if (!p || p.destroyed) return null;
+    const r = this.relay; if (!r) return null;
+    msg = Object.assign({ from: this.code(), v: MP.V }, msg);
     return new Promise((res) => {
-      let done = false; const fin = (v) => { if (done) return; done = true; clearTimeout(to); p.off('error', onErr); try { c.close(); } catch (e) { /* ignore */ } res(v); };
-      const id = this.peerId(code), c = p.connect(id, { reliable: true });
-      const onErr = (e) => { if (e && e.type === 'peer-unavailable' && String(e.message || '').includes(id)) fin(null); };
-      p.on('error', onErr);
-      const to = setTimeout(() => fin(null), ms);
-      c.on('open', () => c.send(msg));
-      c.on('data', (d) => fin(d));
+      const rid = Math.random().toString(36).slice(2), to = setTimeout(() => { delete this.waiting[rid]; res(null); }, ms);
+      this.waiting[rid] = (d) => { clearTimeout(to); res(d); };
+      r.send(this.peerId(code), { rid, d: msg });
     });
   },
   name(code) { const f = this.list().find((x) => x.code === code); return f ? f.name : null; },

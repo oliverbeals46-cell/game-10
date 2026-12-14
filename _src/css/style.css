@@ -469,3 +469,6 @@ kbd {
 .friend-pop { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); z-index: 9999; min-width: 320px; max-width: 92vw; padding: 14px 18px; border-radius: 14px; border: 2px solid #ffa8d8; background: rgba(30,10,40,0.97); color: #fff; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.6), 0 0 20px rgba(255,90,170,0.4); font-family: Nunito, sans-serif; }
 .friend-pop p { margin: 0 0 10px; font-size: 16px; } .friend-pop-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 @media (max-width: 760px) { .friend-row { grid-template-columns: 14px 1fr auto auto auto; } .friend-row small, .friend-row .friend-st { display: none; } .invite-choices { grid-template-columns: repeat(2, 1fr); } }
+
+.net-check-btn { margin-left: 8px; padding: 3px 10px; border-radius: 8px; border: 1px solid #9ac0ff; background: #1a2a5a; color: #fff; font: 800 12px Nunito, sans-serif; cursor: pointer; }
+.net-check-out { text-align: left; white-space: pre-wrap; margin: 6px auto; max-width: 640px; padding: 8px 12px; border-radius: 10px; background: rgba(0,0,0,0.45); border: 1px solid #4a3a7a; color: #e8e0ff; font: 700 13px Nunito, sans-serif; }
