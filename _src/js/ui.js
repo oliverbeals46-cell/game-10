@@ -1,6 +1,6 @@
 // Menus, shop and overlays (HTML on top of the canvas).
 const UI = {
-  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'sudie', 'daily', 'records', 'fuse', 'ideas', 'sellheads', 'quests', 'mp', 'mpwait', 'mpresult', 'friends', 'invite', 'gift', 'trade', 'story', 'reset'],
+  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'sudie', 'daily', 'records', 'fuse', 'ideas', 'sellheads', 'quests', 'mp', 'mpwait', 'mpresult', 'friends', 'invite', 'gift', 'trade', 'story', 'pibble', 'reset'],
   shopAnim: null,
 
   init() {
@@ -355,6 +355,7 @@ const UI = {
       case 'friends-refresh': Friends.checkAll(); break;
       case 'reset': Reset.open(); break;
       case 'story': Story.open(); break;
+      case 'pibble': openPibble(); break;
       case 'trade-send': Trade.send(); break;
       case 'reset-go': Reset.apply(); break;
       case 'friend-add': Friends.add(); break;
@@ -873,11 +874,11 @@ const UI = {
       document.querySelector('#screen-victory .unlock-desc').textContent = na ? `Unlocks after you beat Level ${na.level}. A new attack every 20 levels!` : '';
     }
     const nb = document.getElementById('btn-next');
-    const sd = Game.def.sudie;
-    const hasNext = sd ? sd < SUDIE_COUNT : !!LEVELS[Game.levelNum + 1];
+    const sd = Game.def.sudie, pb = Game.def.pibble;
+    const hasNext = sd ? sd < SUDIE_COUNT : pb ? pb < PIBBLE_COUNT : !!LEVELS[Game.levelNum + 1];
     nb.disabled = !hasNext;
-    nb.textContent = sd ? (hasNext ? `Sudie ${sd + 1}` : 'Sudie Spectacular beaten!') : hasNext ? `Level ${Game.levelNum + 1}` : `Level ${Game.levelNum + 1} coming soon`;
-    document.querySelector('#screen-victory h2').textContent = sd ? `Sudie ${sd} Complete!` : `Level ${Game.levelNum} Complete!`;
+    nb.textContent = pb ? (hasNext ? `Pibble ${pb + 1}` : 'You ESCAPED!') : sd ? (hasNext ? `Sudie ${sd + 1}` : 'Sudie Spectacular beaten!') : hasNext ? `Level ${Game.levelNum + 1}` : `Level ${Game.levelNum + 1} coming soon`;
+    document.querySelector('#screen-victory h2').textContent = pb ? `Pibble ${pb} Complete!` : sd ? `Sudie ${sd} Complete!` : `Level ${Game.levelNum} Complete!`;
     const STORY_END = {
       20: 'The Frozen Widow falls... and the ice cracks beneath you. You fall deep, deep underground. Something down there is awake.',
       30: 'The Troll crashes to the ground. Far below, you hear ticking...',
@@ -893,6 +894,7 @@ const UI = {
     };
     if (sd) Story.record(sd, stats);
     document.querySelector('#screen-victory .sub').textContent = sd ? (Story.chapter(sd) ? `Chapter ${sd}: ${Story.chapter(sd).title}. ${Story.chapter(sd).text}` : '') || (sd === SUDIE_COUNT ? 'You beat SUDIE SPECTACULAR! Even the GIANT. Every friend, every hallway. You run this school now.' : SUDIE_LEVELS[sd - 1].boss ? `${SUDIE_LEVELS[sd - 1].name} is beaten! On to the next hallway.` : 'You made it through the hallway!') : STORY_END[Game.levelNum] || 'You made it to the portal!';
+    if (pb) document.querySelector('#screen-victory .sub').textContent = pb === PIBBLE_COUNT ? PIBBLE_END : PIBBLE_LEVELS[pb].story;   // the story goes on...
     if (sd) document.querySelector('#screen-victory .unlock').classList.add('hidden');
     nb.classList.toggle('hidden', !!Game.def.holiday);
     document.querySelector('#screen-victory .unlock').classList.toggle('hidden', !!Game.def.holiday);
