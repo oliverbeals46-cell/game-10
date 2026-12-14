@@ -260,6 +260,15 @@ class Player {
       }
       this.gunT = (this.gunT || 0) - dt;
     } else
+    // Gangster MJ's WATER GUN: hold the bolt key to squirt water
+    if (this.st.squirt) {
+      if (I.down('spell') && this.boltCd <= 0) {
+        this.boltCd = 0.16; this.gunT = 0.12;
+        const pr = new Projectile('gunshot', this.facing > 0 ? this.x + this.w + 6 : this.x - 18, this.y + 16 + rand(-1.5, 1.5), this.facing * 900, rand(-30, 10)); pr.skin = 'water'; pr.dmg = 0.6; g.projectiles.push(pr);
+        if (Math.random() < 0.4) Sfx.play('spit');
+      }
+      this.gunT = (this.gunT || 0) - dt;
+    } else
     // Wisp Bolt (unlocks after Level 20) — runs on a cooldown, no meter
     if (I.pressed('spell')) {
       if (!Save.data.unlocks.wisp) g.toast('Wisp Bolt: beat EVERY level from 1 to 20 to unlock it!', 2.2);
@@ -485,6 +494,18 @@ function drawPlayer(ctx, p, t) {
     ctx.fillStyle = '#5a5a66'; for (const dy of [-1.6, 0, 1.6]) ctx.fillRect(8, dy - 0.6, 9, 1.2);   // spinning barrels
     ctx.fillStyle = '#18181c'; ctx.fillRect(16, -2.4, 2, 4.8);
     if ((p.gunT || 0) > 0) { ctx.fillStyle = '#ffe680'; setGlow(ctx, '#ff9a00', 10); Draw.poly(ctx, [18, -3, 24, 0, 18, 3, 20, 0]); clearGlow(ctx); }
+    ctx.restore();
+  }
+  if (p.st && p.st.squirt) {   // MJ's WATER GUN: a toy squirt pistol (see-through tank, orange tip)
+    const kick = (p.gunT || 0) > 0 ? -0.8 : 0;
+    ctx.save(); ctx.translate(shX + 3 + kick, shY + 8);
+    ctx.fillStyle = '#2a2a2e'; Draw.rr(ctx, -3, -2.6, 13, 4.2, 1); ctx.fill();            // slide
+    ctx.fillStyle = '#3a3a40'; ctx.save(); ctx.translate(-1.5, 1.4); ctx.rotate(0.28); Draw.rr(ctx, 0, 0, 3.6, 6.4, 1); ctx.fill(); ctx.restore();   // grip
+    ctx.fillStyle = 'rgba(90,190,255,0.75)'; Draw.rr(ctx, 1.5, -5.4, 6, 3, 1); ctx.fill();   // water tank on top
+    ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillRect(2.4, -5, 2, 0.8);
+    ctx.fillStyle = '#ff7a1a'; ctx.fillRect(10, -2.6, 2.2, 4.2);                              // bright orange toy tip
+    ctx.strokeStyle = '#2a2a2e'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(2.6, 2.6, 1.7, 0, Math.PI); ctx.stroke();   // trigger guard
+    if ((p.gunT || 0) > 0) { ctx.fillStyle = 'rgba(150,215,255,0.9)'; Draw.ell(ctx, 15, -0.5, 3, 1.4); }
     ctx.restore();
   }
   if (p.attackT > 0) {
@@ -1946,6 +1967,10 @@ class Projectile {
         ctx.translate(cx, cy); ctx.rotate(this.t * 4);
         ctx.fillStyle = shade(ctx, 0, 0, 10, '#7a6c96', '#3a2f4f', '#120c1e'); Draw.poly(ctx, [-9, -6, 0, -10, 9, -4, 7, 8, -6, 9]);
       }
+    } else if (this.type === 'gunshot' && this.skin === 'water') {   // a squirt of water
+      ctx.fillStyle = 'rgba(120,200,255,0.85)'; Draw.ell(ctx, cx, cy, 7, 3);
+      ctx.fillStyle = 'rgba(200,240,255,0.9)'; Draw.ell(ctx, cx - Math.sign(this.vx) * 5, cy, 3, 1.6);
+      ctx.fillStyle = 'rgba(120,200,255,0.5)'; Draw.circ(ctx, cx - Math.sign(this.vx) * 11, cy + 1, 1.6);
     } else if (this.type === 'gunshot') {
       ctx.save(); setGlow(ctx, '#ffb000', 8);
       ctx.fillStyle = '#ffe680'; Draw.rr(ctx, this.x, this.y, this.w, this.h, 2); ctx.fill();

@@ -244,6 +244,7 @@ const Game = {
     }
     // Boss Mania: a short breather between waves, then the next bosses drop in
     if (this.maniaNext > 0 && (this.maniaNext -= dt) <= 0) this.startManiaWave();
+    if (p.chompCd > 0) p.chompCd -= dt;
     for (const b of this.bossList()) {
       if (b.remote) { /* multiplayer: this boss is run on the other player's game */ }
       else if (this.mp && MP.isHost) MP.bossUpdate(b, dt, this);
@@ -251,6 +252,13 @@ const Game = {
       if (p.phantomT > 0 && !p.phantomHits.has(b) && rectsOverlap(pbox, b.hitbox())) { p.phantomHits.add(b); b.hurt(1.5 * p.st.dmg, this); }
       if (p.pounceT > 0 && !p.pounceHits.has(b) && rectsOverlap(pbox, b.hitbox())) { p.pounceHits.add(b); b.hurt(2.5 * p.st.dmg, this); }
       if (b.friendly) { if (!b.dead && !b.dying && b.state !== 'intro' && rectsOverlap(pbox, b.hitbox())) b.tag(this); }
+      else if (p.st.eatBoss && !b.dead && !b.dying && b.state !== 'intro' && !p.dead && rectsOverlap(pbox, b.hitbox())) {   // ROSIE EATS BOSSES: a giant CHOMP instead of getting hurt
+        if (!(p.chompCd > 0)) {
+          p.chompCd = 1.6; b.hurt(Math.max(3, b.maxHp * 0.12), this); this.shake = Math.max(this.shake, 10); Sfx.play('bark');
+          this.ring(p.x + p.w / 2, p.y + p.h / 2, '#ffc830', 70); this.toast(['CHOMP!', 'NOM NOM NOM!', 'Rosie takes a BITE!'][Math.floor(Math.random() * 3)], 1);
+        }
+        const away = p.x + p.w / 2 < b.x + b.w / 2 ? -1 : 1; p.vx = away * 520; p.vy = -380; p.ctrlLock = 0.25;   // bounce back after the bite
+      }
       else if (!b.noTouch && !b.dead && !b.dying && b.state !== 'intro' && rectsOverlap(pbox, b.hitbox())) p.hurt(this, 1, b.x + b.w / 2);
     }
     if ((this.boss && this.boss.dead) || (this.boss2 && this.boss2.dead)) {

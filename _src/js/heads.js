@@ -59,9 +59,9 @@ const HEADS = [
   { id: 'kreek',     set: 'jupiter', name: 'KreekCraft',      price: 2300, accent: '#e8402a', perk: 'King of Roblox obbys: TRIPLE jump', stats: { airJumps: 1 } },
   { id: 'joeb',      set: 'jupiter', name: 'Joe Bartolozzi',  price: 2300, accent: '#9aa0a8', perk: 'Super strong: +30% damage and faster slashes', stats: { dmg: 1.3, atkCd: 0.85 } },
   { id: 'cash',      set: 'dogs', name: 'Cash',            price: 1000, accent: '#e8903a', perk: 'A Shiba Inu who loves money: every token is worth 1.5x', stats: { cash: 1.5 } },
-  { id: 'mj',        set: 'dogs', name: 'MJ',              price: 1200, accent: '#5ab8ff', perk: 'A black cat with NINE LIVES: survives one monster hit per checkpoint, and jumps higher', stats: { shield: 1, jump: 1.08 } },
+  { id: 'mj',        set: 'dogs', name: 'MJ',              price: 1200, accent: '#5ab8ff', perk: 'GANGSTER MJ: shades, a gold chain and a WATER GUN (hold L or V to squirt). Nine lives: survives one monster hit per checkpoint, and jumps higher', stats: { shield: 1, jump: 1.08, squirt: 1 } },
   { id: 'octokey',   set: 'jupiter', name: 'Octo-Key',        price: 1000, accent: '#b060ff', perk: 'A purple space octopus shaped like a key: floaty tentacle jumps, and its big eye sees far in the dark', stats: { floaty: 0.55, light: 1.8 } },
-  { id: 'rosie',     set: 'dogs', name: 'Rosie',           price: 1500, accent: '#e8b04a', perk: 'A golden retriever who can EAT ANYTHING: monsters and their shots get gobbled up', stats: { eatAll: 1 } },
+  { id: 'rosie',     set: 'dogs', name: 'Rosie',           price: 50000, accent: '#e8b04a', perk: 'A golden retriever who can EAT ANYTHING, even BOSSES: run into a boss and she takes a giant CHOMP out of it instead of getting hurt. Monsters and shots get gobbled up too', stats: { eatAll: 1, eatBoss: 1 } },
   { id: 'frostwisp', set: 'streak', name: 'Frost Wisp', price: 0, streak: 50, accent: '#3ab0ff', perk: 'EXCLUSIVE! Only for a 50-day daily streak. A glowing Ice Wisp: hold jump to float down slowly.', stats: { floaty: 0.45 } },
   { id: 'emma',      set: 'dogs', name: 'Emma',            price: 5000, accent: '#c8a070', perk: 'A wild 2-year-old pup! Press L or V to load her BARK (5 sec), then press again to POUNCE!', stats: { pounce: 1 } },
   // POCKET MONSTERS: only from the Pocket Monster Pack (2,000 tokens). Each has its own attack on L / V.
@@ -566,7 +566,7 @@ function drawCustomHead(ctx, h, t, flash, glowOn) {
 function headStats(id) {
   return Object.assign({ dmg: 1, speed: 1, jump: 1, dash: 1, dashCd: 1, reach: 1, pogo: 1, boltCd: 1, floaty: 1,
     airJumps: 0, spinCd: 1, magnet: 1, atkCd: 1, shield: 0, light: 1, airDashes: 0, chaseSlow: 0, pad: 1, dropDelay: 1,
-    shardMul: 1, coyote: 1, dashSafe: 0, crumbleSlow: 1, doubleBolt: 0, airJumpPow: 1, goat: 0, spinAlways: 0, eatAll: 0, minigun: 0, cash: 1, pounce: 0 }, headById(id).stats);
+    shardMul: 1, coyote: 1, dashSafe: 0, crumbleSlow: 1, doubleBolt: 0, airJumpPow: 1, goat: 0, spinAlways: 0, eatAll: 0, eatBoss: 0, minigun: 0, squirt: 0, cash: 1, pounce: 0 }, headById(id).stats);
 }
 
 const Draw = {
@@ -1383,6 +1383,13 @@ function drawHead(ctx, id, t, opts = {}) {
       ctx.strokeStyle = c('#f4f4f4'); ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(1.6, 4); ctx.quadraticCurveTo(0, 6, -1, 5); ctx.moveTo(1.6, 4); ctx.quadraticCurveTo(3, 6, 4.4, 5); ctx.stroke();
       ctx.strokeStyle = 'rgba(240,240,240,0.7)'; ctx.lineWidth = 0.5;
       for (const [y, d] of [[3.5, -0.5], [5, 0], [6.5, 0.5]]) { Draw.line(ctx, -2.5, y, -12, y + d * 3); Draw.line(ctx, 5.5, y, 14, y + d * 3); }   // whiskers
+      // GANGSTER: black shades with a shine, and a big gold chain
+      ctx.fillStyle = c('#0c0c10'); Draw.rr(ctx, -7, -3.6, 6.6, 4.2, 1.4); ctx.fill(); Draw.rr(ctx, 3, -3.6, 6.6, 4.2, 1.4); ctx.fill(); ctx.fillRect(-1, -3, 4.5, 1.1);
+      ctx.strokeStyle = c('#0c0c10'); ctx.lineWidth = 0.9; Draw.line(ctx, -7, -2.6, -10.4, -3.6); Draw.line(ctx, 9.6, -2.6, 11.6, -3.6);
+      ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillRect(-6, -3, 2.2, 0.8); ctx.fillRect(4, -3, 2.2, 0.8);
+      ctx.strokeStyle = c('#f2c33a'); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-8, 7); ctx.quadraticCurveTo(1, 15.5, 10, 7); ctx.stroke();
+      ctx.strokeStyle = c('#a8780a'); ctx.lineWidth = 0.5; for (let k = 0; k < 9; k++) { const u = k / 8, x = -8 + u * 18, y = 7 + Math.sin(u * Math.PI) * 4.3; Draw.line(ctx, x - 0.6, y - 0.5, x + 0.6, y + 0.5); }
+      ctx.fillStyle = c('#ffd84a'); G('#ffd84a', 6); Draw.circ(ctx, 1, 12.2, 2.3); clearGlow(ctx); ctx.fillStyle = c('#a8780a'); ctx.font = '900 2.6px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('$', 1, 13.2); ctx.textAlign = 'left';
       break;
     }
     case 'ralph': { // a brown puppy with big floppy ears that flap when he runs
