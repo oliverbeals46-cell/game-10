@@ -24,7 +24,7 @@ const PIBBLE_LEVELS = [
 const PIBBLE_END = 'Professor Washington Pibble falls over and rolls onto his back... and asks you to wash his belly. You laugh, wash it, and jump through the portal. You ESCAPED the Pibble Dimension! Diego would be proud.';
 const ringC = (ctx, x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke(); };
 const ringE = (ctx, x, y, rx, ry) => { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.stroke(); };
-const isPibble = (n) => n >= PIBBLE_FIRST && n < PIBBLE_FIRST + PIBBLE_COUNT;
+function isPibble(n) { return n >= 4001 && n < 4011; }   // (plain numbers: other files ask this before this file has loaded)
 
 function buildPibbleLevel(n) {
   const S = PIBBLE_LEVELS[n - PIBBLE_FIRST], k = S.base, saved = BOSSES[k];
