@@ -358,8 +358,7 @@ const UI = {
       case 'story': Story.open(); break;
       case 'pibble': openPibble(); break;
       case 'campaign': Campaign.open(); break;
-      case 'camp-sudie': Campaign.scene('sudie', Campaign.nextChapter('sudie')); break;
-      case 'camp-pibble': Campaign.scene('pibble', Campaign.nextChapter('pibble')); break;
+      case 'camp-sudie': case 'camp-pibble': { const m = a === 'camp-sudie' ? 'sudie' : 'pibble', i = Campaign.nextChapter(m); if (i > Campaign.modes[m].count) Campaign.scene(m, i); else Campaign.play(m, i); break; }
       case 'trade-send': Trade.send(); break;
       case 'reset-go': Reset.apply(); break;
       case 'friend-add': Friends.add(); break;

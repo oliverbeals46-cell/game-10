@@ -50,7 +50,7 @@ const Campaign = {
       const nx = this.nextChapter(id), done = nx > M.count, pct = Math.round(((nx - 1) / M.count) * 100);
       const b = document.createElement('button'); b.className = 'camp-card ' + M.cls;
       b.innerHTML = `<b>${M.name}</b><span>${done ? 'Campaign COMPLETE!' : nx === 1 ? `${M.count} chapters · Start the story` : `Chapter ${nx} of ${M.count}`}</span><i style="width:${pct}%"></i><em>${done ? 'Watch the ending' : nx === 1 ? 'Start' : 'Continue'}</em>`;
-      b.addEventListener('click', () => { Sfx.play('click'); this.scene(id, nx); });
+      b.addEventListener('click', () => { Sfx.play('click'); if (nx > M.count) this.scene(id, nx); else this.play(id, nx); });
       box.appendChild(b);
     }
     UI.show('campaign');
@@ -103,5 +103,5 @@ const Campaign = {
     nb.disabled = false; nb.classList.remove('hidden');
     nb.textContent = i >= M.count ? 'The Ending' : 'Continue Story ▶';
   },
-  next() { const M = this.modes[this.active], i = Game.levelNum - M.first + 1; this.scene(this.active, i + 1); },
+  next() { const M = this.modes[this.active], i = Game.levelNum - M.first + 1; if (i + 1 > M.count) this.scene(this.active, i + 1); else this.play(this.active, i + 1); },
 };
