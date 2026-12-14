@@ -1,9 +1,9 @@
-// PIBBLE ESCAPE (Diego's Game Mode): 10 HARD parkour levels with a story, and a Pibble boss every 2nd level.
+// PIBBLE ESCAPE (Diego's Game Mode): 32 HARD parkour levels with a story, and a Pibble boss every 2nd level.
 // Pibble is the meme baby French bulldog. Our own cartoon versions (drawn here, no copied pictures):
 //   GEEBLE (the green alien Pibble with antennas and electric powers), PIBBLE (wash my belly!),
 //   PROFESSOR PIBBLE, PIBBLE WASHINGTON, and the final boss PROFESSOR WASHINGTON PIBBLE.
 // Level numbers 4001-4010 (saved as l4001 ... l4010).
-const PIBBLE_FIRST = 4001, PIBBLE_COUNT = 10;
+const PIBBLE_FIRST = 4001, PIBBLE_COUNT = 32;
 const PIBBLE_LEVELS = [
   { base: 62, story: 'You fell asleep and woke up in the PIBBLE DIMENSION. Everything smells like puppy shampoo. A sign says: "NO ESCAPE." We will see about that.' },
   { base: 64, boss: 'geeble', name: 'GEEBLE', title: 'The Alien Pibble', sign: 'GEEBLE is past this gate. He came from space, he has ELECTRIC powers, and he HATES blue. Watch for the green marks: that is where lightning strikes!',
@@ -21,10 +21,35 @@ const PIBBLE_LEVELS = [
   { base: 94, boss: 'profwash', name: 'PROF. WASHINGTON PIBBLE', title: 'The Final Pibble', sign: 'PROFESSOR WASHINGTON PIBBLE, the FINAL boss, is past this gate. He knows EVERY attack. Good luck... you will need it.',
     story: 'Wig AND graduation cap. Glasses AND gold buttons. PROFESSOR WASHINGTON PIBBLE, the final Pibble. "Your escape," he said, "ends HERE."' },
 ];
-const PIBBLE_END = 'Professor Washington Pibble falls over and rolls onto his back... and asks you to wash his belly. You laugh, wash it, and jump through the portal. You ESCAPED the Pibble Dimension! Diego would be proud.';
+// ACT 2: THE PIBBLEVERSE. Every meme Pibble on the internet comes after you.
+PIBBLE_LEVELS.push(
+  { base: 66, story: 'You jumped through the portal... and landed somewhere WORSE: the PIBBLEVERSE, where every Pibble meme on the internet lives. And they all heard what you did to the Professor.' },
+  { base: 72, boss: 'gmail', name: 'GMAIL', title: 'The Spotted Pibble', sign: 'GMAIL is past this gate. He is a white Pibble with black spots and he sends you MAIL. Lots of mail. Dodge the envelopes and the SPAM storm!', story: 'A white Pibble with black spots trotted up. "What kind of Pibble is this?" a robot voice asked. "This is GMAIL." He had a LOT of mail for you.' },
+  { base: 75, story: 'Gmail\'s inbox is finally empty. The ground ahead looks like the palm of a hand. A really, really big hand.' },
+  { base: 78, boss: 'handheld', name: 'HANDHELD PUPPER', title: 'The Tiny One', sign: 'HANDHELD PUPPER is past this gate. He is TINY, but he rides a GIANT HAND that slams, swipes and grabs. Watch where it lands!', story: 'The tiniest Pibble of all sat in the palm of a GIANT hand. He blinked. The hand made a fist.' },
+  { base: 81, story: 'Past the hand, the floor gets wobbly. Somewhere ahead, somebody is yelling "STOP FIGHTING!!!"' },
+  { base: 85, boss: 'tpose', name: 'T-POSE PUPPY', title: 'STOP FIGHTING!!!', sign: 'T-POSE PUPPY is past this gate. Pot belly, crossed eyes, arms out. He spins in a T-pose and yells STOP FIGHTING!!! Jump his belly bounces!', story: 'A pot-bellied puppy with crossed eyes floated up in a perfect T-pose. "STOP FIGHTING!!!" he yelled... and then started fighting.' },
+  { base: 87, story: 'The T-Pose Puppy finally put his arms down. The next levels are full of goofy edited puppy pictures. One of them is smiling at you. Too much.' },
+  { base: 88, boss: 'jotchua', name: 'JOTCHUA', title: 'The Goofy Pup', sign: 'JOTCHUA is past this gate. Big goofy mouth, chubby body, rolls like a ball and drops slobber from the sky. Do not let him catch you!', story: 'JOTCHUA, the goofiest edited puppy on the internet, opened his huge mouth and laughed. It echoed for a full minute.' },
+  { base: 91, story: 'You hear soft music. Somebody is listening to a song with their eyes closed... while getting their belly washed.' },
+  { base: 92, boss: 'earbuds', name: 'EARBUDS PIBBLE', title: 'Better in the Dark', sign: 'EARBUDS PIBBLE is past this gate. He fights to the beat: music notes fly at you and the bass line sweeps the floor. Jump on the beat!', story: 'Earbuds in, eyes closed, belly up. EARBUDS PIBBLE was vibing. When you stepped in front of him, the music got LOUDER.' },
+  { base: 95, story: 'The song ends. Then a REMIX starts. Lasers. Fog machines. Somebody made a club out of the Pibble theme song.' },
+  { base: 96, boss: 'djpibble', name: 'DJ PIBBLE', title: 'The New Pibble Theme', sign: 'DJ PIBBLE is past this gate. He spins records at you, drops the BASS (jump the shockwaves) and fires laser beams. Wash my belly, YEAH!', story: 'Headphones on, turntables spinning: DJ PIBBLE dropped the new Pibble theme. "WASH MY BELLAY, YEAHHH!" The whole floor shook.' },
+  { base: 97, story: 'The club goes quiet. A Pibble in sunglasses is leaning on the wall. He does not look friendly.' },
+  { base: 98, boss: 'sypau', name: 'SYPAU PIBBLE', title: 'Too Cool', sign: 'SYPAU PIBBLE is past this gate. Sunglasses, attitude, and boxes that just say SYPAU. Slash them before they hit you!', story: 'SYPAU PIBBLE pushed his sunglasses down, looked at you, and pushed them back up. Rude.' },
+  { base: 99, story: 'Past the cool guy, a dark alley. A sign says "Pibble Mafia. Members only." You are not a member.' },
+  { base: 101, boss: 'mafia', name: 'MAFIA PIBBLE', title: 'The Don', sign: 'MAFIA PIBBLE is past this gate. He throws stacks of cash, charges at you, and his "friends" (orbs) follow you around. Make him an offer he CAN refuse.', story: 'A fedora. A pinstripe suit. MAFIA PIBBLE stroked his chin. "Gmail, you naughty pibble, come back," he muttered. Then he saw you.' },
+  { base: 102, story: 'The Don is down. Everything ahead has a question mark on it. Nobody knows what kind of Pibble lives here.' },
+  { base: 104, boss: 'mystery', name: 'MYSTERY PIBBLE', title: 'What Kind of Pibble Is This?', sign: 'MYSTERY PIBBLE is past this gate. Nobody knows what kind of Pibble he is... because he uses EVERY Pibble\'s attacks. Expect anything!', story: '"What kind of Pibble is this?" Nobody knew. A purple Pibble with a question mark appeared, and changed shape every few seconds.' },
+  { base: 105, story: 'Mystery solved. It gets cold. People online said Pibble was GONE... but something is floating in the dark ahead.' },
+  { base: 106, boss: 'ghost', name: 'GHOST PIBBLE', title: 'Not Actually Gone', sign: 'GHOST PIBBLE is past this gate. The internet said Pibble was gone. It was just a rumor... but THIS one floats, teleports and fires spooky orbs.', story: '"R.I.P. Pibble," the sign said. "I\'M NOT GONE!" yelled a see-through Pibble, floating out of the wall. "IT WAS A RUMOR!"' },
+  { base: 107, story: 'The rumor is over. One last hallway. At the end stands the Pibble that started it ALL, back when "pibble" just meant pit bull.' },
+  { base: 110, boss: 'pitbull', name: 'PITBULL PIBBLE', title: 'The Original', sign: 'PITBULL PIBBLE, the FINAL boss of the Pibbleverse, is past this gate. BIG, strong and fast. He charges, slams, rolls and shakes the ground. This is it.', story: 'Before the French bulldogs, before the memes, there was the ORIGINAL pibble: a big strong pit bull. PITBULL PIBBLE cracked his neck. "Let\'s finish this."' },
+);
+const PIBBLE_END = 'Pitbull Pibble sits down, wags his tail, and rolls onto his back. Every Pibble you fought comes out: Geeble, Gmail, the Professor, all of them. They want ONE thing: belly rubs. You give them all belly rubs, and they open the last portal home. You escaped the PIBBLEVERSE! Diego would be proud.';
 const ringC = (ctx, x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke(); };
 const ringE = (ctx, x, y, rx, ry) => { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.stroke(); };
-function isPibble(n) { return n >= 4001 && n < 4011; }   // (plain numbers: other files ask this before this file has loaded)
+function isPibble(n) { return n >= 4001 && n < 4033; }   // (plain numbers: other files ask this before this file has loaded)
 
 function buildPibbleLevel(n) {
   const S = PIBBLE_LEVELS[n - PIBBLE_FIRST], k = S.base, saved = BOSSES[k];
@@ -98,7 +123,7 @@ function drawPibbleArena(ctx, x, y, w, h, t) {
 // ---------- drawing a Pibble (our own cartoon) ----------
 // o: { green (Geeble), glasses, cap (graduation cap), wig, coat, bowtie, big }
 function drawPibbleFace(ctx, o, t, f) {
-  const fur = f ? '#ffffff' : o.green ? '#7ad84a' : '#fbf6f0', furD = f ? '#ffffff' : o.green ? '#4a9a2a' : '#e8d8cc', pink = f ? '#ffffff' : o.green ? '#c8ff9a' : '#ffb8c8';
+  const fur = f ? '#ffffff' : o.fur || (o.green ? '#7ad84a' : '#fbf6f0'), furD = f ? '#ffffff' : o.furD || (o.green ? '#4a9a2a' : '#e8d8cc'), pink = f ? '#ffffff' : o.green ? '#c8ff9a' : '#ffb8c8';
   // bat ears
   for (const s of [-1, 1]) {
     ctx.fillStyle = furD; Draw.poly(ctx, [s * 14, -18, s * 40, -52, s * 34, -6]);
@@ -107,10 +132,12 @@ function drawPibbleFace(ctx, o, t, f) {
   }
   // round head
   ctx.fillStyle = furD; Draw.ell(ctx, 0, 2, 33, 29); ctx.fillStyle = fur; Draw.ell(ctx, 0, 0, 32, 28);
+  if (o.spots && !f) { ctx.fillStyle = '#1a1a1a'; Draw.ell(ctx, -16, -12, 7, 5, 0.4); Draw.ell(ctx, 14, 14, 4, 3); }   // Gmail's black spots
   // wrinkle lines on the forehead
   ctx.strokeStyle = furD; ctx.lineWidth = 1.6; for (const y of [-16, -12]) { ctx.beginPath(); ctx.moveTo(-8, y); ctx.quadraticCurveTo(0, y - 3, 8, y); ctx.stroke(); }
   // big shiny eyes
   for (const s of [-1, 1]) {
+    if (o.crossEyes) { ctx.fillStyle = '#ffffff'; Draw.ell(ctx, s * 13, -2, 8, 8.5); ctx.fillStyle = f ? '#fff' : '#1a1218'; Draw.circ(ctx, s * 13 - s * 4, -1, 4.2); continue; }
     ctx.fillStyle = f ? '#fff' : '#1a1218'; Draw.ell(ctx, s * 13, -2, 8, 8.5);
     ctx.fillStyle = '#ffffff'; Draw.circ(ctx, s * 13 - 3, -5, 2.8); Draw.circ(ctx, s * 13 + 2.5, 1, 1.3);
   }
@@ -138,6 +165,12 @@ function drawPibbleFace(ctx, o, t, f) {
     ctx.fillStyle = f ? '#fff' : '#f4f2ee'; Draw.ell(ctx, 0, -24, 30, 11);
     for (const s of [-1, 1]) for (let k = 0; k < 2; k++) { ctx.fillStyle = f ? '#fff' : '#f4f2ee'; Draw.ell(ctx, s * 31, -10 + k * 12, 9, 6); ctx.strokeStyle = '#c8c4bc'; ctx.lineWidth = 1.2; ringE(ctx, s * 31, -10 + k * 12, 9, 6); }
   }
+  if (o.derp && !f) { ctx.fillStyle = '#3a0a14'; Draw.ell(ctx, 0, 19, 9, 6); ctx.fillStyle = '#ff6a8a'; Draw.ell(ctx, 0, 22, 6, 3); }   // big goofy open mouth
+  if (o.shades) { ctx.fillStyle = f ? '#fff' : '#0c0c10'; Draw.rr(ctx, -24, -9, 19, 12, 4); ctx.fill(); Draw.rr(ctx, 5, -9, 19, 12, 4); ctx.fill(); ctx.fillRect(-6, -6, 12, 3); ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fillRect(-20, -7, 6, 2); ctx.fillRect(9, -7, 6, 2); }
+  if (o.earbuds) { ctx.fillStyle = f ? '#fff' : '#ffffff'; for (const s of [-1, 1]) { Draw.circ(ctx, s * 30, 4, 4); ctx.fillRect(s * 30 - 1, 4, 2, 9); } }
+  if (o.headphones) { ctx.strokeStyle = f ? '#fff' : '#1a1a2a'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0, -4, 33, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke(); ctx.fillStyle = f ? '#fff' : '#ff3aa0'; for (const s of [-1, 1]) { Draw.rr(ctx, s * 33 - 7, -8, 14, 20, 5); ctx.fill(); } }
+  if (o.fedora) { ctx.fillStyle = f ? '#fff' : '#1a1a20'; Draw.ell(ctx, 0, -25, 40, 6); Draw.rr(ctx, -22, -46, 44, 22, 8); ctx.fill(); ctx.fillStyle = f ? '#fff' : '#c8102e'; ctx.fillRect(-22, -30, 44, 5); }
+  if (o.mystery && !f) { ctx.fillStyle = '#ffd23a'; ctx.font = '900 26px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('?', 0, -34 + Math.sin(t * 4) * 3); ctx.textAlign = 'left'; }
   if (o.cap) {   // graduation cap with a tassel
     const cy = o.wig ? -34 : -27;
     ctx.fillStyle = f ? '#fff' : '#1a1a2a'; ctx.fillRect(-14, cy - 2, 28, 9);
@@ -147,7 +180,13 @@ function drawPibbleFace(ctx, o, t, f) {
   }
 }
 function drawPibbleDog(ctx, o, t, anim, f, moving) {
-  const fur = f ? '#ffffff' : o.green ? '#7ad84a' : '#fbf6f0', furD = f ? '#ffffff' : o.green ? '#4a9a2a' : '#e8d8cc', pink = f ? '#ffffff' : o.green ? '#c8ff9a' : '#ffc8d4';
+  if (o.hand) {   // HANDHELD PUPPER: a GIANT hand holding the tiny pibble
+    ctx.fillStyle = f ? '#fff' : '#f0c8a8'; Draw.rr(ctx, -50, -24, 100, 30, 14); ctx.fill();
+    ctx.fillStyle = f ? '#fff' : '#e0b090'; for (let k = 0; k < 4; k++) { Draw.rr(ctx, -44 + k * 22, -40, 18, 26, 9); ctx.fill(); }
+    ctx.fillStyle = f ? '#fff' : '#f0c8a8'; Draw.rr(ctx, 40, -34, 22, 14, 7); ctx.fill();   // thumb
+    ctx.save(); ctx.translate(0, -26); ctx.scale(0.62, 0.62);
+  }
+  const fur = f ? '#ffffff' : o.fur || (o.green ? '#7ad84a' : '#fbf6f0'), furD = f ? '#ffffff' : o.furD || (o.green ? '#4a9a2a' : '#e8d8cc'), pink = f ? '#ffffff' : o.belly || (o.green ? '#c8ff9a' : '#ffc8d4');
   const step = moving ? Math.sin(anim * 14) * 5 : 0;
   ctx.fillStyle = 'rgba(0,0,0,0.35)'; Draw.ell(ctx, 0, 0, 44, 7);
   // stubby legs
@@ -158,14 +197,22 @@ function drawPibbleDog(ctx, o, t, anim, f, moving) {
   ctx.fillStyle = pink; Draw.ell(ctx, 4, -26, 22, 11);   // the famous belly
   // little curly tail
   ctx.strokeStyle = furD; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(-38, -46, 5, 0, Math.PI * 1.6); ctx.stroke();
+  if (o.spots && !f) { ctx.fillStyle = '#1a1a1a'; Draw.ell(ctx, -14, -44, 9, 6, 0.3); Draw.ell(ctx, 10, -48, 6, 4); Draw.ell(ctx, -24, -30, 5, 4); }
+  if (o.mystery && !f) { ctx.fillStyle = 'rgba(255,210,60,0.9)'; ctx.font = '900 22px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('?', 4, -18); ctx.textAlign = 'left'; }
+  if (o.collar) { ctx.fillStyle = f ? '#fff' : '#c8102e'; Draw.rr(ctx, 12, -60, 26, 7, 3); ctx.fill(); ctx.fillStyle = f ? '#fff' : '#d8d8e0'; for (let k = 0; k < 4; k++) Draw.poly(ctx, [15 + k * 6, -60, 17 + k * 6, -66, 19 + k * 6, -60]); }
+  if (o.pinstripe) { ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1; for (let k = -30; k <= 30; k += 7) Draw.line(ctx, k, -56, k, -16); }
   if (o.coat) {   // blue colonial coat with gold buttons
     ctx.fillStyle = f ? '#fff' : '#1e3a8a'; ctx.beginPath(); ctx.ellipse(0, -36, 37.5, 22, 0, Math.PI * 0.95, Math.PI * 2.05); ctx.lineTo(30, -24); ctx.lineTo(-30, -24); ctx.closePath(); ctx.fill();
     ctx.fillStyle = f ? '#fff' : '#c8102e'; ctx.fillRect(-36, -40, 72, 4);
     ctx.fillStyle = f ? '#fff' : '#ffd23a'; for (let k = 0; k < 4; k++) Draw.circ(ctx, 18 - k * 9, -48 + (k % 2), 2.4);
   }
   if (o.bowtie) { ctx.fillStyle = f ? '#fff' : '#c8102e'; Draw.poly(ctx, [26, -58, 18, -64, 18, -52]); Draw.poly(ctx, [26, -58, 34, -64, 34, -52]); Draw.circ(ctx, 26, -58, 2.5); }
+  if (o.tpose) {   // T-POSE: front legs stretched straight out
+    ctx.fillStyle = furD; for (const s of [-1, 1]) { Draw.rr(ctx, s > 0 ? 26 : -66, -56, 40, 11, 5); ctx.fill(); ctx.fillStyle = fur; Draw.circ(ctx, s * 64 + (s > 0 ? 2 : 0), -51, 7); ctx.fillStyle = furD; }
+  }
   // head (on the front of the body)
   ctx.save(); ctx.translate(26, -66 + (moving ? Math.abs(step) * 0.2 : Math.sin(anim * 3) * 1.2)); drawPibbleFace(ctx, o, t, f); ctx.restore();
+  if (o.hand) ctx.restore();
 }
 
 // ---------- the bosses ----------
@@ -227,6 +274,8 @@ class PibbleBoss extends GraveWarden {
       ctx.strokeStyle = 'rgba(220,255,90,0.8)'; ctx.lineWidth = 2;
       for (let k = 0; k < 5; k++) { const a = t * 7 + k * 1.3; ctx.beginPath(); ctx.moveTo(Math.cos(a) * 46, -46 + Math.sin(a) * 34); ctx.lineTo(Math.cos(a + 0.2) * 56 + rand(-4, 4), -46 + Math.sin(a + 0.2) * 42); ctx.lineTo(Math.cos(a + 0.4) * 48, -46 + Math.sin(a + 0.4) * 36); ctx.stroke(); }
     }
+    if (this.look.ghost) { ctx.globalAlpha *= 0.55 + Math.sin(t * 3) * 0.15; ctx.translate(0, -14 + Math.sin(t * 2) * 6); }
+    if (this.look.big) ctx.scale(this.look.big, this.look.big);
     drawPibbleDog(ctx, Object.assign({ tongue: this.state.startsWith('tele') }, this.look), t, this.anim, f, moving);
     ctx.restore();
     if (this.lineT > 0 && !this.dying && !this.hidden) drawBubble(ctx, bc, this.y - 34, this.line);
@@ -312,10 +361,49 @@ class ProfWashPibbleBoss extends PibbleBoss {   // the FINAL boss: every attack
     if (st === 'bubbles') { this.lob(g, 'soap', 22, 22); Sfx.play('spit'); }
   }
 }
+// ---- ACT 2 bosses (one class, set up from a table) ----
+const PIBBLE_ACTS = {   // what each attack does
+  mail: (b, g) => { b.shoot(g, 'mail', b.phase === 2 ? 560 : 470, 24, 16); Sfx.play('spit'); },
+  spam: (b, g) => { b.drop(g, 'mail', b.phase === 2 ? 10 : 7); Sfx.play('rumble'); },
+  slime: (b, g) => { b.drop(g, 'drop', b.phase === 2 ? 10 : 7); Sfx.play('rumble'); },
+  notes: (b, g) => { const pr = b.shoot(g, 'note2', b.phase === 2 ? 520 : 430, 18, 18, false); pr.vy -= 60; Sfx.play('spit'); },
+  records: (b, g) => { b.shoot(g, 'record', b.phase === 2 ? 600 : 500, 24, 24); Sfx.play('spit'); },
+  sypau: (b, g) => { const pr = b.shoot(g, 'insult', b.phase === 2 ? 470 : 400, 72, 26); pr.text = 'SYPAU'; Sfx.play('giggle'); },
+  cash: (b, g) => { b.lob(g, 'cash', 24, 14); Sfx.play('spit'); },
+  zap: (b, g) => { b.shoot(g, 'zap', b.phase === 2 ? 560 : 470, 30, 14); Sfx.play('bolt'); },
+  books: (b, g) => { b.lob(g, 'book', 24, 20); Sfx.play('spit'); },
+  bubbles: (b, g) => { b.lob(g, 'soap', 22, 22); Sfx.play('spit'); },
+  cherries: (b, g) => { b.drop(g, 'cherry', b.phase === 2 ? 10 : 7); Sfx.play('rumble'); },
+};
+const PIBBLE2 = {
+  gmail:    { name: 'GMAIL', hp: 38, look: { spots: true }, fx: ['#ffffff', '#ff5a5a', '#5a0a0a'], moves: ['mail', 'spam', 'charge', 'leap', 'mail'], custom: { mail: 4, spam: 1 }, gap: { mail: 0.25 }, talk: { mail: ['You\'ve got MAIL!', 'New message!'], spam: ['SPAM STORM!', 'Inbox: 9999'], charge: ['This is GMAIL!'] }, mad: 'GMAIL IS FULL OF RAGE!' },
+  handheld: { name: 'HANDHELD PUPPER', hp: 38, look: { hand: true }, fx: ['#ffffff', '#ffc8a0', '#6a3a1a'], moves: ['port', 'sweep', 'pillars', 'leap', 'port'], talk: { port: ['HAND SLAM!'], sweep: ['Swipe!'], pillars: ['Finger poke!'], leap: ['Up we go!'] }, mad: 'tiny but FURIOUS!' },
+  tpose:    { name: 'T-POSE PUPPY', hp: 40, look: { tpose: true, crossEyes: true, belly: '#ffd0dc' }, fx: ['#ffffff', '#ffd0dc', '#6a2a3a'], moves: ['charge', 'leap', 'roller', 'sweep', 'charge'], talk: { charge: ['STOP FIGHTING!!!', 'T-POSE SPIN!'], leap: ['BELLY BOUNCE!'], sweep: ['STOP FIGHTING!!!'] }, mad: 'I SAID STOP FIGHTING!!!' },
+  jotchua:  { name: 'JOTCHUA', hp: 40, look: { derp: true, fur: '#f0d8b8', furD: '#c8a888' }, fx: ['#ffffff', '#ffd08a', '#6a4a1a'], moves: ['roller', 'slime', 'leap', 'bubbles', 'roller'], custom: { slime: 1, bubbles: 4 }, gap: { bubbles: 0.2 }, talk: { roller: ['ROLLY POLLY!'], slime: ['SLOBBER RAIN!'], bubbles: ['Hehehehe'] }, mad: 'HAHAHA... NOT FUNNY!' },
+  earbuds:  { name: 'EARBUDS PIBBLE', hp: 42, look: { earbuds: true }, fx: ['#ffffff', '#c89aff', '#3a1a6a'], moves: ['notes', 'sweep', 'notes', 'orbs', 'leap'], custom: { notes: 6 }, gap: { notes: 0.16 }, talk: { notes: ['Better in the dark...', 'La la la!'], sweep: ['Bass line!'], orbs: ['Feel the beat!'] }, mad: 'TURN IT UP!!' },
+  djpibble: { name: 'DJ PIBBLE', hp: 44, look: { headphones: true }, fx: ['#ffffff', '#ff3aa0', '#5a0a3a'], moves: ['records', 'pillars', 'sweep', 'records', 'charge'], custom: { records: 4 }, gap: { records: 0.24 }, talk: { records: ['SPIN IT!', 'Next track!'], pillars: ['DROP THE BASS!'], sweep: ['LASERS!'], charge: ['WASH MY BELLAY, YEAH!'] }, mad: 'REMIX TIME!!' },
+  sypau:    { name: 'SYPAU PIBBLE', hp: 44, look: { shades: true }, fx: ['#ffffff', '#5a5a6a', '#1a1a2a'], moves: ['sypau', 'charge', 'sypau', 'port', 'leap'], custom: { sypau: 4 }, gap: { sypau: 0.35 }, talk: { sypau: ['SYPAU.', 'Read it.'], charge: ['Move.'], port: ['Too cool.'] }, mad: 'ok now I\'m mad.' },
+  mafia:    { name: 'MAFIA PIBBLE', hp: 46, look: { fedora: true, pinstripe: true, fur: '#e8e0d8' }, fx: ['#ffffff', '#5ac83a', '#0a3a0a'], moves: ['cash', 'orbs', 'charge', 'cash', 'leap'], custom: { cash: 5 }, gap: { cash: 0.2 }, talk: { cash: ['Take the money!', 'Make it rain!'], orbs: ['Get him, boys!'], charge: ['Gmail, come back!'] }, mad: 'NOBODY CROSSES THE DON!' },
+  mystery:  { name: 'MYSTERY PIBBLE', hp: 46, look: { mystery: true, fur: '#c8a8f0', furD: '#8a6ac8' }, fx: ['#ffffff', '#ffd23a', '#5a3a0a'], moves: ['zap', 'mail', 'books', 'cherries', 'bubbles', 'notes', 'records', 'cash', 'sweep', 'port'], custom: { zap: 3, mail: 3, books: 3, cherries: 1, bubbles: 4, notes: 4, records: 3, cash: 4 }, gap: { zap: 0.26, mail: 0.25, books: 0.3, bubbles: 0.18, notes: 0.16, records: 0.24, cash: 0.2 }, talk: { zap: ['Am I Geeble?'], mail: ['Am I Gmail?'], books: ['Am I the Professor?'], records: ['Am I a DJ?'], port: ['What kind of Pibble is this?'] }, mad: 'WHAT KIND OF PIBBLE IS THIS?!' },
+  ghost:    { name: 'GHOST PIBBLE', hp: 46, look: { ghost: true, fur: '#e8f4ff', furD: '#a8c8e8' }, fx: ['#ffffff', '#9ae0ff', '#1a3a5a'], moves: ['port', 'orbs', 'sweep', 'port', 'pillars'], talk: { port: ['Boo!', 'I\'m NOT gone!'], orbs: ['It was a RUMOR!'], sweep: ['Spooky!'] }, mad: 'STOP SAYING R.I.P.!!' },
+  pitbull:  { name: 'PITBULL PIBBLE', hp: 54, size: 1.25, look: { fur: '#9a9aa8', furD: '#6a6a78', belly: '#e8d8d0', collar: true, big: 1.15 }, fx: ['#ffffff', '#ff6a3a', '#5a1a0a'], moves: ['charge', 'leap', 'pillars', 'roller', 'charge', 'sweep'], talk: { charge: ['RAAAH!', 'The ORIGINAL!'], leap: ['GROUND POUND!'], pillars: ['SHAKE!'], roller: ['Roll out!'] }, mad: 'I AM THE ORIGINAL PIBBLE!!' },
+};
+class Pibble2Boss extends PibbleBoss {
+  constructor(x, y, arena, id) {
+    const D = PIBBLE2[id];
+    super(x, y, arena, Object.assign({}, D.look));
+    this.name = D.name; this.bossHp = D.hp; this.fx = D.fx; this.moves = D.moves.slice();
+    this.custom = D.custom || {}; this.gap = D.gap || {}; this.talk = D.talk || {}; this.mad = D.mad;
+    if (D.size) { this.w = Math.round(this.w * D.size); this.h = Math.round(this.h * D.size); }
+    if (id === 'ghost') this.noShadow = true;
+  }
+  act(st, g) { const f = PIBBLE_ACTS[st]; if (f) { f(this, g); return true; } return false; }
+}
 const PIBBLE_BOSS_CLASSES = { geeble: GeebleBoss, pibble: PibbleWashBoss, profpibble: ProfPibbleBoss, washpibble: WashPibbleBoss, profwash: ProfWashPibbleBoss };
+for (const id of Object.keys(PIBBLE2)) PIBBLE_BOSS_CLASSES[id] = class extends Pibble2Boss { constructor(x, y, a) { super(x, y, a, id); } };
 
 // the Pibble bosses' attacks (drawn here so the main game code stays the same)
-const PIBBLE_SKINS = { zap: 1, soap: 1, drop: 1, book: 1, chalk: 1, cherry: 1, quill: 1, pibroll: 1 };
+const PIBBLE_SKINS = { zap: 1, soap: 1, drop: 1, book: 1, chalk: 1, cherry: 1, quill: 1, pibroll: 1, mail: 1, note2: 1, record: 1, cash: 1 };
 (function () {
   const old = Projectile.prototype.draw;
   Projectile.prototype.draw = function (ctx, t) {
@@ -346,6 +434,15 @@ const PIBBLE_SKINS = { zap: 1, soap: 1, drop: 1, book: 1, chalk: 1, cherry: 1, q
     } else if (s === 'quill') {   // a feather pen
       ctx.rotate(Math.atan2(this.vy, this.vx)); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(14, 0); ctx.quadraticCurveTo(0, -7, -14, -3); ctx.quadraticCurveTo(-4, 0, -14, 3); ctx.quadraticCurveTo(0, 7, 14, 0); ctx.fill();
       ctx.strokeStyle = '#8a8a9a'; ctx.lineWidth = 1; Draw.line(ctx, -14, 0, 14, 0); ctx.fillStyle = '#1a1a2a'; Draw.poly(ctx, [14, -1.5, 19, 0, 14, 1.5]);
+    } else if (s === 'mail') {   // an envelope
+      ctx.rotate(Math.sin(this.t * 8) * 0.3); ctx.fillStyle = '#ffffff'; ctx.fillRect(-11, -7, 22, 14); ctx.strokeStyle = '#d8202a'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-11, -7); ctx.lineTo(0, 1); ctx.lineTo(11, -7); ctx.stroke();
+      ctx.strokeStyle = '#2a6ad8'; ctx.lineWidth = 1; ctx.strokeRect(-11, -7, 22, 14);
+    } else if (s === 'note2') {   // a music note
+      ctx.rotate(Math.sin(this.t * 6) * 0.3); setGlow(ctx, '#c89aff', 10); ctx.fillStyle = '#e8d0ff'; Draw.ell(ctx, -3, 5, 5, 4, -0.4); ctx.fillRect(1, -9, 2.4, 14); Draw.poly(ctx, [3.4, -9, 10, -6, 10, -3, 3.4, -5]); clearGlow(ctx);
+    } else if (s === 'record') {   // a spinning record
+      ctx.rotate(this.t * 14); ctx.fillStyle = '#121216'; Draw.circ(ctx, 0, 0, 12); ctx.strokeStyle = '#2a2a32'; ctx.lineWidth = 1; for (const r of [5, 8, 10.5]) ringC(ctx, 0, 0, r); ctx.fillStyle = '#ff3aa0'; Draw.circ(ctx, 0, 0, 4); ctx.fillStyle = '#fff'; Draw.circ(ctx, 0, 0, 1);
+    } else if (s === 'cash') {   // a stack of cash
+      ctx.rotate(this.t * 6); ctx.fillStyle = '#3a9a3a'; ctx.fillRect(-12, -7, 24, 14); ctx.fillStyle = '#6ac86a'; ctx.fillRect(-10, -5, 20, 10); ctx.fillStyle = '#1e5a1e'; ctx.font = '900 9px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('$', 0, 0.5); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     } else if (s === 'pibroll') {   // Pibble rolling up into a fluffy ball
       ctx.rotate(this.rot || this.t * 10 * Math.sign(this.vx || 1)); ctx.fillStyle = '#e8d8cc'; Draw.circ(ctx, 0, 0, 23); ctx.fillStyle = '#fbf6f0'; Draw.circ(ctx, 0, 0, 21);
       ctx.fillStyle = '#ffc8d4'; Draw.ell(ctx, 0, 7, 12, 7); ctx.fillStyle = '#1a1218'; Draw.circ(ctx, -7, -6, 3.5); Draw.circ(ctx, 7, -6, 3.5); ctx.fillStyle = '#2a1a22'; Draw.ell(ctx, 0, 0, 3.5, 2.5);
