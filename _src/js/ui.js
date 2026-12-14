@@ -1,6 +1,6 @@
 // Menus, shop and overlays (HTML on top of the canvas).
 const UI = {
-  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'sudie', 'daily', 'records', 'fuse', 'ideas', 'sellheads', 'quests', 'mp', 'mpwait', 'mpresult', 'friends', 'invite', 'gift', 'trade', 'story', 'pibble', 'reset'],
+  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'sudie', 'daily', 'records', 'fuse', 'ideas', 'sellheads', 'quests', 'mp', 'mpwait', 'mpresult', 'friends', 'invite', 'gift', 'trade', 'story', 'pibble', 'campaign', 'scene', 'reset'],
   shopAnim: null,
 
   init() {
@@ -332,6 +332,7 @@ const UI = {
   show(id) {
     for (const s of this.screens) document.getElementById('screen-' + s).classList.add('hidden');
     if (id) document.getElementById('screen-' + id).classList.remove('hidden');
+    if (['menu', 'levels', 'sudie', 'pibble', 'campaign'].includes(id)) { try { Campaign.active = null; } catch (e) { /* not loaded yet */ } }   // left the campaign
     if (id !== 'fuse' && this.fuseAnim) { cancelAnimationFrame(this.fuseAnim); this.fuseAnim = null; }
     if (id !== 'shop' && this.shopAnim) { cancelAnimationFrame(this.shopAnim); this.shopAnim = null; }
     document.getElementById('hud-buttons').classList.toggle('hidden', id !== null || Game.state !== 'playing');
@@ -345,7 +346,7 @@ const UI = {
     switch (a) {
       case 'play': this.openLevels(); break;
       case 'levels': Game.exitToLevels(); break;
-      case 'next': this.show(null); Game.startLevel(Game.levelNum + 1); this.show(null); break;
+      case 'next': if (Campaign.active) { Campaign.next(); break; } this.show(null); Game.startLevel(Game.levelNum + 1); this.show(null); break;
       case 'pausebtn': Game.pause(); break;
       case 'toboss': Game.teleportToBoss(); break;
       case 'holiday': this.openHoliday(); break;
@@ -356,6 +357,9 @@ const UI = {
       case 'reset': Reset.open(); break;
       case 'story': Story.open(); break;
       case 'pibble': openPibble(); break;
+      case 'campaign': Campaign.open(); break;
+      case 'camp-sudie': Campaign.scene('sudie', Campaign.nextChapter('sudie')); break;
+      case 'camp-pibble': Campaign.scene('pibble', Campaign.nextChapter('pibble')); break;
       case 'trade-send': Trade.send(); break;
       case 'reset-go': Reset.apply(); break;
       case 'friend-add': Friends.add(); break;
@@ -903,6 +907,7 @@ const UI = {
       document.querySelector('#screen-victory h2').textContent = H.winTitle || `Happy ${H.season}!`;
       document.querySelector('#screen-victory .sub').textContent = H.winText;
     }
+    Campaign.victory();
     this.show('victory');
   },
 };
