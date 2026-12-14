@@ -34,7 +34,11 @@ const Reset = {
     if (tokens < d.shards) changes.push(`keep ${tokens.toLocaleString()} of your ${d.shards.toLocaleString()} tokens`);
     if (heads.length) changes.push(`give up ${heads.length} head${heads.length > 1 ? 's' : ''}`);
     if (!changes.length) { msg.textContent = 'Nothing to reset. Pick something lower first.'; return; }
-    if (!confirm('This can NOT be undone. You will ' + changes.join(', ') + '. Reset?')) return;
+    const sum = changes.join(', ');
+    if (!(this.armed && this.armed.sum === sum && Date.now() - this.armed.at < 8000)) {   // press twice to be sure (no popup: some browsers block those)
+      this.armed = { sum, at: Date.now() }; msg.textContent = `⚠️ This can NOT be undone. You will ${sum}. Press RESET again to do it.`; return;
+    }
+    this.armed = null;
     const L = d.levels, wipe = (n) => { delete L['l' + n]; if (d.best) delete d.best['l' + n]; if (d.shardBest) delete d.shardBest['l' + n]; };
     for (let n = mainTo; n <= PLANNED_LEVELS; n++) wipe(n);
     for (let i = sudieTo; i <= SUDIE_COUNT; i++) wipe(SUDIE_FIRST + i - 1);
