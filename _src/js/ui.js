@@ -363,6 +363,7 @@ const UI = {
       case 'camp-sudie': case 'camp-pibble': { const m = a === 'camp-sudie' ? 'sudie' : 'pibble', i = Campaign.nextChapter(m); if (i > Campaign.modes[m].count) Campaign.scene(m, i); else Campaign.play(m, i); break; }
       case 'trade-send': Trade.send(); break;
       case 'reset-go': Reset.apply(); break;
+      case 'reset-all': Reset.everything(); break;
       case 'friend-add': Friends.add(); break;
       case 'friend-copy': Friends.copyCode(); break;
       case 'gift-tokens': Friends.sendGift('tokens'); break;
