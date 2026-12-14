@@ -1,6 +1,6 @@
 // Menus, shop and overlays (HTML on top of the canvas).
 const UI = {
-  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'sudie', 'daily', 'records', 'fuse', 'ideas', 'sellheads', 'quests', 'mp', 'mpwait', 'mpresult', 'friends', 'invite', 'gift'],
+  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'sudie', 'daily', 'records', 'fuse', 'ideas', 'sellheads', 'quests', 'mp', 'mpwait', 'mpresult', 'friends', 'invite', 'gift', 'reset'],
   shopAnim: null,
 
   init() {
@@ -353,6 +353,8 @@ const UI = {
       case 'mp': MP.open(); break;
       case 'friends': Friends.open(); break;
       case 'friends-refresh': Friends.checkAll(); break;
+      case 'reset': Reset.open(); break;
+      case 'reset-go': Reset.apply(); break;
       case 'friend-add': Friends.add(); break;
       case 'friend-copy': Friends.copyCode(); break;
       case 'gift-tokens': Friends.sendGift('tokens'); break;

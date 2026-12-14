@@ -35,6 +35,7 @@
           <button data-action="records">Records</button>
           <button data-action="controls">Controls</button>
           <button data-action="credits">Credits</button>
+          <button data-action="reset" class="reset-btn">Reset</button>
         </div>
       </nav>
       <div class="menu-foot">
@@ -151,6 +152,21 @@
     </div>
 
     <!-- RECORDS: your fastest times and most shards -->
+    <div id="screen-reset" class="screen panel hidden">
+      <div class="card wide">
+        <h2>Reset</h2>
+        <p class="sub">Go back on purpose. You can only go <b>lower</b> than you are now, never higher.</p>
+        <div class="reset-grid">
+          <label>Main levels: go back to<select id="reset-main"></select></label>
+          <label>Sudie Spectacular: go back to<select id="reset-sudie"></select></label>
+          <label><span>Tokens to keep (you have <b id="reset-tokens-have"></b>)</span><input id="reset-tokens" type="number" min="0" step="1"></label>
+        </div>
+        <h3>Give up heads (optional)</h3>
+        <div id="reset-heads" class="reset-heads"></div>
+        <p id="reset-msg" class="friend-msg"></p>
+        <nav class="menu row"><button data-action="reset-go" class="danger">Reset</button><button data-action="menu">Back</button></nav>
+      </div>
+    </div>
     <div id="screen-records" class="screen panel hidden">
       <div class="card wide">
         <h2>Records</h2>
@@ -451,5 +467,6 @@
   <script src="js/ui.js?v=202611261746"></script>
   <script src="js/mp.js"></script>
   <script src="js/friends.js"></script>
+  <script src="js/reset.js"></script>
 </body>
 </html>

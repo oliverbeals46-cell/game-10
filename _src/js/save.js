@@ -231,6 +231,7 @@ function mergeSaves(a, b) {
   if (!okA) return okB ? b : null;
   if (!okB) return a;
   const newer = (b.savedAt || 0) > (a.savedAt || 0) ? b : a, older = newer === a ? b : a;
+  if (newer.resetAt && newer.resetAt > (older.savedAt || 0) && (older.resetAt || 0) < newer.resetAt) return JSON.parse(JSON.stringify(newer));   // a copy from before a Reset can't bring anything back
   const r = JSON.parse(JSON.stringify(newer));
   const arr = (x) => (Array.isArray(x) ? x : []);
   r.owned = [...new Set([...arr(newer.owned), ...arr(older.owned)])];
