@@ -355,7 +355,10 @@ const MPNet = {
     (async () => {
       const openR = async (id) => { const r = await Relay.open(id); opened.add(r); if (stop) { kill(r); throw new Error('stop'); } return r; };
       let me;
-      try { me = await openR(null); } catch (e) { if (!stop) h.fail(e && e.message === 'nolib' ? 'lib' : 'net'); return; }
+      for (let k = 0; !me && !stop; k++) {   // can't reach the server yet? keep trying quietly
+        try { me = await openR(null); } catch (e) { if (stop) return; if (k === 1) h.slow(); await sleep(2500); }
+      }
+      if (stop) return;
       // ask several slots at once; the first host that says "welcome" wins
       const tryJoin = (ids) => new Promise((res) => {
         const n = Math.random().toString(36).slice(2); let to = null, off = null, finished = false, left = ids.length;
@@ -408,21 +411,6 @@ const MPNet = {
       }
     })();
     return { cancel: () => { stop = true; opened.forEach(kill); }, stopAccepting: () => { accepting = false; } };
-  },
-  // "Check connection": tells you which step works and which doesn't
-  async check(out) {
-    const line = (ok, txt) => out(`${ok ? '✅' : '❌'} ${txt}`);
-    let t0 = performance.now();
-    if (!Relay.local()) { try { await this.loadLib(); line(true, 'Multiplayer library loaded'); } catch (e) { line(false, "Couldn't load the multiplayer library (cdn.jsdelivr.net is blocked on this network?)"); return false; } }
-    t0 = performance.now(); let a, b;
-    try { a = await Relay.open(null); line(true, `Reached the multiplayer server (${Math.round(performance.now() - t0)} ms)`); }
-    catch (e) { line(false, "Couldn't reach the multiplayer server (0.peerjs.com is blocked on this network?)"); return false; }
-    try { b = await Relay.open(null); } catch (e) { line(false, 'The server would not open a second connection'); a.destroy(); return false; }
-    const ok = await new Promise((res) => { const to = setTimeout(() => res(false), 5000); b.onMsg((src, d) => { if (d && d.t === 'echo') b.send(src, { t: 'echo2', __ctl: 1 }); }); a.onMsg((src, d) => { if (d && d.t === 'echo2') { clearTimeout(to); res(true); } }); t0 = performance.now(); a.send(b.id, { t: 'echo', __ctl: 1 }); });
-    if (ok) line(true, `Messages go through (${Math.round(performance.now() - t0)} ms round trip). Multiplayer and friends should work!`);
-    else line(false, 'Messages are not getting through the server');
-    a.destroy(); b.destroy();
-    return ok;
   },
 };
 
@@ -490,6 +478,7 @@ const MP = {
       unhost: () => { this.isHost = false; this.guests = {}; },
       guest: (conn) => this.addGuest(conn),
       joined: (conn) => this.joinedHost(conn),
+      slow: () => this.setWait('Still connecting... hang on!'),
       fail: (why) => { if (why === 'gone') { this.cancelSearch(); this.setWait('That invite has ended. Ask your friend to invite you again!'); return; } this.setWait(why === 'lib' ? "Couldn't load multiplayer. Check your internet (some school networks block it), then try again." : "Couldn't reach the multiplayer server. Check your internet (some school networks block it), then try again."); },
     });
   },
