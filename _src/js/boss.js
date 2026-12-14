@@ -800,9 +800,12 @@ class LightEater extends GraveWarden {
 // They use the usual boss moves too (charge, leap), plus their own move (see each friend below).
 // How tough each Sudie boss is: hp = health, pause = how long they wait between attacks (bigger = easier).
 const FRIEND_TOUGH = {
-  'OLIVER': { hp: 0.85, pause: 1.35 },                          // easier: about as easy as Ben used to be
-  'BABY PHONK': { hp: 1.3, pause: 0.75 }, 'BEN': { hp: 1.3, pause: 0.75 }, 'SILAS': { hp: 1.3, pause: 0.75 },
-  'LUCY': { hp: 1.25, pause: 0.8 }, 'CALVIN': { hp: 1.3, pause: 0.75 }, 'BESOO': { hp: 1.3, pause: 0.75 },   // harder
+  'OLIVER': { hp: 1.15, pause: 0.95 },                          // harder than before
+  'BABY PHONK': { hp: 1.45, pause: 0.68 },                      // Nathan: a bit harder
+  'BEN': { hp: 1.6, pause: 0.6 },                               // harder
+  'SILAS': { hp: 1.3, pause: 0.75 }, 'LUCY': { hp: 1.25, pause: 0.8 },
+  'CALVIN': { hp: 1.45, pause: 0.68 },                          // a bit harder
+  'BESOO': { hp: 1.0, pause: 1.0 },                             // easier
   'JEFFERY': { hp: 0.45, pause: 1.8 },                          // the EASIEST boss of all
 };
 class FriendBoss extends GraveWarden {

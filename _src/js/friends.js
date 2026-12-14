@@ -32,10 +32,13 @@ const Friends = {
       if (m.reply) { const w = this.waiting[m.rid]; if (w) { delete this.waiting[m.rid]; w(m.d); } return; }
       this.recv(m.d, (rep) => r.send(src, { rid: m.rid, reply: true, d: rep }));
     });
+    if (!this.autoT) this.autoT = setInterval(() => {   // keep the online dots fresh while the Friends screen is open
+      const sc = document.getElementById('screen-friends'); if (sc && !sc.classList.contains('hidden')) this.checkAll();
+    }, 8000);
     this.starting = Relay.open(this.peerId(me))
       .then((r) => { this.relay = r; wire(r); })
       .catch(() => Relay.open(null).then((r) => { this.relay = r; wire(r); }))   // (game open in another tab: still able to call friends)
-      .catch(() => { this.relay = null; this.started = false; });
+      .catch(() => { this.relay = null; this.started = false; setTimeout(() => this.start(), 5000); });   // no internet yet? keep trying quietly
     return this.starting;
   },
   // send one message to a friend and wait for their answer (null = they're offline)
