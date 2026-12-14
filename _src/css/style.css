@@ -550,3 +550,9 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 .bi-card.you { border-color: #ffd23a; }
 .bi-card b { display: block; color: #ffd0d0; } .bi-card small { opacity: 0.75; }
 .bi-card ul { margin: 2px 0 0; padding-left: 16px; font: 600 12px/1.3 Nunito, sans-serif; }
+
+.bi-face { display: grid; gap: 3px; background: rgba(0,0,0,0.25); border-radius: 10px; padding: 5px 8px; }
+.bi-face .bi-row { font-size: 12px; } .bi-face .bi-row span { min-width: 70px; }
+.bi-opt { padding: 2px 7px !important; font: 800 11px Nunito, sans-serif !important; border-radius: 8px !important; background: #2a1a4a; color: #fff; border: 1px solid #6a5aa0 !important; }
+.bi-opt.on { background: #6a4aa0; border-color: #fff !important; }
+.bi-face .bi-color { width: 18px; height: 18px; padding: 0 !important; }

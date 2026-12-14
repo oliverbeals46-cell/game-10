@@ -284,7 +284,7 @@ class PumpkinKingBoss extends MPBossBase {
 // Online it uses free public MQTT servers over a secure web connection (wss, like a normal website),
 // two at once so the game still works if one is down or blocked. Nothing to sign up for, no keys.
 // Test mode (?mplocal): tabs on the same computer talk through a BroadcastChannel instead.
-const MQTT_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];   // (the same free public servers Skull Run uses)
+const MQTT_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];   // 3 servers at once: if one is blocked, the others still work   // (the same free public servers Skull Run uses)
 class MqttLink {   // one tiny MQTT 3.1.1 client (QoS 0 only)
   constructor(url, bus) { this.url = url; this.bus = bus; this.ok = false; this.pid = 1; this.subs = new Set(); this.acks = {}; this.connect(); }
   connect() {

@@ -7,6 +7,54 @@
 const BOSS_IDEAS = {
   TAG: '[BOSS]', KEY: 'hallowheads-bossideas', WAIT: 120000,
   COLORS: ['#e0202a', '#ff8a1a', '#ffd23a', '#3ac84a', '#2a8aff', '#8a4aff', '#ff6ac0', '#1a1a20', '#f4f4f4', '#8a5a2a'],
+  // FACE BUILDER: a cartoon of YOU (or anyone) without a photo
+  FACE: {
+    skin: ['#ffe0c8', '#f2c8a0', '#d8a070', '#b07848', '#7a4a28', '#4a2c18'],
+    hair: ['short', 'long', 'curly', 'spiky', 'buzz', 'bald'],
+    hairCol: ['#1a1410', '#5a3a1a', '#a8703a', '#e8c070', '#c8402a', '#e8e8e8', '#4a8aff', '#ff6ac0'],
+    eyes: ['#3a2a1a', '#2a6ad8', '#3a8a4a', '#8a6a3a'],
+    glasses: ['none', 'round', 'shades'],
+    hat: ['none', 'cap', 'beanie', 'crown'],
+  },
+  face: [1, 0, 0, 0, 0, 0],   // skin, hair, hair color, eyes, glasses, hat
+  faceCode(f = this.face) { return 'face:' + f.join('.'); },
+  parseFace(code) { const p = String(code).slice(5).split('.').map((x) => parseInt(x, 10)); const K = ['skin', 'hair', 'hairCol', 'eyes', 'glasses', 'hat']; return p.length === 6 && p.every((v, i) => v >= 0 && v < this.FACE[K[i]].length) ? p : null; },
+  drawFace(c, f) {
+    const F = this.FACE, skin = F.skin[f[0]], hs = F.hair[f[1]], hc = F.hairCol[f[2]], ec = F.eyes[f[3]];
+    if (hs === 'long') { c.fillStyle = hc; c.beginPath(); c.ellipse(0, 4, 15, 18, 0, 0, Math.PI * 2); c.fill(); }
+    c.fillStyle = skin; c.beginPath(); c.ellipse(0, 0, 12, 13, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(-12, 1, 2.5, 3.5, 0, 0, Math.PI * 2); c.ellipse(12, 1, 2.5, 3.5, 0, 0, Math.PI * 2); c.fill();   // ears
+    c.fillStyle = hc;
+    if (hs === 'short' || hs === 'long') { c.beginPath(); c.ellipse(0, -8, 12.5, 7, 0, Math.PI, Math.PI * 2); c.fill(); c.fillRect(-12.5, -8, 25, 3); }
+    if (hs === 'curly') for (let i = 0; i < 8; i++) { c.beginPath(); c.arc(-11 + i * 3.2, -10 + Math.sin(i * 1.7) * 1.5, 3.6, 0, Math.PI * 2); c.fill(); }
+    if (hs === 'spiky') { c.beginPath(); c.moveTo(-12, -6); for (let i = 0; i <= 6; i++) { c.lineTo(-12 + i * 4, i % 2 ? -18 : -8); } c.lineTo(12, -6); c.fill(); }
+    if (hs === 'buzz') { c.globalAlpha = 0.6; c.beginPath(); c.ellipse(0, -7, 12, 6.5, 0, Math.PI, Math.PI * 2); c.fill(); c.globalAlpha = 1; }
+    c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(-4.5, 0, 3, 3.2, 0, 0, Math.PI * 2); c.ellipse(4.5, 0, 3, 3.2, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = ec; c.beginPath(); c.arc(-4.3, 0.4, 1.8, 0, Math.PI * 2); c.arc(4.7, 0.4, 1.8, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#111'; c.beginPath(); c.arc(-4.3, 0.4, 0.8, 0, Math.PI * 2); c.arc(4.7, 0.4, 0.8, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#7a3a2a'; c.lineWidth = 1.2; c.beginPath(); c.arc(0, 5, 3.5, 0.2, Math.PI - 0.2); c.stroke();   // smile
+    const g = F.glasses[f[4]];
+    if (g === 'round') { c.strokeStyle = '#1a1a1a'; c.lineWidth = 1.1; c.beginPath(); c.arc(-4.5, 0, 3.8, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.arc(4.5, 0, 3.8, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.moveTo(-0.7, 0); c.lineTo(0.7, 0); c.stroke(); }
+    if (g === 'shades') { c.fillStyle = '#0c0c10'; c.fillRect(-9, -2.5, 7.5, 4.5); c.fillRect(1.5, -2.5, 7.5, 4.5); c.fillRect(-1.5, -1.5, 3, 1.2); }
+    const h = F.hat[f[5]];
+    if (h === 'cap') { c.fillStyle = '#d82a2a'; c.beginPath(); c.ellipse(0, -9, 12.5, 7, 0, Math.PI, Math.PI * 2); c.fill(); c.fillRect(0, -10, 17, 3); }
+    if (h === 'beanie') { c.fillStyle = '#2a6ad8'; c.beginPath(); c.ellipse(0, -9, 12.5, 9, 0, Math.PI, Math.PI * 2); c.fill(); c.fillRect(-12.5, -10, 25, 4); c.fillStyle = '#fff'; c.beginPath(); c.arc(0, -19, 3, 0, Math.PI * 2); c.fill(); }
+    if (h === 'crown') { c.fillStyle = '#ffd23a'; c.beginPath(); c.moveTo(-10, -9); c.lineTo(-10, -19); c.lineTo(-5, -13); c.lineTo(0, -21); c.lineTo(5, -13); c.lineTo(10, -19); c.lineTo(10, -9); c.fill(); }
+  },
+  buildFaceUI() {
+    const box = document.getElementById('bi-face'); if (box.dataset.ok) return; box.dataset.ok = '1';
+    const K = [['skin', 'Skin'], ['hair', 'Hair'], ['hairCol', 'Hair color'], ['eyes', 'Eyes'], ['glasses', 'Glasses'], ['hat', 'Hat']];
+    K.forEach(([k, label], idx) => {
+      const row = document.createElement('div'); row.className = 'bi-row'; row.innerHTML = `<span>${label}:</span>`;
+      this.FACE[k].forEach((v, i) => {
+        const b = document.createElement('button'); b.className = 'bi-opt' + (this.face[idx] === i ? ' on' : '');
+        if (v[0] === '#') { b.style.background = v; b.classList.add('bi-color'); } else b.textContent = v;
+        b.onclick = () => { this.face[idx] = i; row.querySelectorAll('button').forEach((x) => x.classList.remove('on')); b.classList.add('on'); this.preview(); };
+        row.appendChild(b);
+      });
+      box.appendChild(row);
+    });
+  },
   mine() { try { return JSON.parse(localStorage.getItem(this.KEY) || '[]'); } catch (e) { return []; } },
   saveMine(list) { try { localStorage.setItem(this.KEY, JSON.stringify(list.slice(-30))); } catch (e) { /* photo too big or private window */ } },
   pack(b) { return `${this.TAG} ${b.name} || ${b.head} || ${b.color} || ${b.attacks.join(' ;; ')}`; },
@@ -14,7 +62,7 @@ const BOSS_IDEAS = {
     if (!text || !text.startsWith(this.TAG)) return null;
     const [name, head, color, atk] = text.slice(this.TAG.length).split('||').map((x) => (x || '').trim());
     if (!name) return null;
-    return { name: name.slice(0, 24), head: HEADS.some((h) => h.id === head) ? head : 'mask', color: /^#[0-9a-f]{6}$/i.test(color) ? color : '#8a4aff', attacks: (atk || '').split(';;').map((a) => a.trim().slice(0, 80)).filter(Boolean).slice(0, 3), by: (by || '').trim().slice(0, 20) };
+    return { name: name.slice(0, 24), head: HEADS.some((h) => h.id === head) || (head.startsWith('face:') && this.parseFace(head)) ? head : 'mask', color: /^#[0-9a-f]{6}$/i.test(color) ? color : '#8a4aff', attacks: (atk || '').split(';;').map((a) => a.trim().slice(0, 80)).filter(Boolean).slice(0, 3), by: (by || '').trim().slice(0, 20) };
   },
   open() {
     UI.show('bossideas');
@@ -24,14 +72,16 @@ const BOSS_IDEAS = {
       for (const h of HEADS) if (!h.pocket) { const o = document.createElement('option'); o.value = h.id; o.textContent = h.name; sel.appendChild(o); }
       const cols = el('bi-colors');
       this.COLORS.forEach((c, i) => { const b = document.createElement('button'); b.className = 'bi-color' + (i === 6 ? ' on' : ''); b.style.background = c; b.dataset.c = c; b.onclick = () => { cols.querySelectorAll('.bi-color').forEach((x) => x.classList.remove('on')); b.classList.add('on'); this.preview(); }; cols.appendChild(b); });
-      sel.onchange = () => this.preview();
+      { const o = document.createElement('option'); o.value = 'FACE'; o.textContent = '🧑 Make a cartoon face (like you!)'; sel.insertBefore(o, sel.firstChild); sel.value = 'FACE'; }
+      sel.onchange = () => { document.getElementById('bi-face').classList.toggle('hidden', sel.value !== 'FACE'); this.preview(); };
+      this.buildFaceUI();
       for (const id of ['bi-name', 'bi-a1', 'bi-a2', 'bi-a3', 'bi-by']) el(id).addEventListener('keydown', (e) => e.stopPropagation());   // typing never moves the player
       el('bi-photo').onchange = (e) => this.photo(e.target.files && e.target.files[0]);
     }
     el('bi-msg').textContent = 'Everyone can see the bosses on the board. Your photo stays on your device only.';
     this.preview(); this.load();
   },
-  look() { const on = document.querySelector('#bi-colors .bi-color.on'); return { head: document.getElementById('bi-head').value || 'mask', color: on ? on.dataset.c : '#ff6ac0' }; },
+  look() { const on = document.querySelector('#bi-colors .bi-color.on'), v = document.getElementById('bi-head').value || 'mask'; return { head: v === 'FACE' ? this.faceCode() : v, color: on ? on.dataset.c : '#ff6ac0' }; },
   preview() { const L = this.look(); this.drawBoss(document.getElementById('bi-preview'), L.head, L.color, this.photoData); },
   photo(file) {   // shrink the photo and keep it ONLY on this device
     if (!file) return;
@@ -47,7 +97,9 @@ const BOSS_IDEAS = {
     c.fillStyle = 'rgba(255,255,255,0.18)'; c.beginPath(); c.ellipse(W / 2 - W * 0.1, H * 0.64, W * 0.1, H * 0.07, 0, 0, Math.PI * 2); c.fill();
     c.fillStyle = '#ffd23a'; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(W / 2 + s * W * 0.2, H * 0.52); c.lineTo(W / 2 + s * W * 0.34, H * 0.4); c.lineTo(W / 2 + s * W * 0.3, H * 0.58); c.fill(); }   // boss spikes
     if (photo) { const im = new Image(); im.onload = () => { c.save(); c.beginPath(); c.arc(W / 2, H * 0.34, W * 0.22, 0, Math.PI * 2); c.clip(); c.drawImage(im, W / 2 - W * 0.22, H * 0.34 - W * 0.22, W * 0.44, W * 0.44); c.restore(); }; im.src = photo; return; }
-    c.save(); c.translate(W / 2, H * 0.36); c.scale(W / 34, W / 34); drawHead(c, head, 0, {}); c.restore();
+    c.save(); c.translate(W / 2, H * 0.36); c.scale(W / 34, W / 34);
+    const f = String(head).startsWith('face:') && this.parseFace(head); if (f) { c.translate(0, 2); c.scale(0.7, 0.7); this.drawFace(c, f); } else drawHead(c, head, 0, {});
+    c.restore();
   },
   async send() {
     const el = (id) => document.getElementById(id), msg = el('bi-msg');
