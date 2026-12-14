@@ -86,6 +86,20 @@
       </div>
     </div>
 
+    <div id="screen-trade" class="screen panel hidden">
+      <div class="card wide center friends-panel">
+        <h2>Trade with <span id="trade-who"></span> 🤝</h2>
+        <div class="trade-cols">
+          <div class="trade-col"><h3>You GIVE</h3><p class="sub">You have <b id="trade-have">0</b> tokens</p>
+            <input id="trade-give-tokens" type="number" min="0" placeholder="Tokens to give"><div id="trade-give-heads" class="reset-heads"></div></div>
+          <div class="trade-col"><h3>You GET</h3><p class="sub">They have <b id="trade-their-tokens">?</b> tokens</p>
+            <input id="trade-want-tokens" type="number" min="0" placeholder="Tokens to get"><div id="trade-want-heads" class="reset-heads"></div></div>
+        </div>
+        <p id="trade-msg" class="friend-msg"></p>
+        <nav class="menu row"><button data-action="trade-send" class="buy">Send trade offer</button><button data-action="friends">Back</button></nav>
+      </div>
+    </div>
+
     <!-- MULTIPLAYER: 1v1 battles and co-op bosses with a random player online -->
     <div id="screen-mp" class="screen panel hidden">
       <div class="card wide center mp-panel">
@@ -467,6 +481,7 @@
   <script src="js/ui.js?v=202611261746"></script>
   <script src="js/mp.js"></script>
   <script src="js/friends.js"></script>
+  <script src="js/trade.js"></script>
   <script src="js/reset.js"></script>
 </body>
 </html>
