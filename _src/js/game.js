@@ -939,14 +939,14 @@ const Game = {
     const d = this.menuDummy;
     d.anim = t;
     ctx.save();
-    ctx.translate(700, 470);
-    ctx.fillStyle = 'rgba(0,0,0,0.4)'; Draw.ell(ctx, 0, 0, 60, 10);
-    ctx.scale(4.2, 4.2);
+    ctx.translate(815, 470);   // (to the right of the menu buttons so you can see your character)
+    ctx.fillStyle = 'rgba(0,0,0,0.4)'; Draw.ell(ctx, 0, 0, 52, 9);
+    ctx.scale(3.7, 3.7);
     d.x = -d.w / 2; d.y = -d.h;
     drawPlayer(ctx, d, t);
     ctx.restore();
     drawLighting(ctx, [
-      { x: 700, y: 360, r: 340, i: 0.95, c: 'rgba(255,200,140,0.10)' },
+      { x: 815, y: 360, r: 340, i: 0.95, c: 'rgba(255,200,140,0.10)' },
       { x: THEME.moonX - (400 * 0.02) % 300, y: THEME.moonY - 6, r: 380, i: 0.5 },
     ], { x: 0, y: 0 }, 0.45);
     drawLeaves(ctx, dt, t);

@@ -451,3 +451,21 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 .pib-name.parkour { font-size: 13px; }
 .pib-star { position: absolute; top: 2px; right: 8px; color: #ffd23a; font-size: 18px; }
 .pib-lock { position: absolute; bottom: 4px; right: 8px; font-size: 16px; }
+#screen-menu .home-menu { width: min(62%, 660px) !important; max-width: 62% !important; }
+#screen-menu .home-small { grid-template-columns: repeat(5, 1fr) !important; }
+#screen-menu .home-grid button { font-size: clamp(11px, 1.9vh, 15px) !important; }
+.camp-btn { background: linear-gradient(180deg, #ffd23a, #c8860a) !important; color: #2a1a00 !important; border-color: #fff0a0 !important; }
+.camp-list { display: grid; gap: 12px; max-width: 620px; margin: 10px auto; }
+.camp-card { position: relative; display: grid; grid-template-columns: 1fr auto; text-align: left; padding: 14px 18px !important; border-radius: 14px !important; overflow: hidden; }
+.camp-card b { font: 900 20px Nunito, sans-serif; } .camp-card span { grid-column: 1; opacity: 0.85; font-weight: 700; }
+.camp-card em { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-style: normal; font: 900 16px Nunito, sans-serif; background: rgba(0,0,0,0.3); padding: 6px 14px; border-radius: 10px; }
+.camp-card i { position: absolute; left: 0; bottom: 0; height: 5px; background: #ffd23a; }
+.camp-main { background: linear-gradient(90deg, #2a1a4a, #4a2a6a) !important; }
+.camp-sudie { background: linear-gradient(90deg, #1e5a2e, #2f8a3a) !important; }
+.camp-pibble { background: linear-gradient(90deg, #6a2a9a, #ff7ac0) !important; }
+.scene-chapter { text-transform: uppercase; letter-spacing: 2px; font-weight: 900; color: #ffd23a; margin: 0 0 6px; }
+.scene-body { display: flex; gap: 18px; align-items: center; justify-content: center; text-align: left; max-width: 760px; margin: 0 auto; }
+.scene-body h2 { margin: 0 0 6px; }
+.scene-text { font: 700 17px/1.5 Nunito, sans-serif; margin: 0; }
+#screen-scene.camp-sudie .card { border-color: #3aaa4a; } #screen-scene.camp-pibble .card { border-color: #ff9ad0; }
+.camp-card, .camp-card b, .camp-card span, .camp-card em { color: #fff !important; }

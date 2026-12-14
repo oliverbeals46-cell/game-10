@@ -30,6 +30,7 @@
           <button data-action="sellheads" class="sell-menu-btn">Sell Heads</button>
           <button data-action="daily" id="btn-daily" class="daily-btn">Daily Reward</button>
           <button data-action="quests" id="btn-quests" class="quest-btn">Quests</button>
+          <button data-action="campaign" class="camp-btn">&#9733; Campaign</button>
         </div>
         <div class="home-small">
           <button data-action="howto">How to Play</button>
@@ -137,7 +138,7 @@
       <div class="card wide center sudie-panel">
         <div class="sudie-head"><img class="sudie-crest" alt=""><div><h2 class="sudie-title">SUDIE SPECTACULAR</h2><p class="sudie-sub">16 levels at school &middot; a boss every 2nd level &middot; beat a level to open the next locker</p></div></div>
         <div id="sudie-grid" class="sudie-grid"></div>
-        <nav class="menu row"><button data-action="story" class="story-btn">📖 My Sudie Story</button><button data-action="menu" class="sudie-back">Back</button></nav>
+        <nav class="menu row"><button data-action="camp-sudie" class="story-btn">&#9733; Play Sudie Campaign</button><button data-action="menu" class="sudie-back">Back</button></nav>
       </div>
     </div>
 
@@ -156,7 +157,23 @@
         <p class="pibble-sub">Diego's Game Mode &middot; 10 HARD levels &middot; a Pibble boss every 2nd level</p>
         <p id="pibble-story" class="pibble-story"></p>
         <div id="pibble-grid" class="pibble-grid"></div>
+        <nav class="menu row"><button data-action="camp-pibble" class="pibble-btn">&#9733; Play Pibble Campaign</button><button data-action="menu">Back</button></nav>
+      </div>
+    </div>
+
+    <div id="screen-campaign" class="screen panel hidden">
+      <div class="card wide center">
+        <h2>&#9733; Campaign</h2>
+        <p class="sub">Play the story, level after level. Pick up right where you left off.</p>
+        <div id="camp-list" class="camp-list"></div>
         <nav class="menu row"><button data-action="menu">Back</button></nav>
+      </div>
+    </div>
+    <div id="screen-scene" class="screen panel hidden">
+      <div class="card wide center scene-card">
+        <p id="scene-chapter" class="scene-chapter"></p>
+        <div class="scene-body"><canvas id="scene-art" width="140" height="150"></canvas><div><h2 id="scene-title"></h2><p id="scene-text" class="scene-text"></p></div></div>
+        <nav class="menu row"><button id="scene-play" class="buy">Play</button><button data-action="campaign">Campaigns</button><button data-action="menu">Menu</button></nav>
       </div>
     </div>
 
@@ -505,5 +522,6 @@
   <script src="js/reset.js"></script>
   <script src="js/story.js"></script>
   <script src="js/pibble.js"></script>
+  <script src="js/campaign.js"></script>
 </body>
 </html>
