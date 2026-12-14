@@ -31,6 +31,7 @@
           <button data-action="daily" id="btn-daily" class="daily-btn">Daily Reward</button>
           <button data-action="quests" id="btn-quests" class="quest-btn">Quests</button>
           <button data-action="campaign" class="camp-btn">&#9733; Campaign</button>
+          <button data-action="bossideas" class="bi-btn">Want Your Own Boss?</button>
         </div>
         <div class="home-small">
           <button data-action="howto">How to Play</button>
@@ -353,6 +354,28 @@
     </div>
 
     <!-- IDEA OF THE WEEK -->
+    <div id="screen-bossideas" class="screen panel hidden">
+      <div class="card wide center bi-panel">
+        <h2>Want your own boss?</h2>
+        <p class="idea-caption">Name it, build how it looks, and write ideas for its attacks. Everyone can see every boss!</p>
+        <div class="bi-make">
+          <canvas id="bi-preview" width="130" height="130"></canvas>
+          <div class="bi-fields">
+            <input id="bi-name" maxlength="24" autocomplete="off" placeholder="Boss name (like THE SPAGHETTI KING)">
+            <div class="bi-row"><span>Face:</span><select id="bi-head"></select><label class="bi-photo-btn">&#128247; Add photo (only you see it)<input id="bi-photo" type="file" accept="image/*" hidden></label></div>
+            <div class="bi-row"><span>Color:</span><div id="bi-colors" class="bi-colors"></div></div>
+            <input id="bi-a1" maxlength="80" autocomplete="off" placeholder="Attack idea 1">
+            <input id="bi-a2" maxlength="80" autocomplete="off" placeholder="Attack idea 2 (optional)">
+            <input id="bi-a3" maxlength="80" autocomplete="off" placeholder="Attack idea 3 (optional)">
+            <input id="bi-by" maxlength="20" autocomplete="off" placeholder="Nickname (not your real name)">
+          </div>
+        </div>
+        <p class="sub" id="bi-msg">&nbsp;</p>
+        <nav class="menu row"><button data-action="bi-send" class="buy">Send My Boss</button><button data-action="menu">Back</button></nav>
+        <p class="credit-role">Everyone's bosses</p>
+        <div id="bi-list" class="bi-list"></div>
+      </div>
+    </div>
     <div id="screen-ideas" class="screen panel hidden">
       <div class="card center">
         <h2>Idea of the Week</h2>
@@ -524,5 +547,6 @@
   <script src="js/pibble.js"></script>
   <script src="js/campaign.js"></script>
   <script src="js/cutscene.js"></script>
+  <script src="js/bossideas.js"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 // Menus, shop and overlays (HTML on top of the canvas).
 const UI = {
-  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'sudie', 'daily', 'records', 'fuse', 'ideas', 'sellheads', 'quests', 'mp', 'mpwait', 'mpresult', 'friends', 'invite', 'gift', 'trade', 'story', 'pibble', 'campaign', 'scene', 'reset'],
+  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'sudie', 'daily', 'records', 'fuse', 'ideas', 'sellheads', 'quests', 'mp', 'mpwait', 'mpresult', 'friends', 'invite', 'gift', 'trade', 'story', 'pibble', 'campaign', 'scene', 'bossideas', 'reset'],
   shopAnim: null,
 
   init() {
@@ -358,6 +358,8 @@ const UI = {
       case 'story': Story.open(); break;
       case 'pibble': openPibble(); break;
       case 'campaign': Campaign.open(); break;
+      case 'bossideas': BOSS_IDEAS.open(); break;
+      case 'bi-send': BOSS_IDEAS.send(); break;
       case 'camp-sudie': case 'camp-pibble': { const m = a === 'camp-sudie' ? 'sudie' : 'pibble', i = Campaign.nextChapter(m); if (i > Campaign.modes[m].count) Campaign.scene(m, i); else Campaign.play(m, i); break; }
       case 'trade-send': Trade.send(); break;
       case 'reset-go': Reset.apply(); break;
