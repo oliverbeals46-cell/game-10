@@ -6,7 +6,7 @@ const Trade = {
   done: [],      // trade ids already finished (so nothing happens twice)
   tradable(owned) { return (owned || []).filter((id) => id !== 'mask' && HEADS.some((h) => h.id === id)); },
   hname(id) { const h = HEADS.find((x) => x.id === id); return h ? h.name : id; },
-  async open(f) {
+  async open(f, pre) {
     this.to = f; this.theirs = null;
     const el = (id) => document.getElementById(id);
     el('trade-who').textContent = f.name; el('trade-msg').textContent = `Looking at ${f.name}'s heads...`;
@@ -21,6 +21,12 @@ const Trade = {
     this.theirs = r; el('trade-their-tokens').textContent = (+r.tokens || 0).toLocaleString();
     this.fill('trade-want-heads', this.tradable(r.owned).filter((id) => !Save.data.owned.includes(id)));
     el('trade-msg').textContent = '';
+    if (pre) {   // a counter-offer: start from what your friend offered, then add or change stuff
+      el('trade-give-tokens').value = pre.give.tokens || ''; el('trade-want-tokens').value = pre.want.tokens || '';
+      const tick = (box, ids) => document.getElementById(box).querySelectorAll('input').forEach((x) => { if (ids.includes(x.value)) x.checked = true; });
+      tick('trade-give-heads', pre.give.heads); tick('trade-want-heads', pre.want.heads);
+      el('trade-msg').textContent = 'This is their offer. Add or change anything, then press Send trade offer!';
+    }
   },
   fill(boxId, ids) {
     const box = document.getElementById(boxId); box.innerHTML = '';
@@ -91,11 +97,17 @@ const Trade = {
     this.swap(p.want, p.give);
     Friends.popup({ kind: 'tradedone', from: p.from, got: p.give });
   },
+  // answer a friend's offer with your own version (you give what they asked for, you get what they offered)
+  counter(p) {
+    const f = Friends.list().find((x) => x.code === p.from); if (!f) return;
+    this.open(f, { give: p.want, want: p.give });
+  },
   popup(p, txt, btn, next) {
     const who = `<b>${(Friends.name(p.from) || p.from).replace(/[<>&]/g, '')}</b>`;
     if (p.kind === 'trade') {
       txt.innerHTML = `${who} wants to TRADE!<br>You get: <b>${this.describe(p.give)}</b><br>You give: <b>${this.describe(p.want)}</b>`;
       btn('Accept', 'buy', () => { next(); this.accept(p); });
+      btn('Add / change something', 'trade', () => { next(); this.counter(p); });
       btn('No thanks', '', next);
     } else if (p.kind === 'tradedone') {
       txt.innerHTML = `🤝 Trade done with ${who}! You got <b>${this.describe(p.got)}</b>.`;
