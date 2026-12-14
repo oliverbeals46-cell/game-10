@@ -480,3 +480,9 @@ kbd {
 .reset-heads { display: flex; flex-wrap: wrap; gap: 6px 14px; max-height: 150px; overflow: auto; max-width: 640px; margin: 4px auto; text-align: left; }
 .reset-head { font-weight: 700; white-space: nowrap; }
 button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important; }
+
+.trade-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 8px 0; text-align: left; }
+.trade-col { background: rgba(0,0,0,0.3); border: 1px solid #4a3a7a; border-radius: 12px; padding: 8px 12px; }
+.trade-col h3 { margin: 2px 0; }
+.trade-col input[type=number] { width: 100%; box-sizing: border-box; padding: 6px 8px; border-radius: 8px; border: 1px solid #6a5aa0; background: #1a1330; color: #fff; font: 700 14px Nunito, sans-serif; margin-bottom: 6px; }
+.friend-row button.trade { background: #2a6a4a; }

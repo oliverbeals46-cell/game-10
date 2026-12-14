@@ -69,6 +69,9 @@ const Friends = {
         if (!from || !this.isFriend(from)) { reply({ t: 'no' }); return; }   // invites only from friends
         reply({ t: 'ok' });
         this.popup({ kind: 'invite', from, mode: d.mode, boss: d.boss, n: d.n, room: d.room }); return;
+      case 'inv': case 'trade': case 'tradeok':
+        if (!from || !this.isFriend(from)) { reply({ t: 'no' }); return; }   // trading only with friends
+        Trade.recv(d, reply, from); return;
       case 'gift': {
         if (!from || !this.isFriend(from)) { reply({ t: 'no' }); return; }
         const seen = Save.data.giftsSeen || (Save.data.giftsSeen = []);
@@ -106,6 +109,7 @@ const Friends = {
       txt.innerHTML = g.kind === 'tokens' ? `<b>${who}</b> sent you <b>${(+g.amount).toLocaleString()} tokens</b>! 🎁` : `<b>${who}</b> gave you the <b>${h ? h.name : 'a'}</b> head! 🎁`;
       btn('Thanks!', 'buy', next);
     }
+    else Trade.popup(p, txt, btn, next);
     box.classList.remove('hidden');
   },
   acceptInvite(p) {
@@ -132,6 +136,7 @@ const Friends = {
       const mk = (label, cls, fn, off) => { const b = document.createElement('button'); b.textContent = label; b.className = cls; if (off) b.disabled = true; b.addEventListener('click', () => { Sfx.play('click'); fn(); }); row.appendChild(b); };
       mk('Invite', 'buy', () => this.openInvite(f), st !== 'online');
       mk('Gift', 'gift', () => this.openGift(f), st !== 'online' && st !== 'busy');
+      mk('Trade', 'trade', () => Trade.open(f), st !== 'online' && st !== 'busy');
       mk('✕', 'friend-x', () => { if (confirm(`Remove ${f.name} from your friends?`)) { this.remove(f.code); } });
       box.appendChild(row);
     }
