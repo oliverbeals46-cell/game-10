@@ -134,9 +134,18 @@
     <!-- SUDIE SPECTACULAR: 10 school levels, a friend boss every 2nd level -->
     <div id="screen-sudie" class="screen panel hidden">
       <div class="card wide center sudie-panel">
-        <div class="sudie-head"><img class="sudie-crest" alt=""><div><h2 class="sudie-title">SUDIE SPECTACULAR</h2><p class="sudie-sub">10 levels at school &middot; a boss every 2nd level &middot; beat a level to open the next locker</p></div></div>
+        <div class="sudie-head"><img class="sudie-crest" alt=""><div><h2 class="sudie-title">SUDIE SPECTACULAR</h2><p class="sudie-sub">16 levels at school &middot; a boss every 2nd level &middot; beat a level to open the next locker</p></div></div>
         <div id="sudie-grid" class="sudie-grid"></div>
-        <nav class="menu row"><button data-action="menu" class="sudie-back">Back</button></nav>
+        <nav class="menu row"><button data-action="story" class="story-btn">📖 My Sudie Story</button><button data-action="menu" class="sudie-back">Back</button></nav>
+      </div>
+    </div>
+
+    <div id="screen-story" class="screen panel hidden">
+      <div class="card wide center story-panel">
+        <h2 class="sudie-title">📖 MY SUDIE STORY</h2>
+        <p id="story-sum" class="sub"></p>
+        <div id="story-book" class="story-book"></div>
+        <nav class="menu row"><button data-action="sudie" class="sudie-back">Back to Sudie</button></nav>
       </div>
     </div>
 
@@ -483,5 +492,6 @@
   <script src="js/friends.js"></script>
   <script src="js/trade.js"></script>
   <script src="js/reset.js"></script>
+  <script src="js/story.js"></script>
 </body>
 </html>
