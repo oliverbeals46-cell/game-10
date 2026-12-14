@@ -3,12 +3,15 @@
 // you have), and which heads to give up. Nothing is changed until you press Reset and say yes.
 const Reset = {
   topMain() { const L = Save.data.levels || {}; let top = 1; for (let n = 1; n <= PLANNED_LEVELS; n++) if (L['l' + n]) top = n + 1; return Math.min(top, PLANNED_LEVELS); },
+  topPibble() { const L = Save.data.levels || {}; let top = 1; for (let i = 1; i <= PIBBLE_COUNT; i++) if (L['l' + (PIBBLE_FIRST + i - 1)]) top = i + 1; return Math.min(top, PIBBLE_COUNT); },
   topSudie() { const L = Save.data.levels || {}; let top = 1; for (let i = 1; i <= SUDIE_COUNT; i++) if (L['l' + (SUDIE_FIRST + i - 1)]) top = i + 1; return Math.min(top, SUDIE_COUNT); },
   open() {
     const d = Save.data, el = (id) => document.getElementById(id);
     const mk = (sel, top, label) => { sel.innerHTML = ''; for (let n = top; n >= 1; n--) { const o = document.createElement('option'); o.value = n; o.textContent = n === top ? `${label} ${n} (keep where I am)` : `${label} ${n}`; sel.appendChild(o); } };
     mk(el('reset-main'), this.topMain(), 'Level');
     mk(el('reset-sudie'), this.topSudie(), 'Sudie');
+    mk(el('reset-pibble'), this.topPibble(), 'Pibble');
+    this.armed = null; el('reset-go').textContent = 'Reset';
     const tk = el('reset-tokens'); tk.max = d.shards; tk.value = d.shards; el('reset-tokens-have').textContent = d.shards.toLocaleString();
     const box = el('reset-heads'); box.innerHTML = '';
     for (const id of d.owned) {
@@ -21,27 +24,39 @@ const Reset = {
     el('reset-msg').textContent = '';
     UI.show('reset');
   },
+  everything() {   // fill in the lowest of everything (you still have to press YES)
+    const el = (id) => document.getElementById(id);
+    for (const id of ['reset-main', 'reset-sudie', 'reset-pibble']) { const s = el(id); s.value = s.options[s.options.length - 1].value; }
+    el('reset-tokens').value = 0; el('reset-heads').querySelectorAll('input').forEach((x) => (x.checked = true));
+    this.armed = null; this.apply();
+  },
   apply() {
     const d = Save.data, el = (id) => document.getElementById(id), msg = el('reset-msg');
     const mainTo = Math.min(+el('reset-main').value || 1, this.topMain());
     const sudieTo = Math.min(+el('reset-sudie').value || 1, this.topSudie());
+    const pibTo = Math.min(+el('reset-pibble').value || 1, this.topPibble());
     const tokens = Math.max(0, Math.min(d.shards, Math.floor(+el('reset-tokens').value)));
     if (!Number.isFinite(tokens) || el('reset-tokens').value === '') { msg.textContent = 'Type how many tokens to keep (0 up to what you have).'; return; }
     const heads = [...el('reset-heads').querySelectorAll('input:checked')].map((x) => x.value);
     const changes = [];
     if (mainTo < this.topMain()) changes.push(`go back to Level ${mainTo}`);
     if (sudieTo < this.topSudie()) changes.push(`go back to Sudie ${sudieTo}`);
+    if (pibTo < this.topPibble()) changes.push(`go back to Pibble ${pibTo}`);
     if (tokens < d.shards) changes.push(`keep ${tokens.toLocaleString()} of your ${d.shards.toLocaleString()} tokens`);
     if (heads.length) changes.push(`give up ${heads.length} head${heads.length > 1 ? 's' : ''}`);
-    if (!changes.length) { msg.textContent = 'Nothing to reset. Pick something lower first.'; return; }
+    if (!changes.length) { msg.textContent = 'Nothing to reset yet! Pick a lower level or fewer tokens above, or press "Reset EVERYTHING".'; return; }
     const sum = changes.join(', ');
     if (!(this.armed && this.armed.sum === sum && Date.now() - this.armed.at < 8000)) {   // press twice to be sure (no popup: some browsers block those)
-      this.armed = { sum, at: Date.now() }; msg.textContent = `⚠️ This can NOT be undone. You will ${sum}. Press RESET again to do it.`; return;
+      this.armed = { sum, at: Date.now() }; msg.textContent = `⚠️ This can NOT be undone. You will ${sum}.`; el('reset-go').textContent = 'YES, RESET!'; return;
     }
+    el('reset-go').textContent = 'Reset';
     this.armed = null;
     const L = d.levels, wipe = (n) => { delete L['l' + n]; if (d.best) delete d.best['l' + n]; if (d.shardBest) delete d.shardBest['l' + n]; };
     for (let n = mainTo; n <= PLANNED_LEVELS; n++) wipe(n);
     for (let i = sudieTo; i <= SUDIE_COUNT; i++) wipe(SUDIE_FIRST + i - 1);
+    for (let i = pibTo; i <= PIBBLE_COUNT; i++) wipe(PIBBLE_FIRST + i - 1);
+    if (d.story) for (const k of Object.keys(d.story)) if (+k >= sudieTo) delete d.story[k];
+    if (d.resume && isPibble(d.resume.level) && d.resume.level >= PIBBLE_FIRST + pibTo - 1) d.resume = null;
     if (d.resume && ((d.resume.level >= mainTo && d.resume.level <= PLANNED_LEVELS) || (d.resume.level >= SUDIE_FIRST + sudieTo - 1 && d.resume.level < SUDIE_FIRST + SUDIE_COUNT))) d.resume = null;
     d.shards = tokens;
     if (heads.length) {

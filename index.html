@@ -7,7 +7,7 @@
   <title>Hallow Heads</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612142353">
+  <link rel="stylesheet" href="css/style.css?v=202612142357">
 </head>
 <body>
   <div id="stage">
@@ -211,12 +211,13 @@
         <div class="reset-grid">
           <label>Main levels: go back to<select id="reset-main"></select></label>
           <label>Sudie Spectacular: go back to<select id="reset-sudie"></select></label>
+          <label>Pibble Escape: go back to<select id="reset-pibble"></select></label>
           <label><span>Tokens to keep (you have <b id="reset-tokens-have"></b>)</span><input id="reset-tokens" type="number" min="0" step="1"></label>
         </div>
         <h3>Give up heads (optional)</h3>
         <div id="reset-heads" class="reset-heads"></div>
         <p id="reset-msg" class="friend-msg"></p>
-        <nav class="menu row"><button data-action="reset-go" class="danger">Reset</button><button data-action="menu">Back</button></nav>
+        <nav class="menu row"><button data-action="reset-go" id="reset-go" class="danger">Reset</button><button data-action="reset-all" class="danger">Reset EVERYTHING</button><button data-action="menu">Back</button></nav>
       </div>
     </div>
     <div id="screen-records" class="screen panel hidden">
@@ -520,6 +521,6 @@
     </div>
   </div>
 
-  <script src="js/game.min.js?v=202612142353"></script>
+  <script src="js/game.min.js?v=202612142357"></script>
 </body>
 </html>

@@ -556,3 +556,6 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 .bi-opt { padding: 2px 7px !important; font: 800 11px Nunito, sans-serif !important; border-radius: 8px !important; background: #2a1a4a; color: #fff; border: 1px solid #6a5aa0 !important; }
 .bi-opt.on { background: #6a4aa0; border-color: #fff !important; }
 .bi-face .bi-color { width: 18px; height: 18px; padding: 0 !important; }
+
+.update-bar { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 999; background: linear-gradient(180deg, #ffd23a, #e8a00a); color: #2a1a00; font: 900 15px Nunito, sans-serif; padding: 8px 18px; border-radius: 12px; border: 2px solid #fff; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.5); }
+#screen-reset .card { max-height: 94vh; overflow: auto; }
