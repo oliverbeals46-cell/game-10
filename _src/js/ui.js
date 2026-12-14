@@ -353,6 +353,10 @@ const UI = {
       case 'mp': MP.open(); break;
       case 'friends': Friends.open(); break;
       case 'friends-refresh': Friends.checkAll(); break;
+      case 'net-check': case 'net-check2': {
+        const el = document.getElementById(a === 'net-check' ? 'net-check-out' : 'net-check-out2'); el.classList.remove('hidden'); el.textContent = 'Checking...\n';
+        let first = true; MPNet.check((l) => { if (first) { el.textContent = ''; first = false; } el.textContent += l + '\n'; }); break;
+      }
       case 'friend-add': Friends.add(); break;
       case 'friend-copy': Friends.copyCode(); break;
       case 'gift-tokens': Friends.sendGift('tokens'); break;

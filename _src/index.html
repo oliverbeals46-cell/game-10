@@ -62,8 +62,9 @@
         <p class="sub">Give your code to a friend, or type in theirs. You choose what to call each friend (only you see that name).</p>
         <div class="friend-add"><input id="friend-add-code" maxlength="12" placeholder="Their code (HH-...)"><input id="friend-add-name" maxlength="16" placeholder="Their name"><button data-action="friend-add" class="buy">Add friend</button></div>
         <p id="friend-add-msg" class="friend-msg"></p>
+        <pre id="net-check-out2" class="net-check-out hidden"></pre>
         <div id="friend-list" class="friend-list"></div>
-        <nav class="menu row"><button data-action="friends-refresh">Refresh</button><button data-action="menu">Back</button></nav>
+        <nav class="menu row"><button data-action="friends-refresh">Refresh</button><button data-action="net-check2">Check connection</button><button data-action="menu">Back</button></nav>
       </div>
     </div>
     <div id="screen-invite" class="screen panel hidden">
@@ -89,7 +90,8 @@
     <div id="screen-mp" class="screen panel hidden">
       <div class="card wide center mp-panel">
         <h2 class="mp-title">MULTIPLAYER</h2>
-        <p class="sub">Play online with a random player. No names, no chat: just the game.</p>
+        <p class="sub">Play online with a random player. No names, no chat: just the game. <button data-action="net-check" class="net-check-btn">Check connection</button></p>
+        <pre id="net-check-out" class="net-check-out hidden"></pre>
         <div class="mp-pvp"><b>BATTLES</b><span>Fight other players with your attacks. Knock out the whole enemy team to win: +300 tokens</span><div id="mp-pvp-sizes" class="mp-pvp-sizes"></div></div>
         <h3 class="mp-sub">CO-OP BOSS FIGHTS <small>(team up against a boss that only lives in multiplayer. Pick how many players. Win: +600 tokens)</small></h3>
         <div id="mp-bosses" class="mp-bosses"></div>

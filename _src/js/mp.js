@@ -276,11 +276,66 @@ class PumpkinKingBoss extends MPBossBase {
   }
 }
 
-// ---------------- the network (PeerJS online, or a test mode on one computer) ----------------
-// One player is the HOST: they wait in a "slot" and others join them (up to the team size).
-// Everybody else talks only to the host, and the host passes messages on to everyone.
+// ---------------- the network ----------------
+// Every message goes through the PeerJS server over a normal secure web connection (wss, port 443),
+// the same kind of connection websites use, so it also works on networks that block direct
+// device-to-device (WebRTC) connections, like many school networks.
+// Each player opens a "relay" with an id. Hosts use ids like hallowheads-mp2-pvp1-1 (a "slot").
+// Test mode (?mplocal in the address): tabs on the same computer use a pretend relay instead.
+class RelayBase {
+  constructor() { this.handlers = new Set(); this.conns = {}; }
+  _in(src, data) {
+    if (data && data.__c === 'bye') { const c = this.conns[src]; if (c) { delete this.conns[src]; c._close(); } return; }
+    const c = this.conns[src];
+    if (c && !(data && data.__ctl)) { c._data(data); return; }
+    this.handlers.forEach((h) => h(src, data));
+  }
+  onMsg(fn) { this.handlers.add(fn); return () => this.handlers.delete(fn); }
+  conn(other) {   // a two-way link with one other player
+    const c = { _data() {}, _close() {}, send: (d) => this.send(other, d), onData: (fn) => { c._data = fn; }, onClose: (fn) => { c._close = fn; }, close: () => { this.send(other, { __c: 'bye' }); delete this.conns[other]; } };
+    this.conns[other] = c; return c;
+  }
+}
+const Relay = {
+  local() { return /mplocal/.test(location.search); },
+  open(id) { return this.local() ? this.openLocal(id) : this.openPeer(id); },
+  async openPeer(id) {
+    const Peer = await MPNet.loadLib();
+    return new Promise((res, rej) => {
+      const p = id ? new Peer(id, { debug: 0 }) : new Peer({ debug: 0 }), r = new RelayBase(); let open = false;
+      const sock = () => p.socket || p._socket;
+      r.send = (dst, data) => { const s = sock(); if (s && !p.destroyed) { try { s.send({ type: 'CANDIDATE', dst, payload: { hh: data } }); } catch (e) { /* ignore */ } } };
+      const tidy = setInterval(() => { try { if (p._lostMessages) p._lostMessages.clear(); } catch (e) { /* ignore */ } }, 5000);   // PeerJS keeps relay messages it doesn't know; throw them away
+      r.destroy = () => { clearInterval(tidy); try { p.destroy(); } catch (e) { /* ignore */ } };
+      p.on('open', (pid) => {
+        open = true; r.id = pid;
+        sock().on('message', (m) => { if (m && m.type === 'CANDIDATE' && m.src && m.payload && m.payload.hh !== undefined) r._in(m.src, m.payload.hh); });
+        res(r);
+      });
+      p.on('error', (e) => { if (!open) { try { p.destroy(); } catch (x) { /* ignore */ } rej(e); } });
+      p.on('disconnected', () => { if (!p.destroyed) { try { p.reconnect(); } catch (e) { /* ignore */ } } });
+      setTimeout(() => { if (!open) { try { p.destroy(); } catch (x) { /* ignore */ } rej(new Error('timeout')); } }, 10000);
+    });
+  },
+  openLocal(id) {
+    return new Promise((res, rej) => {
+      const bc = new BroadcastChannel('hh-relay'), me = id || 'r' + Math.random().toString(36).slice(2), r = new RelayBase(), nonce = Math.random();
+      let ok = false, done = false;
+      bc.onmessage = (e) => {
+        const m = e.data;
+        if (m.k === 'claim' && m.id === me && (ok || (!done && nonce < m.nonce))) bc.postMessage({ k: 'taken', id: me, nonce: m.nonce });
+        if (m.k === 'taken' && m.id === me && !ok && m.nonce === nonce && !done) { done = true; bc.close(); rej({ type: 'unavailable-id' }); }
+        if (m.k === 'msg' && m.dst === me && ok) r._in(m.src, m.data);
+      };
+      r.send = (dst, data) => { if (ok) bc.postMessage({ k: 'msg', dst, src: me, data }); };
+      r.destroy = () => { ok = false; try { bc.close(); } catch (e) { /* ignore */ } };
+      bc.postMessage({ k: 'claim', id: me, nonce });
+      setTimeout(() => { if (done) return; done = true; ok = true; r.id = me; res(r); }, 250);
+    });
+  },
+};
 const MPNet = {
-  SLOTS: 5,
+  SLOTS: 4,
   loadLib() {
     return new Promise((res, rej) => {
       const P = window.Peer || (window.peerjs && window.peerjs.Peer);
@@ -292,120 +347,88 @@ const MPNet = {
       document.head.appendChild(s);
     });
   },
-  wrapPeerConn(c, peers) {   // the same simple shape for every kind of connection
-    const h = { data: () => {}, close: () => {} }; let closed = false;
-    c.on('data', (d) => h.data(d));
-    const bye = () => { if (closed) return; closed = true; h.close(); };
-    c.on('close', bye); c.on('error', bye);
-    return {
-      send: (m) => { try { if (c.open) c.send(m); } catch (e) { /* ignore */ } },
-      onData: (fn) => (h.data = fn), onClose: (fn) => (h.close = fn),
-      close: () => { closed = true; try { c.close(); } catch (e) { /* ignore */ } setTimeout(() => peers.forEach((p) => { try { p.destroy(); } catch (e) { /* ignore */ } }), 500); },
-    };
-  },
-  // Find a group in this queue. h = { joined(conn): I joined a host, hosting(): I am waiting as the host,
-  //   unhost(): I stopped hosting, guest(conn): someone joined me, fail(why) }. need = how many others I need.
+  // Find a group in this queue. h = { joined(conn), hosting(), unhost(), guest(conn), fail(why) }. need = how many others.
   find(queue, need, h) {
-    if (/mplocal/.test(location.search)) return this.findLocal(queue, need, h);
     let stop = false, accepting = true;
-    const all = new Set(), kill = (p) => { try { p.destroy(); } catch (e) { /* ignore */ } all.delete(p); };
+    const opened = new Set(), kill = (r) => { try { r.destroy(); } catch (e) { /* ignore */ } opened.delete(r); };
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     (async () => {
-      let Peer;
-      try { Peer = await this.loadLib(); } catch (e) { if (!stop) h.fail('lib'); return; }
-      const newPeer = (id) => new Promise((res, rej) => {
-        let open = false; const p = id ? new Peer(id, { debug: 0 }) : new Peer({ debug: 0 }); all.add(p);
-        const to = setTimeout(() => { if (!open) { kill(p); rej(new Error('timeout')); } }, 9000);
-        p.on('open', () => { open = true; clearTimeout(to); res(p); });
-        p.on('error', (e) => { if (!open) { clearTimeout(to); kill(p); rej(e); } });
+      const openR = async (id) => { const r = await Relay.open(id); opened.add(r); if (stop) { kill(r); throw new Error('stop'); } return r; };
+      let me;
+      try { me = await openR(null); } catch (e) { if (!stop) h.fail(e && e.message === 'nolib' ? 'lib' : 'net'); return; }
+      // ask several slots at once; the first host that says "welcome" wins
+      const tryJoin = (ids) => new Promise((res) => {
+        const n = Math.random().toString(36).slice(2); let to = null, off = null, finished = false, left = ids.length;
+        const fin = (slotId) => { if (finished) return; finished = true; clearTimeout(to); if (off) off(); if (slotId) { const c = me.conn(slotId); me.send(slotId, { t: 'joined', n, __ctl: 1 }); res(c); } else res(null); };
+        off = me.onMsg((src, d) => { if (!ids.includes(src) || !d || d.n !== n) return; if (d.t === 'welcome') fin(src); else if (d.t === 'busy' && --left <= 0) fin(null); });
+        to = setTimeout(() => fin(null), 1600);
+        ids.forEach((id) => me.send(id, { t: 'join', n, v: MP.V, __ctl: 1 }));
       });
-      const tryJoin = (me, slotId) => new Promise((res) => {
-        let done = false; const c = me.connect(slotId, { reliable: true });
-        const fin = (v) => { if (done) return; done = true; me.off('error', onErr); clearTimeout(to); res(v); };
-        const onErr = (e) => { if (e && e.type === 'peer-unavailable' && String(e.message || '').includes(slotId)) fin(null); };
-        me.on('error', onErr);
-        const to = setTimeout(() => { try { c.close(); } catch (e) { /* ignore */ } fin(null); }, 4500);
-        c.on('open', () => c.send({ t: 'join', v: MP.V }));
-        c.on('data', (d) => { if (d && d.t === 'welcome') fin(c); else if (d && d.t === 'busy') { try { c.close(); } catch (e) { /* ignore */ } fin(null); } });
-      });
-      const scan = async (upTo) => {
-        let me; try { me = await newPeer(); } catch (e) { return null; }
-        for (let i = 1; i <= upTo && !stop; i++) { const c = await tryJoin(me, `${queue}-${i}`); if (c) return { c, me }; }
-        kill(me); return null;
-      };
-      let fails = 0;
+      const slots = (upto) => Array.from({ length: upto }, (_, i) => `${queue}-${i + 1}`);
+      let firstTry = true;
       while (!stop) {
-        const found = await scan(this.SLOTS);
+        if (!(h.hostOnly && firstTry)) {
+          const tries = h.joinOnly ? 3 : 1;
+          for (let k = 0; k < tries && !stop; k++) { const c = await tryJoin(slots(this.SLOTS)); if (c) { if (stop) return; h.joined(c); return; } }
+          if (h.joinOnly) { if (!stop) h.fail('gone'); return; }
+        }
+        firstTry = false;
         if (stop) return;
-        if (found) { h.joined(this.wrapPeerConn(found.c, [found.me])); return; }
         let host = null, slot = 0;
-        for (let i = 1; i <= this.SLOTS && !stop; i++) { try { host = await newPeer(`${queue}-${i}`); slot = i; break; } catch (e) { if (!(e && e.type === 'unavailable-id')) { fails++; break; } } }
+        for (let i = 1; i <= this.SLOTS && !stop; i++) {
+          try { host = await openR(`${queue}-${i}`); slot = i; break; }
+          catch (e) { if (!(e && e.type === 'unavailable-id')) break; }
+        }
         if (stop) return;
-        if (!host) { if (fails >= 3) { h.fail('net'); return; } await sleep(2500); continue; }
-        fails = 0; h.hosting();
-        let guests = 0;
+        if (!host) { await sleep(2000); continue; }
+        h.hosting();
+        let guests = 0, scanning = false; const pend = {};
         const res = await new Promise((done) => {
-          host.on('connection', (c) => c.on('data', (d) => {
-            if (!d || d.t !== 'join') return;
-            if (!accepting || stop || guests >= need) { c.send({ t: 'busy' }); return; }
-            guests++; c.send({ t: 'welcome' }); h.guest(this.wrapPeerConn(c, []));
-          }));
-          const iv = setInterval(async () => {   // two hosts waiting at once with nobody yet? the one in the higher slot joins the other
-            if (guests > 0 || stop || slot <= 1) return;
-            const f2 = await scan(slot - 1);
-            if (f2 && guests === 0 && !stop) { clearAll(); accepting = false; kill(host); done({ join: f2 }); }
-            else if (f2) { try { f2.c.close(); } catch (e) { /* ignore */ } kill(f2.me); }
-          }, 7000);
-          const chk = setInterval(() => { if (stop) { clearAll(); done(null); } }, 300);
-          const rot = setTimeout(() => { if (guests === 0 && !stop) { clearAll(); done({ rotate: true }); } }, 30000);
-          const clearAll = () => { clearInterval(iv); clearInterval(chk); clearTimeout(rot); };
+          let iv = null, chk = null, rot = null;
+          const clearAll = () => { clearInterval(iv); clearInterval(chk); clearTimeout(rot); off(); };
+          const off = host.onMsg((src, d) => {
+            if (!d) return;
+            if (d.t === 'join') { if (!accepting || stop || guests >= need) { host.send(src, { t: 'busy', n: d.n, __ctl: 1 }); return; } pend[src] = d.n; host.send(src, { t: 'welcome', n: d.n, __ctl: 1 }); }
+            else if (d.t === 'joined' && pend[src] === d.n) { delete pend[src]; if (!accepting || guests >= need) { host.send(src, { __c: 'bye' }); return; } guests++; h.guest(host.conn(src)); }
+          });
+          const merge = async () => {   // two empty hosts at once? the one in the higher slot joins the other
+            if (guests > 0 || stop || slot <= 1 || scanning) return;
+            scanning = true;
+            const c = await tryJoin(slots(slot - 1));
+            if (c && guests === 0 && !stop) { clearAll(); accepting = false; kill(host); h.unhost(); h.joined(c); scanning = false; done('joined'); return; }
+            if (c) c.close();
+            scanning = false;
+          };
+          setTimeout(merge, 500 + Math.random() * 400); iv = setInterval(merge, 1800 + Math.random() * 800);
+          chk = setInterval(() => { if (stop) { clearAll(); done(null); } }, 300);
+          if (!h.hostOnly) rot = setTimeout(() => { if (guests === 0 && !stop) { clearAll(); done('rotate'); } }, 30000);
         });
-        if (!res) return;
-        if (res.join) { h.unhost(); h.joined(this.wrapPeerConn(res.join.c, [res.join.me])); return; }
-        if (res.rotate) { kill(host); h.unhost(); }
+        if (res === 'rotate') { kill(host); h.unhost(); continue; }
+        return;
       }
     })();
-    return { cancel: () => { stop = true; all.forEach(kill); }, stopAccepting: () => { accepting = false; } };
+    return { cancel: () => { stop = true; opened.forEach(kill); }, stopAccepting: () => { accepting = false; } };
   },
-  // Test mode (?mplocal in the address): tabs on the same computer find each other.
-  findLocal(queue, need, h) {
-    const bc = new BroadcastChannel('hh-mp-local'), me = Math.random().toString(36).slice(2);
-    let role = null, accepting = true, guests = 0, stop = false, iv = null;
-    const conns = {};
-    const mk = (other) => {
-      const c = { data: () => {}, close: () => {} }; conns[other] = c;
-      return { send: (d) => { if (!stop || role) bc.postMessage({ k: 'm', q: queue, to: other, from: me, d }); }, onData: (fn) => (c.data = fn), onClose: (fn) => (c.close = fn), close: () => { bc.postMessage({ k: 'bye', q: queue, to: other, from: me }); delete conns[other]; } };
-    };
-    bc.onmessage = (e) => {
-      const m = e.data; if (m.q !== queue) return;
-      if (m.k === 'm' && m.to === me && conns[m.from]) { conns[m.from].data(m.d); return; }
-      if (m.k === 'bye' && m.to === me && conns[m.from]) { const c = conns[m.from]; delete conns[m.from]; c.close(); return; }
-      if (stop) return;
-      if (m.k === 'host' && m.room && m.from !== me && (!role || (role === 'host' && guests === 0 && m.from < me))) {   // join a waiting host (two empty hosts? the bigger id joins the smaller)
-        if (role === 'host') { clearInterval(iv); h.unhost(); }
-        role = 'joining'; bc.postMessage({ k: 'join', q: queue, to: m.from, from: me });
-        setTimeout(() => { if (role === 'joining') { role = null; becomeHost(); } }, 1500);
-      }
-      if (m.k === 'join' && role === 'host' && m.to === me) {
-        if (!accepting || guests >= need) { bc.postMessage({ k: 'busy', q: queue, to: m.from, from: me }); return; }
-        guests++; const c = mk(m.from); bc.postMessage({ k: 'welcome', q: queue, to: m.from, from: me }); h.guest(c);
-      }
-      if (m.k === 'welcome' && m.to === me && role === 'joining') { role = 'guest'; h.joined(mk(m.from)); }
-      if (m.k === 'busy' && m.to === me && role === 'joining') { role = null; setTimeout(becomeHost, 600); }
-    };
-    const becomeHost = () => {
-      if (role || stop) return;
-      role = 'host'; h.hosting();
-      iv = setInterval(() => bc.postMessage({ k: 'host', q: queue, from: me, room: accepting && guests < need && !stop }), 250);
-    };
-    setTimeout(becomeHost, 700 + Math.random() * 500);
-    return { cancel: () => { stop = true; role = role || 'x'; clearInterval(iv); setTimeout(() => bc.close(), 400); }, stopAccepting: () => { accepting = false; } };
+  // "Check connection": tells you which step works and which doesn't
+  async check(out) {
+    const line = (ok, txt) => out(`${ok ? '✅' : '❌'} ${txt}`);
+    let t0 = performance.now();
+    if (!Relay.local()) { try { await this.loadLib(); line(true, 'Multiplayer library loaded'); } catch (e) { line(false, "Couldn't load the multiplayer library (cdn.jsdelivr.net is blocked on this network?)"); return false; } }
+    t0 = performance.now(); let a, b;
+    try { a = await Relay.open(null); line(true, `Reached the multiplayer server (${Math.round(performance.now() - t0)} ms)`); }
+    catch (e) { line(false, "Couldn't reach the multiplayer server (0.peerjs.com is blocked on this network?)"); return false; }
+    try { b = await Relay.open(null); } catch (e) { line(false, 'The server would not open a second connection'); a.destroy(); return false; }
+    const ok = await new Promise((res) => { const to = setTimeout(() => res(false), 5000); b.onMsg((src, d) => { if (d && d.t === 'echo') b.send(src, { t: 'echo2', __ctl: 1 }); }); a.onMsg((src, d) => { if (d && d.t === 'echo2') { clearTimeout(to); res(true); } }); t0 = performance.now(); a.send(b.id, { t: 'echo', __ctl: 1 }); });
+    if (ok) line(true, `Messages go through (${Math.round(performance.now() - t0)} ms round trip). Multiplayer and friends should work!`);
+    else line(false, 'Messages are not getting through the server');
+    a.destroy(); b.destroy();
+    return ok;
   },
 };
 
 // ---------------- the match ----------------
 const MP = {
-  V: 2,
+  V: 3,
   BOSSES: {
     eclipse: { name: 'THE ECLIPSE', cls: () => EclipseBoss, theme: 60, blurb: 'A black sun with one giant eye. Solar flares, sun beams and a crushing dive.' },
     golem: { name: 'THE STORM GOLEM', cls: () => StormGolemBoss, theme: 30, blurb: 'A stone giant full of lightning. Pillars of light, rolling boulders and quakes.' },
@@ -458,8 +481,8 @@ const MP = {
     const queue = opts.room ? `hallowheads-mp${this.V}-room-${opts.room}` : `hallowheads-mp${this.V}-${mode === 'pvp' ? 'pvp' + n : 'coop-' + bossId + '-' + n}`;
     if (opts.invited) this.setWait('Joining your friend...');
     this.finder = MPNet.find(queue, this.total - 1, {
+      hostOnly: !!opts.private, joinOnly: !!opts.invited,
       hosting: () => {
-        if (opts.invited) { this.cancelSearch(); this.setWait('That invite has ended. Ask your friend to invite you again!'); return; }
         this.isHost = true; this.lobbyStatus();
         if (opts.private) this.showOffer();
         if (opts.onHosting) opts.onHosting();
@@ -467,7 +490,7 @@ const MP = {
       unhost: () => { this.isHost = false; this.guests = {}; },
       guest: (conn) => this.addGuest(conn),
       joined: (conn) => this.joinedHost(conn),
-      fail: (why) => { this.setWait(why === 'lib' ? "Couldn't load multiplayer. Check your internet (some school networks block it), then try again." : "Couldn't reach the multiplayer server. Check your internet (some school networks block it), then try again."); },
+      fail: (why) => { if (why === 'gone') { this.cancelSearch(); this.setWait('That invite has ended. Ask your friend to invite you again!'); return; } this.setWait(why === 'lib' ? "Couldn't load multiplayer. Check your internet (some school networks block it), then try again." : "Couldn't reach the multiplayer server. Check your internet (some school networks block it), then try again."); },
     });
   },
   resetLobby() { this.isHost = false; this.guests = {}; this.guestOrder = []; this.conn = null; this.me = null; this.bot = false; this.ended = false; this.active = false; this.started = false; },
