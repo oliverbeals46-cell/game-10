@@ -7,7 +7,7 @@
   <title>Hallow Heads</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612142312">
+  <link rel="stylesheet" href="css/style.css?v=202612142314">
 </head>
 <body>
   <div id="stage">
@@ -134,9 +134,18 @@
     
     <div id="screen-sudie" class="screen panel hidden">
       <div class="card wide center sudie-panel">
-        <div class="sudie-head"><img class="sudie-crest" alt=""><div><h2 class="sudie-title">SUDIE SPECTACULAR</h2><p class="sudie-sub">10 levels at school &middot; a boss every 2nd level &middot; beat a level to open the next locker</p></div></div>
+        <div class="sudie-head"><img class="sudie-crest" alt=""><div><h2 class="sudie-title">SUDIE SPECTACULAR</h2><p class="sudie-sub">16 levels at school &middot; a boss every 2nd level &middot; beat a level to open the next locker</p></div></div>
         <div id="sudie-grid" class="sudie-grid"></div>
-        <nav class="menu row"><button data-action="menu" class="sudie-back">Back</button></nav>
+        <nav class="menu row"><button data-action="story" class="story-btn">📖 My Sudie Story</button><button data-action="menu" class="sudie-back">Back</button></nav>
+      </div>
+    </div>
+
+    <div id="screen-story" class="screen panel hidden">
+      <div class="card wide center story-panel">
+        <h2 class="sudie-title">📖 MY SUDIE STORY</h2>
+        <p id="story-sum" class="sub"></p>
+        <div id="story-book" class="story-book"></div>
+        <nav class="menu row"><button data-action="sudie" class="sudie-back">Back to Sudie</button></nav>
       </div>
     </div>
 
@@ -459,6 +468,6 @@
     </div>
   </div>
 
-  <script src="js/game.min.js?v=202612142312"></script>
+  <script src="js/game.min.js?v=202612142314"></script>
 </body>
 </html>

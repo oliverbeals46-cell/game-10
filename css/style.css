@@ -429,3 +429,10 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 .trade-col h3 { margin: 2px 0; }
 .trade-col input[type=number] { width: 100%; box-sizing: border-box; padding: 6px 8px; border-radius: 8px; border: 1px solid #6a5aa0; background: #1a1330; color: #fff; font: 700 14px Nunito, sans-serif; margin-bottom: 6px; }
 .friend-row button.trade { background: #2a6a4a; }
+.story-book { max-height: 44vh; overflow: auto; text-align: left; display: grid; gap: 10px; padding: 4px 6px; }
+.story-ch { background: #f6f1df; color: #2a2a1a; border-radius: 10px; padding: 10px 14px; border-left: 6px solid #2f8a3a; box-shadow: 0 2px 0 rgba(0,0,0,0.3); }
+.story-ch h3 { margin: 0 0 4px; color: #1f6a2a; font-size: 17px; }
+.story-ch p { margin: 0; font: 600 14px/1.45 Nunito, sans-serif; }
+.story-ch.locked { background: #3a3a2a; color: #aaa; border-left-color: #666; }
+.story-ch.locked h3 { color: #ccc; }
+.story-btn { background: #2f8a3a !important; }

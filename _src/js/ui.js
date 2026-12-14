@@ -1,6 +1,6 @@
 // Menus, shop and overlays (HTML on top of the canvas).
 const UI = {
-  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'sudie', 'daily', 'records', 'fuse', 'ideas', 'sellheads', 'quests', 'mp', 'mpwait', 'mpresult', 'friends', 'invite', 'gift', 'trade', 'reset'],
+  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'sudie', 'daily', 'records', 'fuse', 'ideas', 'sellheads', 'quests', 'mp', 'mpwait', 'mpresult', 'friends', 'invite', 'gift', 'trade', 'story', 'reset'],
   shopAnim: null,
 
   init() {
@@ -354,6 +354,7 @@ const UI = {
       case 'friends': Friends.open(); break;
       case 'friends-refresh': Friends.checkAll(); break;
       case 'reset': Reset.open(); break;
+      case 'story': Story.open(); break;
       case 'trade-send': Trade.send(); break;
       case 'reset-go': Reset.apply(); break;
       case 'friend-add': Friends.add(); break;
@@ -890,7 +891,8 @@ const UI = {
       100: 'The Iron Beast rolls to a stop, and its red light goes out. The fog lifts... for the first time, you can see the sun coming up. LEVEL 100! You are a legend.',
       90: 'CHECKMATE. The giant King topples over and cracks in half. The board goes dark... for now.',
     };
-    document.querySelector('#screen-victory .sub').textContent = sd ? (sd === SUDIE_COUNT ? 'You beat SUDIE SPECTACULAR! Even the GIANT. Every friend, every hallway. You run this school now.' : SUDIE_LEVELS[sd - 1].boss ? `${SUDIE_LEVELS[sd - 1].name} is beaten! On to the next hallway.` : 'You made it through the hallway!') : STORY_END[Game.levelNum] || 'You made it to the portal!';
+    if (sd) Story.record(sd, stats);
+    document.querySelector('#screen-victory .sub').textContent = sd ? (Story.chapter(sd) ? `Chapter ${sd}: ${Story.chapter(sd).title}. ${Story.chapter(sd).text}` : '') || (sd === SUDIE_COUNT ? 'You beat SUDIE SPECTACULAR! Even the GIANT. Every friend, every hallway. You run this school now.' : SUDIE_LEVELS[sd - 1].boss ? `${SUDIE_LEVELS[sd - 1].name} is beaten! On to the next hallway.` : 'You made it through the hallway!') : STORY_END[Game.levelNum] || 'You made it to the portal!';
     if (sd) document.querySelector('#screen-victory .unlock').classList.add('hidden');
     nb.classList.toggle('hidden', !!Game.def.holiday);
     document.querySelector('#screen-victory .unlock').classList.toggle('hidden', !!Game.def.holiday);
