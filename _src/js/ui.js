@@ -18,12 +18,26 @@ const UI = {
   // ---------- DAILY REWARD: starts at 10 shards, +5 for every day in a row (up to 100) ----------
   dayKey(dt) { return `${dt.getFullYear()}-${dt.getMonth() + 1}-${dt.getDate()}`; },
   dailyAmount(day) { return Math.min(100, 10 + (day - 1) * 5); },
+  FREEZE_PRICE: 1000, FREEZE_MAX: 5,
   dailyInfo() {
     const d = Save.data.daily || (Save.data.daily = { last: '', streak: 0 });
     const now = new Date(), y = new Date(now); y.setDate(now.getDate() - 1);
     const claimed = d.last === this.dayKey(now);
-    const day = claimed ? d.streak : (d.last === this.dayKey(y) ? d.streak + 1 : 1);
-    return { claimed, day, amount: this.dailyAmount(day) };
+    let day = claimed ? d.streak : (d.last === this.dayKey(y) ? d.streak + 1 : 1), freezeUse = 0;
+    if (!claimed && day === 1 && d.last && d.streak > 0) {   // missed some days: STREAK FREEZES can save the streak (1 freeze per missed day)
+      const [Y, M, D] = d.last.split('-').map(Number), last = new Date(Y, M - 1, D), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const missed = Math.round((today - last) / 86400000) - 1;
+      if (missed > 0 && missed <= (Save.data.streakFreezes || 0)) { day = d.streak + 1; freezeUse = missed; }
+    }
+    return { claimed, day, amount: this.dailyAmount(day), freezeUse };
+  },
+  buyFreeze() {
+    const d = Save.data, msg = document.getElementById('daily-msg'); d.streakFreezes = d.streakFreezes || 0;
+    if (d.streakFreezes >= this.FREEZE_MAX) { msg.textContent = `You can hold ${this.FREEZE_MAX} streak freezes at a time.`; Sfx.play('deny'); return; }
+    if (!d.superCode && d.shards < this.FREEZE_PRICE) { msg.textContent = `A streak freeze costs ${this.FREEZE_PRICE.toLocaleString()} tokens.`; Sfx.play('deny'); return; }
+    if (!d.superCode) d.shards -= this.FREEZE_PRICE;
+    d.streakFreezes++; Save.write(); Sfx.play('buy'); this.refreshMenu(); this.openDaily();
+    document.getElementById('daily-msg').textContent = `🧊 Streak freeze bought! You have ${d.streakFreezes}. If you miss a day, one gets used up and your streak keeps going.`;
   },
   openDaily() {
     const info = this.dailyInfo();
@@ -31,8 +45,11 @@ const UI = {
     document.getElementById('daily-amt').textContent = info.claimed ? 'Claimed!' : `+${info.amount} tokens`;
     document.getElementById('daily-msg').textContent = info.claimed
       ? `Come back tomorrow for +${this.dailyAmount(info.day + 1)} tokens!`
-      : 'It gets bigger every day you come back. Miss a day and it starts over at 10!';
-    if (info.day < 50 && !Save.data.owned.includes('frostwisp')) document.getElementById('daily-msg').textContent += ` Reach Day 50 in a row for the EXCLUSIVE Frost Wisp skin!`;
+      : 'It gets bigger every day you come back. Miss a day and it starts over at 10, unless a streak freeze saves it!';
+    { const next = HEADS.filter((h) => h.streak && !Save.data.owned.includes(h.id)).sort((a, b) => a.streak - b.streak)[0];
+      if (next) document.getElementById('daily-msg').textContent += ` Reach Day ${next.streak} in a row for the EXCLUSIVE ${next.name} skin!`; }
+    if (info.freezeUse && !info.claimed) document.getElementById('daily-msg').textContent = `🧊 You missed ${info.freezeUse} day${info.freezeUse > 1 ? 's' : ''}, but your streak freeze${info.freezeUse > 1 ? 's' : ''} saved your streak! Claim to keep it going.`;
+    document.getElementById('daily-freezes').textContent = `🧊 Streak freezes: ${Save.data.streakFreezes || 0} / ${this.FREEZE_MAX}`;
     const row = document.getElementById('daily-row'); row.innerHTML = '';
     const start = Math.max(1, info.day - 2);
     for (let n = start; n < start + 7; n++) {
@@ -50,6 +67,7 @@ const UI = {
     if (info.claimed) return;
     const d = Save.data;
     d.daily = { last: this.dayKey(new Date()), streak: info.day };
+    if (info.freezeUse) d.streakFreezes = Math.max(0, (d.streakFreezes || 0) - info.freezeUse);   // used up to save the streak
     QUESTS.track('dailyclaim');
     d.shards += info.amount;
     d.shardsEarned = (d.shardsEarned || 0) + info.amount;
@@ -354,6 +372,7 @@ const UI = {
       case 'mp': MP.open(); break;
       case 'friends': Friends.open(); break;
       case 'friends-refresh': Friends.checkAll(); break;
+      case 'buy-freeze': this.buyFreeze(); break;
       case 'reset': try { Reset.open(); } catch (e) { UI.show('reset'); Reset.oops(e); } break;
       case 'story': Story.open(); break;
       case 'pibble': openPibble(); break;
