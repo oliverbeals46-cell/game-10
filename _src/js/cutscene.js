@@ -123,8 +123,8 @@ const STORY_PIBBLE_BOSS = {
 };
 const STORY_HEIST_BOSS = {
   drone: { intro: [['boss:drone', 'INTRUDER DETECTED. STAY IN THE LIGHT.'], ['you', 'Yeah, no thanks.']], end: [['narr', 'The drone sputters and drops a map: the docks.']] },
-  gator: { intro: [['boss:gator', 'GRRRR. Nobody touches the boat.'], ['you', 'Is that alligator wearing a CROWN?']], end: [['narr', 'The Gator King sinks into the swamp. A card floats up: THE KINGPIN, Palm Tower.']] },
-  kingpin: { intro: [['boss:kingpin', 'You came all this way... for a FLAMINGO?'], ['you', 'It\'s the GOLDEN Flamingo. Hand it over.']], end: [['boss:kingpin', 'Fine! Take the bird!'], ['narr', 'You catch the Golden Flamingo and parachute over the neon city. Palm Bay is saved!']] },
+  gator: { intro: [['boss:gator', 'GRRRR. Nobody touches the boat.'], ['dani', 'Is that alligator wearing a CROWN?! Only in Palm Bay...']], end: [['narr', 'The Gator King sinks into the swamp. A card floats up: THE KINGPIN, Palm Tower.']] },
+  kingpin: { intro: [['boss:kingpin', 'You and your little partner came all this way... for a FLAMINGO?'], ['dani', 'It\'s the GOLDEN Flamingo. Hand it over.']], end: [['boss:kingpin', 'Fine! Take the bird!'], ['narr', 'You catch the Golden Flamingo and parachute over the neon city. Palm Bay is saved!']] },
 };
 const STORY_PIBBLE_CP = [['you', 'These jumps are SO hard.'], ['narr', 'Somewhere, a Pibble barks.'], ['you', 'Does anything here NOT smell like puppy shampoo?'], ['narr', 'A soap bubble pops right next to your head.'], ['you', 'I just need to find the next portal.'], ['narr', 'You hear "wash my belly" echoing in the distance.']];
 
@@ -154,7 +154,7 @@ const Cutscene = {
     const key = 'start' + d.number;
     if (m === 'main') { const a = this.act(d.number), k = d.number - a.from; if (k === 0) this.once(key, a.intro, 3); else if (k % 3 === 1) this.once(key, [a.talk[k % a.talk.length]], 1); }   // a short line only every few levels
     if (m === 'sudie') this.once(key, STORY_SUDIE.intro[d.sudie], 2);
-    if (m === 'heist') this.once(key, [['narr', HEIST_LEVELS[d.heist - 1].story]], 1);
+    if (m === 'heist') this.once(key, [['narr', HEIST_LEVELS[d.heist - 1].story], d.heist === 1 ? ['dani', 'I\'m Dani. You run, I drive. Let\'s get that flamingo back.'] : null, d.heist === 5 ? ['dani', 'Docks. Keep your head down, the cops are everywhere.'] : null, d.heist === 10 ? ['dani', 'Palm Tower. This is it, partner.'] : null], 2);
     if (m === 'pibble') { const S = PIBBLE_LEVELS[d.pibble - 1]; this.once(key, [['narr', S.story], d.pibble === 11 ? ['you', 'Wait... I escaped. Why are there MORE Pibbles?'] : ['you', S.boss ? 'Here we go...' : ['Okay. Hard parkour. I got this.', 'No falling. No falling. No falling.', 'One jump at a time.'][d.pibble % 3]]], 1); }
   },
   checkpoint(g, n) {
@@ -211,7 +211,7 @@ const Cutscene = {
     ctx.restore();
   },
   name(who) {
-    if (who === 'you') return 'You'; if (who === 'wisp') return 'Wisp';
+    if (who === 'you') return 'You'; if (who === 'wisp') return 'Wisp'; if (who === 'dani') return 'Dani (your partner)';
     const [k, id] = who.split(':');
     if (k === 'pib') { const D = typeof PIBBLE2 !== 'undefined' && PIBBLE2[id]; if (D) return D.name; const L = PIBBLE_LEVELS.find((x) => x.boss === id); return L ? L.name : 'Pibble'; }
     const S = SUDIE_LEVELS.find((x) => x.boss === id); if (S) return S.name;
@@ -221,6 +221,16 @@ const Cutscene = {
   },
   portrait(ctx, who, x, y, t) {
     if (who === 'you') { ctx.translate(x, y + 4); ctx.scale(3.4, 3.4); drawHead(ctx, Save.data.equipped, t, {}); return; }
+    if (who === 'dani') {   // Dani, your Palm Bay heist partner: our own character (curly hair, gold hoops, aviators on her head)
+      ctx.translate(x, y + 10); ctx.scale(3.2, 3.2);
+      ctx.fillStyle = '#2a1410'; Draw.ell(ctx, 0.5, 1, 13, 14); for (let i = 0; i < 9; i++) Draw.circ(ctx, -11 + i * 2.8, -9 + Math.sin(i * 1.7) * 1.4, 3.4);
+      ctx.fillStyle = '#b8784a'; Draw.ell(ctx, 0.5, 0, 9.5, 11);
+      ctx.fillStyle = '#1a1010'; Draw.circ(ctx, -3, -0.5, 1.2); Draw.circ(ctx, 4, -0.5, 1.2);
+      ctx.fillStyle = '#b84a5a'; Draw.ell(ctx, 0.8, 5.4, 2.6, 1.1);
+      ctx.strokeStyle = '#ffd23a'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(-9.6, 6, 2.4, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(10.6, 6, 2.4, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = 'rgba(40,30,20,0.85)'; ctx.beginPath(); ctx.ellipse(-3, -8.5, 3.2, 2.2, 0, 0, Math.PI * 2); ctx.ellipse(4, -8.5, 3.2, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+      return;
+    }
     if (who === 'wisp') {   // a little lantern-ghost flame
       ctx.translate(x, y + 8); setGlow(ctx, '#7ad8ff', 20); ctx.fillStyle = '#bfeaff';
       ctx.beginPath(); ctx.moveTo(0, -36 + Math.sin(t * 6) * 3); ctx.quadraticCurveTo(26, -8, 20, 12); ctx.quadraticCurveTo(0, 28, -20, 12); ctx.quadraticCurveTo(-26, -8, 0, -36 + Math.sin(t * 6) * 3); ctx.fill(); clearGlow(ctx);

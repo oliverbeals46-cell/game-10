@@ -172,7 +172,7 @@ HEADS.push(
   { id: 'hs_tourist', set: 'heist', name: 'Beach Tourist', price: 2500, accent: '#ffd23a', perk: 'Straw hat and a sunburn. Tokens are worth 1.25x', stats: { cash: 1.25 } },
   { id: 'hs_kingpin', set: 'heist', name: 'The Kingpin', price: 8000, accent: '#ffd23a', perk: 'The Palm Bay boss himself: hits harder', stats: { dmg: 1.2 } },
 );
-function drawHeistHead(ctx, id, t, flash) {
+let drawHeistHead = function (ctx, id, t, flash) {
   const c = (col) => (flash ? '#fff' : col), skin = c('#d8a07a');
   const face = () => { ctx.fillStyle = skin; Draw.ell(ctx, 0.5, 0, 10.5, 11.5); ctx.fillStyle = c(tint('#d8a07a', -0.1)); Draw.ell(ctx, -10.4, 1, 2, 3); Draw.ell(ctx, 11.4, 1, 2, 3); };
   const eyes = () => { ctx.fillStyle = c('#1a1410'); Draw.circ(ctx, -3.4, -0.5, 1.3); Draw.circ(ctx, 4.4, -0.5, 1.3); };
@@ -187,7 +187,7 @@ function drawHeistHead(ctx, id, t, flash) {
   else if (id === 'hs_tourist') { face(); ctx.fillStyle = 'rgba(255,90,90,0.35)'; Draw.ell(ctx, -5, 3, 3.5, 2.4); Draw.ell(ctx, 6, 3, 3.5, 2.4); Draw.ell(ctx, 0.8, 1.5, 2, 1.6); eyes(); smile();
     ctx.fillStyle = c('#e8c870'); Draw.ell(ctx, 0.5, -7, 17, 4); ctx.beginPath(); ctx.ellipse(0.5, -8, 10, 8, 0, Math.PI, Math.PI * 2); ctx.fill(); ctx.fillStyle = c('#ff5ac8'); ctx.fillRect(-9.5, -9.5, 20, 2.4); }
   else if (id === 'hs_kingpin') { face(); ctx.fillStyle = c('#1a1410'); ctx.beginPath(); ctx.ellipse(0.5, -6.5, 11, 6.5, 0, Math.PI, Math.PI * 2); ctx.fill(); shades(); ctx.strokeStyle = c('#6a3a2a'); ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(-2, 5.5); ctx.quadraticCurveTo(2, 7, 5, 4.5); ctx.stroke(); chain(); ctx.strokeStyle = c('#ffd23a'); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-8, 10); ctx.quadraticCurveTo(1, 17, 9, 10); ctx.stroke(); }
-}
+};
 
 // ---------- the Palm Bay screen ----------
 function openHeist() {
@@ -204,3 +204,85 @@ function openHeist() {
   }
   UI.show('heist');
 }
+
+// ---------- PALM BAY, GTA-STYLE: wanted stars, police drones, a minimap, a money counter, and your partner ----------
+// WANTED LEVEL: the more you grab and the longer you take, the more stars you get (up to 5). With stars, police
+// drones with red/blue lights swoop down at you. Reach a checkpoint to lose a star ("laying low").
+const Heist = {
+  reset(g) { this.wanted = 0; this.heat = 0; this.spawnT = 3; this.flash = 0; this.lastShards = 0; this.lastCp = 0; },
+  step(dt, g) {
+    if (!g.def || !g.def.heist || g.bossLock) return;
+    if (this.wanted === undefined) this.reset(g);
+    this.heat += dt * 0.035 + Math.max(0, g.stats.shards - this.lastShards) * 0.22;   // time and grabbed tokens raise the heat
+    this.lastShards = g.stats.shards;
+    const lit = g.checkpoints.filter((c) => c.lit).length;
+    if (lit > this.lastCp) { this.lastCp = lit; if (this.wanted > 0) { this.heat = Math.max(0, this.heat - 1.2); g.toast('Laying low... lost a star!', 1.6); } }
+    const w = Math.min(5, Math.floor(this.heat));
+    if (w > this.wanted) { this.flash = 1.2; Sfx.play('aim'); if (w === 1) g.toast('★ WANTED! Police drones incoming!', 2); }
+    this.wanted = w; this.flash = Math.max(0, this.flash - dt);
+    if (this.wanted > 0 && (this.spawnT -= dt) <= 0) {   // a police drone dives at you
+      this.spawnT = Math.max(1.4, 5.5 - this.wanted * 0.8);
+      const p = g.player, x = p.x + p.w / 2 + (Math.random() < 0.5 ? -1 : 1) * rand(260, 380), y = g.cam.y + 20;
+      const pr = new Projectile('orb', x, y, 0, 60); pr.col = ['#ffffff', '#ff3a4a', '#3a6aff']; pr.speed = 120 + this.wanted * 18; pr.delay = 0.5; pr.skin = 'policedrone'; pr.life = 6; g.projectiles.push(pr);
+    }
+  },
+  hud(ctx, g) {
+    if (!g.def || !g.def.heist || this.wanted === undefined) return;
+    // wanted stars (top right, under the timer box)
+    for (let i = 0; i < 5; i++) {
+      const on = i < this.wanted, x = VIEW_W - 30 - (4 - i) * 22, y = 92;
+      ctx.save(); ctx.translate(x, y); ctx.fillStyle = on ? (this.flash > 0 && Math.floor(this.flash * 10) % 2 ? '#ffffff' : '#ffd23a') : 'rgba(255,255,255,0.18)'; ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 4 : 9; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+    }
+    // money counter, big and green like a crime-game HUD
+    ctx.save(); ctx.font = '900 22px Nunito, sans-serif'; ctx.textAlign = 'right'; ctx.lineWidth = 4; ctx.strokeStyle = '#0a2a0a'; const txt = '$' + (Save.data.shards * 10).toLocaleString();
+    ctx.strokeText(txt, VIEW_W - 18, 124); ctx.fillStyle = '#7aff6a'; ctx.fillText(txt, VIEW_W - 18, 124); ctx.restore();
+    // round minimap (bottom left): the level as a line, you as an arrow, checkpoints and the goal
+    const mx = 62, my = VIEW_H - 62, r = 44;
+    ctx.save(); ctx.beginPath(); ctx.arc(mx, my, r, 0, Math.PI * 2); ctx.fillStyle = 'rgba(20,30,40,0.78)'; ctx.fill(); ctx.clip();
+    ctx.strokeStyle = 'rgba(120,200,255,0.18)'; ctx.lineWidth = 1; for (let k = -3; k <= 3; k++) { Draw.line(ctx, mx - r, my + k * 12, mx + r, my + k * 12); Draw.line(ctx, mx + k * 12, my - r, mx + k * 12, my + r); }
+    const W = g.world.w * TILE, sc = 160 / W, px = g.player.x, ox = mx - px * sc;
+    ctx.strokeStyle = '#ffd0f0'; ctx.lineWidth = 3; Draw.line(ctx, ox, my + 8, ox + W * sc, my + 8);
+    for (const c of g.checkpoints) { ctx.fillStyle = c.lit ? '#7aff6a' : '#ffffff'; Draw.circ(ctx, ox + c.x * sc, my + 8, 3); }
+    ctx.fillStyle = '#ffd23a'; Draw.circ(ctx, ox + g.finish.x * sc, my + 8, 4.5);
+    if (this.wanted > 0) { ctx.fillStyle = Math.floor(performance.now() / 300) % 2 ? 'rgba(255,60,80,0.35)' : 'rgba(60,120,255,0.35)'; ctx.fillRect(mx - r, my - r, r * 2, r * 2); }
+    ctx.restore();
+    ctx.save(); ctx.translate(mx, my + 8); ctx.scale(g.player.facing || 1, 1); ctx.fillStyle = '#ffffff'; Draw.poly(ctx, [7, 0, -5, -5, -2, 0, -5, 5]); ctx.restore();
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(mx, my, r, 0, Math.PI * 2); ctx.stroke();
+  },
+};
+// police drone projectile look
+(function () {
+  const old = Projectile.prototype.draw;
+  Projectile.prototype.draw = function (ctx, t) {
+    if (this.skin !== 'policedrone') return old.call(this, ctx, t);
+    const cx = this.x + this.w / 2, cy = this.y + this.h / 2, on = Math.floor(this.t * 8) % 2;
+    ctx.save(); ctx.translate(cx, cy);
+    ctx.fillStyle = '#2a2e3a'; Draw.rr(ctx, -10, -4, 20, 8, 3); ctx.fill();
+    ctx.fillStyle = 'rgba(200,220,255,0.5)'; Draw.ell(ctx, -12, -6, 6 * Math.abs(Math.sin(this.t * 40)), 1.5); Draw.ell(ctx, 12, -6, 6 * Math.abs(Math.cos(this.t * 40)), 1.5);
+    setGlow(ctx, on ? '#ff3a4a' : '#3a6aff', 12); ctx.fillStyle = on ? '#ff3a4a' : '#3a6aff'; Draw.circ(ctx, -4, -4, 2.4); ctx.fillStyle = on ? '#3a6aff' : '#ff3a4a'; Draw.circ(ctx, 4, -4, 2.4); clearGlow(ctx);
+    ctx.restore();
+  };
+})();
+
+// more Palm Bay skins (our own designs in that crime-game style)
+HEADS.push(
+  { id: 'hs_driver', set: 'heist', name: 'Getaway Driver', price: 3500, accent: '#ff8a3a', perk: 'Aviators and a backwards cap. Runs faster', stats: { speed: 1.1 } },
+  { id: 'hs_hoops', set: 'heist', name: 'Hoops & Bandana', price: 4000, accent: '#ff5ac8', perk: 'Gold hoop earrings and a bandana headband. Jumps higher', stats: { jump: 1.06 } },
+  { id: 'hs_patrol', set: 'heist', name: 'Beach Patrol', price: 3000, accent: '#3a6aff', perk: 'Police-style cap and shades. Shrugs off one monster hit per checkpoint', stats: { shield: 1 } },
+  { id: 'hs_biker', set: 'heist', name: 'Night Rider', price: 4500, accent: '#1a1a20', perk: 'A shiny motorcycle helmet. Dashes go farther', stats: { dash: 1.2 } },
+  { id: 'hs_captain', set: 'heist', name: 'Swamp Captain', price: 3000, accent: '#6a8a3a', perk: 'Bucket hat and a beard. Tokens are worth 1.2x', stats: { cash: 1.2 } },
+);
+const _drawHeistHead1 = drawHeistHead;
+drawHeistHead = function (ctx, id, t, flash) {
+  const c = (col) => (flash ? '#fff' : col), skin = c(id === 'hs_hoops' ? '#c8885a' : id === 'hs_captain' ? '#e0b088' : '#d8a07a');
+  const face = () => { ctx.fillStyle = skin; Draw.ell(ctx, 0.5, 0, 10.5, 11.5); Draw.ell(ctx, -10.4, 1, 2, 3); Draw.ell(ctx, 11.4, 1, 2, 3); };
+  const eyes = () => { ctx.fillStyle = c('#1a1410'); Draw.circ(ctx, -3.4, -0.5, 1.3); Draw.circ(ctx, 4.4, -0.5, 1.3); };
+  const aviators = (tintc) => { ctx.fillStyle = c(tintc); ctx.beginPath(); ctx.ellipse(-3.6, -0.6, 3.8, 3, 0, 0, Math.PI * 2); ctx.ellipse(4.6, -0.6, 3.8, 3, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = c('#c8a040'); ctx.lineWidth = 0.7; ctx.beginPath(); ctx.ellipse(-3.6, -0.6, 3.8, 3, 0, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.ellipse(4.6, -0.6, 3.8, 3, 0, 0, Math.PI * 2); ctx.stroke(); Draw.line(ctx, 0.2, -1.4, 0.8, -1.4); };
+  if (id === 'hs_driver') { face(); ctx.fillStyle = c('#ff8a3a'); ctx.beginPath(); ctx.ellipse(0.5, -6.5, 11, 7, 0, Math.PI, Math.PI * 2); ctx.fill(); ctx.fillRect(-14, -8, 8, 2.6); aviators('rgba(60,40,20,0.85)'); ctx.strokeStyle = c('#6a3a2a'); ctx.lineWidth = 0.8; Draw.line(ctx, 1, 5.5, 5, 5); ctx.strokeStyle = c('#e8d8a0'); ctx.lineWidth = 0.9; Draw.line(ctx, 4, 5.4, 9, 6.8); }
+  else if (id === 'hs_hoops') { ctx.fillStyle = c('#1a1012'); Draw.ell(ctx, 0.5, 2, 12.5, 14); face(); eyes(); ctx.fillStyle = c('#1a1012'); ctx.beginPath(); ctx.ellipse(0.5, -6, 11, 6.5, 0, Math.PI, Math.PI * 2); ctx.fill(); ctx.fillStyle = c('#ff5ac8'); ctx.fillRect(-10.5, -7.5, 22, 3); ctx.strokeStyle = c('#ffd23a'); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(-10.6, 6, 2.6, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(11.6, 6, 2.6, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = c('#b84a5a'); Draw.ell(ctx, 1, 5.4, 2.6, 1.2); }
+  else if (id === 'hs_patrol') { face(); ctx.fillStyle = c('#1a2a5a'); ctx.beginPath(); ctx.ellipse(0.5, -6, 11.5, 7, 0, Math.PI, Math.PI * 2); ctx.fill(); ctx.fillRect(-12, -7, 25, 3); ctx.fillStyle = c('#0a1430'); Draw.ell(ctx, 3, -6, 10, 2.2); ctx.fillStyle = c('#ffd23a'); Draw.circ(ctx, 0.5, -10, 1.8); aviators('rgba(20,20,30,0.9)'); ctx.strokeStyle = c('#6a3a2a'); ctx.lineWidth = 0.8; Draw.line(ctx, -2, 5.5, 3.5, 5.5); }
+  else if (id === 'hs_biker') { ctx.fillStyle = c('#14141a'); Draw.ell(ctx, 0.5, -0.5, 12.5, 13); ctx.fillStyle = c('#2a2a3a'); Draw.ell(ctx, 1, 0, 9, 7); ctx.fillStyle = 'rgba(255,90,200,0.55)'; Draw.ell(ctx, 1, 0, 8, 6); ctx.fillStyle = 'rgba(255,255,255,0.5)'; Draw.ell(ctx, -3, -3, 3, 1.2, -0.4); ctx.fillStyle = c('#ff5ac8'); ctx.fillRect(-11, -7, 23, 1.6); }
+  else if (id === 'hs_captain') { face(); eyes(); ctx.fillStyle = c('#6a4a2a'); ctx.beginPath(); ctx.ellipse(0.5, 7, 9.5, 6, 0, 0, Math.PI); ctx.fill(); Draw.ell(ctx, 0.5, 4, 5, 1.6); ctx.fillStyle = c('#7a8a4a'); Draw.ell(ctx, 0.5, -6, 15, 3.5); ctx.beginPath(); ctx.ellipse(0.5, -7, 10, 7, 0, Math.PI, Math.PI * 2); ctx.fill(); }
+  else _drawHeistHead1(ctx, id, t, flash);
+};
