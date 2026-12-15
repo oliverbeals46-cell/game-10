@@ -41,6 +41,8 @@ const Story = {
     { t: 'Taki Roll', w: (c) => `The gym floor was covered in red Taki dust. BENI came out of nowhere, curled into a ball and ROLLED at you. You jumped, dodged the Taki rain and fought him ${c.how}. He uncurled, shrugged, and offered you a Taki.` },
     { t: 'The Shaking Floor', w: (c) => `BOOM. BOOM. The floor cracked from end to end. You crossed the last hallway ${c.sp}, ${c.how}. Something huge was waiting outside.` },
     { t: 'Checkmate', w: (c) => `The library was silent... until a pawn flew past your head. NOAH stood on a table full of chess boards and Chromebooks. You dodged knights, rooks and crashing laptops ${c.how}. Noah tipped over his king. "Good game."` },
+    { t: 'Hearts on the Lockers', w: (c) => `Pink hearts were taped to every locker. Someone in this hallway had SERIOUS rizz. You ran it ${c.sp}, ${c.how}.` },
+    { t: 'Boom, Caroline', w: (c) => `JAMES fixed his hair, winked, and yelled "BOOM, CAROLINE!" Caroline came flying. Then the pink hearts came. You dodged the rizz and beat him ${c.how}. "Okay," he said. "You've got more rizz than me."` },
     { t: 'The Last Bell', w: (c) => `The hallways were empty and the floor was cracking. You ran the last hall ${c.sp}, ${c.how}. Outside, something as tall as a building was waiting.` },
     { t: 'The Giant', w: (c) => `JEFFERY. As tall as a skyscraper. His shadow told you where he'd stomp, and you read it like a book. You beat the giant ${c.how}. He sat down, the whole school shook, and he laughed. Every friend you fought came out into the hall and cheered. You don't just go to Sudie anymore. You RUN Sudie.` },
   ],

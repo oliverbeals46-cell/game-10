@@ -231,7 +231,7 @@ const Save = {
 // but everything you OWN or have DONE (heads, fused heads, beaten levels, attacks, best times) is kept from both.
 // Jeffery (the last Sudie level) moves when new Sudie bosses are added before him. Every copy of the save gets
 // moved the same way BEFORE copies are merged, so an old copy can't bring the old level number back.
-const SUDIE_LAST = 3020;
+const SUDIE_LAST = 3022;
 function sudieMove(d) {
   if (!d || typeof d !== 'object') return d;
   d.levels = d.levels || {}; const old = d.sudieFinal || 3016;

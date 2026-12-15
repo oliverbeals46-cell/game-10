@@ -275,7 +275,7 @@ const Game = {
       if (pr.dead || pr.cosmetic) continue;   // (cosmetic = the other player's shot, just for looks)
       if (pr.hostile) {
         if (p.st.eatAll && !p.dead && !pr.harmless && pr.type !== 'wave' && !pr.persist && rectsOverlap(pbox, pr)) { pr.dead = true; this.eat(pr); continue; }
-        if (!pr.harmless && rectsOverlap(pbox, pr) && p.hurt(this, 1, pr.x + pr.w / 2) && pr.type !== 'wave' && !pr.persist) pr.dead = true;
+        if (!pr.harmless && rectsOverlap(pbox, pr) && p.hurt(this, 1, pr.x + pr.w / 2) && pr.type !== 'wave' && !pr.persist) { pr.dead = true; if (pr.rizz) { p.charmT = 1.6; this.toast('RIZZED! 😍 (you move slow for a sec)', 1.4); this.burst(p.x + p.w / 2, p.y, 10, '#ff6aa8', 180); } }
       } else {
         for (const e of this.enemies) {
           if (!e.dead && !pr.hitSet.has(e) && rectsOverlap(pr, e)) { pr.hitSet.add(e); e.hurt(pr.dmg * p.st.dmg, Math.sign(pr.vx), this); }

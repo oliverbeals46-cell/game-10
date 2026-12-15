@@ -34,6 +34,8 @@ const SUDIE_INTRO = [
   'BENI throws Takis, makes it rain Takis, and ROLLS at you like a bowling ball. Jump!',
   'The library is silent. Chess boards everywhere, and the Chromebook cart is EMPTY.',
   'NOAH throws chess pieces and Chromebooks. Slash them before they hit you!',
+  'Pink hearts are taped to every locker. Somebody in this hallway has SERIOUS rizz.',
+  'JAMES throws CAROLINE (BOOM, CAROLINE!) and rizzes you up. Dodge the pink hearts or you go slow!',
   'BOOM. BOOM. Footsteps as big as cars. The last hallway is cracked from end to end.',
   'JEFFERY. As tall as a skyscraper. Watch his shadow: that is where he stomps. This is the final boss.',
 ];

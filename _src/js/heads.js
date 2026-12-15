@@ -88,7 +88,8 @@ const HEADS = [
   { id: 'sd_besoo',   set: 'sudie', name: 'Besoo',      price: 5000, accent: '#c8a8ff', perk: 'The Sudie 14 boss. So loud that chasing monsters slow down', stats: { chaseSlow: 0.25 } },
   { id: 'sd_beni',    set: 'sudie', name: 'Beni',       price: 5000, accent: '#a8a6a0', perk: 'The Sudie 16 boss. Rolls with it: dashes go farther', stats: { dash: 1.2 } },
   { id: 'sd_noah',    set: 'sudie', name: 'Noah',       price: 5000, accent: '#f2f0ec', perk: 'The Sudie 18 boss. Thinks ahead like a chess player: the Wisp Bolt recharges faster', stats: { boltCd: 0.8 } },
-  { id: 'sd_jeffery', set: 'sudie', name: 'Jeffery',    price: 7500, accent: '#9aa0a8', perk: 'The FINAL Sudie boss (20). A giant: your slashes reach farther', stats: { reach: 1.25 } },
+  { id: 'sd_james',   set: 'sudie', name: 'James',      price: 5000, accent: '#acacae', perk: 'The Sudie 20 boss. So much rizz that monsters freeze up: they hit you less (one free hit per checkpoint)', stats: { shield: 1 } },
+  { id: 'sd_jeffery', set: 'sudie', name: 'Jeffery',    price: 7500, accent: '#9aa0a8', perk: 'The FINAL Sudie boss (22). A giant: your slashes reach farther', stats: { reach: 1.25 } },
   { id: 'archie',    set: 'dogs', name: 'Archie',          price: 3000, accent: '#7ad0ff', perk: 'A full-blood Siberian Husky! Born to pull sleds: runs faster and dashes farther', stats: { speed: 1.15, dash: 1.25 } },
 ];
 
@@ -1427,7 +1428,7 @@ function drawHead(ctx, id, t, opts = {}) {
       ctx.strokeStyle = c('#0a0428'); ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(-1.4, 7); ctx.quadraticCurveTo(2, 8.6, 5.4, 7); ctx.stroke();
       break;
     }
-    case 'sd_phonk': case 'sd_ben': case 'sd_silas': case 'sd_oliver': case 'sd_lucy': case 'sd_calvin': case 'sd_besoo': case 'sd_beni': case 'sd_noah': case 'sd_jeffery': drawSudieSkin(ctx, id, flash); break;
+    case 'sd_phonk': case 'sd_ben': case 'sd_silas': case 'sd_oliver': case 'sd_lucy': case 'sd_calvin': case 'sd_besoo': case 'sd_beni': case 'sd_noah': case 'sd_james': case 'sd_jeffery': drawSudieSkin(ctx, id, flash); break;
     case 'archie': { // a full-blood Siberian Husky: gray-and-white coat, white face mask, dark forehead stripe, friendly blue eyes
       const GRAY = () => S('#8e98a4', '#5c6672', '#1c2028', -3, -5, 14);
       ctx.fillStyle = GRAY(); Draw.poly(ctx, [-10.5, -1, -8.5, -17, -1.5, -8.5]); Draw.poly(ctx, [3.5, -8.5, 10.5, -17, 11.5, -1]);   // tall pointy ears
