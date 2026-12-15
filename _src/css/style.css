@@ -565,3 +565,4 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 .reset-box-in p { font: 700 17px/1.4 Nunito, sans-serif; } .reset-box-in .row { display: flex; gap: 10px; justify-content: center; }
 .reset-box-in button { font: 900 16px Nunito, sans-serif; padding: 8px 18px; border-radius: 12px; cursor: pointer; }
 .bi-mask-btn { background: #6a2a8a !important; color: #fff; border: none; }
+.menu-version { opacity: 0.55; font-size: 12px; }
