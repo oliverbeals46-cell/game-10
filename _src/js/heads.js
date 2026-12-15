@@ -479,6 +479,27 @@ function drawFusedHead(ctx, f, t, opts) {
 // PHOTO MASKS: a photo YOU uploaded, worn as a round mask. It lives only in your own save on your own
 // device: other players never see it (their game doesn't have the photo, so they see the Hollow Mask).
 // To make one global, Oliver checks it and adds it to the game himself.
+// ACCESSORIES for photo masks and the boss maker. Drawn in "head space" (the head is about 24 wide, centered at 0).
+const ACCESSORIES = [['crown', '👑 Crown'], ['shades', '🕶️ Shades'], ['cap', '🧢 Cap'], ['tophat', '🎩 Top hat'], ['horns', '😈 Horns'], ['halo', '😇 Halo'],
+  ['headphones', '🎧 Headphones'], ['chain', '⛓️ Gold chain'], ['mustache', '👨 Mustache'], ['bandana', '🧣 Bandana'], ['earrings', '💍 Earrings'], ['partyhat', '🥳 Party hat']];
+function drawAccessories(ctx, list, flash) {
+  if (!Array.isArray(list)) return;
+  const c = (col) => (flash ? '#fff' : col), has = (k) => list.includes(k);
+  ctx.save(); ctx.lineCap = 'round';
+  if (has('halo')) { ctx.strokeStyle = c('#ffe680'); ctx.lineWidth = 1.6; if (!flash) setGlow(ctx, '#ffe680', 8); ctx.beginPath(); ctx.ellipse(0.5, -15, 8, 2.4, 0, 0, Math.PI * 2); ctx.stroke(); clearGlow(ctx); }
+  if (has('horns')) { ctx.fillStyle = c('#c8202a'); Draw.poly(ctx, [-8, -8, -11, -17, -4, -10]); Draw.poly(ctx, [9, -8, 12, -17, 5, -10]); }
+  if (has('headphones')) { ctx.strokeStyle = c('#1a1a2a'); ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(0.5, -1, 12.5, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke(); ctx.fillStyle = c('#ff3aa0'); Draw.rr(ctx, -14, -3, 5, 9, 2); ctx.fill(); Draw.rr(ctx, 10, -3, 5, 9, 2); ctx.fill(); }
+  if (has('bandana')) { ctx.fillStyle = c('#d8202a'); ctx.beginPath(); ctx.moveTo(-10.5, 2); ctx.lineTo(11.5, 2); ctx.lineTo(0.5, 12); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.75)'; for (const [x, y] of [[-4, 4.5], [5, 4.5], [0.5, 8]]) Draw.circ(ctx, x, y, 0.7); }
+  if (has('mustache')) { ctx.fillStyle = c('#2a1a10'); ctx.beginPath(); ctx.moveTo(0.5, 4); ctx.quadraticCurveTo(-4, 2.6, -7, 5.6); ctx.quadraticCurveTo(-3, 5.2, 0.5, 5.4); ctx.quadraticCurveTo(4, 5.2, 8, 5.6); ctx.quadraticCurveTo(5, 2.6, 0.5, 4); ctx.fill(); }
+  if (has('shades')) { ctx.fillStyle = c('#0a0a10'); Draw.rr(ctx, -8, -3, 7, 4.6, 1.8); ctx.fill(); Draw.rr(ctx, 1.6, -3, 7, 4.6, 1.8); ctx.fill(); ctx.fillRect(-1.2, -2, 3, 1); ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillRect(-7, -2.4, 2.2, 0.8); ctx.fillRect(2.6, -2.4, 2.2, 0.8); }
+  if (has('earrings')) { ctx.strokeStyle = c('#ffd23a'); ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(-10.6, 5, 2.2, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(11.6, 5, 2.2, 0, Math.PI * 2); ctx.stroke(); }
+  if (has('chain')) { ctx.strokeStyle = c('#ffd23a'); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-8, 10); ctx.quadraticCurveTo(0.5, 17, 9, 10); ctx.stroke(); ctx.fillStyle = c('#ffd23a'); Draw.circ(ctx, 0.5, 14.2, 2); }
+  if (has('cap')) { ctx.fillStyle = c('#2a6ad8'); ctx.beginPath(); ctx.ellipse(0.5, -7, 11.5, 7, 0, Math.PI, Math.PI * 2); ctx.fill(); ctx.fillRect(-11, -8, 23, 2.6); ctx.fillStyle = c('#1a4aa8'); Draw.ell(ctx, 6, -7, 10, 2); }
+  if (has('tophat')) { ctx.fillStyle = c('#14141a'); Draw.ell(ctx, 0.5, -10, 13, 2.6); ctx.fillRect(-7, -24, 15, 14); ctx.fillStyle = c('#c8202a'); ctx.fillRect(-7, -13.5, 15, 2.4); }
+  if (has('partyhat')) { ctx.fillStyle = c('#ff5ac8'); Draw.poly(ctx, [-6, -10, 7, -10, 0.5, -26]); ctx.fillStyle = c('#ffd23a'); Draw.circ(ctx, 0.5, -26, 2); ctx.fillStyle = c('#5ae8ff'); Draw.circ(ctx, -1.6, -15, 1.1); Draw.circ(ctx, 2.6, -19, 1.1); }
+  if (has('crown')) { ctx.fillStyle = c('#ffd23a'); Draw.poly(ctx, [-8, -9, -9, -19, -4, -14, 0.5, -21, 5, -14, 10, -19, 9, -9]); ctx.fillStyle = c('#e0202a'); Draw.circ(ctx, 0.5, -13, 1.5); }
+  ctx.restore();
+}
 const PHOTO_IMGS = {};
 function drawPhotoMask(ctx, c, flash) {
   let im = PHOTO_IMGS[c.id];
@@ -488,6 +509,7 @@ function drawPhotoMask(ctx, c, flash) {
   ctx.restore();
   ctx.strokeStyle = flash ? '#fff' : '#ffd23a'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(0.5, -0.5, 11.5, 0, Math.PI * 2); ctx.stroke();
   ctx.fillStyle = 'rgba(255,255,255,0.25)'; Draw.ell(ctx, -4, -6, 3.5, 2, -0.5);
+  drawAccessories(ctx, c.acc, flash);
 }
 function customAsHead(c) {
   if (c.photo) return { id: c.id, set: 'mine', name: c.name, price: 0, accent: '#ffd23a', custom: c, stats: {}, perk: 'Your own PHOTO MASK! Only you can see it. (Want it in everyone\'s game? Show Oliver.)' };

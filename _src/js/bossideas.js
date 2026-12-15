@@ -58,12 +58,13 @@ const BOSS_IDEAS = {
   },
   mine() { try { return JSON.parse(localStorage.getItem(this.KEY) || '[]'); } catch (e) { return []; } },
   saveMine(list) { try { localStorage.setItem(this.KEY, JSON.stringify(list.slice(-30))); } catch (e) { /* photo too big or private window */ } },
-  pack(b) { return `${this.TAG} ${b.name} || ${b.head} || ${b.color} || ${b.attacks.join(' ;; ')}`; },
+  acc: [],   // accessories picked for the boss / photo mask (up to 4)
+  pack(b) { return `${this.TAG} ${b.name} || ${b.head} || ${b.color} || ${b.attacks.join(' ;; ')} || ${(b.acc || []).join(',')}`; },
   unpack(text, by) {
     if (!text || !text.startsWith(this.TAG)) return null;
-    const [name, head, color, atk] = text.slice(this.TAG.length).split('||').map((x) => (x || '').trim());
+    const [name, head, color, atk, acc] = text.slice(this.TAG.length).split('||').map((x) => (x || '').trim());
     if (!name) return null;
-    return { name: name.slice(0, 24), head: HEADS.some((h) => h.id === head) || (head.startsWith('face:') && this.parseFace(head)) ? head : 'mask', color: /^#[0-9a-f]{6}$/i.test(color) ? color : '#8a4aff', attacks: (atk || '').split(';;').map((a) => a.trim().slice(0, 80)).filter(Boolean).slice(0, 3), by: (by || '').trim().slice(0, 20) };
+    return { name: name.slice(0, 24), head: HEADS.some((h) => h.id === head) || (head.startsWith('face:') && this.parseFace(head)) ? head : 'mask', color: /^#[0-9a-f]{6}$/i.test(color) ? color : '#8a4aff', attacks: (atk || '').split(';;').map((a) => a.trim().slice(0, 80)).filter(Boolean).slice(0, 3), acc: (acc || '').split(',').filter((a) => ACCESSORIES.some(([k]) => k === a)).slice(0, 4), by: (by || '').trim().slice(0, 20) };
   },
   open() {
     UI.show('bossideas');
@@ -76,6 +77,12 @@ const BOSS_IDEAS = {
       { const o = document.createElement('option'); o.value = 'FACE'; o.textContent = '🧑 Make a cartoon face (like you!)'; sel.insertBefore(o, sel.firstChild); sel.value = 'FACE'; }
       sel.onchange = () => { document.getElementById('bi-face').classList.toggle('hidden', sel.value !== 'FACE'); this.preview(); };
       this.buildFaceUI();
+      const ab = el('bi-acc');   // accessory buttons (for both the boss and the photo mask)
+      for (const [k, label] of ACCESSORIES) {
+        const b = document.createElement('button'); b.className = 'bi-opt'; b.textContent = label;
+        b.onclick = () => { const i = this.acc.indexOf(k); if (i >= 0) this.acc.splice(i, 1); else { if (this.acc.length >= 4) this.acc.shift(); this.acc.push(k); } ab.querySelectorAll('button').forEach((x, j) => x.classList.toggle('on', this.acc.includes(ACCESSORIES[j][0]))); this.preview(); };
+        ab.appendChild(b);
+      }
       for (const id of ['bi-name', 'bi-a1', 'bi-a2', 'bi-a3', 'bi-by']) el(id).addEventListener('keydown', (e) => e.stopPropagation());   // typing never moves the player
       el('bi-photo').onchange = (e) => this.photo(e.target.files && e.target.files[0]);
     }
@@ -83,7 +90,7 @@ const BOSS_IDEAS = {
     this.preview(); this.load();
   },
   look() { const on = document.querySelector('#bi-colors .bi-color.on'), v = document.getElementById('bi-head').value || 'mask'; return { head: v === 'FACE' ? this.faceCode() : v, color: on ? on.dataset.c : '#ff6ac0' }; },
-  preview() { const L = this.look(); this.drawBoss(document.getElementById('bi-preview'), L.head, L.color, this.photoData); },
+  preview() { const L = this.look(); this.drawBoss(document.getElementById('bi-preview'), L.head, L.color, this.photoData, this.acc); },
   // turn the photo into a mask you can wear (only on this device)
   makeMask() {
     const msg = document.getElementById('bi-msg');
@@ -94,7 +101,7 @@ const BOSS_IDEAS = {
     if (!d.superCode && d.shards < this.MASK_PRICE) { msg.textContent = `A photo mask costs ${this.MASK_PRICE.toLocaleString()} tokens. You have ${d.shards.toLocaleString()}.`; Sfx.play('deny'); return; }
     if (!d.superCode) d.shards -= this.MASK_PRICE;
     const nm = (document.getElementById('bi-name').value.trim() || 'My Photo Mask').slice(0, 20);
-    const m = { id: 'pm_' + Date.now().toString(36), name: nm, photo: this.photoData };
+    const m = { id: 'pm_' + Date.now().toString(36), name: nm, photo: this.photoData, acc: this.acc.slice() };
     d.custom.push(m); d.owned.push(m.id); d.equipped = m.id; d.gotAt = d.gotAt || {}; d.gotAt[m.id] = Date.now();
     Save.write(); UI.refreshMenu(); if (Game.makeDummy) Game.menuDummy = Game.makeDummy(m.id);
     Sfx.play('buy'); msg.textContent = `🎭 "${nm}" is now a mask (${this.MASK_PRICE.toLocaleString()} tokens), and you're wearing it! Only YOU can see it. Find it in the Heads Shop.`;
@@ -106,16 +113,17 @@ const BOSS_IDEAS = {
     img.src = url;
   },
   // a boss card picture: the chosen head on a big round body in the chosen color (or your private photo)
-  drawBoss(cv, head, color, photo) {
+  drawBoss(cv, head, color, photo, acc) {
     const c = cv.getContext('2d'), W = cv.width, H = cv.height; c.clearRect(0, 0, W, H);
     c.fillStyle = 'rgba(0,0,0,0.35)'; c.beginPath(); c.ellipse(W / 2, H - 8, W * 0.32, 6, 0, 0, Math.PI * 2); c.fill();
     c.fillStyle = color; c.beginPath(); c.ellipse(W / 2, H * 0.72, W * 0.3, H * 0.24, 0, 0, Math.PI * 2); c.fill();
     c.fillStyle = 'rgba(255,255,255,0.18)'; c.beginPath(); c.ellipse(W / 2 - W * 0.1, H * 0.64, W * 0.1, H * 0.07, 0, 0, Math.PI * 2); c.fill();
     c.fillStyle = '#ffd23a'; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(W / 2 + s * W * 0.2, H * 0.52); c.lineTo(W / 2 + s * W * 0.34, H * 0.4); c.lineTo(W / 2 + s * W * 0.3, H * 0.58); c.fill(); }   // boss spikes
-    if (photo) { const im = new Image(); im.onload = () => { c.save(); c.beginPath(); c.arc(W / 2, H * 0.34, W * 0.22, 0, Math.PI * 2); c.clip(); c.drawImage(im, W / 2 - W * 0.22, H * 0.34 - W * 0.22, W * 0.44, W * 0.44); c.restore(); }; im.src = photo; return; }
-    c.save(); c.translate(W / 2, H * 0.36); c.scale(W / 34, W / 34);
+    const accOn = () => { c.save(); c.translate(W / 2, H * 0.4); c.scale(W / 40, W / 40); drawAccessories(c, acc, false); c.restore(); };
+    if (photo) { const im = new Image(); im.onload = () => { const r = W * 12 / 40; c.save(); c.beginPath(); c.arc(W / 2, H * 0.4, r, 0, Math.PI * 2); c.clip(); c.drawImage(im, W / 2 - r, H * 0.4 - r, r * 2, r * 2); c.restore(); accOn(); }; im.src = photo; return; }
+    c.save(); c.translate(W / 2, H * 0.4); c.scale(W / 40, W / 40);
     const f = String(head).startsWith('face:') && this.parseFace(head); if (f) { c.translate(0, 2); c.scale(0.7, 0.7); this.drawFace(c, f); } else drawHead(c, head, 0, {});
-    c.restore();
+    c.restore(); accOn();
   },
   async send() {
     const el = (id) => document.getElementById(id), msg = el('bi-msg');
@@ -126,7 +134,7 @@ const BOSS_IDEAS = {
     if (!IDEAS.okay(name) || !IDEAS.okay(by) || !attacks.every((a) => IDEAS.okay(a))) { msg.textContent = 'Keep it friendly: no rude words, links or numbers.'; return; }
     const mine = this.mine(), last = mine.length ? mine[mine.length - 1].at || 0 : 0;
     if (Date.now() - last < this.WAIT) { msg.textContent = `You just sent one! Wait ${Math.ceil((this.WAIT - (Date.now() - last)) / 1000)} seconds and send another.`; return; }
-    const L = this.look(), b = { name: name.replace(/\|/g, ''), head: L.head, color: L.color, attacks };
+    const L = this.look(), b = { name: name.replace(/\|/g, ''), head: L.head, color: L.color, attacks, acc: this.acc.slice() };
     const body = new URLSearchParams(); body.append(IDEAS.ideaEntry, this.pack(b)); body.append(IDEAS.nameEntry, by || '(no name)'); for (const k in IDEAS.extra || {}) body.append(k, IDEAS.extra[k]);
     msg.textContent = 'Sending...';
     try {
@@ -163,7 +171,7 @@ const BOSS_IDEAS = {
       const by = document.createElement('small'); by.textContent = (b.by ? 'by ' + b.by : '') + (b.you ? ' (you)' : ''); info.appendChild(by);
       const ul = document.createElement('ul'); for (const a of b.attacks) { const li = document.createElement('li'); li.textContent = a; ul.appendChild(li); } info.appendChild(ul);
       card.appendChild(info); list.appendChild(card);
-      this.drawBoss(cv, b.head, b.color, b.you ? b.photo : null);
+      this.drawBoss(cv, b.head, b.color, b.you ? b.photo : null, b.acc);
     }
   },
 };
