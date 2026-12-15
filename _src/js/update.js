@@ -2,6 +2,7 @@
 // the website; if Oliver merged a new version, a banner appears. On the home menu it reloads by itself.
 const Updater = {
   start() {
+    { const s = document.querySelector('script[src*="game.min.js"]'), v = s && (s.getAttribute('src').match(/v=(\d+)/) || [])[1], el = document.getElementById('menu-version'); if (el) el.textContent = v ? 'Version ' + v.slice(4, 8) + '-' + v.slice(8) : 'Test version'; }
     const me = document.querySelector('script[src*="game.min.js"]'); if (!me) return;   // (the readable test copy skips this)
     this.mine = (me.getAttribute('src').match(/v=(\d+)/) || [])[1]; if (!this.mine) return;
     const check = async () => {
