@@ -80,7 +80,7 @@ const Friends = {
         const seen = Save.data.giftsSeen || (Save.data.giftsSeen = []);
         if (seen.includes(d.id)) { reply({ t: 'gok' }); return; }
         if (d.kind === 'tokens') { const n = Math.max(0, Math.min(100000, Math.floor(+d.amount || 0))); if (!n) { reply({ t: 'no' }); return; } Save.data.shards += n; }
-        else if (d.kind === 'head') { const h = HEADS.find((x) => x.id === d.head); if (!h) { reply({ t: 'no' }); return; } if (!Save.data.owned.includes(h.id)) Save.data.owned.push(h.id); else Save.data.shards += Math.floor(h.price / 2); }
+        else if (d.kind === 'head') { const h = HEADS.find((x) => x.id === d.head); if (!h) { reply({ t: 'no' }); return; } if (Save.data.owned.includes(h.id)) { reply({ t: 'have' }); return; } Save.data.owned.push(h.id); Save.data.gotAt = Save.data.gotAt || {}; Save.data.gotAt[h.id] = Date.now(); }
         else { reply({ t: 'no' }); return; }
         seen.push(d.id); if (seen.length > 200) seen.splice(0, seen.length - 200);
         Save.write(); reply({ t: 'gok' });
@@ -199,8 +199,8 @@ const Friends = {
     document.getElementById('gift-who').textContent = f.name;
     document.getElementById('gift-msg').textContent = '';
     document.getElementById('gift-amount').value = '';
-    const sel = document.getElementById('gift-head'); sel.innerHTML = '<option value="">Pick a head to buy for them...</option>';
-    for (const h of HEADS) if (h.price > 0 && !h.pocket) { const o = document.createElement('option'); o.value = h.id; o.textContent = `${h.name} (${h.price.toLocaleString()} tokens)`; sel.appendChild(o); }
+    const sel = document.getElementById('gift-head'); sel.innerHTML = '<option value="">Pick one of YOUR skins to give away...</option>';
+    for (const id of Trade.tradable(Save.data.owned)) { const o = document.createElement('option'); o.value = id; o.textContent = Trade.hname(id); sel.appendChild(o); }
     document.getElementById('gift-have').textContent = Save.data.shards.toLocaleString();
     UI.show('gift');
   },
@@ -215,17 +215,25 @@ const Friends = {
       gift = { kind: 'tokens', amount: n, cost: n };
     } else {
       const h = HEADS.find((x) => x.id === document.getElementById('gift-head').value);
-      if (!h) { msg.textContent = 'Pick a head first.'; return; }
-      if (h.price > d.shards) { msg.textContent = `You need ${h.price.toLocaleString()} tokens to buy that for them.`; return; }
-      gift = { kind: 'head', head: h.id, cost: h.price };
+      if (!h) { msg.textContent = 'Pick a skin first.'; return; }
+      if (!d.owned.includes(h.id) || h.id === 'mask') { msg.textContent = "You don't have that skin."; return; }
+      if (d.superCode) { msg.textContent = "Skins from the super secret code can't be given away."; return; }
+      gift = { kind: 'head', head: h.id, cost: 0 };   // you GIVE AWAY your own skin: you lose it, they get it
     }
     msg.textContent = `Sending to ${f.name}...`;
     const id = this.code() + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const r = await this.call(f.code, { t: 'gift', id, kind: gift.kind, amount: gift.amount, head: gift.head }, 7000);
     if (r && r.t === 'gok') {   // tokens only leave your pile once your friend really got the gift
-      d.shards -= gift.cost; Save.write(); UI.refreshMenu(); Sfx.play('buy');
+      d.shards -= gift.cost;
+      if (gift.kind === 'head') {   // the skin leaves YOUR collection
+        d.owned = d.owned.filter((x) => x !== gift.head); d.sold = d.sold || {}; d.sold[gift.head] = Date.now();
+        if (d.equipped === gift.head) d.equipped = 'mask';
+        this.openGift(f);
+      }
+      Save.write(); UI.refreshMenu(); Sfx.play('buy');
       document.getElementById('gift-have').textContent = d.shards.toLocaleString();
       msg.textContent = `🎁 Sent! ${f.name} got it.`;
-    } else msg.textContent = `${f.name} didn't get it (they might be offline). Nothing was taken from you.`;
+    } else if (r && r.t === 'have') msg.textContent = `${f.name} already has that skin, so you kept it.`;
+    else msg.textContent = `${f.name} didn't get it (they might be offline). Nothing was taken from you.`;
   },
 };
