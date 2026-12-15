@@ -1,6 +1,6 @@
 // Menus, shop and overlays (HTML on top of the canvas).
 const UI = {
-  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'sudie', 'daily', 'records', 'fuse', 'ideas', 'sellheads', 'quests', 'mp', 'mpwait', 'mpresult', 'friends', 'invite', 'gift', 'trade', 'story', 'pibble', 'campaign', 'scene', 'bossideas', 'reset', 'heist'],
+  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'sudie', 'daily', 'records', 'fuse', 'ideas', 'sellheads', 'quests', 'mp', 'mpwait', 'mpresult', 'friends', 'invite', 'gift', 'trade', 'story', 'pibble', 'campaign', 'scene', 'bossideas', 'reset', 'heist', 'skinacc'],
   shopAnim: null,
 
   init() {
@@ -358,6 +358,7 @@ const UI = {
       case 'story': Story.open(); break;
       case 'pibble': openPibble(); break;
       case 'heist': openHeist(); break;
+      case 'skin-acc': this.openSkinAcc(); break;
       case 'campaign': Campaign.open(); break;
       case 'bossideas': BOSS_IDEAS.open(); break;
       case 'bi-send': BOSS_IDEAS.send(); break;
@@ -884,6 +885,22 @@ const UI = {
     this.updateShop();
   },
 
+  // ACCESSORIES on the skin you're wearing (saved per skin)
+  openSkinAcc() {
+    const d = Save.data, id = d.equipped, h = headById(id);
+    d.headAcc = d.headAcc || {}; const list = d.headAcc[id] = (d.headAcc[id] || []).filter((k) => ACCESSORIES.some(([a]) => a === k));
+    document.getElementById('skinacc-who').textContent = `For: ${h.name}`;
+    const draw = () => { const cv = document.getElementById('skinacc-prev'), c = cv.getContext('2d'); c.clearRect(0, 0, 160, 160); c.save(); c.translate(80, 92); c.scale(4.2, 4.2); drawHead(c, id, 0, {}); if (!(customHead(id) && customHead(id).photo)) drawAccessories(c, list, false); c.restore(); };
+    const box = document.getElementById('skinacc-list'); box.innerHTML = '';
+    for (const [k, label] of ACCESSORIES) {
+      const b = document.createElement('button'); b.className = 'bi-opt' + (list.includes(k) ? ' on' : ''); b.textContent = label;
+      b.onclick = () => { const i = list.indexOf(k); if (i >= 0) list.splice(i, 1); else { if (list.length >= 4) list.shift(); list.push(k); }
+        if (customHead(id) && customHead(id).photo) customHead(id).acc = list.slice();   // photo masks keep theirs on the mask
+        box.querySelectorAll('button').forEach((x, j) => x.classList.toggle('on', list.includes(ACCESSORIES[j][0]))); Save.write(); draw(); Game.menuDummy = Game.makeDummy(id); Sfx.play('click'); };
+      box.appendChild(b);
+    }
+    this.show('skinacc'); draw();
+  },
   showVictory(stats, newUnlock, best, record) {
     document.getElementById('victory-stats').innerHTML =
       `<div><b>${fmtTime(stats.time, true)}</b>Your time</div>` +
