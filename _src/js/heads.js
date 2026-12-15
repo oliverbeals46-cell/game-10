@@ -52,17 +52,17 @@ const HEADS = [
   { id: 'eaterhead', set: 'world', name: 'Light Eater',     price: 1600, accent: '#9ab0ff', perk: 'Huge light in the dark, and a token magnet', stats: { light: 2, magnet: 2.5 } },
 
   // ---- DOG COLLECTION ----
-  { id: 'ralph',     set: 'dogs', name: 'Ralph',           price: 1000, accent: '#a0663a', perk: 'A super hyper puppy! Runs 2x FASTER and can always Spin Slash', stats: { speed: 2, spinAlways: 1 } },
+  { id: 'ralph',     set: 'dogs', name: 'Ralph',           price: 200000, accent: '#a0663a', perk: 'A super hyper puppy! Runs 2x FASTER and can always Spin Slash', stats: { speed: 2, spinAlways: 1 } },
   // ---- JUPITER CREW: cartoon streamers in space helmets ----
   { id: 'speed',     set: 'jupiter', name: 'IShowSpeed',      price: 2300, accent: '#e8202a', perk: 'SIUUU! Runs 1.5x faster with longer dashes', stats: { speed: 1.5, dash: 1.2 } },
-  { id: 'caseoh',    set: 'jupiter', name: 'CaseOh',          price: 20000, accent: '#7ac8ff', perk: 'Has a MACHINE GUN! Hold the bolt key (L or V) to spray shots. Also shrugs off one monster hit per checkpoint', stats: { shield: 1, minigun: 1 } },
+  { id: 'caseoh',    set: 'jupiter', name: 'CaseOh',          price: 200000, accent: '#7ac8ff', perk: 'Has a MACHINE GUN! Hold the bolt key (L or V) to spray shots. Also shrugs off one monster hit per checkpoint', stats: { shield: 1, minigun: 1 } },
   { id: 'kreek',     set: 'jupiter', name: 'KreekCraft',      price: 2300, accent: '#e8402a', perk: 'King of Roblox obbys: TRIPLE jump', stats: { airJumps: 1 } },
   { id: 'joeb',      set: 'jupiter', name: 'Joe Bartolozzi',  price: 2300, accent: '#9aa0a8', perk: 'Super strong: +30% damage and faster slashes', stats: { dmg: 1.3, atkCd: 0.85 } },
   { id: 'cash',      set: 'dogs', name: 'Cash',            price: 1000, accent: '#e8903a', perk: 'A Shiba Inu who loves money: every token is worth 1.5x', stats: { cash: 1.5 } },
   { id: 'totem',     set: 'dogs', name: 'Pet Totem Pole',  price: 0, code: true, accent: '#a8703a', perk: 'MJ, Rosie and Ralph stacked up in a totem pole! Secret code only. Has all 3 powers: nine lives, eats anything, runs fast', stats: { shield: 1, eatAll: 1, speed: 1.3, jump: 1.05 } },
-  { id: 'mj',        set: 'dogs', name: 'MJ',              price: 20000, accent: '#5ab8ff', perk: 'GANGSTER MJ: shades, a gold chain and a WATER GUN (hold L or V to squirt). Nine lives: survives one monster hit per checkpoint, and jumps higher', stats: { shield: 1, jump: 1.08, squirt: 1 } },
+  { id: 'mj',        set: 'dogs', name: 'MJ',              price: 200000, accent: '#5ab8ff', perk: 'GANGSTER MJ: shades, a gold chain and a WATER GUN (hold L or V to squirt). Nine lives: survives one monster hit per checkpoint, and jumps higher', stats: { shield: 1, jump: 1.08, squirt: 1 } },
   { id: 'octokey',   set: 'jupiter', name: 'Octo-Key',        price: 1000, accent: '#b060ff', perk: 'A purple space octopus shaped like a key: floaty tentacle jumps, and its big eye sees far in the dark', stats: { floaty: 0.55, light: 1.8 } },
-  { id: 'rosie',     set: 'dogs', name: 'Rosie',           price: 50000, accent: '#e8b04a', perk: 'A golden retriever who can EAT ANYTHING, even BOSSES: run into a boss and she takes a giant CHOMP out of it instead of getting hurt. Monsters and shots get gobbled up too', stats: { eatAll: 1, eatBoss: 1 } },
+  { id: 'rosie',     set: 'dogs', name: 'Rosie',           price: 200000, accent: '#e8b04a', perk: 'A golden retriever who can EAT ANYTHING, even BOSSES: run into a boss and she takes a giant CHOMP out of it instead of getting hurt. Monsters and shots get gobbled up too', stats: { eatAll: 1, eatBoss: 1 } },
   { id: 'auroraskull', set: 'streak', name: 'Aurora Skull', price: 0, streak: 75, accent: '#7affc8', perk: 'EXCLUSIVE! 75-day streak. A skull glowing with northern lights: jumps higher.', stats: { jump: 1.08 } },
   { id: 'goldphoenix', set: 'streak', name: 'Golden Phoenix', price: 0, streak: 100, accent: '#ffb02a', perk: 'EXCLUSIVE! 100-day streak. A fiery golden bird: survives one monster hit per checkpoint and runs faster.', stats: { shield: 1, speed: 1.1 } },
   { id: 'cosmicmask', set: 'streak', name: 'Cosmic Mask', price: 0, streak: 150, accent: '#8a6aff', perk: 'EXCLUSIVE! 150-day streak. A mask full of stars: hold jump to float, dashes go farther.', stats: { floaty: 0.5, dash: 1.2 } },

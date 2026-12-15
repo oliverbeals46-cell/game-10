@@ -911,7 +911,7 @@ const Game = {
       ctx.fillText(mania ? this.maniaTitle : this.def.arena.name, VIEW_W / 2, 180);
       clearGlow(ctx);
       ctx.fillStyle = mania && this.maniaSub === 'FINAL BOSS' ? '#ffd040' : '#c9b8f0'; ctx.font = mania ? '900 20px Nunito, sans-serif' : '700 15px Nunito, sans-serif';
-      ctx.fillText(mania ? this.maniaSub : this.def.custom ? 'Boss of your own level' : this.def.holiday ? 'Holiday Exclusive Boss' : this.def.sudie ? `Sudie Spectacular · Level ${this.def.sudie}` : this.def.pibble ? `Pibble Escape · Level ${this.def.pibble}` : this.def.heist ? `Palm Bay Heist · Level ${this.def.heist}` : `Boss of Level ${this.def.number}`, VIEW_W / 2, 225);
+      ctx.fillText(mania ? this.maniaSub : this.def.arena.mp ? 'Co-op Boss Fight' : this.def.custom ? 'Boss of your own level' : this.def.holiday ? 'Holiday Exclusive Boss' : this.def.sudie ? `Sudie Spectacular · Level ${this.def.sudie}` : this.def.pibble ? `Pibble Escape · Level ${this.def.pibble}` : this.def.heist ? `Palm Bay Heist · Level ${this.def.heist}` : `Boss of Level ${this.def.number}`, VIEW_W / 2, 225);
       ctx.globalAlpha = 1;
     }
     if (this.titleT > 0) {

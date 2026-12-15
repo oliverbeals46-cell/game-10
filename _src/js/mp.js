@@ -639,7 +639,8 @@ const MP = {
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (y <= 14 || y >= 30 || x === 0 || x === W - 1) set(x, y, T.SOLID);
     for (const [a, b, y] of [[4, 8, 25], [23, 27, 25], [12, 19, 21]]) for (let x = a; x <= b; x++) set(x, y, T.ONEWAY);
     const theme = this.mode === 'pvp' ? 70 : this.BOSSES[this.bossId].theme;
-    const A = { gateX: 0, triggerX: 1e9, x1: TILE, x2: (W - 1) * TILE, floorY: 30 * TILE, ceilY: 15 * TILE, camX: (W * TILE - VIEW_W) / 2, camY: 14 * TILE + 16, bossSpawn: { x: 18 * TILE, y: 16 * TILE }, mp: true };
+    const A = { gateX: 0, triggerX: 1e9, x1: TILE, x2: (W - 1) * TILE, floorY: 30 * TILE, ceilY: 15 * TILE, camX: (W * TILE - VIEW_W) / 2, camY: 14 * TILE + 16, bossSpawn: { x: 18 * TILE, y: 16 * TILE }, mp: true, name: this.mode === 'pvp' ? 'BATTLE!' : this.BOSSES[this.bossId].name };
+    this.boss = null;
     return { number: theme, w: W, h: H, tiles, spawn: { x: 4, y: 29 }, shards: [], bigShards: [], enemies: [], platforms: [], pads: [], droppers: [], chases: [], geysers: [], pendulums: [], firebars: [], checkpoints: [], finish: { x: -50, y: 29 }, decor: [], signs: [], arena: A, mp: true };
   },
   spawnSpot(id) {
@@ -878,7 +879,7 @@ const MP = {
       case 'b': {   // co-op: the boss and its attacks, from the host
         if (!this.active || this.isHost || this.ended) return;
         let b = this.boss;
-        if (!b) {
+        if (!b || b !== g.boss || !(b instanceof this.BOSSES[this.bossId].cls())) {   // (a boss left over from an EARLIER match made the new one invisible)
           const A = g.def.arena, Cls = this.BOSSES[this.bossId].cls();
           b = this.boss = new Cls(A.bossSpawn.x, A.bossSpawn.y, A); b.remote = true;
           b.hurt = (dmg, gg) => {

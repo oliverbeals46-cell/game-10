@@ -99,7 +99,7 @@ const Save = {
     }
     // SUDIE GROWS: when new Sudie bosses are added before Jeffery, a save that beat Jeffery keeps him beaten (he moved
     // to the new last level) and the new bosses start unbeaten.
-    sudieMove(d);
+    sudieMove(d); petPull(d);
     // ATTACK RESET (Dec 10, 2026): everyone went back to just the slash. Attacks now live in attacks3, which only
     // fills up when you beat an attack's level after beating EVERY level before it. Checked every load, so an old
     // copy of the save can never bring old attacks back. (The super code still gives every attack.)
@@ -243,8 +243,36 @@ function sudieMove(d) {
   }
   d.sudieFinal = SUDIE_LAST; return d;
 }
+// ONE TIME (Dec 2026): Rosie, Ralph, MJ and CaseOh were taken away from everybody (they now cost 200,000 each),
+// and so was every fused head made from any of them. Super-code saves keep CaseOh. The Pet Totem Pole stays.
+// Every copy of the save is cleaned BEFORE copies are merged, so an old copy can't bring them back.
+const PULLED_HEADS = ['rosie', 'ralph', 'mj', 'caseoh'];
+function petPull(d) {
+  if (!d || typeof d !== 'object') return d;
+  if (!d.collabPull1) {   // the Collab code was turned off, and everything it gave is taken back:
+    d.collabPull1 = true;  // the Skull Run skins, fusions made from them, and the endless Fusion Tokens
+    d.srCode = false; d.collabUsed = false;
+    const fz = Array.isArray(d.fused) ? d.fused : [], sr = (id) => String(id).startsWith('sr_'), gone = new Set();
+    for (let ch = true; ch;) { ch = false; for (const f of fz) if (f && !gone.has(f.id) && (sr(f.a) || sr(f.b) || gone.has(f.a) || gone.has(f.b))) { gone.add(f.id); ch = true; } }
+    d.fused = fz.filter((f) => f && !gone.has(f.id));
+    if (Array.isArray(d.owned)) d.owned = d.owned.filter((h) => !sr(h) && !gone.has(h));
+    if (d.equipped && (sr(d.equipped) || gone.has(d.equipped))) d.equipped = 'mask';
+  }
+  if (d.petPull1) return d;
+  d.petPull1 = true;
+  const fused = Array.isArray(d.fused) ? d.fused : [], gone = new Set(PULLED_HEADS);
+  for (let changed = true; changed;) {   // a fusion made from a removed fusion goes too
+    changed = false;
+    for (const f of fused) if (f && !gone.has(f.id) && (gone.has(f.a) || gone.has(f.b))) { gone.add(f.id); changed = true; }
+  }
+  if (d.superCode) gone.delete('caseoh');
+  d.fused = fused.filter((f) => f && !gone.has(f.id));
+  if (Array.isArray(d.owned)) d.owned = d.owned.filter((h) => !gone.has(h));
+  if (d.equipped && gone.has(d.equipped)) d.equipped = 'mask';
+  return d;
+}
 function mergeSaves(a, b) {
-  sudieMove(a); sudieMove(b);
+  sudieMove(a); sudieMove(b); petPull(a); petPull(b);
   const okA = a && typeof a === 'object', okB = b && typeof b === 'object';
   if (!okA) return okB ? b : null;
   if (!okB) return a;

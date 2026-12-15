@@ -1,6 +1,6 @@
 // Menus, shop and overlays (HTML on top of the canvas).
 const UI = {
-  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'sudie', 'daily', 'records', 'fuse', 'ideas', 'sellheads', 'quests', 'mp', 'mpwait', 'mpresult', 'friends', 'invite', 'gift', 'trade', 'story', 'pibble', 'campaign', 'scene', 'bossideas', 'reset', 'heist', 'skinacc', 'maker'],
+  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'sudie', 'daily', 'records', 'fuse', 'ideas', 'sellheads', 'quests', 'mp', 'mpwait', 'mpresult', 'friends', 'invite', 'gift', 'trade', 'story', 'pibble', 'campaign', 'scene', 'bossideas', 'reset', 'heist', 'skinacc', 'maker', 'chat'],
   shopAnim: null,
 
   init() {
@@ -122,7 +122,7 @@ const UI = {
   },
   rarity(h) { if (h.pocket) return this.PK_RARITY[h.pocket]; return h.price <= 1100 ? ['Common', '#b4c8d8', 6] : h.price <= 1400 ? ['Rare', '#4aa3ff', 3] : ['Epic', '#c060ff', 1.5]; },
   rollHead() {
-    const pool = HEADS.filter((h) => h.price > 0 && h.id !== 'caseoh');   // CaseOh can only be BOUGHT (20,000)
+    const pool = HEADS.filter((h) => h.price > 0 && !PULLED_HEADS.includes(h.id));   // Rosie, Ralph, MJ and CaseOh can only be BOUGHT (200,000)
     let r = Math.random() * pool.reduce((a, h) => a + this.rarity(h)[2], 0);
     for (const h of pool) { r -= this.rarity(h)[2]; if (r <= 0) return h; }
     return pool[pool.length - 1];
@@ -288,6 +288,7 @@ const UI = {
     document.getElementById('fuse-a').onclick = () => { if (this.fusePick[0]) { this.fusePick[0] = null; Sfx.play('click'); this.updateFuse(); } };
     document.getElementById('fuse-b').onclick = () => { if (this.fusePick[1]) { this.fusePick[1] = null; Sfx.play('click'); this.updateFuse(); } };
     document.getElementById('fuse-go').onclick = () => this.fuseGo();
+    document.getElementById('fuse-sell').onclick = () => this.sellFuseToken();
     document.getElementById('fuse-back').onclick = () => { Sfx.play('click'); this.openShop('packs'); };
     this.updateFuse();
     const loop = (now) => {
@@ -314,7 +315,7 @@ const UI = {
   },
   updateFuse() {
     const d = Save.data, p = this.fusePick;
-    document.getElementById('fuse-tokens').textContent = `Fusion Tokens: ${this.tokenText()}`;
+    this.refreshFuseWallet();
     document.querySelector('#fuse-a span').textContent = p[0] ? headById(p[0]).name : 'Pick a head';
     document.querySelector('#fuse-b span').textContent = p[1] ? headById(p[1]).name : 'Pick a head';
     for (const c of this.fuseCells) c.cell.classList.toggle('on', p.includes(c.id));
@@ -385,6 +386,9 @@ const UI = {
       case 'bi-mask': BOSS_IDEAS.makeMask(); break;
       case 'camp-sudie': case 'camp-pibble': case 'camp-heist': { const m = a.slice(5), i = Campaign.nextChapter(m); if (i > Campaign.modes[m].count) Campaign.scene(m, i); else Campaign.play(m, i); break; }
       case 'trade-send': Trade.send(); break;
+      case 'chat': Chat.open(); break;
+      case 'chat-send': Chat.send(); break;
+      case 'chat-mute': Chat.toggleMute(); break;
       case 'reset-go': try { Reset.apply(); } catch (e) { Reset.oops(e); } break;
       case 'reset-all': try { Reset.everything(); } catch (e) { Reset.oops(e); } break;
       case 'friend-add': Friends.add(); break;
@@ -496,6 +500,13 @@ const UI = {
   CODE_HASHES: ['85e87bdcf74aec5e252bf97628cfc231d5660993c9cf59265bc724539610e263'],   // the admin code (only its fingerprint is stored)
   // COLLAB CODE (made with the Skull Run team): Skull Run skins + infinite Fusion Tokens
   SPECIAL_HASH: '3754265089f95e4c6b12e64341875192dd20c8d8690c181975351f85d23dfb0d',
+  FZ_SELL: 50,
+  sellFuseToken() {   // only REAL Fusion Tokens can be sold (not the endless ones from codes)
+    const d = Save.data;
+    if (!((d.fuseTokens || 0) > 0)) { Sfx.play('deny'); document.getElementById('fuse-tokens').textContent = 'No Fusion Tokens to sell!'; setTimeout(() => this.refreshFuseWallet(), 1400); return; }
+    d.fuseTokens -= 1; d.shards += this.FZ_SELL; Save.write(); Sfx.play('buy'); this.refreshMenu(); this.refreshFuseWallet();
+  },
+  refreshFuseWallet() { document.getElementById('fuse-tokens').textContent = `Fusion Tokens: ${this.tokenText()}`; const b = document.getElementById('fuse-sell'); if (b) b.textContent = `Sell 1 Fusion Token: +${this.FZ_SELL} tokens (you have ${Save.data.fuseTokens || 0} to sell)`; },
   hasTokens() { return !!Save.data.srCode || !!Save.data.superCode || Save.data.fuseTokens > 0; },
   tokenText() { return Save.data.srCode || Save.data.superCode ? '\u221e' : String(Save.data.fuseTokens || 0); },
   // ---------- BACKUP: copy / download / load your whole save ----------
@@ -559,7 +570,7 @@ const UI = {
     d.devUnlock = true; d.codeV = 2; d.revoked = [];
     d.unlocks = d.unlocks || {}; for (const a of ATTACKS) d.unlocks[a.id] = true;   // every attack
     // every head from THIS game. Skull Run heads only ever come from the Collab code.
-    for (const h of HEADS) if (h.set !== 'skullrun' && !h.code && !d.owned.includes(h.id)) d.owned.push(h.id);
+    for (const h of HEADS) if (h.set !== 'skullrun' && !h.code && !['rosie', 'ralph', 'mj'].includes(h.id) && !d.owned.includes(h.id)) d.owned.push(h.id);   // (the dogs have to be bought, even with the code)
     // Skull Run heads NEVER come from this code. If they weren't from the Collab code, they go away.
     if (!d.collabUsed) {
       d.srCode = false;
@@ -570,8 +581,9 @@ const UI = {
   },
   coinText(n) { return Save.data.superCode ? '\u221e' : String(n); },
 
-  // the COLLAB code (made with the Skull Run team) goes in the normal Code box too
+  // the COLLAB code was TURNED OFF (Dec 2026): typing it does nothing now. (People who already used it keep what they got.)
   async redeemCollab(raw, msg) {
+    return false;
     try {
       const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('hallowheads-collab:' + raw.toLowerCase().replace(/\s+/g, '')));
       const hash = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -650,7 +662,6 @@ const UI = {
     } catch (e) { msg.textContent = 'Codes need the online version of the game.'; return; }
     if (!this.CODE_HASHES.includes(hash)) {
       if (await this.redeemSuper(inp.value, msg)) { inp.value = ''; return; }
-      if (await this.redeemCollab(inp.value, msg)) { inp.value = ''; return; }
       if (await this.redeemEmployee(inp.value, msg)) { inp.value = ''; return; }
       if (await this.redeemBens(inp.value, msg)) { inp.value = ''; return; }
       if (await this.redeemTotem(inp.value, msg)) { inp.value = ''; return; }
@@ -672,6 +683,7 @@ const UI = {
   refreshMenu() {
     this.applySuper();
     const d = Save.data;
+    if (typeof Chat !== 'undefined') { const n = Chat.unread(), fb = document.querySelector('#screen-menu .friends-btn'); if (fb) fb.textContent = n ? `Friends 💬${n}` : 'Friends'; }
     document.getElementById('menu-candy').innerHTML = `Tokens: <b>${this.coinText(d.shards)}</b>`;
     document.getElementById('menu-equipped').innerHTML = 'Head: <b></b>';
     document.querySelector('#menu-equipped b').textContent = headById(d.equipped).name;
