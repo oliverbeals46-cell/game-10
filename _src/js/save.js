@@ -246,7 +246,7 @@ function sudieMove(d) {
 // ONE TIME (Dec 2026): Rosie, Ralph, MJ and CaseOh were taken away from everybody (they now cost 200,000 each),
 // and so was every fused head made from any of them. Super-code saves keep CaseOh. The Pet Totem Pole stays.
 // Every copy of the save is cleaned BEFORE copies are merged, so an old copy can't bring them back.
-const PULLED_HEADS = ['rosie', 'ralph', 'mj', 'caseoh'];
+var PULLED_HEADS = ['rosie', 'ralph', 'mj', 'caseoh'];   // (var: read while the game is still starting up)
 function petPull(d) {
   if (!d || typeof d !== 'object') return d;
   if (!d.collabPull1) {   // the Collab code was turned off, and everything it gave is taken back:

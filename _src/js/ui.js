@@ -683,7 +683,7 @@ const UI = {
   refreshMenu() {
     this.applySuper();
     const d = Save.data;
-    if (typeof Chat !== 'undefined') { const n = Chat.unread(), fb = document.querySelector('#screen-menu .friends-btn'); if (fb) fb.textContent = n ? `Friends 💬${n}` : 'Friends'; }
+    try { const n = Chat.unread(), fb = document.querySelector('#screen-menu .friends-btn'); if (fb) fb.textContent = n ? `Friends 💬${n}` : 'Friends'; } catch (e) { /* chat not loaded yet */ }
     document.getElementById('menu-candy').innerHTML = `Tokens: <b>${this.coinText(d.shards)}</b>`;
     document.getElementById('menu-equipped').innerHTML = 'Head: <b></b>';
     document.querySelector('#menu-equipped b').textContent = headById(d.equipped).name;
