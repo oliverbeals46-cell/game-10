@@ -1026,7 +1026,7 @@ const MP = {
     if (!this.active) return;
     for (const o of Object.values(this.others)) {
       if (o.dead || o.out) continue;
-      const r = o.pup; drawPlayer(ctx, r, t);
+      const r = o.pup; r.mine = false; drawPlayer(ctx, r, t);   // (other players don't get YOUR accessories)
       const enemy = this.isEnemy(o), col = enemy ? '#ff6a6a' : '#7dffb0', tag = this.label(o);
       ctx.font = '900 11px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = 'rgba(0,0,0,0.55)'; Draw.rr(ctx, r.x + r.w / 2 - 26, r.y - 34, 52, 16, 8); ctx.fill();

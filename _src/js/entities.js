@@ -511,13 +511,13 @@ function drawPlayer(ctx, p, t) {
   if (p.attackT > 0) {
     // head first so the slash sweeps in front of it
     ctx.save(); ctx.translate(shX * 0.9, shY - 9 + (running ? -Math.abs(Math.sin(ph)) * 0.6 : 0)); ctx.scale(0.92, 0.92);
-    drawHead(ctx, p.head, t);
+    drawHead(ctx, p.head, t); if (p.mine !== false && Save.data.headAcc && !(customHead(p.head) && customHead(p.head).photo)) drawAccessories(ctx, Save.data.headAcc[p.head], false);
     ctx.restore();
     drawAttack();
   } else {
     drawSwordArm();
     ctx.save(); ctx.translate(shX * 0.9, shY - 9 + (running ? -Math.abs(Math.sin(ph)) * 0.6 : 0)); ctx.rotate(lean * 0.4); ctx.scale(0.92, 0.92);
-    drawHead(ctx, p.head, t);
+    drawHead(ctx, p.head, t); if (p.mine !== false && Save.data.headAcc && !(customHead(p.head) && customHead(p.head).photo)) drawAccessories(ctx, Save.data.headAcc[p.head], false);
     ctx.restore();
   }
   ctx.restore();

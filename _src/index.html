@@ -244,6 +244,16 @@
         <button class="back" data-action="menu">Back</button>
       </div>
     </div>
+    <div id="screen-skinacc" class="screen panel hidden">
+      <div class="card center">
+        <h2>Accessories</h2>
+        <p class="sub" id="skinacc-who"></p>
+        <canvas id="skinacc-prev" width="160" height="160"></canvas>
+        <p class="sub">Pick up to 4. They show on this skin whenever you wear it. Free!</p>
+        <div id="skinacc-list" class="bi-colors skinacc-list"></div>
+        <nav class="menu row"><button data-action="shop">Back to Shop</button><button data-action="menu">Menu</button></nav>
+      </div>
+    </div>
 
     <!-- FUSION LAB: a Fusion Token combines two of your heads into a new one -->
     <div id="screen-fuse" class="screen panel hidden">
@@ -419,6 +429,7 @@
         <div class="shop-head">
           <h2>Heads Shop</h2>
           <div class="season">Creepy Collection</div>
+          <button data-action="skin-acc" class="skinacc-btn">🎀 Accessories</button>
           <div class="wallet" id="shop-candy"></div>
         </div>
         <div class="level-tabs shop-tabs" id="shop-tabs"></div>

@@ -511,3 +511,6 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 .heist-card.locked { filter: grayscale(0.8) brightness(0.55); cursor: default; }
 .camp-heist { background: linear-gradient(90deg, #2a1048, #ff5ac8) !important; }
 .heist-title { font-family: Impact, 'Arial Black', sans-serif !important; font-size: 52px !important; background: linear-gradient(180deg, #ffd23a, #ff5a8a 55%, #8a2aff); -webkit-background-clip: text; background-clip: text; color: transparent !important; -webkit-text-stroke: 1px #2a0a3a; text-shadow: none !important; letter-spacing: 2px !important; }
+.skinacc-list { justify-content: center; max-width: 560px; margin: 6px auto; }
+#skinacc-prev { background: radial-gradient(circle, #3a2a6a, #1a1030); border-radius: 16px; border: 2px solid #6a4aa0; }
+.skinacc-btn { margin-left: auto; margin-right: 12px; padding: 6px 14px; border-radius: 10px; border: 2px solid #ff9ad0; background: linear-gradient(180deg, #ff5ac8, #8a2aa8); color: #fff; font: 900 15px Nunito, sans-serif; cursor: pointer; }
