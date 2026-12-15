@@ -24,6 +24,15 @@ const Reset = {
     el('reset-msg').textContent = '';
     UI.show('reset');
   },
+  // a big box in the middle of the screen (you can't miss it)
+  box(title, text, buttons) {
+    let o = document.getElementById('reset-box');
+    if (!o) { o = document.createElement('div'); o.id = 'reset-box'; o.className = 'reset-box'; document.body.appendChild(o); }
+    o.innerHTML = '<div class="reset-box-in"><h2></h2><p></p><div class="row"></div></div>';
+    o.querySelector('h2').textContent = title; o.querySelector('p').textContent = text;
+    for (const [label, cls, fn] of buttons) { const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls; b.onclick = () => { o.remove(); try { fn(); } catch (e) { this.oops(e); } }; o.querySelector('.row').appendChild(b); }
+  },
+  oops(e) { this.box('Reset had a problem', 'Tell Claude this: ' + (e && e.message ? e.message : String(e)), [['OK', '', () => {}]]); },
   everything() {   // fill in the lowest of everything (you still have to press YES)
     const el = (id) => document.getElementById(id);
     for (const id of ['reset-main', 'reset-sudie', 'reset-pibble']) { const s = el(id); s.value = s.options[s.options.length - 1].value; }
@@ -47,7 +56,9 @@ const Reset = {
     if (!changes.length) { msg.textContent = 'Nothing to reset yet! Pick a lower level or fewer tokens above, or press "Reset EVERYTHING".'; return; }
     const sum = changes.join(', ');
     if (!(this.armed && this.armed.sum === sum && Date.now() - this.armed.at < 8000)) {   // press twice to be sure (no popup: some browsers block those)
-      this.armed = { sum, at: Date.now() }; msg.textContent = `⚠️ This can NOT be undone. You will ${sum}.`; el('reset-go').textContent = 'YES, RESET!'; return;
+      this.armed = { sum, at: Date.now() }; msg.textContent = `⚠️ This can NOT be undone. You will ${sum}.`; el('reset-go').textContent = 'YES, RESET!';
+      this.box(`⚠️ RESET?`, `You will ${sum}. This can NOT be undone.`, [['YES, RESET!', 'danger', () => this.apply()], ['Cancel', '', () => { this.armed = null; el('reset-go').textContent = 'Reset'; }]]);
+      return;
     }
     el('reset-go').textContent = 'Reset';
     this.armed = null;
@@ -69,6 +80,6 @@ const Reset = {
     if (typeof Story !== 'undefined' && Story.trim) Story.trim();
     UI.refreshMenu();
     msg.textContent = '✅ Reset done!';
-    setTimeout(() => this.open(), 900);
+    this.box('✅ Reset done!', `You now have ${d.shards.toLocaleString()} tokens.`, [['OK', 'buy', () => this.open()]]);
   },
 };
