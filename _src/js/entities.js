@@ -123,7 +123,8 @@ class Player {
       if (this.dashT <= 0) this.vx = this.dashDir * PHYS.RUN * this.st.speed;
     } else {
       if (this.ctrlLock <= 0) {
-        const target = ix * PHYS.RUN * this.st.speed;
+        if (this.charmT > 0) this.charmT -= 1 / 60;   // RIZZED by James: slow for a moment
+        const target = ix * PHYS.RUN * this.st.speed * (this.charmT > 0 ? 0.5 : 1);
         this.vx = approach(this.vx, target, (this.onGround ? 2800 : 2000) * dt);
         if (ix) this.facing = ix;
       }
@@ -1802,6 +1803,25 @@ class Projectile {
       ctx.fillRect(-7.6, -9, 2.4, 13); ctx.fillRect(5.2, -9, 2.4, 13);                                 // hair down the sides
       ctx.fillStyle = '#1a1010'; Draw.circ(ctx, -2.4, -5, 0.9); Draw.circ(ctx, 2.4, -5, 0.9);
       ctx.fillStyle = '#c8505a'; Draw.ell(ctx, 0, -1.6, 1.6, 1.2);                                     // "wheee!" mouth
+    }
+    else if (this.skin === 'caroline') {   // Caroline: long straight blondish-brown hair, flying through the air
+      ctx.translate(cx, cy); ctx.rotate(Math.sin(this.t * 7) * 0.35);
+      ctx.fillStyle = '#b08a5a'; Draw.rr(ctx, -9.4, -13, 18.8, 26, 6); ctx.fill();                   // long straight hair behind her (down her back)
+      ctx.fillStyle = '#ff7aa8'; Draw.rr(ctx, -6, 2, 12, 11, 3); ctx.fill();                        // pink shirt
+      ctx.strokeStyle = '#f0c4a4'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-6, 4); ctx.lineTo(-11, -4); ctx.moveTo(6, 4); ctx.lineTo(11, -4); ctx.stroke();   // arms up!
+      ctx.strokeStyle = '#3a4a6a'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(-3, 13); ctx.lineTo(-5, 18); ctx.moveTo(3, 13); ctx.lineTo(5, 18); ctx.stroke();   // jeans
+      ctx.fillStyle = '#f0c4a4'; Draw.ell(ctx, 0, -6, 6.5, 7);                                         // face
+      ctx.fillStyle = '#c8a06a'; ctx.beginPath(); ctx.ellipse(0, -9.8, 7.2, 5, 0, Math.PI, Math.PI * 2); ctx.fill();   // hair on top, parted in the middle
+      ctx.fillRect(-7.8, -10, 2.6, 16); ctx.fillRect(5.2, -10, 2.6, 16);                               // long straight hair down the sides
+      ctx.fillStyle = '#e0c088'; ctx.fillRect(-0.4, -14.6, 0.8, 4.4);                                  // the part
+      ctx.fillStyle = '#2a1a10'; Draw.circ(ctx, -2.4, -5, 0.9); Draw.circ(ctx, 2.4, -5, 0.9);
+      ctx.fillStyle = '#c8505a'; Draw.ell(ctx, 0, -1.6, 1.6, 1.2);
+    }
+    else if (this.skin === 'rizzheart') {   // a pink RIZZ heart
+      ctx.translate(cx, cy); const s = 1 + Math.sin(this.t * 12) * 0.12; ctx.scale(s, s);
+      setGlow(ctx, '#ff6aa8', 10); ctx.fillStyle = '#ff5a9a';
+      ctx.beginPath(); ctx.moveTo(0, 7); ctx.bezierCurveTo(-11, -1, -6, -10, 0, -4); ctx.bezierCurveTo(6, -10, 11, -1, 0, 7); ctx.fill(); clearGlow(ctx);
+      ctx.fillStyle = 'rgba(255,255,255,0.6)'; Draw.ell(ctx, -3.4, -3.6, 1.8, 1.2, -0.5);
     }
     else if (this.skin === 'chromebook') {   // a flying Chromebook, flipping open and shut
       ctx.translate(cx, cy); ctx.rotate(this.t * 8);
