@@ -1,6 +1,6 @@
 // Menus, shop and overlays (HTML on top of the canvas).
 const UI = {
-  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'sudie', 'daily', 'records', 'fuse', 'ideas', 'sellheads', 'quests', 'mp', 'mpwait', 'mpresult', 'friends', 'invite', 'gift', 'trade', 'story', 'pibble', 'campaign', 'scene', 'bossideas', 'reset', 'heist', 'skinacc'],
+  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'sudie', 'daily', 'records', 'fuse', 'ideas', 'sellheads', 'quests', 'mp', 'mpwait', 'mpresult', 'friends', 'invite', 'gift', 'trade', 'story', 'pibble', 'campaign', 'scene', 'bossideas', 'reset', 'heist', 'skinacc', 'maker'],
   shopAnim: null,
 
   init() {
@@ -377,6 +377,7 @@ const UI = {
       case 'story': Story.open(); break;
       case 'pibble': openPibble(); break;
       case 'heist': openHeist(); break;
+      case 'maker': Maker.open(); break;
       case 'skin-acc': this.openSkinAcc(); break;
       case 'campaign': Campaign.open(); break;
       case 'bossideas': BOSS_IDEAS.open(); break;

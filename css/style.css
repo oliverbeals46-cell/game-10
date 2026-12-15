@@ -517,3 +517,45 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 .freeze-btn { background: linear-gradient(180deg, #7ad8ff, #2a6ad8) !important; color: #fff !important; }
 .daily-freezes { font-weight: 800; color: #bfeaff; }
 .freeze-btn { display: block; margin: 0 auto 12px; padding: 8px 18px; font-size: 15px; white-space: nowrap; width: auto !important; }
+.maker-btn { background: linear-gradient(180deg, #ffb02a, #d8621a) !important; color: #fff !important; }
+.card.maker-panel { width: 1240px; max-height: 712px; padding: 8px 12px; overflow: hidden; background: linear-gradient(#1d1333, #120a22); border-color: #ffb02a; }
+.mk-top, .mk-opts, .mk-bottom { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mk-top button, .mk-opts button, .mk-bottom button { padding: 5px 12px; font-size: 14px; margin: 0; width: auto; min-width: 0; }
+.mk-title { margin: 0 6px 0 0; font-size: 24px; color: #ffd28a; }
+.maker-panel select, .maker-panel input { font: 600 13px Nunito, sans-serif; padding: 4px 6px; border-radius: 8px; border: 1px solid #5b3f8c; background: #0e0820; color: #fff; }
+.maker-panel label { font: 700 13px Nunito, sans-serif; color: #c9b8f0; display: flex; align-items: center; gap: 4px; }
+#mk-name { width: 140px; } #mk-sign { width: 170px; } #mk-code { flex: 1; min-width: 200px; }
+.mk-play { background: linear-gradient(180deg, #5aff8a, #1aa84a) !important; color: #06240e !important; font-weight: 900; }
+.mk-tools { display: grid; grid-template-columns: repeat(20, 1fr); gap: 3px; margin: 6px 0; }
+.mk-tool { padding: 2px 0 !important; margin: 0 !important; width: auto !important; min-width: 0 !important; display: flex; flex-direction: column; align-items: center; font-size: 18px; line-height: 1.1; border-radius: 8px; }
+.mk-tool small { font-size: 9px; font-weight: 700; white-space: nowrap; overflow: hidden; max-width: 100%; }
+.mk-tool.on { outline: 3px solid #ffe14a; background: #4a2a7a !important; }
+.mk-opts { margin-bottom: 6px; }
+.mk-row { display: flex; align-items: stretch; gap: 4px; }
+.mk-arrow { padding: 0 6px !important; margin: 0 !important; width: auto !important; min-width: 0 !important; font-size: 16px; }
+.mk-wrap { flex: 1; overflow-x: auto; overflow-y: hidden; border: 2px solid #5b3f8c; border-radius: 8px; height: 498px; }
+#mk-canvas { display: block; touch-action: none; }
+.mk-msg { flex-basis: 100%; margin: 4px 0 2px; font: 700 13px Nunito, sans-serif; color: #ffe8b0; min-height: 18px; text-align: left; }
+.card.maker-panel { box-sizing: border-box; max-width: 98vw; }
+.mk-wrap { min-width: 0; }
+.mk-row { width: 100%; }
+.maker-panel h2.mk-title { font: 900 22px Nunito, sans-serif; letter-spacing: 1px; text-shadow: 0 0 10px #ff8a1a; }
+.maker-panel button { background: linear-gradient(180deg, #4a2f7a, #2c1a4c); color: #fff; border: 2px solid #7a5ac0; border-radius: 10px; font-family: Nunito, sans-serif; font-weight: 800; cursor: pointer; }
+.maker-panel button:hover { filter: brightness(1.2); }
+.mk-tool { color: #fff; }
+.card.maker-panel { width: 944px; max-height: 536px; padding: 6px 8px; }
+.mk-top, .mk-opts, .mk-bottom { gap: 5px; }
+.mk-top button, .mk-opts button, .mk-bottom button { padding: 3px 8px; font-size: 12px; }
+.maker-panel h2.mk-title { font-size: 17px; margin: 0; }
+.maker-panel select, .maker-panel input { font-size: 11px; padding: 2px 4px; }
+.maker-panel label { font-size: 11px; }
+#mk-name { width: 110px; } #mk-sign { width: 150px; }
+.mk-tools { margin: 4px 0; gap: 2px; }
+.mk-tool { font-size: 15px; border-width: 1px !important; }
+.mk-tool small { font-size: 7.5px; }
+.mk-opts { margin-bottom: 4px; }
+.mk-wrap { height: 376px; }
+.mk-msg { font-size: 11px; margin: 2px 0 1px; min-height: 15px; }
+.mk-wrap { height: 372px; }
+#mk-sign { width: 120px; }
+#mk-enemy, #mk-boss { max-width: 150px; }

@@ -63,7 +63,7 @@ const Game = {
     this.checkpoint = { ...this.spawnPoint };
     this.player = new Player(this.checkpoint.x, this.checkpoint.y, Save.data.equipped);
     // Shards are rare now: only about 6 small ones (spread along the level) and 1 big one per level.
-    const few = (list, k) => list.length <= k ? list : Array.from({ length: k }, (_, i) => list[Math.floor((i + 0.5) * list.length / k)]);
+    const few = (list, k) => def.custom || list.length <= k ? list : Array.from({ length: k }, (_, i) => list[Math.floor((i + 0.5) * list.length / k)]);
     this.pickups = few(def.shards, 6).map(([x, y]) => new Shard(x * TILE + 16, y * TILE + 16));
     this.pickups.push(...few(def.bigShards || [], 1).map(([x, y]) => new Shard(x * TILE + 16, y * TILE + 16, { big: true })));
     this.pickups.forEach((s, i) => (s.id = i));
@@ -138,11 +138,11 @@ const Game = {
   // Save mid-level progress so closing the tab never loses it.
   saveResume() {
     if (this.mp) return;   // multiplayer is never saved mid-match
-    if (!this.world || this.completed || this.def.holiday) return;
+    if (!this.world || this.completed || this.def.holiday || this.def.custom) return;
     const lit = this.checkpoints.filter((c) => c.lit).length;
     Save.setResume({ level: this.levelNum, checkpoint: lit, time: this.stats.time, deaths: this.stats.deaths, shards: this.stats.shards, taken: this.taken });
   },
-  exitToLevels() { if (this.mp) { MP.leave(); return; } const sudie = this.def && this.def.sudie, pib = this.def && this.def.pibble, hst = this.def && this.def.heist; this.saveResume(); this.state = 'menu'; this.world = null; Sfx.stopMusic(); Save.write(); Art.applyTheme(themeForLevel(1)); this.menuDummy = this.makeDummy(Save.data.equipped); if (sudie) UI.openSudie(); else if (pib) openPibble(); else if (hst) openHeist(); else UI.openLevels(); },
+  exitToLevels() { if (this.mp) { MP.leave(); return; } if (this.def && this.def.custom) { this.state = 'menu'; this.world = null; Sfx.stopMusic(); Art.applyTheme(themeForLevel(1)); this.menuDummy = this.makeDummy(Save.data.equipped); Maker.open(); return; } const sudie = this.def && this.def.sudie, pib = this.def && this.def.pibble, hst = this.def && this.def.heist; this.saveResume(); this.state = 'menu'; this.world = null; Sfx.stopMusic(); Save.write(); Art.applyTheme(themeForLevel(1)); this.menuDummy = this.makeDummy(Save.data.equipped); if (sudie) UI.openSudie(); else if (pib) openPibble(); else if (hst) openHeist(); else UI.openLevels(); },
   quitToMenu() { if (this.mp) { MP.leave(); return; } this.saveResume(); this.state = 'menu'; this.world = null; Art.applyTheme(themeForLevel(1)); Sfx.stopMusic(); Save.write(); this.menuDummy = this.makeDummy(Save.data.equipped); UI.refreshMenu(); UI.show('menu'); },
 
   /* ---------------- main loop ---------------- */
@@ -483,6 +483,7 @@ const Game = {
   collectShard(s) {
     let val = (s.small ? s.value * this.player.st.shardMul : s.value) * this.player.st.cash;   // Pie Phantom: small shards worth 2; Cash: all shards x1.5
     this.shardCarry = (this.shardCarry || 0) + val; val = Math.floor(this.shardCarry + 1e-9); this.shardCarry -= val;   // only whole shards (the leftover half is kept for the next one)
+    if (this.def.custom) val = 0;   // MY LEVELS: tokens are just for fun (no free tokens from homemade levels)
     Save.data.shards += val;
     Save.data.shardsEarned = (Save.data.shardsEarned || 0) + val;
     if (val > 0) QUESTS.track('tokens', val);
@@ -532,6 +533,7 @@ const Game = {
     this.burst(this.finish.x, this.finish.y - 60, 60, '#c070ff', 420);
     this.burst(this.finish.x, this.finish.y - 60, 30, '#ffd84d', 320);
     this.toast('LEVEL COMPLETE!', 3);
+    if (this.def.custom) { Save.data.resume = null; this.finishT = 1.8; return; }   // a homemade level: no unlocks or records
     // new attacks unlock every 20 levels (Level 20, 40, ...)
     // ...but ONLY if you beat every level before this one too (no skipping ahead with a code)
     this.wasBeaten = !!Save.data.levels[this.key];
@@ -562,6 +564,7 @@ const Game = {
   },
 
   showVictory() {
+    if (this.def.custom) { this.state = 'menu'; Sfx.stopMusic(); const st = this.stats; setTimeout(() => { this.world = null; Art.applyTheme(themeForLevel(1)); this.menuDummy = this.makeDummy(Save.data.equipped); Maker.won(st); }, 0); return; }
     this.state = 'victory';
     UI.showVictory(this.stats, this.newUnlock, Save.data.best[this.key], this.newRecord);
   },
@@ -855,7 +858,7 @@ const Game = {
     // level + checkpoint label (top-center)
     const lit = this.checkpoints.filter((c) => c.lit).length;
     ctx.font = '700 12px Nunito, sans-serif'; ctx.textAlign = 'center';
-    const label = this.def.holiday ? `${this.def.title}   ·   Tokens ${this.stats.shards} / ${this.shardTotal}` : `${this.def.sudie ? 'Sudie ' + this.def.sudie : this.def.pibble ? 'Pibble ' + this.def.pibble : this.def.heist ? 'Palm Bay ' + this.def.heist : 'Level ' + this.def.number}   ·   Checkpoint ${lit} / ${this.checkpoints.length}   ·   Tokens ${this.stats.shards} / ${this.shardTotal}`;
+    const label = this.def.custom ? `MY LEVEL: ${this.def.levelName}   ·   Checkpoint ${lit} / ${this.checkpoints.length}   ·   Tokens ${this.stats.shards} / ${this.shardTotal}` : this.def.holiday ? `${this.def.title}   ·   Tokens ${this.stats.shards} / ${this.shardTotal}` : `${this.def.sudie ? 'Sudie ' + this.def.sudie : this.def.pibble ? 'Pibble ' + this.def.pibble : this.def.heist ? 'Palm Bay ' + this.def.heist : 'Level ' + this.def.number}   ·   Checkpoint ${lit} / ${this.checkpoints.length}   ·   Tokens ${this.stats.shards} / ${this.shardTotal}`;
     const lw = ctx.measureText(label).width + 24;
     ctx.fillStyle = 'rgba(8,5,16,0.55)'; Draw.rr(ctx, VIEW_W / 2 - lw / 2, 14, lw, 26, 9); ctx.fill();
     ctx.fillStyle = '#d8ccf0'; ctx.fillText(label, VIEW_W / 2, 28);
@@ -908,7 +911,7 @@ const Game = {
       ctx.fillText(mania ? this.maniaTitle : this.def.arena.name, VIEW_W / 2, 180);
       clearGlow(ctx);
       ctx.fillStyle = mania && this.maniaSub === 'FINAL BOSS' ? '#ffd040' : '#c9b8f0'; ctx.font = mania ? '900 20px Nunito, sans-serif' : '700 15px Nunito, sans-serif';
-      ctx.fillText(mania ? this.maniaSub : this.def.holiday ? 'Holiday Exclusive Boss' : this.def.sudie ? `Sudie Spectacular · Level ${this.def.sudie}` : this.def.pibble ? `Pibble Escape · Level ${this.def.pibble}` : this.def.heist ? `Palm Bay Heist · Level ${this.def.heist}` : `Boss of Level ${this.def.number}`, VIEW_W / 2, 225);
+      ctx.fillText(mania ? this.maniaSub : this.def.custom ? 'Boss of your own level' : this.def.holiday ? 'Holiday Exclusive Boss' : this.def.sudie ? `Sudie Spectacular · Level ${this.def.sudie}` : this.def.pibble ? `Pibble Escape · Level ${this.def.pibble}` : this.def.heist ? `Palm Bay Heist · Level ${this.def.heist}` : `Boss of Level ${this.def.number}`, VIEW_W / 2, 225);
       ctx.globalAlpha = 1;
     }
     if (this.titleT > 0) {
@@ -916,7 +919,7 @@ const Game = {
       ctx.globalAlpha = Math.max(0, a);
       ctx.fillStyle = '#e8e0cc'; ctx.font = '64px Creepster, Nunito, cursive';
       setGlow(ctx, '#c8102e', 18);
-      ctx.fillText(this.def.sudie ? `SUDIE ${this.def.sudie}` : this.def.pibble ? `PIBBLE ${this.def.pibble}` : this.def.heist ? `PALM BAY ${this.def.heist}` : `LEVEL ${this.def.number}`, VIEW_W / 2, 170);
+      ctx.fillText(this.def.custom ? 'MY LEVEL' : this.def.sudie ? `SUDIE ${this.def.sudie}` : this.def.pibble ? `PIBBLE ${this.def.pibble}` : this.def.heist ? `PALM BAY ${this.def.heist}` : `LEVEL ${this.def.number}`, VIEW_W / 2, 170);
       clearGlow(ctx);
       ctx.fillStyle = '#c9b8f0'; ctx.font = '700 15px Nunito, sans-serif';
       ctx.fillText(this.def.levelName ? `"${this.def.levelName}"` : this.def.arena ? 'A boss waits at the end...' : 'Reach the portal!', VIEW_W / 2, 215);
