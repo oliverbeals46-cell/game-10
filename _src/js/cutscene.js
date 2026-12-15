@@ -125,6 +125,14 @@ const STORY_PIBBLE_CP = [['you', 'These jumps are SO hard.'], ['narr', 'Somewher
 
 const Cutscene = {
   lines: [], i: 0, shown: 0, on: false, bars: 0,
+  seen: new Set(),
+  // FEWER CUTSCENES: each scene plays once (not again after dying or replaying), only on levels you haven't beaten,
+  // and it's kept short.
+  once(key, lines, max) {
+    const g = typeof Game !== 'undefined' ? Game : null;
+    if (!g || !g.def || (Save.data.levels || {})['l' + g.def.number] || this.seen.has(key)) return;
+    this.seen.add(key); this.play((lines || []).filter(Boolean).slice(0, max));
+  },
   play(lines) {
     lines = (lines || []).filter(Boolean); if (!lines.length || (typeof Game !== 'undefined' && Game.mp)) return;
     this.lines = lines; this.i = 0; this.shown = 0; this.on = true;
@@ -138,11 +146,13 @@ const Cutscene = {
   levelStart(g, resumed) {
     const m = this.mode(g); if (!m || resumed) return;
     const d = g.def;
-    if (m === 'main') { const a = this.act(d.number), k = d.number - a.from; this.play(k === 0 ? a.intro : [a.talk[(k * 2) % a.talk.length], a.talk[(k * 2 + 1) % a.talk.length]]); }
-    if (m === 'sudie') this.play(STORY_SUDIE.intro[d.sudie]);
-    if (m === 'pibble') { const S = PIBBLE_LEVELS[d.pibble - 1]; this.play([['narr', S.story], d.pibble === 11 ? ['you', 'Wait... I escaped. Why are there MORE Pibbles?'] : ['you', S.boss ? 'Here we go...' : ['Okay. Hard parkour. I got this.', 'No falling. No falling. No falling.', 'One jump at a time.'][d.pibble % 3]]]); }
+    const key = 'start' + d.number;
+    if (m === 'main') { const a = this.act(d.number), k = d.number - a.from; if (k === 0) this.once(key, a.intro, 3); else if (k % 3 === 1) this.once(key, [a.talk[k % a.talk.length]], 1); }   // a short line only every few levels
+    if (m === 'sudie') this.once(key, STORY_SUDIE.intro[d.sudie], 2);
+    if (m === 'pibble') { const S = PIBBLE_LEVELS[d.pibble - 1]; this.once(key, [['narr', S.story], d.pibble === 11 ? ['you', 'Wait... I escaped. Why are there MORE Pibbles?'] : ['you', S.boss ? 'Here we go...' : ['Okay. Hard parkour. I got this.', 'No falling. No falling. No falling.', 'One jump at a time.'][d.pibble % 3]]], 1); }
   },
   checkpoint(g, n) {
+    return;   // (checkpoint scenes removed: fewer cutscenes)
     const m = this.mode(g); if (!m || n > 2) return;   // a little story at the first 2 checkpoints
     const d = g.def, k = (d.number * 3 + n) | 0;
     if (m === 'main') { const a = this.act(d.number); this.play([a.cp[k % a.cp.length]]); }
@@ -156,9 +166,9 @@ const Cutscene = {
   },
   bossStart(g) {
     const m = this.mode(g), A = g.def.arena; if (!m) return;
-    const id = this.bossId(g); const S = this.key(m, id); if (S) this.play(S.intro);
+    const id = this.bossId(g); const S = this.key(m, id); if (S) this.once('boss' + g.def.number, S.intro, 2);
   },
-  bossDown(g) { const m = this.mode(g); if (!m) return; const S = this.key(m, this.bossId(g)); if (S) this.play(S.end); },
+  bossDown(g) { const m = this.mode(g); if (!m) return; const S = this.key(m, this.bossId(g)); if (S) this.once('down' + g.def.number, S.end, 1); },
   bossId(g) {
     const d = g.def;
     if (d.sudie) return SUDIE_LEVELS[d.sudie - 1].boss;
