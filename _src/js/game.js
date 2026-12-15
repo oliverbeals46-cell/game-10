@@ -117,6 +117,7 @@ const Game = {
       this.titleT = 0;
       this.toast(cp ? `Welcome back! Continuing from checkpoint ${r.checkpoint}` : 'Welcome back!', 2.6);
     }
+    if (def.heist) Heist.reset(this);
     Cutscene.on = false; Cutscene.bars = 0; Cutscene.levelStart(this, !!(r && r.level === n));
     // Holiday bosses only give shards the FIRST time you beat them. After that you play just for fun.
     this.noShards = !!(def.holiday && (Save.data.holiday || {})[HOLIDAY[n].id]);
@@ -172,6 +173,7 @@ const Game = {
     this.toasts = this.toasts.filter((m) => m.t > 0);
     if (this.freeze > 0) { this.freeze -= dt; return; }
     this.updateParticles(dt);
+    if (this.def && this.def.heist) Heist.step(dt, this);   // Palm Bay: wanted stars and police drones
     if (this.mp) { MP.step(dt, this); if (!this.world) return; }   // MULTIPLAYER
 
     for (const pl of this.platforms) pl.update(dt, this);
@@ -780,6 +782,7 @@ const Game = {
 
     this.drawHUD(ctx);
     this.drawOverlays(ctx);
+    if (this.def && this.def.heist && !this.mp) Heist.hud(ctx, this);
     Cutscene.draw(ctx, performance.now() / 1000);
     if (this.preview) {
       const left = Math.max(0, Math.ceil(this.preview.dur - this.preview.t));

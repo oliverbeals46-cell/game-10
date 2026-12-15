@@ -639,7 +639,7 @@ function drawHead(ctx, id, t, opts = {}) {
   if (!flash && !opts.noShadow) { ctx.fillStyle = 'rgba(0,0,0,0.35)'; Draw.ell(ctx, 1, 11, 10, 3); }
 
   if (typeof id === 'string' && id.startsWith('sr_')) { drawSkullrun(ctx, id, t, flash); ctx.restore(); return; }
-  if (typeof id === 'string' && id.startsWith('hs_') && typeof drawHeistHead === 'function') { drawHeistHead(ctx, id, t, flash); ctx.restore(); return; }   // Palm Bay Pack
+  if (typeof id === 'string' && id.startsWith('hs_') && typeof HEIST_COUNT !== 'undefined') { drawHeistHead(ctx, id, t, flash); ctx.restore(); return; }   // Palm Bay Pack
   const mine = customHead(id);
   if (!mine && typeof id === 'string' && id.startsWith('pm_')) id = 'mask';   // someone else's photo mask: you only see the Hollow Mask
   if (mine) {
