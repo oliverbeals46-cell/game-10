@@ -61,7 +61,7 @@
     </div>
 
     <!-- FRIENDS -->
-    <div id="friend-pop" class="friend-pop hidden"><p id="friend-pop-text"></p><div id="friend-pop-actions" class="friend-pop-actions"></div></div>
+    <div id="chat-toast" class="chat-toast hidden"></div><div id="friend-pop" class="friend-pop hidden"><p id="friend-pop-text"></p><div id="friend-pop-actions" class="friend-pop-actions"></div></div>
     <div id="screen-friends" class="screen panel hidden">
       <div class="card wide center friends-panel">
         <h2 class="friends-title">FRIENDS</h2>
@@ -70,7 +70,7 @@
         <div class="friend-add"><input id="friend-add-code" maxlength="12" placeholder="Their code (HH-...)"><input id="friend-add-name" maxlength="16" placeholder="Their name"><button data-action="friend-add" class="buy">Add friend</button></div>
         <p id="friend-add-msg" class="friend-msg"></p>
         <div id="friend-list" class="friend-list"></div>
-        <nav class="menu row"><button data-action="friends-refresh">Refresh</button><button data-action="menu">Back</button></nav>
+        <nav class="menu row"><button data-action="chat" class="chat-btn">💬 Chat</button><button data-action="friends-refresh">Refresh</button><button data-action="menu">Back</button></nav>
       </div>
     </div>
     <div id="screen-invite" class="screen panel hidden">
@@ -92,14 +92,33 @@
       </div>
     </div>
 
+    <div id="screen-chat" class="screen panel hidden">
+      <div class="card wide friends-panel chat-panel">
+        <h2 class="friends-title">💬 CHAT <small class="sub">friends only</small></h2>
+        <div class="chat-cols">
+          <div id="chat-friends" class="chat-friends"></div>
+          <div class="chat-main">
+            <div class="chat-top"><b id="chat-who"></b><button data-action="chat-mute" id="chat-mute">🔕 Mute</button></div>
+            <div id="chat-log" class="chat-log"></div>
+            <div class="chat-quick"><button data-chat="👋 Hi!">👋 Hi!</button><button data-chat="GG!">GG!</button><button data-chat="Want to play?">Want to play?</button><button data-chat="Trade?">Trade?</button><button data-chat="😂">😂</button><button data-chat="👍">👍</button></div>
+            <div class="chat-send"><input id="chat-in" maxlength="120" placeholder="Type a message..." autocomplete="off"><button data-action="chat-send" class="buy">Send</button></div>
+            <p id="chat-msg" class="friend-msg"></p>
+          </div>
+        </div>
+        <p class="sub chat-rules">Be nice! Bad words, links, emails and phone numbers are blocked. Never share your real name, address or passwords.</p>
+        <nav class="menu row"><button data-action="friends">Friends</button><button data-action="menu">Back</button></nav>
+      </div>
+    </div>
     <div id="screen-trade" class="screen panel hidden">
       <div class="card wide center friends-panel">
         <h2>Trade with <span id="trade-who"></span> 🤝</h2>
         <div class="trade-cols">
           <div class="trade-col"><h3>You GIVE</h3><p class="sub">You have <b id="trade-have">0</b> tokens</p>
-            <input id="trade-give-tokens" type="number" min="0" placeholder="Tokens to give"><div id="trade-give-heads" class="reset-heads"></div></div>
+            <input id="trade-give-tokens" type="number" min="0" placeholder="Tokens to give">
+            <p class="sub">Fusion Tokens: you have <b id="trade-have-fz">0</b></p><input id="trade-give-fz" type="number" min="0" placeholder="Fusion Tokens to give"><div id="trade-give-heads" class="reset-heads"></div></div>
           <div class="trade-col"><h3>You GET</h3><p class="sub">They have <b id="trade-their-tokens">?</b> tokens</p>
-            <input id="trade-want-tokens" type="number" min="0" placeholder="Tokens to get"><div id="trade-want-heads" class="reset-heads"></div></div>
+            <input id="trade-want-tokens" type="number" min="0" placeholder="Tokens to get">
+            <p class="sub">Fusion Tokens: they have <b id="trade-their-fz">?</b></p><input id="trade-want-fz" type="number" min="0" placeholder="Fusion Tokens to get"><div id="trade-want-heads" class="reset-heads"></div></div>
         </div>
         <p id="trade-msg" class="friend-msg"></p>
         <nav class="menu row"><button data-action="trade-send" class="buy">Send trade offer</button><button data-action="friends">Back</button></nav>
@@ -288,6 +307,7 @@
           <h2>Fusion Lab</h2>
           <div class="season">A whole new head every time!</div>
           <div class="wallet" id="fuse-tokens"></div>
+          <button id="fuse-sell" class="fuse-sell">Sell 1 Fusion Token: +50 tokens</button>
         </div>
         <div class="fuse-top">
           <div class="fuse-slot" id="fuse-a"><canvas width="200" height="170"></canvas><span>Pick a head</span></div>
@@ -595,6 +615,7 @@
   <script src="js/mp.js"></script>
   <script src="js/friends.js"></script>
   <script src="js/trade.js"></script>
+  <script src="js/chat.js"></script>
   <script src="js/reset.js"></script>
   <script src="js/story.js"></script>
   <script src="js/pibble.js"></script>

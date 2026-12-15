@@ -2,7 +2,7 @@
 // FRIENDS: every player gets a FRIEND CODE (like HH-4K9P2Q). Add a friend by typing their code.
 // YOU choose what to call each friend (that name stays on your own device, it is never sent).
 // While the game is open you are "online": friends can see you, invite you to multiplayer
-// games, and send you gifts (tokens, or a head they bought for you). There is no chat.
+// games, and send you gifts (tokens, or a head they bought for you), trade, and CHAT (friends only, see chat.js).
 // Messages go through the multiplayer server (see Relay in mp.js), so invites and gifts
 // only work while BOTH of you have the game open.
 // =====================================================================================
@@ -69,6 +69,9 @@ const Friends = {
         if (!from || !this.isFriend(from)) { reply({ t: 'no' }); return; }   // invites only from friends
         reply({ t: 'ok' });
         this.popup({ kind: 'invite', from, mode: d.mode, boss: d.boss, n: d.n, room: d.room }); return;
+      case 'chat':
+        if (!from || !this.isFriend(from)) { reply({ t: 'no' }); return; }   // chat only with friends
+        Chat.recv(d, reply, from); return;
       case 'inv': case 'trade': case 'tradeok':
         if (!from || !this.isFriend(from)) { reply({ t: 'no' }); return; }   // trading only with friends
         Trade.recv(d, reply, from); return;
@@ -137,6 +140,7 @@ const Friends = {
       mk('Invite', 'buy', () => this.openInvite(f), st !== 'online');
       mk('Gift', 'gift', () => this.openGift(f), st !== 'online' && st !== 'busy');
       mk('Trade', 'trade', () => Trade.open(f), st !== 'online' && st !== 'busy');
+      mk('💬', 'chat-btn', () => Chat.open(f));
       mk('✕', 'friend-x', () => { if (confirm(`Remove ${f.name} from your friends?`)) { this.remove(f.code); } });
       box.appendChild(row);
     }
