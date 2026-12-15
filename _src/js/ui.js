@@ -538,7 +538,7 @@ const UI = {
     d.devUnlock = true; d.codeV = 2; d.revoked = [];
     d.unlocks = d.unlocks || {}; for (const a of ATTACKS) d.unlocks[a.id] = true;   // every attack
     // every head from THIS game. Skull Run heads only ever come from the Collab code.
-    for (const h of HEADS) if (h.set !== 'skullrun' && !d.owned.includes(h.id)) d.owned.push(h.id);
+    for (const h of HEADS) if (h.set !== 'skullrun' && !h.code && !d.owned.includes(h.id)) d.owned.push(h.id);
     // Skull Run heads NEVER come from this code. If they weren't from the Collab code, they go away.
     if (!d.collabUsed) {
       d.srCode = false;
@@ -582,6 +582,22 @@ const UI = {
     this.refreshMenu();
     return true;
   },
+  // the TOTEM code: gives the Pet Totem Pole head (MJ, Rosie and Ralph stacked). (Only its fingerprint is stored.)
+  TOTEM_HASH: 'fbb8f134710972e41c09c6385990ad1594bf8356ee012e19519d4a6e1258aa3d',
+  async redeemTotem(raw, msg) {
+    try {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('hallowheads-totem:' + raw.toLowerCase().replace(/[^a-z0-9]/g, '')));
+      const hash = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+      if (hash !== this.TOTEM_HASH) return false;
+    } catch (e) { return false; }
+    const d = Save.data;
+    if (!d.owned.includes('totem')) { d.owned.push('totem'); Save.gotHead('totem'); }
+    d.equipped = 'totem'; Save.write(); if (Game.makeDummy) Game.menuDummy = Game.makeDummy('totem');
+    Sfx.play('buy'); setTimeout(() => Sfx.play('buy'), 180);
+    msg.textContent = 'PET TOTEM POLE unlocked! MJ, Rosie and Ralph, stacked up. You are wearing it now!';
+    this.refreshMenu();
+    return true;
+  },
   // the EMPLOYEE code: +1,000 tokens EVERY time you type it. (Only its fingerprint is stored.)
   EMPLOYEE_HASH: 'e9b2216ecab7cfd7ac9c86b4464454ac56078168e5edae120ff6b247c403e1de',
   async redeemEmployee(raw, msg) {
@@ -616,6 +632,7 @@ const UI = {
       if (await this.redeemCollab(inp.value, msg)) { inp.value = ''; return; }
       if (await this.redeemEmployee(inp.value, msg)) { inp.value = ''; return; }
       if (await this.redeemBens(inp.value, msg)) { inp.value = ''; return; }
+      if (await this.redeemTotem(inp.value, msg)) { inp.value = ''; return; }
       if (Save.importCode(inp.value)) { Sfx.play('buy'); msg.textContent = 'Backup code loaded! Your progress is back.'; inp.value = ''; this.refreshMenu(); return; }
       Sfx.play('deny'); msg.textContent = 'Wrong code.'; inp.value = ''; return;
     }
@@ -767,6 +784,7 @@ const UI = {
       c.btn.className = '';
       if (eq) { c.btn.textContent = 'Equipped'; c.btn.classList.add('on'); }
       else if (owned) c.btn.textContent = 'Equip';
+      else if (c.h.code) { c.btn.textContent = 'Secret code only'; c.btn.classList.add('locked'); }
       else if (c.h.pocket) { c.btn.textContent = `${c.h.pocket}: Pocket Monster Pack only`; c.btn.classList.add('locked'); }
       else if (c.h.streak) { c.btn.textContent = `Streak: Day ${Math.min(this.dailyInfo().claimed ? this.dailyInfo().day : this.dailyInfo().day - 1, c.h.streak)} / ${c.h.streak}`; c.btn.classList.add('locked'); }
       else if (c.h.set && !setOnSale(c.h.set)) {
@@ -859,7 +877,7 @@ const UI = {
     if (d.equipped === h.id) return;
     if (d.owned.includes(h.id)) { d.equipped = h.id; Sfx.play('click'); }
     else if (h.set && !setOnSale(h.set)) { Sfx.play('deny'); return; }
-    else if (h.streak || h.pocket) { Sfx.play('deny'); return; }   // streak skins and Pocket Monsters can't be bought   // streak skins can't be bought, only earned
+    else if (h.streak || h.pocket || h.code) { Sfx.play('deny'); return; }   // streak skins and Pocket Monsters can't be bought   // streak skins can't be bought, only earned
     else if (d.shards >= h.price) { d.shards -= h.price; d.owned.push(h.id); d.equipped = h.id; if (Array.isArray(d.revoked)) d.revoked = d.revoked.filter((x) => x !== h.id); Save.gotHead(h.id); QUESTS.track('buyhead'); Sfx.play('buy'); }
     else { Sfx.play('deny'); return; }
     Save.write();

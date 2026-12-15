@@ -59,6 +59,7 @@ const HEADS = [
   { id: 'kreek',     set: 'jupiter', name: 'KreekCraft',      price: 2300, accent: '#e8402a', perk: 'King of Roblox obbys: TRIPLE jump', stats: { airJumps: 1 } },
   { id: 'joeb',      set: 'jupiter', name: 'Joe Bartolozzi',  price: 2300, accent: '#9aa0a8', perk: 'Super strong: +30% damage and faster slashes', stats: { dmg: 1.3, atkCd: 0.85 } },
   { id: 'cash',      set: 'dogs', name: 'Cash',            price: 1000, accent: '#e8903a', perk: 'A Shiba Inu who loves money: every token is worth 1.5x', stats: { cash: 1.5 } },
+  { id: 'totem',     set: 'dogs', name: 'Pet Totem Pole',  price: 0, code: true, accent: '#a8703a', perk: 'MJ, Rosie and Ralph stacked up in a totem pole! Secret code only. Has all 3 powers: nine lives, eats anything, runs fast', stats: { shield: 1, eatAll: 1, speed: 1.3, jump: 1.05 } },
   { id: 'mj',        set: 'dogs', name: 'MJ',              price: 20000, accent: '#5ab8ff', perk: 'GANGSTER MJ: shades, a gold chain and a WATER GUN (hold L or V to squirt). Nine lives: survives one monster hit per checkpoint, and jumps higher', stats: { shield: 1, jump: 1.08, squirt: 1 } },
   { id: 'octokey',   set: 'jupiter', name: 'Octo-Key',        price: 1000, accent: '#b060ff', perk: 'A purple space octopus shaped like a key: floaty tentacle jumps, and its big eye sees far in the dark', stats: { floaty: 0.55, light: 1.8 } },
   { id: 'rosie',     set: 'dogs', name: 'Rosie',           price: 50000, accent: '#e8b04a', perk: 'A golden retriever who can EAT ANYTHING, even BOSSES: run into a boss and she takes a giant CHOMP out of it instead of getting hurt. Monsters and shots get gobbled up too', stats: { eatAll: 1, eatBoss: 1 } },
@@ -668,6 +669,12 @@ function drawHead(ctx, id, t, opts = {}) {
     if (mine.photo) drawPhotoMask(ctx, mine, flash);
     else if (mine.fuse) drawFusedHead(ctx, mine, t, { flash, glow: opts.glow });
     else drawCustomHead(ctx, mine, t, flash, glowOn);
+    ctx.restore(); return;
+  }
+  if (id === 'totem') {   // the PET TOTEM POLE: Ralph on the bottom, Rosie in the middle, MJ on top, on a carved wooden pole with wings
+    ctx.fillStyle = flash ? '#fff' : '#8a5a2a'; Draw.rr(ctx, -5, -44, 10, 54, 3); ctx.fill();
+    ctx.fillStyle = flash ? '#fff' : '#c8202a'; Draw.poly(ctx, [-5, -30, -22, -36, -18, -28, -24, -24, -5, -22]); ctx.fillStyle = flash ? '#fff' : '#2a8ad8'; Draw.poly(ctx, [5, -30, 22, -36, 18, -28, 24, -24, 5, -22]);   // painted wings
+    for (const [pet, y] of [['ralph', 3], ['rosie', -15], ['mj', -33]]) { ctx.save(); ctx.translate(0, y); ctx.scale(0.78, 0.78); drawHead(ctx, pet, t, Object.assign({}, opts, { noShadow: true })); ctx.restore(); }
     ctx.restore(); return;
   }
   switch (id) {
