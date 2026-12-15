@@ -20,7 +20,7 @@ const SUDIE_LEVELS = [
   { base: 23 },
   { base: 26, boss: 'beni', name: 'BENI', title: 'Taki Roll', sign: 'BENI is past this gate. He throws TAKIS, makes it rain Takis, and ROLLS at you like a bowling ball. Jump over him!' },
   { base: 25 },
-  { base: 27, boss: 'noah', name: 'NOAH', title: 'Checkmate', sign: 'NOAH is past this gate. He throws CHESS PIECES straight at you and tosses CHROMEBOOKS that come crashing down. Slash them!' },
+  { base: 27, boss: 'noah', name: 'NOAH', title: 'Checkmate', sign: 'NOAH is past this gate. He throws CHESS PIECES, CHROMEBOOKS, and... OLIVIA! (BOOM, OLIVIA!) Dodge her when she lands!' },
   { base: 28 },
   { base: 24, boss: 'jeffery', name: 'JEFFERY', title: 'The Giant', sign: 'JEFFERY, the FINAL boss, is past this gate. He is as tall as a SKYSCRAPER. Watch for his shadow: that is where he STOMPS. Jump the shockwaves!' },
 ];

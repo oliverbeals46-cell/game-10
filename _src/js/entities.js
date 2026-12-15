@@ -1791,6 +1791,18 @@ class Projectile {
     const cx = this.x + this.w / 2, cy = this.y + this.h / 2;
     ctx.save();
     if (this.type === 'pk') pkDraw(ctx, this, cx, cy, t);
+    else if (this.skin === 'olivia') {   // Olivia: long straight black hair with bangs, flying through the air going "wheee"
+      ctx.translate(cx, cy); ctx.rotate(Math.sin(this.t * 7) * 0.35);
+      ctx.fillStyle = '#121014'; Draw.rr(ctx, -9, -13, 18, 22, 6); ctx.fill();                       // long straight hair behind her
+      ctx.fillStyle = '#7a5ad8'; Draw.rr(ctx, -6, 2, 12, 11, 3); ctx.fill();                        // shirt
+      ctx.strokeStyle = '#e8b896'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-6, 4); ctx.lineTo(-11, -4); ctx.moveTo(6, 4); ctx.lineTo(11, -4); ctx.stroke();   // arms up!
+      ctx.strokeStyle = '#2a2e3a'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(-3, 13); ctx.lineTo(-5, 18); ctx.moveTo(3, 13); ctx.lineTo(5, 18); ctx.stroke();   // legs
+      ctx.fillStyle = '#e8b896'; Draw.ell(ctx, 0, -6, 6.5, 7);                                         // face
+      ctx.fillStyle = '#121014'; ctx.beginPath(); ctx.ellipse(0, -9.5, 7, 4.5, 0, Math.PI, Math.PI * 2); ctx.fill(); ctx.fillRect(-7, -10, 14, 3.4);   // straight bangs
+      ctx.fillRect(-7.6, -9, 2.4, 13); ctx.fillRect(5.2, -9, 2.4, 13);                                 // hair down the sides
+      ctx.fillStyle = '#1a1010'; Draw.circ(ctx, -2.4, -5, 0.9); Draw.circ(ctx, 2.4, -5, 0.9);
+      ctx.fillStyle = '#c8505a'; Draw.ell(ctx, 0, -1.6, 1.6, 1.2);                                     // "wheee!" mouth
+    }
     else if (this.skin === 'chromebook') {   // a flying Chromebook, flipping open and shut
       ctx.translate(cx, cy); ctx.rotate(this.t * 8);
       ctx.fillStyle = '#3a3e46'; Draw.rr(ctx, -14, -2, 28, 5, 1.5); ctx.fill();

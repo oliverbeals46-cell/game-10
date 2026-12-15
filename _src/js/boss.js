@@ -1990,11 +1990,12 @@ class NoahBoss extends FriendBoss {
   constructor(x, y, arena) {
     super(x, y, arena, { height: 126, build: 0.9, skin: '#c99068', hair: '#161212', hairStyle: 'noah', jupiterFace: true, centerFace: true, calmFace: true, noahFace: true, eyes: '#2a160e', brows: '#140e0c', lips: '#c87a72', shirt: '#f2f0ec', hoodie: true, hoodRoll: true, hoodLetters: true, pants: '#2a2e3a', shoes: '#1a1a1a', fx: ['#ffffff', '#5ab8ff', '#0a2a5a'] });
     this.name = 'NOAH'; this.maxHp = this.hp = 30;
-    this.moves = ['chess', 'chromebook', 'chess', 'leap', 'chromebook', 'charge'];
+    this.moves = ['chess', 'olivia', 'chromebook', 'chess', 'leap', 'olivia', 'chromebook', 'charge'];
   }
   chooseAttack() {
     super.chooseAttack();
     if (this.state === 'tele_chess') { this.timer = 0.4; this.n = this.phase === 2 ? 5 : 3; this.say(['Check!', 'CHECKMATE!', 'Your move!'][Math.floor(Math.random() * 3)]); }
+    if (this.state === 'tele_olivia') { this.timer = 0.5; this.n = this.phase === 2 ? 3 : 2; this.say('BOOM, OLIVIA!'); }
     if (this.state === 'tele_chromebook') { this.timer = 0.5; this.n = this.phase === 2 ? 3 : 2; this.say(['CHROMEBOOK!', 'Low battery!', 'Catch this!'][Math.floor(Math.random() * 3)]); }
   }
   hurt(dmg, g) { const p1 = this.phase === 1, r = super.hurt(dmg, g); if (p1 && this.phase === 2) this.say('Okay. Now it\'s serious.'); return r; }
@@ -2007,6 +2008,12 @@ class NoahBoss extends FriendBoss {
       const pr = new Projectile('bullet', sx - 8, sy - 10, Math.cos(a) * sp, Math.sin(a) * sp); pr.skin = 'chesspiece'; pr.piece = ['pawn', 'knight', 'bishop', 'rook', 'queen', 'king'][Math.floor(Math.random() * 6)]; pr.w = 16; pr.h = 20; pr.life = 3; g.projectiles.push(pr);
       Sfx.play('spit'); this.n--;
       if (this.n > 0) this.timer = 0.26; else { this.state = 'recover'; this.timer = 0.8; }
+    }
+    if (this.state === 'tele_olivia' && this.timer <= 0) {   // throws Olivia across the room (she flies in a big arc, then lands right on you!)
+      this.facing = pcx < bc ? -1 : 1;
+      const pr = new Projectile('seed', bc - 12, this.y + 10, clamp((pcx - bc) * rand(0.75, 1.15), -600, 600), rand(-720, -580)); pr.skin = 'olivia'; pr.w = 24; pr.h = 34; pr.grav = 1100; g.projectiles.push(pr);
+      Sfx.play('spit'); this.n--; if (this.n > 0) { this.timer = 0.6; this.say(['BOOM, OLIVIA!', 'OLIVIA, GO!'][this.n % 2]); }
+      else { this.state = 'recover'; this.timer = 0.9; }
     }
     if (this.state === 'tele_chromebook' && this.timer <= 0) {   // Chromebooks tossed high that come crashing down
       const pr = new Projectile('seed', bc - 14, this.y + 10, clamp((pcx - bc) * rand(0.6, 1.3), -620, 620), rand(-760, -560)); pr.skin = 'chromebook'; pr.w = 28; pr.h = 18; pr.grav = 1150; g.projectiles.push(pr);
