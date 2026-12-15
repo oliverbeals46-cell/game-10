@@ -581,3 +581,6 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 .skinacc-list { justify-content: center; max-width: 560px; margin: 6px auto; }
 #skinacc-prev { background: radial-gradient(circle, #3a2a6a, #1a1030); border-radius: 16px; border: 2px solid #6a4aa0; }
 .skinacc-btn { margin-left: auto; margin-right: 12px; padding: 6px 14px; border-radius: 10px; border: 2px solid #ff9ad0; background: linear-gradient(180deg, #ff5ac8, #8a2aa8); color: #fff; font: 900 15px Nunito, sans-serif; cursor: pointer; }
+.freeze-btn { background: linear-gradient(180deg, #7ad8ff, #2a6ad8) !important; color: #fff !important; }
+.daily-freezes { font-weight: 800; color: #bfeaff; }
+.freeze-btn { display: block; margin: 0 auto 12px; padding: 8px 18px; font-size: 15px; white-space: nowrap; width: auto !important; }

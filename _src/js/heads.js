@@ -63,6 +63,11 @@ const HEADS = [
   { id: 'mj',        set: 'dogs', name: 'MJ',              price: 20000, accent: '#5ab8ff', perk: 'GANGSTER MJ: shades, a gold chain and a WATER GUN (hold L or V to squirt). Nine lives: survives one monster hit per checkpoint, and jumps higher', stats: { shield: 1, jump: 1.08, squirt: 1 } },
   { id: 'octokey',   set: 'jupiter', name: 'Octo-Key',        price: 1000, accent: '#b060ff', perk: 'A purple space octopus shaped like a key: floaty tentacle jumps, and its big eye sees far in the dark', stats: { floaty: 0.55, light: 1.8 } },
   { id: 'rosie',     set: 'dogs', name: 'Rosie',           price: 50000, accent: '#e8b04a', perk: 'A golden retriever who can EAT ANYTHING, even BOSSES: run into a boss and she takes a giant CHOMP out of it instead of getting hurt. Monsters and shots get gobbled up too', stats: { eatAll: 1, eatBoss: 1 } },
+  { id: 'auroraskull', set: 'streak', name: 'Aurora Skull', price: 0, streak: 75, accent: '#7affc8', perk: 'EXCLUSIVE! 75-day streak. A skull glowing with northern lights: jumps higher.', stats: { jump: 1.08 } },
+  { id: 'goldphoenix', set: 'streak', name: 'Golden Phoenix', price: 0, streak: 100, accent: '#ffb02a', perk: 'EXCLUSIVE! 100-day streak. A fiery golden bird: survives one monster hit per checkpoint and runs faster.', stats: { shield: 1, speed: 1.1 } },
+  { id: 'cosmicmask', set: 'streak', name: 'Cosmic Mask', price: 0, streak: 150, accent: '#8a6aff', perk: 'EXCLUSIVE! 150-day streak. A mask full of stars: hold jump to float, dashes go farther.', stats: { floaty: 0.5, dash: 1.2 } },
+  { id: 'diamondking', set: 'streak', name: 'Diamond King', price: 0, streak: 200, accent: '#9af4ff', perk: 'EXCLUSIVE! 200-day streak. A crowned diamond head: hits harder and tokens are worth 1.5x.', stats: { dmg: 1.25, cash: 1.5 } },
+  { id: 'eternalflame', set: 'streak', name: 'Eternal Flame', price: 0, streak: 365, accent: '#ff5a2a', perk: 'EXCLUSIVE! A WHOLE YEAR in a row. A living flame: faster, higher, stronger, and shrugs off a hit.', stats: { speed: 1.15, jump: 1.08, dmg: 1.25, shield: 1 } },
   { id: 'frostwisp', set: 'streak', name: 'Frost Wisp', price: 0, streak: 50, accent: '#3ab0ff', perk: 'EXCLUSIVE! Only for a 50-day daily streak. A glowing Ice Wisp: hold jump to float down slowly.', stats: { floaty: 0.45 } },
   { id: 'emma',      set: 'dogs', name: 'Emma',            price: 5000, accent: '#c8a070', perk: 'A wild 2-year-old pup! Press L or V to load her BARK (5 sec), then press again to POUNCE!', stats: { pounce: 1 } },
   // POCKET MONSTERS: only from the Pocket Monster Pack (2,000 tokens). Each has its own attack on L / V.
@@ -501,6 +506,35 @@ function drawAccessories(ctx, list, flash) {
   if (has('crown')) { ctx.fillStyle = c('#ffd23a'); Draw.poly(ctx, [-8, -9, -9, -19, -4, -14, 0.5, -21, 5, -14, 10, -19, 9, -9]); ctx.fillStyle = c('#e0202a'); Draw.circ(ctx, 0.5, -13, 1.5); }
   ctx.restore();
 }
+// the long-streak skins
+function drawStreakHead(ctx, id, t, flash) {
+  const c = (col) => (flash ? '#fff' : col);
+  if (id === 'auroraskull') {
+    const g = ctx.createLinearGradient(-11, -12, 11, 12); g.addColorStop(0, c('#7affc8')); g.addColorStop(0.5, c('#5ac8ff')); g.addColorStop(1, c('#c87aff'));
+    if (!flash) setGlow(ctx, '#7affc8', 12); ctx.fillStyle = g; Draw.ell(ctx, 0.5, -1, 10.5, 11); clearGlow(ctx);
+    ctx.fillStyle = c('#0a1a2a'); Draw.ell(ctx, -3.6, -1, 3, 3.4); Draw.ell(ctx, 4.6, -1, 3, 3.4); Draw.poly(ctx, [0.5, 2.5, -1, 5, 2, 5]);
+    ctx.fillStyle = c('#ffffff'); for (let i = 0; i < 5; i++) ctx.fillRect(-4 + i * 2, 7, 1.4, 2.4);
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 0.7; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(-10, -6 + k * 3); ctx.quadraticCurveTo(0, -10 + k * 3 + Math.sin(t * 2 + k) * 2, 11, -6 + k * 3); ctx.stroke(); }
+  } else if (id === 'goldphoenix') {
+    ctx.fillStyle = c('#ff5a1a'); for (let k = 0; k < 5; k++) { const a = -2.4 + k * 0.45; Draw.poly(ctx, [0, -6, Math.cos(a) * 18, Math.sin(a) * 18 - 4 + Math.sin(t * 6 + k), Math.cos(a + 0.2) * 10, Math.sin(a + 0.2) * 10 - 4]); }   // flame crest
+    if (!flash) setGlow(ctx, '#ffb02a', 12); ctx.fillStyle = c('#ffc83a'); Draw.ell(ctx, 0.5, 0, 10, 10.5); clearGlow(ctx);
+    ctx.fillStyle = c('#ff8a1a'); Draw.poly(ctx, [6, 1, 15, 3, 6, 5]);   // beak
+    ctx.fillStyle = c('#1a0a04'); Draw.circ(ctx, 2.5, -2, 1.6); ctx.fillStyle = '#fff'; Draw.circ(ctx, 3, -2.5, 0.5);
+  } else if (id === 'cosmicmask') {
+    ctx.fillStyle = c('#140a3a'); Draw.ell(ctx, 0.5, 0, 10.5, 11.5); ctx.strokeStyle = c('#8a6aff'); ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(0.5, 0, 10.5, 11.5, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#ffffff'; for (let i = 0; i < 12; i++) { const a = i * 2.4, r = (i * 7) % 9; Draw.circ(ctx, Math.cos(a) * r + 0.5, Math.sin(a) * r, i % 4 === 0 ? 0.9 : 0.45); }
+    if (!flash) setGlow(ctx, '#c8aaff', 10); ctx.fillStyle = c('#e8dcff'); Draw.ell(ctx, -3.6, -1, 2.6, 1.6, -0.2); Draw.ell(ctx, 4.6, -1, 2.6, 1.6, 0.2); clearGlow(ctx);
+  } else if (id === 'diamondking') {
+    if (!flash) setGlow(ctx, '#9af4ff', 12); ctx.fillStyle = c('#bff8ff'); Draw.poly(ctx, [0.5, -10, 10, -2, 6, 10, -5, 10, -9, -2]); clearGlow(ctx);
+    ctx.strokeStyle = c('#5ab8d8'); ctx.lineWidth = 0.6; for (const [a, b, x, y] of [[0.5, -10, -2, 10], [0.5, -10, 3, 10], [-9, -2, 10, -2]]) Draw.line(ctx, a, b, x, y);
+    ctx.fillStyle = c('#0a2a3a'); Draw.circ(ctx, -2.6, 1, 1.4); Draw.circ(ctx, 3.6, 1, 1.4);
+    ctx.fillStyle = c('#ffd23a'); Draw.poly(ctx, [-6, -9, -7, -16, -3, -12, 0.5, -18, 4, -12, 8, -16, 7, -9]);
+  } else if (id === 'eternalflame') {
+    if (!flash) setGlow(ctx, '#ff5a2a', 16);
+    for (const [col, s] of [['#ff3a1a', 1.1], ['#ff8a1a', 0.85], ['#ffd23a', 0.6]]) { ctx.fillStyle = c(col); ctx.beginPath(); ctx.moveTo(0.5, -18 * s + Math.sin(t * 8) * 1.5); ctx.quadraticCurveTo(12 * s, -4 * s, 8 * s, 9 * s); ctx.quadraticCurveTo(0.5, 14 * s, -7 * s, 9 * s); ctx.quadraticCurveTo(-11 * s, -4 * s, 0.5, -18 * s + Math.sin(t * 8) * 1.5); ctx.fill(); }
+    clearGlow(ctx); ctx.fillStyle = c('#2a0a04'); Draw.ell(ctx, -2.6, 2, 1.4, 2); Draw.ell(ctx, 3.6, 2, 1.4, 2);
+  }
+}
 const PHOTO_IMGS = {};
 function drawPhotoMask(ctx, c, flash) {
   let im = PHOTO_IMGS[c.id];
@@ -677,6 +711,7 @@ function drawHead(ctx, id, t, opts = {}) {
     for (const [pet, y] of [['ralph', 3], ['rosie', -15], ['mj', -33]]) { ctx.save(); ctx.translate(0, y); ctx.scale(0.78, 0.78); drawHead(ctx, pet, t, Object.assign({}, opts, { noShadow: true })); ctx.restore(); }
     ctx.restore(); return;
   }
+  if (['auroraskull', 'goldphoenix', 'cosmicmask', 'diamondking', 'eternalflame'].includes(id)) { drawStreakHead(ctx, id, t, flash); ctx.restore(); return; }
   switch (id) {
     case 'mask': {
       // hood/hair behind the mask
