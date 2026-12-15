@@ -5,6 +5,7 @@
 // because photos of real people should only go in the game with that person's OK. Want a real photo
 // boss like Jeffery or Calvin? Show it to Oliver in person, with the person's OK.
 const BOSS_IDEAS = {
+  MASK_PRICE: 2500,   // making a photo mask costs tokens (sending a boss idea is free)
   TAG: '[BOSS]', KEY: 'hallowheads-bossideas', WAIT: 120000,
   COLORS: ['#e0202a', '#ff8a1a', '#ffd23a', '#3ac84a', '#2a8aff', '#8a4aff', '#ff6ac0', '#1a1a20', '#f4f4f4', '#8a5a2a'],
   // FACE BUILDER: a cartoon of YOU (or anyone) without a photo
@@ -90,11 +91,13 @@ const BOSS_IDEAS = {
     const d = Save.data; d.custom = Array.isArray(d.custom) ? d.custom : [];
     const masks = d.custom.filter((c) => c.photo);
     if (masks.length >= 6) { msg.textContent = 'You can have 6 photo masks. Give one up in Reset to make room.'; return; }
+    if (!d.superCode && d.shards < this.MASK_PRICE) { msg.textContent = `A photo mask costs ${this.MASK_PRICE.toLocaleString()} tokens. You have ${d.shards.toLocaleString()}.`; Sfx.play('deny'); return; }
+    if (!d.superCode) d.shards -= this.MASK_PRICE;
     const nm = (document.getElementById('bi-name').value.trim() || 'My Photo Mask').slice(0, 20);
     const m = { id: 'pm_' + Date.now().toString(36), name: nm, photo: this.photoData };
     d.custom.push(m); d.owned.push(m.id); d.equipped = m.id; d.gotAt = d.gotAt || {}; d.gotAt[m.id] = Date.now();
     Save.write(); UI.refreshMenu(); if (Game.makeDummy) Game.menuDummy = Game.makeDummy(m.id);
-    Sfx.play('buy'); msg.textContent = `🎭 "${nm}" is now a mask, and you're wearing it! Only YOU can see it. Find it in the Heads Shop.`;
+    Sfx.play('buy'); msg.textContent = `🎭 "${nm}" is now a mask (${this.MASK_PRICE.toLocaleString()} tokens), and you're wearing it! Only YOU can see it. Find it in the Heads Shop.`;
   },
   photo(file) {   // shrink the photo and keep it ONLY on this device
     if (!file) return;
