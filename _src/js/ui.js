@@ -1,6 +1,6 @@
 // Menus, shop and overlays (HTML on top of the canvas).
 const UI = {
-  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'sudie', 'daily', 'records', 'fuse', 'ideas', 'sellheads', 'quests', 'mp', 'mpwait', 'mpresult', 'friends', 'invite', 'gift', 'trade', 'story', 'pibble', 'campaign', 'scene', 'bossideas', 'reset'],
+  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'sudie', 'daily', 'records', 'fuse', 'ideas', 'sellheads', 'quests', 'mp', 'mpwait', 'mpresult', 'friends', 'invite', 'gift', 'trade', 'story', 'pibble', 'campaign', 'scene', 'bossideas', 'reset', 'heist'],
   shopAnim: null,
 
   init() {
@@ -332,7 +332,7 @@ const UI = {
   show(id) {
     for (const s of this.screens) document.getElementById('screen-' + s).classList.add('hidden');
     if (id) document.getElementById('screen-' + id).classList.remove('hidden');
-    if (['menu', 'levels', 'sudie', 'pibble', 'campaign'].includes(id)) { try { Campaign.active = null; } catch (e) { /* not loaded yet */ } }   // left the campaign
+    if (['menu', 'levels', 'sudie', 'pibble', 'heist', 'campaign'].includes(id)) { try { Campaign.active = null; } catch (e) { /* not loaded yet */ } }   // left the campaign
     if (id !== 'fuse' && this.fuseAnim) { cancelAnimationFrame(this.fuseAnim); this.fuseAnim = null; }
     if (id !== 'shop' && this.shopAnim) { cancelAnimationFrame(this.shopAnim); this.shopAnim = null; }
     document.getElementById('hud-buttons').classList.toggle('hidden', id !== null || Game.state !== 'playing');
@@ -357,11 +357,12 @@ const UI = {
       case 'reset': try { Reset.open(); } catch (e) { UI.show('reset'); Reset.oops(e); } break;
       case 'story': Story.open(); break;
       case 'pibble': openPibble(); break;
+      case 'heist': openHeist(); break;
       case 'campaign': Campaign.open(); break;
       case 'bossideas': BOSS_IDEAS.open(); break;
       case 'bi-send': BOSS_IDEAS.send(); break;
       case 'bi-mask': BOSS_IDEAS.makeMask(); break;
-      case 'camp-sudie': case 'camp-pibble': { const m = a === 'camp-sudie' ? 'sudie' : 'pibble', i = Campaign.nextChapter(m); if (i > Campaign.modes[m].count) Campaign.scene(m, i); else Campaign.play(m, i); break; }
+      case 'camp-sudie': case 'camp-pibble': case 'camp-heist': { const m = a.slice(5), i = Campaign.nextChapter(m); if (i > Campaign.modes[m].count) Campaign.scene(m, i); else Campaign.play(m, i); break; }
       case 'trade-send': Trade.send(); break;
       case 'reset-go': try { Reset.apply(); } catch (e) { Reset.oops(e); } break;
       case 'reset-all': try { Reset.everything(); } catch (e) { Reset.oops(e); } break;
@@ -881,11 +882,11 @@ const UI = {
       document.querySelector('#screen-victory .unlock-desc').textContent = na ? `Unlocks after you beat Level ${na.level}. A new attack every 20 levels!` : '';
     }
     const nb = document.getElementById('btn-next');
-    const sd = Game.def.sudie, pb = Game.def.pibble;
-    const hasNext = sd ? sd < SUDIE_COUNT : pb ? pb < PIBBLE_COUNT : !!LEVELS[Game.levelNum + 1];
+    const sd = Game.def.sudie, pb = Game.def.pibble, hb = Game.def.heist;
+    const hasNext = sd ? sd < SUDIE_COUNT : pb ? pb < PIBBLE_COUNT : hb ? hb < HEIST_COUNT : !!LEVELS[Game.levelNum + 1];
     nb.disabled = !hasNext;
-    nb.textContent = pb ? (hasNext ? `Pibble ${pb + 1}` : 'You ESCAPED!') : sd ? (hasNext ? `Sudie ${sd + 1}` : 'Sudie Spectacular beaten!') : hasNext ? `Level ${Game.levelNum + 1}` : `Level ${Game.levelNum + 1} coming soon`;
-    document.querySelector('#screen-victory h2').textContent = pb ? `Pibble ${pb} Complete!` : sd ? `Sudie ${sd} Complete!` : `Level ${Game.levelNum} Complete!`;
+    nb.textContent = hb ? (hasNext ? `Palm Bay ${hb + 1}` : 'Palm Bay saved!') : pb ? (hasNext ? `Pibble ${pb + 1}` : 'You ESCAPED!') : sd ? (hasNext ? `Sudie ${sd + 1}` : 'Sudie Spectacular beaten!') : hasNext ? `Level ${Game.levelNum + 1}` : `Level ${Game.levelNum + 1} coming soon`;
+    document.querySelector('#screen-victory h2').textContent = hb ? `Palm Bay ${hb} Complete!` : pb ? `Pibble ${pb} Complete!` : sd ? `Sudie ${sd} Complete!` : `Level ${Game.levelNum} Complete!`;
     const STORY_END = {
       20: 'The Frozen Widow falls... and the ice cracks beneath you. You fall deep, deep underground. Something down there is awake.',
       30: 'The Troll crashes to the ground. Far below, you hear ticking...',
@@ -901,6 +902,7 @@ const UI = {
     };
     if (sd) Story.record(sd, stats);
     document.querySelector('#screen-victory .sub').textContent = sd ? (Story.chapter(sd) ? `Chapter ${sd}: ${Story.chapter(sd).title}. ${Story.chapter(sd).text}` : '') || (sd === SUDIE_COUNT ? 'You beat SUDIE SPECTACULAR! Even the GIANT. Every friend, every hallway. You run this school now.' : SUDIE_LEVELS[sd - 1].boss ? `${SUDIE_LEVELS[sd - 1].name} is beaten! On to the next hallway.` : 'You made it through the hallway!') : STORY_END[Game.levelNum] || 'You made it to the portal!';
+    if (hb) document.querySelector('#screen-victory .sub').textContent = hb === HEIST_COUNT ? HEIST_END : HEIST_LEVELS[hb].story;
     if (pb) document.querySelector('#screen-victory .sub').textContent = pb === PIBBLE_COUNT ? PIBBLE_END : PIBBLE_LEVELS[pb].story;   // the story goes on...
     if (sd) document.querySelector('#screen-victory .unlock').classList.add('hidden');
     nb.classList.toggle('hidden', !!Game.def.holiday);

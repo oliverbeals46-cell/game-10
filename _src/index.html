@@ -22,6 +22,7 @@
         <div class="home-grid">
           <button data-action="sudie" class="sudie-btn">Sudie Spectacular</button>
           <button data-action="pibble" class="pibble-btn">Pibble Escape</button>
+          <button data-action="heist" class="heist-btn">Palm Bay Heist</button>
           <button data-action="mp" class="mp-btn">Multiplayer</button>
           <button data-action="friends" class="friends-btn">Friends</button>
           <button data-action="holiday" class="holiday-btn">Holiday Exclusives</button>
@@ -153,6 +154,15 @@
       </div>
     </div>
 
+    <div id="screen-heist" class="screen panel hidden">
+      <div class="card wide center heist-panel">
+        <h2 class="heist-title">PALM BAY HEIST</h2>
+        <p class="pibble-sub">12 levels in a neon beach city &middot; 3 bosses &middot; get back the Golden Flamingo &middot; Palm Bay skins in the Heads Shop</p>
+        <p id="heist-story" class="pibble-story"></p>
+        <div id="heist-grid" class="heist-grid"></div>
+        <nav class="menu row"><button data-action="camp-heist" class="heist-btn">&#9733; Play Palm Bay Campaign</button><button data-action="menu">Back</button></nav>
+      </div>
+    </div>
     <div id="screen-pibble" class="screen panel hidden">
       <div class="card wide center pibble-panel">
         <h2 class="pibble-title">PIBBLE ESCAPE</h2>
@@ -213,6 +223,7 @@
           <label>Main levels: go back to<select id="reset-main"></select></label>
           <label>Sudie Spectacular: go back to<select id="reset-sudie"></select></label>
           <label>Pibble Escape: go back to<select id="reset-pibble"></select></label>
+          <label>Palm Bay Heist: go back to<select id="reset-heist"></select></label>
           <label><span>Tokens to keep (you have <b id="reset-tokens-have"></b>)</span><input id="reset-tokens" type="number" min="0" step="1"></label>
         </div>
         <h3>Give up heads (optional)</h3>
@@ -549,6 +560,7 @@
   <script src="js/reset.js"></script>
   <script src="js/story.js"></script>
   <script src="js/pibble.js"></script>
+  <script src="js/heist.js"></script>
   <script src="js/campaign.js"></script>
   <script src="js/cutscene.js"></script>
   <script src="js/bossideas.js"></script>

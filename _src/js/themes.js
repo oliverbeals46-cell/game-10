@@ -222,6 +222,7 @@ const OLIVE_LOOK = {
 };
 
 function themeForLevel(n) {
+  if (typeof isHeist === 'function' && isHeist(n)) return Object.assign({}, HAZARD_LOOK[1], HEIST_THEME, { world: WORLDS[0], level: n, moonX: 700, moonY: 110, fogMul: 0.2, tint: 'rgba(0,0,0,0)', castleX: 1200 });   // Palm Bay Heist
   if (typeof isPibble === 'function' && isPibble(n)) return Object.assign({}, HAZARD_LOOK[1], PIBBLE_THEME, { world: WORLDS[0], level: n, moonX: 700, moonY: 110, fogMul: 0.2, tint: 'rgba(0,0,0,0)', castleX: 1200 });   // Pibble Escape
   if (typeof isSudie !== 'undefined' && isSudie(n)) return Object.assign({}, HAZARD_LOOK[1], SUDIE_THEME, { world: WORLDS[0], level: n, moonX: 700, moonY: 110, fogMul: 0.3, tint: 'rgba(0,0,0,0)', castleX: 1200 });   // Sudie Spectacular: the school
   if (typeof HOLIDAY_THEME !== 'undefined' && HOLIDAY_THEME[n]) return Object.assign({}, HAZARD_LOOK[1], HOLIDAY_THEME[n], { world: WORLDS[0], level: n, moonX: 700, moonY: 110, fogMul: 0.8, tint: 'rgba(255,140,40,0.05)', castleX: 1200 });

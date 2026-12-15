@@ -121,6 +121,11 @@ const STORY_PIBBLE_BOSS = {
   ghost: { intro: [['you', 'Everyone said you were gone!'], ['pib:ghost', 'IT WAS A RUMOR! I\'M FINE! ...I\'m just a little see-through!']], end: [['pib:ghost', 'Tell everyone I\'m NOT gone, okay?']] },
   pitbull: { intro: [['pib:pitbull', 'Before the memes... there was ME.'], ['you', 'The ORIGINAL Pibble.'], ['pib:pitbull', 'Let\'s finish this.']], end: [['narr', 'Pitbull Pibble rolls onto his back. Every Pibble you fought comes out for belly rubs.'], ['narr', 'They open the last portal home. You ESCAPED!']] },
 };
+const STORY_HEIST_BOSS = {
+  drone: { intro: [['boss:drone', 'INTRUDER DETECTED. STAY IN THE LIGHT.'], ['you', 'Yeah, no thanks.']], end: [['narr', 'The drone sputters and drops a map: the docks.']] },
+  gator: { intro: [['boss:gator', 'GRRRR. Nobody touches the boat.'], ['you', 'Is that alligator wearing a CROWN?']], end: [['narr', 'The Gator King sinks into the swamp. A card floats up: THE KINGPIN, Palm Tower.']] },
+  kingpin: { intro: [['boss:kingpin', 'You came all this way... for a FLAMINGO?'], ['you', 'It\'s the GOLDEN Flamingo. Hand it over.']], end: [['boss:kingpin', 'Fine! Take the bird!'], ['narr', 'You catch the Golden Flamingo and parachute over the neon city. Palm Bay is saved!']] },
+};
 const STORY_PIBBLE_CP = [['you', 'These jumps are SO hard.'], ['narr', 'Somewhere, a Pibble barks.'], ['you', 'Does anything here NOT smell like puppy shampoo?'], ['narr', 'A soap bubble pops right next to your head.'], ['you', 'I just need to find the next portal.'], ['narr', 'You hear "wash my belly" echoing in the distance.']];
 
 const Cutscene = {
@@ -141,7 +146,7 @@ const Cutscene = {
   skip() { this.on = false; },
   step(dt) { this.bars = Math.min(1, this.bars + dt * 4); const L = this.lines[this.i]; if (L) this.shown = Math.min(L[1].length, this.shown + dt * 48); },
   // ---- which story goes where ----
-  mode(g) { const d = g.def; if (!d || g.mp || d.holiday || d.mania) return null; if (d.sudie) return 'sudie'; if (d.pibble) return 'pibble'; if (d.number >= 1 && d.number <= 111) return 'main'; return null; },
+  mode(g) { const d = g.def; if (!d || g.mp || d.holiday || d.mania) return null; if (d.sudie) return 'sudie'; if (d.pibble) return 'pibble'; if (d.heist) return 'heist'; if (d.number >= 1 && d.number <= 111) return 'main'; return null; },
   act(n) { let a = STORY_MAIN[0]; for (const x of STORY_MAIN) if (n >= x.from) a = x; return a; },
   levelStart(g, resumed) {
     const m = this.mode(g); if (!m || resumed) return;
@@ -149,6 +154,7 @@ const Cutscene = {
     const key = 'start' + d.number;
     if (m === 'main') { const a = this.act(d.number), k = d.number - a.from; if (k === 0) this.once(key, a.intro, 3); else if (k % 3 === 1) this.once(key, [a.talk[k % a.talk.length]], 1); }   // a short line only every few levels
     if (m === 'sudie') this.once(key, STORY_SUDIE.intro[d.sudie], 2);
+    if (m === 'heist') this.once(key, [['narr', HEIST_LEVELS[d.heist - 1].story]], 1);
     if (m === 'pibble') { const S = PIBBLE_LEVELS[d.pibble - 1]; this.once(key, [['narr', S.story], d.pibble === 11 ? ['you', 'Wait... I escaped. Why are there MORE Pibbles?'] : ['you', S.boss ? 'Here we go...' : ['Okay. Hard parkour. I got this.', 'No falling. No falling. No falling.', 'One jump at a time.'][d.pibble % 3]]], 1); }
   },
   checkpoint(g, n) {
@@ -162,6 +168,7 @@ const Cutscene = {
   key(m, id) {
     if (m === 'sudie') return STORY_SUDIE.boss[id];
     if (m === 'pibble') return STORY_PIBBLE_BOSS[id];
+    if (m === 'heist') return STORY_HEIST_BOSS[id];
     return STORY_MAIN_BOSS[id];
   },
   bossStart(g) {
@@ -173,6 +180,7 @@ const Cutscene = {
     const d = g.def;
     if (d.sudie) return SUDIE_LEVELS[d.sudie - 1].boss;
     if (d.pibble) return PIBBLE_LEVELS[d.pibble - 1].boss;
+    if (d.heist) return HEIST_LEVELS[d.heist - 1].boss;
     const B = BOSSES[d.number]; return B && B.id;
   },
   // ---- drawing ----
@@ -207,6 +215,7 @@ const Cutscene = {
     const [k, id] = who.split(':');
     if (k === 'pib') { const D = typeof PIBBLE2 !== 'undefined' && PIBBLE2[id]; if (D) return D.name; const L = PIBBLE_LEVELS.find((x) => x.boss === id); return L ? L.name : 'Pibble'; }
     const S = SUDIE_LEVELS.find((x) => x.boss === id); if (S) return S.name;
+    const HS = typeof HEIST_LEVELS !== 'undefined' && HEIST_LEVELS.find((x) => x.boss === id); if (HS) return HS.name;
     for (const B of Object.values(BOSSES)) if (B.id === id) return B.name;
     return id.toUpperCase();
   },

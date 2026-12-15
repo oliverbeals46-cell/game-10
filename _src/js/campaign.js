@@ -44,6 +44,7 @@ const Campaign = {
     main: { name: 'Hallow Heads', first: 1, get count() { let c = 0; while (LEVELS[c + 1]) c++; return Math.min(c, PLANNED_LEVELS); }, cls: 'camp-main' },
     sudie: { name: 'Sudie Spectacular', first: SUDIE_FIRST, count: SUDIE_COUNT, cls: 'camp-sudie' },
     pibble: { name: 'Pibble Escape', first: PIBBLE_FIRST, count: PIBBLE_COUNT, cls: 'camp-pibble' },
+    heist: { name: 'Palm Bay Heist', first: HEIST_FIRST, count: HEIST_COUNT, cls: 'camp-heist' },
   },
   active: null,
   // the next chapter you haven't beaten (1-based), or count+1 when it's all done
@@ -63,6 +64,7 @@ const Campaign = {
   text(mode, i) {
     const M = this.modes[mode], n = M.first + i - 1;
     if (mode === 'sudie') { const S = SUDIE_LEVELS[i - 1]; return { title: S.boss ? `${S.name}${S.title ? ': ' + S.title : ''}` : `Hallway ${i}`, text: SUDIE_INTRO[i - 1], boss: S.boss }; }
+    if (mode === 'heist') { const S = HEIST_LEVELS[i - 1]; return { title: S.boss ? `${S.name}: ${S.title}` : `Palm Bay, part ${i}`, text: S.story, boss: S.boss }; }
     if (mode === 'pibble') { const S = PIBBLE_LEVELS[i - 1]; return { title: S.boss ? `${S.name}: ${S.title}` : `The Escape, part ${i}`, text: S.story, boss: S.boss, pibble: true }; }
     let act = CAMPAIGN_ACTS[0]; for (const a of CAMPAIGN_ACTS) if (n >= a.from) act = a;
     const B = BOSSES[n];
@@ -78,7 +80,7 @@ const Campaign = {
     if (i > M.count) {   // the ending
       el('scene-chapter').textContent = `${M.name}: THE END`;
       el('scene-title').textContent = 'You did it!';
-      el('scene-text').textContent = mode === 'sudie' ? SUDIE_FINALE : mode === 'pibble' ? PIBBLE_END : 'The ghost butler bows. "The master is... impressed." The mansion doors open onto a sunrise. Your hollow mask finally feels like YOUR face. (More chapters coming soon!)';
+      el('scene-text').textContent = mode === 'sudie' ? SUDIE_FINALE : mode === 'pibble' ? PIBBLE_END : mode === 'heist' ? HEIST_END : 'The ghost butler bows. "The master is... impressed." The mansion doors open onto a sunrise. Your hollow mask finally feels like YOUR face. (More chapters coming soon!)';
       play.textContent = 'Replay from Chapter 1'; play.onclick = () => { Sfx.play('click'); this.scene(mode, 1); };
       this.art(null); UI.show('scene'); return;
     }
