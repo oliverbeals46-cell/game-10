@@ -1791,6 +1791,23 @@ class Projectile {
     const cx = this.x + this.w / 2, cy = this.y + this.h / 2;
     ctx.save();
     if (this.type === 'pk') pkDraw(ctx, this, cx, cy, t);
+    else if (this.skin === 'chromebook') {   // a flying Chromebook, flipping open and shut
+      ctx.translate(cx, cy); ctx.rotate(this.t * 8);
+      ctx.fillStyle = '#3a3e46'; Draw.rr(ctx, -14, -2, 28, 5, 1.5); ctx.fill();
+      ctx.save(); ctx.rotate(-0.6 - Math.abs(Math.sin(this.t * 10)) * 0.8); ctx.fillStyle = '#2a2e36'; Draw.rr(ctx, -14, -18, 28, 17, 1.5); ctx.fill(); ctx.fillStyle = '#3a8ae8'; ctx.fillRect(-12, -16, 24, 13); ctx.fillStyle = '#ffffff'; Draw.circ(ctx, 0, -9.5, 2.2); ctx.restore();
+    }
+    else if (this.skin === 'chesspiece') {   // a chess piece
+      ctx.translate(cx, cy); ctx.rotate(this.t * 10); const pc = this.piece || 'pawn';
+      ctx.fillStyle = '#f4f0e6'; ctx.strokeStyle = '#2a2a2a'; ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.rect(-6, 5, 12, 3.5); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-4.5, 5); ctx.lineTo(-2.5, -3); ctx.lineTo(2.5, -3); ctx.lineTo(4.5, 5); ctx.closePath(); ctx.fill(); ctx.stroke();
+      if (pc === 'rook') { ctx.beginPath(); ctx.rect(-4, -8, 8, 5); ctx.fill(); ctx.stroke(); }
+      else if (pc === 'knight') { ctx.beginPath(); ctx.moveTo(-3, -3); ctx.lineTo(-3.5, -8); ctx.lineTo(1, -10); ctx.lineTo(5, -6); ctx.lineTo(1, -5); ctx.lineTo(2.5, -3); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+      else if (pc === 'king') { ctx.beginPath(); ctx.arc(0, -5.5, 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#2a2a2a'; ctx.fillRect(-0.5, -11, 1, 4); ctx.fillRect(-1.8, -9.8, 3.6, 1); }
+      else if (pc === 'queen') { ctx.beginPath(); ctx.arc(0, -5.5, 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ffd23a'; for (const x of [-2.5, 0, 2.5]) Draw.circ(ctx, x, -9, 1); }
+      else if (pc === 'bishop') { ctx.beginPath(); ctx.ellipse(0, -6, 2.8, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+      else { ctx.beginPath(); ctx.arc(0, -5.5, 2.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+    }
     else if (this.skin === 'takichip') {   // a rolled-up spicy Taki chip, red-orange with chili dust
       ctx.translate(cx, cy); ctx.rotate(this.t * 12);
       ctx.fillStyle = '#7a1a0a'; Draw.rr(ctx, -9, -4.5, 18, 9, 4); ctx.fill();

@@ -32,6 +32,8 @@ const SUDIE_INTRO = [
   'BESOO screams, and then he MOGS. Jump the shockwaves and dodge the mog beam.',
   'Taki bags everywhere and the hallway smells SPICY. Somebody is snacking hard.',
   'BENI throws Takis, makes it rain Takis, and ROLLS at you like a bowling ball. Jump!',
+  'The library is silent. Chess boards everywhere, and the Chromebook cart is EMPTY.',
+  'NOAH throws chess pieces and Chromebooks. Slash them before they hit you!',
   'BOOM. BOOM. Footsteps as big as cars. The last hallway is cracked from end to end.',
   'JEFFERY. As tall as a skyscraper. Watch his shadow: that is where he stomps. This is the final boss.',
 ];

@@ -501,3 +501,4 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 .bi-mask-btn { background: #6a2a8a !important; color: #fff; border: none; }
 .menu-version { opacity: 0.55; font-size: 12px; }
 .reset-codes { display: block; max-width: 640px; margin: 8px auto; padding: 8px 12px; border-radius: 10px; background: rgba(255,80,80,0.15); border: 1px solid #ff8a8a; font-weight: 800; text-align: left; }
+.sudie-grid { max-height: 50vh; overflow-y: auto; }
