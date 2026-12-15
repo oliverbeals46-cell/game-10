@@ -1791,6 +1791,13 @@ class Projectile {
     const cx = this.x + this.w / 2, cy = this.y + this.h / 2;
     ctx.save();
     if (this.type === 'pk') pkDraw(ctx, this, cx, cy, t);
+    else if (this.skin === 'takichip') {   // a rolled-up spicy Taki chip, red-orange with chili dust
+      ctx.translate(cx, cy); ctx.rotate(this.t * 12);
+      ctx.fillStyle = '#7a1a0a'; Draw.rr(ctx, -9, -4.5, 18, 9, 4); ctx.fill();
+      ctx.fillStyle = '#d8401a'; Draw.rr(ctx, -8, -3.5, 16, 7, 3.5); ctx.fill();
+      ctx.strokeStyle = '#8a1a08'; ctx.lineWidth = 0.8; for (const x of [-4, 0, 4]) Draw.line(ctx, x, -3.5, x + 2, 3.5);
+      ctx.fillStyle = 'rgba(255,200,80,0.7)'; for (let k = 0; k < 4; k++) Draw.circ(ctx, -6 + k * 4, (k % 2 ? 1 : -1) * 1.5, 0.8);
+    }
     else if (this.skin === 'insult') {   // Calvin's box with a kindergarten insult written on it
       ctx.translate(cx, cy); ctx.rotate(this.type === 'seed' ? Math.sin(this.t * 6) * 0.25 : 0);
       ctx.fillStyle = 'rgba(0,0,0,0.25)'; Draw.rr(ctx, -this.w / 2 + 2, -this.h / 2 + 3, this.w, this.h, 4); ctx.fill();

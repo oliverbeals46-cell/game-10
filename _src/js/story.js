@@ -38,6 +38,8 @@ const Story = {
     { t: 'The Quiet Hall', w: (c) => `This hallway was SO quiet. Too quiet. You walked it ${c.sp}, ${c.how}. Then a scream ripped through the walls so loud the windows rattled.` },
     { t: 'Scream & Mog', w: (c) => `Besoo screamed and the shockwaves knocked lockers flat. Then he MOGGED you. You stood your ground ${c.how}, until his scream ran out of air. Silence. He gave you a tiny nod.` },
     { t: 'The Last Hallway', w: (c) => `The floor shook. BOOM. BOOM. Footsteps as big as cars. The last hallway was cracked from end to end, and you crossed it ${c.sp}, ${c.how}. Above the clouds, something looked down.` },
+    { t: 'Taki Roll', w: (c) => `The gym floor was covered in red Taki dust. BENI came out of nowhere, curled into a ball and ROLLED at you. You jumped, dodged the Taki rain and fought him ${c.how}. He uncurled, shrugged, and offered you a Taki.` },
+    { t: 'The Shaking Floor', w: (c) => `BOOM. BOOM. The floor cracked from end to end. You crossed the last hallway ${c.sp}, ${c.how}. Something huge was waiting outside.` },
     { t: 'The Giant', w: (c) => `JEFFERY. As tall as a skyscraper. His shadow told you where he'd stomp, and you read it like a book. You beat the giant ${c.how}. He sat down, the whole school shook, and he laughed. Every friend you fought came out into the hall and cheered. You don't just go to Sudie anymore. You RUN Sudie.` },
   ],
   chapter(i) {

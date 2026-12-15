@@ -97,6 +97,9 @@ const Save = {
       const earned = { wisp: 20, spin: 40, slam: 60, phantom: 80, batswarm: 100 };
       for (const [id, lv] of Object.entries(earned)) if (d.levels && d.levels['l' + lv]) d.unlocks[id] = true;
     }
+    // SUDIE GROWS: when new Sudie bosses are added before Jeffery, a save that beat Jeffery keeps him beaten (he moved
+    // to the new last level) and the new bosses start unbeaten.
+    sudieMove(d);
     // ATTACK RESET (Dec 10, 2026): everyone went back to just the slash. Attacks now live in attacks3, which only
     // fills up when you beat an attack's level after beating EVERY level before it. Checked every load, so an old
     // copy of the save can never bring old attacks back. (The super code still gives every attack.)
@@ -226,7 +229,22 @@ const Save = {
 
 // Join two copies of a save. The newest copy decides things like your shard count and equipped head,
 // but everything you OWN or have DONE (heads, fused heads, beaten levels, attacks, best times) is kept from both.
+// Jeffery (the last Sudie level) moves when new Sudie bosses are added before him. Every copy of the save gets
+// moved the same way BEFORE copies are merged, so an old copy can't bring the old level number back.
+const SUDIE_LAST = 3018;
+function sudieMove(d) {
+  if (!d || typeof d !== 'object') return d;
+  d.levels = d.levels || {}; const old = d.sudieFinal || 3016;
+  if (old !== SUDIE_LAST) {
+    if (d.levels['l' + old]) { d.levels['l' + SUDIE_LAST] = true; delete d.levels['l' + old]; }
+    if (d.best && d.best['l' + old]) { d.best['l' + SUDIE_LAST] = d.best['l' + old]; delete d.best['l' + old]; }
+    if (d.story && d.story[old - 3000]) { d.story[SUDIE_LAST - 3000] = d.story[old - 3000]; delete d.story[old - 3000]; }
+    if (d.resume && d.resume.level === old) d.resume = null;
+  }
+  d.sudieFinal = SUDIE_LAST; return d;
+}
 function mergeSaves(a, b) {
+  sudieMove(a); sudieMove(b);
   const okA = a && typeof a === 'object', okB = b && typeof b === 'object';
   if (!okA) return okB ? b : null;
   if (!okB) return a;
