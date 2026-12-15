@@ -559,3 +559,8 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 
 .update-bar { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 999; background: linear-gradient(180deg, #ffd23a, #e8a00a); color: #2a1a00; font: 900 15px Nunito, sans-serif; padding: 8px 18px; border-radius: 12px; border: 2px solid #fff; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.5); }
 #screen-reset .card { max-height: 94vh; overflow: auto; }
+
+.reset-box { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; }
+.reset-box-in { background: #1e1236; border: 3px solid #ff6a6a; border-radius: 18px; padding: 18px 26px; max-width: 520px; text-align: center; color: #fff; box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
+.reset-box-in p { font: 700 17px/1.4 Nunito, sans-serif; } .reset-box-in .row { display: flex; gap: 10px; justify-content: center; }
+.reset-box-in button { font: 900 16px Nunito, sans-serif; padding: 8px 18px; border-radius: 12px; cursor: pointer; }
