@@ -21,6 +21,9 @@ const Reset = {
       lab.innerHTML = `<input type="checkbox" value="${id}"> ${h && h.name ? h.name : id}`; box.appendChild(lab);
     }
     if (!box.children.length) box.textContent = 'You only have the starter head.';
+    // secret codes (like the super code) give everything back every time, so Reset can turn them off too
+    const codes = this.codesOn(), cw = el('reset-codes-wrap'); cw.classList.toggle('hidden', !codes.length); el('reset-codes').checked = false;
+    el('reset-codes-txt').textContent = codes.length ? `Turn off my secret codes (${codes.join(', ')}). They give back ALL tokens, heads and attacks, so a reset won't stick while they're on!` : '';
     el('reset-msg').textContent = '';
     UI.show('reset');
   },
@@ -33,10 +36,11 @@ const Reset = {
     for (const [label, cls, fn] of buttons) { const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls; b.onclick = () => { o.remove(); try { fn(); } catch (e) { this.oops(e); } }; o.querySelector('.row').appendChild(b); }
   },
   oops(e) { this.box('Reset had a problem', 'Tell Claude this: ' + (e && e.message ? e.message : String(e)), [['OK', '', () => {}]]); },
+  codesOn() { const d = Save.data, c = []; if (d.superCode) c.push('super code'); if (d.bensOnly) c.push('BENSONLY'); if (d.devUnlock && !d.superCode) c.push('level unlock'); if (d.srCode) c.push('collab code'); return c; },
   everything() {   // fill in the lowest of everything (you still have to press YES)
     const el = (id) => document.getElementById(id);
     for (const id of ['reset-main', 'reset-sudie', 'reset-pibble']) { const s = el(id); s.value = s.options[s.options.length - 1].value; }
-    el('reset-tokens').value = 0; el('reset-heads').querySelectorAll('input').forEach((x) => (x.checked = true));
+    el('reset-tokens').value = 0; el('reset-heads').querySelectorAll('input').forEach((x) => (x.checked = true)); el('reset-codes').checked = true;
     this.armed = null; this.apply();
   },
   apply() {
@@ -47,7 +51,9 @@ const Reset = {
     const tokens = Math.max(0, Math.min(d.shards, Math.floor(+el('reset-tokens').value)));
     if (!Number.isFinite(tokens) || el('reset-tokens').value === '') { msg.textContent = 'Type how many tokens to keep (0 up to what you have).'; return; }
     const heads = [...el('reset-heads').querySelectorAll('input:checked')].map((x) => x.value);
+    const codesOff = el('reset-codes').checked && this.codesOn().length > 0;
     const changes = [];
+    if (codesOff) changes.push('turn off your secret codes (no more free tokens, heads and attacks)');
     if (mainTo < this.topMain()) changes.push(`go back to Level ${mainTo}`);
     if (sudieTo < this.topSudie()) changes.push(`go back to Sudie ${sudieTo}`);
     if (pibTo < this.topPibble()) changes.push(`go back to Pibble ${pibTo}`);
@@ -70,6 +76,12 @@ const Reset = {
     if (d.resume && isPibble(d.resume.level) && d.resume.level >= PIBBLE_FIRST + pibTo - 1) d.resume = null;
     if (d.resume && ((d.resume.level >= mainTo && d.resume.level <= PLANNED_LEVELS) || (d.resume.level >= SUDIE_FIRST + sudieTo - 1 && d.resume.level < SUDIE_FIRST + SUDIE_COUNT))) d.resume = null;
     d.shards = tokens;
+    if (codesOff) {   // secret codes off: they stop giving everything back
+      d.superCode = false; d.bensOnly = false; d.devUnlock = false; d.srCode = false; d.collabUsed = false; d.codeV = 0;
+      d.owned = d.owned.filter((id) => !String(id).startsWith('sr_'));
+      d.unlocks = { wisp: true, spin: true }; d.attacks3 = {};
+      if (!d.owned.includes(d.equipped)) d.equipped = 'mask';
+    }
     if (heads.length) {
       d.owned = d.owned.filter((h) => !heads.includes(h));
       d.sold = d.sold || {}; const now = Date.now(); for (const h of heads) d.sold[h] = now;   // (so an old copy of the save can't bring them back)
