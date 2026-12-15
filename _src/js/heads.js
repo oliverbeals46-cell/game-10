@@ -474,7 +474,21 @@ function drawFusedHead(ctx, f, t, opts) {
   ctx.restore();
 }
 
+// PHOTO MASKS: a photo YOU uploaded, worn as a round mask. It lives only in your own save on your own
+// device: other players never see it (their game doesn't have the photo, so they see the Hollow Mask).
+// To make one global, Oliver checks it and adds it to the game himself.
+const PHOTO_IMGS = {};
+function drawPhotoMask(ctx, c, flash) {
+  let im = PHOTO_IMGS[c.id];
+  if (!im) { im = PHOTO_IMGS[c.id] = new Image(); im.src = c.photo; }
+  ctx.save(); ctx.beginPath(); ctx.arc(0.5, -0.5, 11.5, 0, Math.PI * 2); ctx.fillStyle = '#2a1a3a'; ctx.fill(); ctx.clip();
+  if (im.complete && im.naturalWidth && !flash) ctx.drawImage(im, -11, -12, 23, 23); else if (flash) { ctx.fillStyle = '#fff'; ctx.fill(); }
+  ctx.restore();
+  ctx.strokeStyle = flash ? '#fff' : '#ffd23a'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(0.5, -0.5, 11.5, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.25)'; Draw.ell(ctx, -4, -6, 3.5, 2, -0.5);
+}
 function customAsHead(c) {
+  if (c.photo) return { id: c.id, set: 'mine', name: c.name, price: 0, accent: '#ffd23a', custom: c, stats: {}, perk: 'Your own PHOTO MASK! Only you can see it. (Want it in everyone\'s game? Show Oliver.)' };
   if (c.fuse) {
     const A = headById(c.a), B = headById(c.b);
     return { id: c.id, set: 'mine', name: c.name, price: 0, accent: c.tint, fused: c, stats: c.stats || {},
@@ -624,8 +638,10 @@ function drawHead(ctx, id, t, opts = {}) {
 
   if (typeof id === 'string' && id.startsWith('sr_')) { drawSkullrun(ctx, id, t, flash); ctx.restore(); return; }
   const mine = customHead(id);
+  if (!mine && typeof id === 'string' && id.startsWith('pm_')) id = 'mask';   // someone else's photo mask: you only see the Hollow Mask
   if (mine) {
-    if (mine.fuse) drawFusedHead(ctx, mine, t, { flash, glow: opts.glow });
+    if (mine.photo) drawPhotoMask(ctx, mine, flash);
+    else if (mine.fuse) drawFusedHead(ctx, mine, t, { flash, glow: opts.glow });
     else drawCustomHead(ctx, mine, t, flash, glowOn);
     ctx.restore(); return;
   }

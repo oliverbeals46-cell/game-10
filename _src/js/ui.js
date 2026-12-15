@@ -360,6 +360,7 @@ const UI = {
       case 'campaign': Campaign.open(); break;
       case 'bossideas': BOSS_IDEAS.open(); break;
       case 'bi-send': BOSS_IDEAS.send(); break;
+      case 'bi-mask': BOSS_IDEAS.makeMask(); break;
       case 'camp-sudie': case 'camp-pibble': { const m = a === 'camp-sudie' ? 'sudie' : 'pibble', i = Campaign.nextChapter(m); if (i > Campaign.modes[m].count) Campaign.scene(m, i); else Campaign.play(m, i); break; }
       case 'trade-send': Trade.send(); break;
       case 'reset-go': try { Reset.apply(); } catch (e) { Reset.oops(e); } break;

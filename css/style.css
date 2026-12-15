@@ -498,3 +498,4 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 .reset-box-in { background: #1e1236; border: 3px solid #ff6a6a; border-radius: 18px; padding: 18px 26px; max-width: 520px; text-align: center; color: #fff; box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
 .reset-box-in p { font: 700 17px/1.4 Nunito, sans-serif; } .reset-box-in .row { display: flex; gap: 10px; justify-content: center; }
 .reset-box-in button { font: 900 16px Nunito, sans-serif; padding: 8px 18px; border-radius: 12px; cursor: pointer; }
+.bi-mask-btn { background: #6a2a8a !important; color: #fff; border: none; }
