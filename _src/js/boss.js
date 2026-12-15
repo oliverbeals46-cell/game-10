@@ -805,7 +805,8 @@ const FRIEND_TOUGH = {
   'BEN': { hp: 1.6, pause: 0.6 },                               // harder
   'SILAS': { hp: 1.3, pause: 0.75 }, 'LUCY': { hp: 1.25, pause: 0.8 },
   'CALVIN': { hp: 1.45, pause: 0.68 },                          // a bit harder
-  'BESOO': { hp: 1.0, pause: 1.0 },                             // easier
+  'BESOO': { hp: 1.0, pause: 1.0 },
+  'BENI': { hp: 1.6, pause: 0.6 },                              // as hard as Ben                             // easier
   'JEFFERY': { hp: 0.45, pause: 1.8 },                          // the EASIEST boss of all
 };
 class FriendBoss extends GraveWarden {
@@ -902,6 +903,12 @@ class FriendBoss extends GraveWarden {
     }
     if (L.hoodie) {   // a hoodie: the hood bunched up behind the neck
       ctx.fillStyle = c(tint(L.shirt, -0.12)); Draw.rr(ctx, -15, -106 + bob, 30, 12, 6); ctx.fill();
+      if (L.hoodRoll) {   // a thick, puffy hood rolled all the way around the front of the neck (soft fleece)
+        ctx.fillStyle = c(tint(L.shirt, 0.06)); ctx.beginPath(); ctx.ellipse(0, -100 + bob, 17, 6.5, 0, 0, Math.PI); ctx.fill();
+        ctx.fillStyle = c(tint(L.shirt, -0.18)); ctx.beginPath(); ctx.ellipse(0, -101.5 + bob, 10, 3, 0, 0, Math.PI); ctx.fill();
+        ctx.strokeStyle = c(tint(L.shirt, -0.25)); ctx.lineWidth = 0.8; ctx.beginPath(); ctx.ellipse(0, -100 + bob, 17, 6.5, 0, 0.15, Math.PI - 0.15); ctx.stroke();
+        if (!f) { ctx.fillStyle = 'rgba(255,255,255,0.12)'; for (let i = 0; i < 18; i++) Draw.circ(ctx, -20 + (i * 7.3) % 40, -90 + bob + (i * 13.7) % 30, 0.6); }   // fleece texture
+      }
       ctx.strokeStyle = c(tint(L.shirt, -0.3)); ctx.lineWidth = 1; Draw.line(ctx, -25, -66 + bob, 25, -66 + bob);
     }
     if (L.lanyard && !f) {   // a school lanyard
@@ -1065,6 +1072,7 @@ function drawFriendHair(ctx, L, hy, t, f) {
   if (L.hairStyle === 'crop') return drawCropHair(ctx, L, hy, f);
   if (L.hairStyle === 'quiff') return drawQuiffHair(ctx, L, hy, f);
   if (L.hairStyle === 'fluffy') return drawFluffyHair(ctx, L, hy, f);
+  if (L.hairStyle === 'beni') return drawBeniHair(ctx, L, hy, f);
   if (L.hairStyle === 'benmullet') return drawBenHair(ctx, L, hy, f);
   const H = f ? '#ffffff' : L.hair, D = f ? '#ffffff' : tint(L.hair, -0.35), Hi = f ? '#ffffff' : tint(L.hair, 0.18);
   if (L.hairStyle === 'short') {
@@ -1218,6 +1226,29 @@ function drawCalmFace(ctx, L, hy, f, angry) {
     ctx.fillStyle = c(L.lips); ctx.beginPath(); ctx.moveTo(-6.6, hy + 8.2); ctx.quadraticCurveTo(0, hy + 14.6, 6.8, hy + 7.8); ctx.quadraticCurveTo(0, hy + 12, -6.6, hy + 8.2); ctx.fill();   // big grin (lower lip)
     ctx.strokeStyle = c('#7a2e2e'); ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-6.8, hy + 8); ctx.quadraticCurveTo(0, hy + 12.4, 7, hy + 7.6); ctx.stroke();   // the smile line
     ctx.strokeStyle = c(tint(skin, -0.25)); ctx.lineWidth = 0.6; ctx.beginPath(); ctx.arc(-7.4, hy + 8.2, 1.2, 1.2, 2.8); ctx.stroke(); ctx.beginPath(); ctx.arc(7.6, hy + 7.8, 1.2, 0.3, 1.9); ctx.stroke();   // dimples (two separate marks)
+    return;
+  }
+  if (L.beniFace) {   // BENI (from his photo): sleepy heavy-lidded eyes looking a little DOWN, soft straight brows, a rounded nose
+    for (const x of [-6.6, 6.6]) {
+      if (!f) { ctx.fillStyle = 'rgba(150,90,80,0.16)'; Draw.ell(ctx, x, hy + 2.2, 3.8, 1.5); }   // soft shadow under the eyes
+      ctx.fillStyle = c('#ffffff'); Draw.ell(ctx, x, hy + 0.2, 3.8, 2.4);
+      ctx.fillStyle = c(L.eyes); Draw.circ(ctx, x + 0.3, hy + 0.6, 2);          // looking a little down
+      ctx.fillStyle = c('#120a06'); Draw.circ(ctx, x + 0.3, hy + 0.6, 1.05);
+      ctx.fillStyle = c('#ffffff'); Draw.circ(ctx, x + 1, hy - 0.1, 0.5);
+      ctx.fillStyle = c(tint(skin, -0.05)); ctx.beginPath(); ctx.ellipse(x, hy - 0.9, 4.4, 2.2, 0, Math.PI, Math.PI * 2); ctx.fill();   // relaxed upper lid (a little sleepy)
+      ctx.strokeStyle = c('#2a160c'); ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(x - 4, hy - 0.5); ctx.quadraticCurveTo(x, hy - 1.5, x + 4, hy - 0.7); ctx.stroke();   // thick dark lashes
+      ctx.strokeStyle = c(tint(skin, -0.18)); ctx.lineWidth = 0.5; ctx.beginPath(); ctx.ellipse(x, hy - 1.6, 3.6, 1, 0, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();   // lid crease
+    }
+    ctx.fillStyle = c(L.brows); for (const x of [-6.6, 6.6]) { ctx.save(); ctx.translate(x, hy - 4.4); ctx.rotate(x < 0 ? -0.06 : 0.06); ctx.beginPath(); ctx.moveTo(-4.2, 0.6); ctx.quadraticCurveTo(0, -1.4, 4.2, 0.2); ctx.lineTo(4, 1.2); ctx.quadraticCurveTo(0, -0.2, -4.2, 1.6); ctx.closePath(); ctx.fill(); ctx.restore(); }   // soft brows
+    ctx.strokeStyle = c(tint(skin, -0.2)); ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(-0.4, hy + 0.8); ctx.quadraticCurveTo(-1.2, hy + 4, -2.4, hy + 5.6); ctx.stroke();   // nose bridge
+    ctx.fillStyle = c(tint(skin, -0.12)); Draw.ell(ctx, 0, hy + 6, 3.4, 1.9);                    // round nose tip
+    if (!f) { ctx.fillStyle = 'rgba(225,120,110,0.25)'; Draw.ell(ctx, 0.2, hy + 5.6, 2.2, 1.2); }   // a bit pink
+    ctx.fillStyle = c(tint(skin, -0.42)); Draw.ell(ctx, -1.5, hy + 6.8, 0.75, 0.42); Draw.ell(ctx, 1.5, hy + 6.8, 0.75, 0.42);   // nostrils
+    if (!f) { ctx.fillStyle = 'rgba(230,130,120,0.2)'; Draw.ell(ctx, -9.4, hy + 5, 3.4, 2.2); Draw.ell(ctx, 9.4, hy + 5, 3.4, 2.2); }   // warm cheeks
+    ctx.fillStyle = c(tint(L.lips, -0.08)); ctx.beginPath(); ctx.moveTo(-3.8, hy + 9.9); ctx.quadraticCurveTo(0, hy + 9.1, 3.8, hy + 9.9); ctx.quadraticCurveTo(0, hy + 10.3, -3.8, hy + 9.9); ctx.fill();   // upper lip
+    ctx.fillStyle = c(L.lips); ctx.beginPath(); ctx.moveTo(-3.6, hy + 10.1); ctx.quadraticCurveTo(0, hy + 12.8, 3.6, hy + 10.1); ctx.quadraticCurveTo(0, hy + 10.6, -3.6, hy + 10.1); ctx.fill();   // fuller lower lip
+    ctx.strokeStyle = c(tint(L.lips, -0.35)); ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(-3.8, hy + 10.1); ctx.quadraticCurveTo(0, hy + 10.5, 3.8, hy + 10.1); ctx.stroke();   // closed, neutral mouth
+    if (!f) { ctx.fillStyle = 'rgba(150,90,80,0.15)'; Draw.ell(ctx, 0, hy + 13.6, 2.2, 0.8); }   // little chin shadow
     return;
   }
   const B = L.brightEyes;   // Besoo: brighter, more open eyes
@@ -1414,6 +1445,53 @@ function drawFluffyHair(ctx, L, hy, f) {
   }
 }
 
+// Beni's hair: thick medium-brown hair, short faded sides, and LONG fluffy bangs that fall all the way
+// down to his eyebrows (a little longer on one side), with lighter tips on top
+function drawBeniHair(ctx, L, hy, f) {
+  // From his photos: soft, fairly FLAT hair that sits LOW on his head, combed forward into a fringe that stops at
+  // his eyebrows, with a BIG split left of center where his forehead shows. Dark brown underneath, golden-brown on top.
+  const dark = f ? '#fff' : '#3a2414', mid = f ? '#fff' : L.hair, light = f ? '#fff' : '#a8784a';
+  const top = () => {
+    ctx.beginPath();
+    ctx.moveTo(-17.6, hy + 4);                                     // the side hair comes all the way DOWN past the top of the ear
+    ctx.quadraticCurveTo(-20.2, hy + 4.5, -20.6, hy - 2);
+    ctx.lineTo(-20.6, hy - 6);
+    ctx.ellipse(0, hy - 6, 20.6, 21.5, 0, Math.PI, Math.PI * 2);   // a smooth CURVED top that follows his round head (not puffy)
+    ctx.lineTo(20.6, hy - 2);
+    ctx.quadraticCurveTo(20.2, hy + 4.5, 17.6, hy + 4);
+    ctx.quadraticCurveTo(17.8, hy - 2, 16.4, hy - 6.6);            // inner edge of the side hair, up to the fringe
+    // fringe edge (right to left): soft uneven locks ending at the brows, then a BIG split, then the left side
+    ctx.quadraticCurveTo(16.4, hy - 7.2, 16.2, hy - 7.8);
+    ctx.quadraticCurveTo(14.6, hy - 5.6, 12.4, hy - 7);
+    ctx.quadraticCurveTo(10.4, hy - 5.2, 8.2, hy - 6.6);
+    ctx.quadraticCurveTo(6.2, hy - 5, 3.8, hy - 6.4);
+    ctx.quadraticCurveTo(2.4, hy - 5.4, 1.4, hy - 7.6);
+    ctx.quadraticCurveTo(0.4, hy - 12, -1.2, hy - 13.8);      // the BIG split: forehead shows
+    ctx.quadraticCurveTo(-2.6, hy - 9, -5.4, hy - 6.6);
+    ctx.quadraticCurveTo(-7.6, hy - 5, -9.6, hy - 6.6);
+    ctx.quadraticCurveTo(-12, hy - 5.6, -14.2, hy - 7.2);
+    ctx.quadraticCurveTo(-16.6, hy - 6.6, -16.4, hy - 6.6);
+    ctx.quadraticCurveTo(-17.8, hy - 2, -17.6, hy + 4);            // inner edge of the left side hair
+    ctx.closePath();
+  };
+  ctx.fillStyle = f ? '#fff' : 'rgba(40,24,12,0.5)'; ctx.save(); ctx.translate(0.5, 1.1); top(); ctx.fill(); ctx.restore();
+  ctx.fillStyle = f ? '#fff' : lin(ctx, 0, hy - 26, 0, hy - 5, [light, mid, dark]); top(); ctx.fill();
+  if (!f) {
+    ctx.save(); top(); ctx.clip();
+    ctx.strokeStyle = 'rgba(46,28,14,0.42)'; ctx.lineWidth = 0.85; ctx.lineCap = 'round';   // soft locks combed forward (the texture)
+    for (const [x0, y0, cx, cy, x1, y1] of [[-19, -13, -20.2, -6, -19.2, 2.5], [19, -13, 20.2, -6, 19.2, 2.5], [-16, -21, -18, -13, -17.5, -7.5], [-11, -24.5, -12.3, -15, -11.5, -6], [-5.5, -26.2, -6.2, -16, -5, -6.4], [4, -26.2, 4.6, -16, 4, -6.2], [8.5, -25.6, 9.8, -15, 8.6, -6.2], [13, -24, 14.6, -14.5, 13, -6.8], [17, -20.5, 18.6, -13, 17.2, -8]]) {
+      ctx.beginPath(); ctx.moveTo(x0, hy + y0); ctx.quadraticCurveTo(cx, hy + cy, x1, hy + y1); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(214,166,108,0.38)'; ctx.lineWidth = 1.2;   // golden shine
+    for (const [x0, y0, cx, cy, x1, y1] of [[-12, -23.5, -13, -19.5, -12.6, -15], [-6.5, -25.6, -7, -21.5, -6.6, -17], [7, -25.6, 7.6, -21.5, 7, -17], [12.5, -23.8, 13.6, -19.5, 12.8, -15]]) {
+      ctx.beginPath(); ctx.moveTo(x0, hy + y0); ctx.quadraticCurveTo(cx, hy + cy, x1, hy + y1); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(255,225,180,0.18)'; Draw.ell(ctx, -3, hy - 22.8, 10, 2.2, -0.08);
+    ctx.restore();
+    ctx.strokeStyle = dark; ctx.lineWidth = 0.6;   // a few soft ends on the fringe
+    for (const [x, y, dx] of [[14, -5.8, -0.6], [9.6, -5.4, -0.5], [5.2, -5, -0.4], [-7.2, -5.2, 0.5], [-11.2, -5.8, 0.4]]) { ctx.beginPath(); ctx.moveTo(x, hy + y - 1); ctx.quadraticCurveTo(x + dx, hy + y, x + dx * 2, hy + y + 1.2); ctx.stroke(); }
+  }
+}
 // an iPad (Edit God's favourite thing to throw)
 function drawIpad(ctx, x, y, rot, f) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
@@ -1707,7 +1785,7 @@ class BesooBoss extends FriendBoss {
 }
 
 // SUDIE BOSS SKINS: a head made from the real boss drawing (a little bust: face, hair and the top of the shirt).
-const SUDIE_SKIN = { sd_phonk: 'editgod', sd_ben: 'ben', sd_silas: 'silas', sd_oliver: 'oliver', sd_lucy: 'lucy', sd_calvin: 'calvin', sd_besoo: 'besoo', sd_jeffery: 'jeffery' };
+const SUDIE_SKIN = { sd_phonk: 'editgod', sd_ben: 'ben', sd_silas: 'silas', sd_oliver: 'oliver', sd_lucy: 'lucy', sd_calvin: 'calvin', sd_besoo: 'besoo', sd_beni: 'beni', sd_jeffery: 'jeffery' };
 const sudieSkinCache = {};
 function sudieSkinImg(id) {
   if (sudieSkinCache[id]) return sudieSkinCache[id];
@@ -1829,6 +1907,63 @@ class CalvinBoss extends FriendBoss {
       Sfx.play('spit'); this.boxes--;
       if (this.boxes > 0) this.timer = 0.22; else { this.state = 'recover'; this.timer = 0.9; }
     }
+  }
+}
+
+// BENI: thick brown hair with long fluffy bangs, light skin, brown eyes, a cozy grey hoodie. He throws TAKIS
+// (straight at you, and a Taki rain), and he ROLLS: curls up into a ball and rolls at you across the gym.
+class BeniBoss extends FriendBoss {
+  constructor(x, y, arena) {
+    super(x, y, arena, { height: 124, build: 0.9, skin: '#d9a47c', hair: '#6a4426', hairStyle: 'beni', jupiterFace: true, centerFace: true, calmFace: true, beniFace: true, hoodRoll: true, eyes: '#3a2216', brows: '#4a2e1a', lips: '#d88c86', shirt: '#a8a6a0', hoodie: true, pants: '#3a3e4a', shoes: '#f0f0f0', fx: ['#ffffff', '#ff5a2a', '#6a1a0a'] });
+    this.name = 'BENI'; this.maxHp = this.hp = 30;
+    this.moves = ['takis', 'roll', 'takirain', 'leap', 'takis', 'roll'];
+  }
+  chooseAttack() {
+    super.chooseAttack();
+    if (this.state === 'tele_takis') { this.timer = 0.45; this.chips = this.phase === 2 ? 5 : 3; this.say(['TAKIS!', 'Too spicy!', 'Catch!'][Math.floor(Math.random() * 3)]); }
+    if (this.state === 'tele_takirain') { this.timer = 0.5; this.chips = this.phase === 2 ? 8 : 5; this.say(['TAKI RAIN!', 'It\'s raining Takis!'][Math.floor(Math.random() * 2)]); }
+    if (this.state === 'tele_roll') { this.timer = 0.6; this.rolls = this.phase === 2 ? 2 : 1; this.say(['Rolling in!', 'ROLL OUT!', 'Watch out!'][Math.floor(Math.random() * 3)]); }
+  }
+  hurt(dmg, g) { const p1 = this.phase === 1, r = super.hurt(dmg, g); if (p1 && this.phase === 2) this.say('Okay, now I\'m mad.'); return r; }
+  update(dt, g) {
+    super.update(dt, g);
+    const p = g.player, pcx = p.x + p.w / 2, pcy = p.y + p.h / 2, bc = this.x + this.w / 2, A = this.arena;
+    if (this.state === 'tele_takis' && this.timer <= 0) {   // Takis thrown straight at you (slash them!)
+      this.facing = pcx < bc ? -1 : 1;
+      const sx = bc + this.facing * 30, sy = this.y + 40, a = Math.atan2(pcy - sy, pcx - sx) + rand(-0.08, 0.08), sp = this.phase === 2 ? 520 : 440;
+      const pr = new Projectile('bullet', sx - 10, sy - 5, Math.cos(a) * sp, Math.sin(a) * sp); pr.skin = 'takichip'; pr.w = 20; pr.h = 10; pr.life = 3; g.projectiles.push(pr);
+      Sfx.play('spit'); this.chips--;
+      if (this.chips > 0) this.timer = 0.3; else { this.state = 'recover'; this.timer = 0.8; }
+    }
+    if (this.state === 'tele_takirain' && this.timer <= 0) {   // Takis tossed high that rain down
+      const pr = new Projectile('seed', bc - 8, this.y + 10, clamp((pcx - bc) * rand(0.5, 1.4), -640, 640), rand(-780, -560)); pr.skin = 'takichip'; pr.w = 18; pr.h = 10; pr.grav = 1150; g.projectiles.push(pr);
+      Sfx.play('spit'); this.chips--;
+      if (this.chips > 0) this.timer = 0.16; else { this.state = 'recover'; this.timer = 0.9; }
+    }
+    if (this.state === 'tele_roll') { this.facing = pcx < bc ? -1 : 1; this.rolling = true; this.rollSpin = (this.rollSpin || 0) + dt * 10; if (this.timer <= 0) { this.state = 'rolling'; Sfx.play('rumble'); } }
+    if (this.state === 'rolling') {   // a rolling ball of Beni: jump over him!
+      this.vx = this.facing * (this.phase === 2 ? 560 : 470); this.rollSpin += dt * 14 * this.facing;
+      if (Math.random() < 0.6) g.dust(bc - this.facing * 30, this.y + this.h, 1);
+      if ((this.facing < 0 && this.x <= A.x1 + 4) || (this.facing > 0 && this.x + this.w >= A.x2 - 4) || this.hitWallL || this.hitWallR) {
+        g.shake = 12; Sfx.play('slam'); this.rolls--; this.vx = 0;
+        if (this.rolls > 0) { this.facing *= -1; this.state = 'tele_roll'; this.timer = 0.35; } else { this.state = 'recover'; this.timer = 0.9; this.rolling = false; }
+      }
+    } else if (this.state !== 'tele_roll') this.rolling = false;
+  }
+  draw(ctx, t) {
+    if (!this.rolling || this.dying) return super.draw(ctx, t);
+    // curled up into a grey hoodie ball, his face and hair spinning around
+    const f = this.flash > 0, bc = this.x + this.w / 2, r = 46, cy = this.y + this.h - r;
+    ctx.save(); ctx.translate(bc, cy);
+    ctx.fillStyle = 'rgba(0,0,0,0.35)'; Draw.ell(ctx, 0, r, r * 0.9, 7);
+    ctx.rotate(this.rollSpin || 0);
+    ctx.fillStyle = f ? '#fff' : '#a4a29c'; Draw.circ(ctx, 0, 0, r); ctx.fillStyle = f ? '#fff' : '#8a8882'; Draw.circ(ctx, 0, 0, r * 0.78);
+    ctx.strokeStyle = f ? '#fff' : '#7a7872'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, r * 0.6, 0.3, 2.6); ctx.stroke();
+    ctx.fillStyle = f ? '#fff' : '#6a4426'; Draw.ell(ctx, 0, -r * 0.55, r * 0.58, r * 0.34);
+    ctx.fillStyle = f ? '#fff' : '#d9a47c'; Draw.ell(ctx, 0, -r * 0.28, r * 0.36, r * 0.24);
+    ctx.fillStyle = '#2a1a10'; Draw.circ(ctx, -9, -r * 0.3, 2.6); Draw.circ(ctx, 9, -r * 0.3, 2.6);
+    ctx.restore();
+    if (this.lineT > 0) drawBubble(ctx, bc, this.y - 8, this.line);
   }
 }
 

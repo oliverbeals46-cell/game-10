@@ -30,6 +30,8 @@ const SUDIE_INTRO = [
   'CALVIN has boxes full of kindergarten insults. "POOPY HEAD!" Slash them before they hit you!',
   'This hallway is SO quiet. Too quiet. Then: a scream so loud the windows rattle.',
   'BESOO screams, and then he MOGS. Jump the shockwaves and dodge the mog beam.',
+  'Taki bags everywhere and the hallway smells SPICY. Somebody is snacking hard.',
+  'BENI throws Takis, makes it rain Takis, and ROLLS at you like a bowling ball. Jump!',
   'BOOM. BOOM. Footsteps as big as cars. The last hallway is cracked from end to end.',
   'JEFFERY. As tall as a skyscraper. Watch his shadow: that is where he stomps. This is the final boss.',
 ];
