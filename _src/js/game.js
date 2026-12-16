@@ -534,6 +534,7 @@ const Game = {
     this.burst(this.finish.x, this.finish.y - 60, 30, '#ffd84d', 320);
     this.toast('LEVEL COMPLETE!', 3);
     if (this.def.custom) { Save.data.resume = null; this.finishT = 1.8; return; }   // a homemade level: no unlocks or records
+    try { Progress.addXP((this.def.arena ? 250 : 100) + (this.stats.shards || 0), 'level'); } catch (e) { /* */ }   // XP: beating a level (+ every token you grabbed)
     // new attacks unlock every 20 levels (Level 20, 40, ...)
     // ...but ONLY if you beat every level before this one too (no skipping ahead with a code)
     this.wasBeaten = !!Save.data.levels[this.key];
