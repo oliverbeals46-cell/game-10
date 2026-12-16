@@ -651,3 +651,11 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 .ach-icon { font-size: 26px; } .ach b { font: 900 13px Nunito, sans-serif; color: #fff; } .ach small { font-size: 11px; color: #c9b8f0; text-align: center; } .ach em { font-style: normal; font-size: 11px; font-weight: 800; color: #ffd04a; }
 .ach-toast { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 75; background: linear-gradient(180deg, #4a3a08, #201802); border: 2px solid #ffd04a; border-radius: 14px; padding: 8px 18px; color: #fff; font: 900 15px Nunito, sans-serif; box-shadow: 0 6px 24px rgba(0,0,0,0.6), 0 0 18px rgba(255,208,74,0.5); pointer-events: none; }
 .ach-toast.big { background: linear-gradient(180deg, #3a1a6a, #1a0a3a); border-color: #c88aff; }
+#screen-menu .xp-badge { position: absolute; top: 14px; right: 18px; margin: 0; z-index: 5; }
+#screen-menu .home-grid button { padding-top: 9px !important; padding-bottom: 9px !important; }
+#screen-menu .play-btn { padding-top: 12px !important; padding-bottom: 12px !important; }
+#screen-menu .title { margin-bottom: 0; }
+.code-btn { opacity: 1 !important; color: #ffe8a0 !important; border: 2px solid #ffd04a !important; border-radius: 8px !important; padding: 2px 10px !important; background: rgba(60,40,10,0.7) !important; font-weight: 800 !important; }
+#screen-menu .code-btn { position: absolute; top: 58px; z-index: 5; font-size: 14px !important; padding: 4px 14px !important; }
+#screen-menu .code-btn[data-action="code"] { right: 18px; }
+#screen-menu .code-btn:not([data-action="code"]) { right: 104px; }
