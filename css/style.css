@@ -622,3 +622,8 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 .ann-head { font: 900 13px Nunito, sans-serif; letter-spacing: 2px; color: #ffd04a; }
 .ann-text { font: 800 20px Nunito, sans-serif; margin: 6px 0 10px; word-wrap: break-word; }
 .ann-ok { padding: 6px 26px; margin: 0; width: auto; border-radius: 10px; border: 2px solid #ffd04a; background: #ffd04a; color: #2a1000; font: 900 15px Nunito, sans-serif; cursor: pointer; }
+.mp-daily { margin: 0 0 8px; font: 700 12px Nunito, sans-serif; color: #c9b8f0; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; align-items: center; }
+.mp-daily b { color: #ffd04a; }
+.mp-ch { background: rgba(40,24,70,0.8); border: 1px solid #5b3f8c; border-radius: 10px; padding: 3px 8px; color: #fff; }
+.mp-ch.done { border-color: #5ae08a; color: #9affb8; } .mp-ch small { color: #c9b8f0; }
+.mp-emotes button { width: 34px; }
