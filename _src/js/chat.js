@@ -13,6 +13,7 @@ const Chat = {
     const list = Friends.list();
     if (!list.length) { Friends.open(); document.getElementById('friend-add-msg').textContent = 'Add a friend first, then you can chat!'; return; }
     this.with = f || this.with && list.find((x) => x.code === this.with.code) || list[0];
+    try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) { /* */ }   // so you get told about new messages even in another tab
     if (!this.bound) {
       this.bound = true;
       const inp = document.getElementById('chat-in');
@@ -78,13 +79,15 @@ const Chat = {
     if (open) { this.render(); Sfx.play('click'); return; }
     const u = Save.data.chatUnread || (Save.data.chatUnread = {}); u[from] = (u[from] || 0) + 1; Save.write();
     UI.refreshMenu();
-    if (!(Game.state === 'playing' && !Game.mp)) this.toast(from, text);   // no popups in the middle of a level
-    else if (!document.getElementById('screen-chat').classList.contains('hidden')) this.render();
+    this.toast(from, text);   // NOTIFICATION: a popup (small + in the corner during a level), a ping, and a computer notification if the game is in the background
+    try { Sfx.play('coin'); } catch (e) { /* */ }
+    try { if (document.hidden && 'Notification' in window && Notification.permission === 'granted') new Notification(`💬 ${Friends.name(from) || 'Friend'} (Hallow Heads)`, { body: text, tag: 'hh-chat-' + from }); } catch (e) { /* */ }
   },
   toast(from, text) {
     const t = document.getElementById('chat-toast'); if (!t) return;
     t.textContent = `💬 ${Friends.name(from) || from}: ${text}`;
     t.onclick = () => { t.classList.add('hidden'); const f = Friends.list().find((x) => x.code === from); if (f && Game.state !== 'playing') this.open(f); };
+    t.classList.toggle('in-game', Game.state === 'playing');
     t.classList.remove('hidden'); clearTimeout(this.toastT); this.toastT = setTimeout(() => t.classList.add('hidden'), 5000);
     const sc = document.getElementById('screen-chat'); if (sc && !sc.classList.contains('hidden')) this.render();
   },

@@ -656,3 +656,10 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 .chat-toast { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; max-width: 70%; background: #1a3060; color: #fff; border: 2px solid #4ad8ff; border-radius: 14px; padding: 8px 16px; font: 700 15px Nunito, sans-serif; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,0.5); }
 .chat-panel .chat-top button, .chat-panel .chat-quick button, .chat-panel .chat-send button { background: linear-gradient(180deg, #4a2f7a, #2c1a4c); color: #fff; border: 2px solid #7a5ac0; border-radius: 10px; font-family: Nunito, sans-serif; font-weight: 800; cursor: pointer; }
 .chat-panel .chat-send button { background: linear-gradient(180deg, #4ad8ff, #1a7ad8); border-color: #9ae8ff; }
+/* friend rows: room for Invite, Gift, Trade, Chat and a SMALL remove button, all on one line */
+.friend-row { grid-template-columns: 14px 1fr 90px 70px auto auto auto auto auto; }
+.friend-row button.friend-x { padding: 4px 8px; font-size: 13px; min-width: 0; width: auto; background: #3a1a2a; border-color: #8a4a6a; }
+.friend-row button.chat-btn { padding: 8px 12px; }
+@media (max-width: 760px) { .friend-row { grid-template-columns: 14px 1fr auto auto auto auto auto; } }
+/* chat popup while you're in a level: small, top-right, out of the way */
+.chat-toast.in-game { left: auto; right: 16px; top: 70px; bottom: auto; transform: none; max-width: 40%; font-size: 13px; padding: 6px 12px; }
