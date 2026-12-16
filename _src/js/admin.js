@@ -1,0 +1,78 @@
+// ADMIN ANNOUNCEMENTS: the game maker (Oliver) can send a message that pops up on EVERYONE's screen.
+// Only the real admin can send one: the message is signed with a secret key that only unlocks with the
+// announcement password, and every game checks the signature before showing it (so nobody can fake one).
+const Announce = {
+  TOPIC: 'hallowheads7/announce1',
+  PUB: {"kty":"EC","x":"MSdzUSn1Szif4izJGbiEKuA9rHJRu1362lQr33AQPiw","y":"9emdGmWAPnDRjDu8VTbnXdTSPXWvL_Glp1dy4er62C8","crv":"P-256"},
+  SALT: 'IEtyhhQSVnEJ6Yig+T81JQ==', IV: 'CWGDVu+HmpSH+DF1', ENC: 'WrZL7gAz3yhLNDBU3tR6pFEoBqa3F2aW+nXGZ/G6dzjD0B47QrtGGoDQS83tsY/4/r1aXAV2/3u7fmsh6BNLp3VyilqDn46pYoSBI6AcwhvnBJ9eICko51cmmxYNV1gvCRJH/C6QP8AthpQX3ONtmf8WvHcIoa6ZUbdK5FqtnPkw2232wuVYtxDQ5GM3whaRpoZggUH5hNJggYAlYsF5tOX+HIgmclMfYpPpmNUItWcOwXhUUT1rShEV63O5XlM8',
+  key: null,
+  b64(s) { return Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); },
+  start() {
+    if (this.on || typeof Bus === 'undefined' || !window.crypto || !crypto.subtle) return; this.on = true;
+    Bus.sub(this.TOPIC, (m) => this.got(m));
+  },
+  async verify(m) {
+    try {
+      const k = await crypto.subtle.importKey('jwk', this.PUB, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+      return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, k, this.b64(m.sig), new TextEncoder().encode(m.at + '|' + m.text));
+    } catch (e) { return false; }
+  },
+  async got(m) {
+    if (!m || typeof m.text !== 'string' || !m.sig || !m.at) return;
+    if (!(await this.verify(m))) return;   // a fake: ignore it
+    this.last = m;
+    const scr = document.getElementById('screen-admin'); if (scr && !scr.classList.contains('hidden')) this.renderPanel();
+    if (!m.text || Date.now() - m.at > 3 * 86400000) return;   // cleared, or older than 3 days
+    if (Save.data.annSeen === m.at) return;   // already seen it
+    this.show(m);
+  },
+  show(m) {
+    const b = document.getElementById('ann-banner'); if (!b) return;
+    b.querySelector('.ann-text').textContent = m.text;
+    b.classList.remove('hidden'); try { Sfx.play('gate'); } catch (e) { /* */ }
+    b.querySelector('.ann-ok').onclick = () => { b.classList.add('hidden'); Save.data.annSeen = m.at; Save.write(); };
+  },
+  // ---------- the admin panel ----------
+  open() {
+    if (!Save.data.isAdmin) return;
+    this.start(); UI.show('admin'); this.renderPanel();
+    if (Save.data.annPw && !this.key) this.unlock(Save.data.annPw, true);
+  },
+  renderPanel() {
+    const locked = !this.key;
+    document.getElementById('adm-lock').classList.toggle('hidden', !locked);
+    document.getElementById('adm-send').classList.toggle('hidden', locked);
+    const L = this.last;
+    document.getElementById('adm-last').textContent = L && L.text ? `Showing now: "${L.text}" (sent ${new Date(L.at).toLocaleString()})` : 'No announcement is showing right now.';
+  },
+  async unlock(pw, quiet) {
+    const msg = document.getElementById('adm-msg') || { textContent: '' };
+    try {
+      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(pw).trim().toLowerCase()), 'PBKDF2', false, ['deriveKey']);
+      const aes = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: this.b64(this.SALT), iterations: 150000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      const raw = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: this.b64(this.IV) }, aes, this.b64(this.ENC));
+      this.key = await crypto.subtle.importKey('jwk', JSON.parse(new TextDecoder().decode(raw)), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+      Save.data.annPw = String(pw).trim().toLowerCase(); Save.write();
+      msg.textContent = quiet ? '' : 'Unlocked! Type your announcement.';
+    } catch (e) { this.key = null; if (!quiet) msg.textContent = 'Wrong announcement password.'; }
+    this.renderPanel();
+  },
+  async tryCode(pw) {   // is this the announcement password? (checked by actually unlocking the secret key)
+    if (!window.crypto || !crypto.subtle) return false;
+    const before = this.key, savedPw = Save.data.annPw; this.key = null;
+    await this.unlock(pw, true);
+    if (this.key) return true;
+    this.key = before; if (savedPw) Save.data.annPw = savedPw; return false;
+  },
+  async send(text) {
+    const msg = document.getElementById('adm-msg');
+    if (!this.key) { msg.textContent = 'Unlock first.'; return; }
+    text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+    const at = Date.now(), sig = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, this.key, new TextEncoder().encode(at + '|' + text)));
+    const m = { text, at, sig: btoa(String.fromCharCode(...sig)) };
+    Bus.pub(this.TOPIC, m, true);   // kept on the servers, so people who open the game later still see it
+    this.last = m; Save.data.annSeen = at; Save.write();
+    msg.textContent = text ? '📢 Sent to everyone!' : 'Announcement cleared.';
+    document.getElementById('adm-text').value = ''; this.renderPanel();
+  },
+};

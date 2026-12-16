@@ -1,6 +1,6 @@
 // Menus, shop and overlays (HTML on top of the canvas).
 const UI = {
-  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'sudie', 'daily', 'records', 'fuse', 'ideas', 'sellheads', 'quests', 'mp', 'mpwait', 'mpresult', 'friends', 'invite', 'gift', 'trade', 'story', 'pibble', 'campaign', 'scene', 'bossideas', 'reset', 'heist', 'skinacc', 'maker', 'chat'],
+  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'sudie', 'daily', 'records', 'fuse', 'ideas', 'sellheads', 'quests', 'mp', 'mpwait', 'mpresult', 'friends', 'invite', 'gift', 'trade', 'story', 'pibble', 'campaign', 'scene', 'bossideas', 'reset', 'heist', 'skinacc', 'maker', 'chat', 'admin'],
   shopAnim: null,
 
   init() {
@@ -12,7 +12,7 @@ const UI = {
     this.show('menu');
     if (!this.dailyInfo().claimed) this.openDaily();   // pop up the daily reward once a day
     IDEAS.claimPrize();
-    setTimeout(() => Friends.start(), 1500);   // be 'online' so friends can find you                                 // did YOUR idea win Idea of the Week? +500 tokens
+    setTimeout(() => Friends.start(), 1500); setTimeout(() => Announce.start(), 2500);   // be 'online' so friends can find you                                 // did YOUR idea win Idea of the Week? +500 tokens
   },
 
   // ---------- DAILY REWARD: starts at 10 shards, +5 for every day in a row (up to 100) ----------
@@ -387,6 +387,10 @@ const UI = {
       case 'camp-sudie': case 'camp-pibble': case 'camp-heist': { const m = a.slice(5), i = Campaign.nextChapter(m); if (i > Campaign.modes[m].count) Campaign.scene(m, i); else Campaign.play(m, i); break; }
       case 'trade-send': Trade.send(); break;
       case 'chat': Chat.open(); break;
+      case 'admin': Announce.open(); break;
+      case 'adm-unlock': Announce.unlock(document.getElementById('adm-pw').value); break;
+      case 'adm-go': Announce.send(document.getElementById('adm-text').value); break;
+      case 'adm-clear': Announce.send(''); break;
       case 'chat-send': Chat.send(); break;
       case 'chat-mute': Chat.toggleMute(); break;
       case 'reset-go': try { Reset.apply(); } catch (e) { Reset.oops(e); } break;
@@ -654,6 +658,7 @@ const UI = {
   },
   async submitCode() {
     const inp = document.getElementById('code-input'), msg = document.getElementById('code-msg');
+    if (inp.value.trim() && await Announce.tryCode(inp.value)) { inp.value = ''; Save.data.isAdmin = true; Save.write(); this.refreshMenu(); Announce.open(); return; }   // the announcement password opens the 📢 Admin panel
     const text = 'hallowheads2:' + inp.value.toLowerCase().replace(/[\s,.!]/g, '');   // capitals, spaces and commas don't matter
     let hash = '';
     try {
@@ -669,7 +674,7 @@ const UI = {
       Sfx.play('deny'); msg.textContent = 'Wrong code.'; inp.value = ''; return;
     }
     const d = Save.data;
-    d.devUnlock = true; d.codeV = 2;                      // every level can be picked
+    d.devUnlock = true; d.codeV = 2; d.isAdmin = true;    // every level can be picked (and the 📢 Admin panel shows up)
     // ONLY the first time: +1,000 tokens. (No free heads: those are earned / bought.)
     const first = !d.adminTokens;
     if (first) { d.adminTokens = true; d.shards += 1000; }
@@ -683,6 +688,7 @@ const UI = {
   refreshMenu() {
     this.applySuper();
     const d = Save.data;
+    { const ab = document.getElementById('admin-btn'); if (ab) ab.classList.toggle('hidden', !d.isAdmin); }
     try { const n = Chat.unread(), fb = document.querySelector('#screen-menu .friends-btn'); if (fb) fb.textContent = n ? `Friends 💬${n}` : 'Friends'; } catch (e) { /* chat not loaded yet */ }
     document.getElementById('menu-candy').innerHTML = `Tokens: <b>${this.coinText(d.shards)}</b>`;
     document.getElementById('menu-equipped').innerHTML = 'Head: <b></b>';

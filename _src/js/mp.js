@@ -310,7 +310,7 @@ class MqttLink {   // one tiny MQTT 3.1.1 client (QoS 0 only)
   }
   sub(topic) { this.subs.add(topic); if (!this.ok) return; const id = this.pid = (this.pid % 65000) + 1; this.acks[id] = topic; this.raw(0x82, [id >> 8, id & 255, ...this.str(topic), 0]); }
   unsub(topic) { this.subs.delete(topic); if (!this.ok) return; const id = this.pid = (this.pid % 65000) + 1; this.raw(0xa2, [id >> 8, id & 255, ...this.str(topic)]); }
-  pub(topic, bytes) { if (this.ok) this.raw(0x30, [...this.str(topic), ...bytes]); }
+  pub(topic, bytes, retain) { if (this.ok) this.raw(retain ? 0x31 : 0x30, [...this.str(topic), ...bytes]); }   // (retain: the server keeps the last one for people who join later)
   read(chunk) {
     const b = new Uint8Array(this.buf.length + chunk.length); b.set(this.buf); b.set(chunk, this.buf.length); let i = 0;
     while (i < b.length) {
@@ -357,10 +357,10 @@ const Bus = {
     return new Promise((res) => { const to = setTimeout(res, 2500); this.ackWaits[topic] = () => { clearTimeout(to); res(); }; this.links.forEach((l) => l.sub(topic)); });
   },
   unsub(topic) { delete this.handlers[topic]; if (this.links) this.links.forEach((l) => l.unsub(topic)); },
-  pub(topic, obj) {
+  pub(topic, obj, retain) {
     this.start(); const m = Object.assign({ mid: Math.random().toString(36).slice(2, 11) }, obj);
     if (this.bc) { this.bc.postMessage({ t: topic, m }); return; }
-    const bytes = new TextEncoder().encode(JSON.stringify(m)); this.links.forEach((l) => l.pub(topic, bytes));
+    const bytes = new TextEncoder().encode(JSON.stringify(m)); this.links.forEach((l) => l.pub(topic, bytes, retain));
   },
   got(topic, bytes) { let m; try { m = JSON.parse(new TextDecoder().decode(bytes)); } catch (e) { return; } this.deliver(topic, m); },
   deliver(topic, m) {
@@ -480,28 +480,92 @@ const MPNet = {
 
 // ---------------- the match ----------------
 const MP = {
-  V: 4,
+  V: 5,
   BOSSES: {
+    rush: { name: 'BOSS RUSH', rush: true, group: 'rush', cls: () => MP.BOSSES[MP.curBoss || 'eclipse'].cls(), theme: 60, blurb: '3 random bosses in a row. +1 life after each one. Beat all 3: +1,500 tokens!' },
     eclipse: { name: 'THE ECLIPSE', cls: () => EclipseBoss, theme: 60, blurb: 'A black sun with one giant eye. Solar flares, sun beams and a crushing dive.' },
     golem: { name: 'THE STORM GOLEM', cls: () => StormGolemBoss, theme: 30, blurb: 'A stone giant full of lightning. Pillars of light, rolling boulders and quakes.' },
     knight: { name: 'THE SHADOW KNIGHT', cls: () => ShadowKnightBoss, theme: 50, blurb: 'A cursed knight with a giant sword. Sword waves, teleports and charges.' },
     pumpkin: { name: 'THE PUMPKIN KING', cls: () => PumpkinKingBoss, theme: 10, blurb: 'A giant jack-o\'-lantern king. Seed storms, falling corn and leap slams.' },
   },
-  PVP_SIZES: [1, 2, 3, 4], COOP_SIZES: [2, 3, 4, 5],
+  PVP_SIZES: [1, 2, 3, 4], COOP_SIZES: [2, 3, 4, 5], FFA_SIZES: [3, 4, 5, 6], WIN_FFA: 500, WIN_RUSH: 1500,
+  GROUPS: [['mp', '⚡ Multiplayer Bosses'], ['story', '💀 Story Bosses'], ['sudie', '🏫 Sudie Friends'], ['pibble', '🐶 Pibble'], ['heist', '🌴 Palm Bay'], ['rush', '🔥 Boss Rush']],
+  EMOTES: ['👍', '😂', 'GG', '😮', '❤️', '👋', '😡', '🔥'],
+  // every boss from the rest of the game can be fought in co-op too
+  addBosses() {
+    if (this.moreBosses) return; this.moreBosses = true;
+    for (const k of ['eclipse', 'golem', 'knight', 'pumpkin']) this.BOSSES[k].group = 'mp';
+    const add = (id, name, theme, group, blurb) => { if (!this.BOSSES[id]) this.BOSSES[id] = { name, cls: () => bossClass(id), theme, group, blurb }; };
+    add('warden', 'THE GRAVE WARDEN', 10, 'story', 'The very first boss. Scythe swings, leaps and graveyard magic.');
+    add('widow', 'THE FROZEN WIDOW', 20, 'story', 'Icicles from the ceiling, ice spit and a freezing leap.');
+    add('troll', 'THE TROLL', 30, 'story', 'A huge club, boulders and ground-shaking stomps.');
+    add('clock', 'THE GRANDFATHER CLOCK', 40, 'story', 'Swinging pendulums and gears. Watch the time!');
+    add('saint', 'THE HOLLOW SAINT', 50, 'story', 'Holy fire, burning light and falling candles.');
+    add('voidking', 'THE VOID KING', 60, 'story', 'Black holes, void beams and teleports.');
+    add('hag', 'THE MIRE HAG', 70, 'story', 'Poison potions, swamp bubbles and curses.');
+    add('giggles', 'MR. GIGGLES', 80, 'story', 'The killer clown. Juggling pins and creepy laughs.');
+    add('tank', 'THE IRON BEAST', 100, 'story', 'A haunted tank. Cannon shells and crushing treads.');
+    add('ben', 'BEN', 3001, 'sudie', 'Flying Rosie, Ralph and MJ, plus comics and pencils.');
+    add('oliver', 'OLIVER', 3001, 'sudie', 'Boxing punches and super-fast fastballs.');
+    add('besoo', 'BESOO', 3001, 'sudie', 'A scream so loud it makes shockwaves, and the mog beam.');
+    add('beni', 'BENI', 3001, 'sudie', 'Takis, Taki rain, and he ROLLS at you.');
+    add('noah', 'NOAH', 3001, 'sudie', 'Chess pieces, Chromebooks and BOOM, OLIVIA!');
+    add('james', 'JAMES', 3001, 'sudie', 'BOOM, CAROLINE! And rizz hearts that slow you down.');
+    add('jeffery', 'JEFFERY', 3001, 'sudie', 'As tall as a skyscraper. Watch his shadow!');
+    add('geeble', 'GEEBLE', 4001, 'pibble', 'The first Pibble boss. Weird, wobbly and annoying.');
+    add('djpibble', 'DJ PIBBLE', 4001, 'pibble', 'Drops the beat... and bass waves.');
+    add('mafia', 'MAFIA PIBBLE', 4001, 'pibble', 'A pibble with a plan. Watch your back.');
+    add('pitbull', 'PITBULL PIBBLE', 4001, 'pibble', 'The final Pibble boss. Big, loud and strong.');
+    add('drone', 'SECURITY DRONE', 5001, 'heist', 'Lasers, alarms and searchlights.');
+    add('gator', 'THE GATOR KING', 5001, 'heist', 'The king of the swamp. Chomps and tail swipes.');
+    add('kingpin', 'THE KINGPIN', 5001, 'heist', 'The boss of Palm Bay. Money rain and goons.');
+    for (const [id, b] of Object.entries(this.BOSSES)) { try { if (!b.rush) b.cls(); } catch (e) { delete this.BOSSES[id]; } }   // (skip any that don't exist)
+  },
+  // ---------- stats + ranks ----------
+  RANKS: [[0, '🥉 Bronze', 0], [5, '🥈 Silver', 500], [15, '🥇 Gold', 1500], [30, '💎 Diamond', 3000], [60, '👑 Legend', 6000]],
+  stats() { const d = Save.data; d.mpStats = d.mpStats || { games: 0, wins: 0, coop: 0, battles: 0, ffa: 0, rush: 0, beaten: {} }; return d.mpStats; },
+  rank(w) { let r = this.RANKS[0]; for (const x of this.RANKS) if (w >= x[0]) r = x; return r; },
+  record(result) {
+    const S = this.stats(), before = this.rank(S.wins);
+    S.games++;
+    if (result === 'won') {
+      S.wins++;
+      if (this.mode === 'coop') { if (this.bossId === 'rush') S.rush++; else { S.coop++; S.beaten[this.bossId] = true; } }
+      else if (this.ffa) S.ffa++; else S.battles++;
+    }
+    const after = this.rank(S.wins);
+    if (after !== before) { Save.data.shards += after[2]; this.rankUp = `RANK UP: ${after[1]}! +${after[2].toLocaleString()} tokens`; } else this.rankUp = '';
+    Save.write();
+  },
   PVP_HP: 20, COOP_LIVES: 3, WIN_PVP: 300, WIN_COOP: 600, BOSS_HP_PER_PLAYER: 75,
   finder: null, conn: null, active: false,
 
   // ---------- menus ----------
   open() {
+    this.addBosses();
     const pv = document.getElementById('mp-pvp-sizes'); pv.innerHTML = '';
     for (const n of this.PVP_SIZES) {
       const b = document.createElement('button'); b.className = 'mp-size'; b.innerHTML = `<b>${n}v${n}</b>`;
       b.addEventListener('click', () => { Sfx.play('click'); this.search('pvp', null, n); }); pv.appendChild(b);
     }
+    const fv = document.getElementById('mp-ffa-sizes'); fv.innerHTML = '';
+    for (const n of this.FFA_SIZES) {
+      const b = document.createElement('button'); b.className = 'mp-size ffa'; b.innerHTML = `<b>${n}</b><small>players</small>`;
+      b.addEventListener('click', () => { Sfx.play('click'); this.search('pvp', null, n, { ffa: true }); }); fv.appendChild(b);
+    }
+    const S = this.stats(), R = this.rank(S.wins), next = this.RANKS.find((x) => x[0] > S.wins), all = Object.keys(this.BOSSES).filter((k) => !this.BOSSES[k].rush).length;
+    document.getElementById('mp-stats').innerHTML = `<b>${R[1]}</b> · ${S.wins} wins in ${S.games} games · Bosses beaten together: <b>${Object.keys(S.beaten).length} / ${all}</b> · Boss Rushes won: ${S.rush}${next ? ` · <small>${next[0] - S.wins} more wins for ${next[1]} (+${next[2].toLocaleString()} tokens)</small>` : ''}`;
+    const tabs = document.getElementById('mp-tabs'); tabs.innerHTML = '';
+    this.tab = this.tab || 'mp';
+    for (const [g, label] of this.GROUPS) {
+      const b = document.createElement('button'); b.className = 'mp-tab' + (g === this.tab ? ' on' : ''); b.textContent = label;
+      b.addEventListener('click', () => { Sfx.play('click'); this.tab = g; this.open(); }); tabs.appendChild(b);
+    }
     const grid = document.getElementById('mp-bosses'); grid.innerHTML = '';
     for (const [id, bo] of Object.entries(this.BOSSES)) {
+      if ((bo.group || 'mp') !== this.tab) continue;
       const card = document.createElement('div'); card.className = 'mp-boss';
-      card.innerHTML = `<canvas width="200" height="130"></canvas><b>${bo.name}</b><span>${bo.blurb}</span><small class="mp-pick">Players:</small><div class="mp-boss-sizes"></div>`;
+      card.innerHTML = `<canvas width="200" height="130"></canvas><b>${bo.name}${S.beaten[id] ? ' ✅' : ''}</b><span>${bo.blurb}</span><small class="mp-pick">Players:</small><div class="mp-boss-sizes"></div>`;
       const row = card.querySelector('.mp-boss-sizes');
       for (const n of this.COOP_SIZES) {
         const b = document.createElement('button'); b.textContent = String(n); b.title = `${n} players vs ${bo.name}`;
@@ -513,24 +577,29 @@ const MP = {
     UI.show('mp');
   },
   drawBossCard(cv, id) {
+    if (id === 'rush') {   // three bosses lined up
+      const x = cv.getContext('2d'), A = { x1: 0, x2: 200, floorY: 124, ceilY: 0 };
+      ['golem', 'warden', 'knight'].forEach((k, i) => { try { const b = new (this.BOSSES[k].cls())(0, 0, A); b.state = 'idle'; b.facing = -1; x.save(); x.translate(40 + i * 60, 124); const s = Math.min(0.55, 70 / (b.h + 30)); x.scale(s, s); b.x = -b.w / 2; b.y = -b.h; b.draw(x, 1); x.restore(); } catch (e) { /* */ } });
+      x.font = '900 22px Nunito, sans-serif'; x.textAlign = 'center'; x.fillStyle = '#ffb02a'; x.fillText('x3', 100, 28); return;
+    }
     const x = cv.getContext('2d'), A = { x1: 0, x2: 200, floorY: 124, ceilY: 0 }, b = new (this.BOSSES[id].cls())(0, 0, A);
     b.state = 'idle'; b.facing = -1; const s = Math.min(1, 110 / (b.h + 40)); x.translate(100, 124); x.scale(s, s);
     b.x = -b.w / 2; b.y = -b.h; if (id === 'eclipse') b.y = -b.h - 10; b.draw(x, 1);
   },
-  matchName() { return this.mode === 'pvp' ? `${this.teamSize}v${this.teamSize} BATTLE` : `${this.total} PLAYERS vs ${this.BOSSES[this.bossId].name}`; },
+  matchName() { return this.ffa ? `${this.total}-PLAYER FREE-FOR-ALL` : this.mode === 'pvp' ? `${this.teamSize}v${this.teamSize} BATTLE` : `${this.total} PLAYERS vs ${this.BOSSES[this.bossId].name}`; },
   setWait(msg) { const el = document.getElementById('mp-wait-msg'); if (el) el.textContent = msg; },
 
   // ---------- finding a group ----------
   search(mode, bossId, n, opts = {}) {
-    this.cancelSearch(); this.resetLobby();
-    this.mode = mode; this.bossId = bossId || null; this.opts = opts;
+    this.cancelSearch(); this.resetLobby(); this.addBosses();
+    this.mode = mode; this.bossId = bossId || null; this.opts = opts; this.ffa = !!opts.ffa; this.curBoss = null; this.rushList = null;
     this.private = !!opts.private;   // a friends-only room (from an invite)
-    this.teamSize = mode === 'pvp' ? n : 0; this.total = mode === 'pvp' ? n * 2 : n;
+    this.teamSize = mode === 'pvp' ? (this.ffa ? 1 : n) : 0; this.total = mode === 'pvp' && !this.ffa ? n * 2 : n;
     document.getElementById('mp-wait-title').textContent = this.matchName();
     this.setWait('Looking for other players...');
     UI.show('mpwait');
     this.hideOffer(); if (!opts.room) this.startOfferTimer();
-    const queue = opts.room ? `hallowheads-mp${this.V}-room-${opts.room}` : `hallowheads-mp${this.V}-${mode === 'pvp' ? 'pvp' + n : 'coop-' + bossId + '-' + n}`;
+    const queue = opts.room ? `hallowheads-mp${this.V}-room-${opts.room}` : `hallowheads-mp${this.V}-${this.ffa ? 'ffa' + n : mode === 'pvp' ? 'pvp' + n : 'coop-' + bossId + '-' + n}`;
     if (opts.invited) this.setWait('Joining your friend...');
     this.finder = MPNet.find(queue, this.total - 1, {
       hostOnly: !!opts.private, joinOnly: !!opts.invited,
@@ -586,7 +655,7 @@ const MP = {
     if (this.active && !this.ended) { this.ended = true; this.result = 'left'; this.prize = 0; this.finish(); return; }
     if (!this.active && UI && document.getElementById('screen-mpwait') && !document.getElementById('screen-mpwait').classList.contains('hidden')) {
       this.setWait('The group fell apart. Looking again...');
-      const m = this.mode, b = this.bossId, n = this.mode === 'pvp' ? this.teamSize : this.total;
+      const m = this.mode, b = this.bossId, n = this.mode === 'pvp' && !this.ffa ? this.teamSize : this.total;
       setTimeout(() => this.search(m, b, n), 800);
     }
   },
@@ -627,9 +696,9 @@ const MP = {
     const list = humans.slice(0, this.total);
     for (let i = 1; list.length < this.total; i++) list.push({ id: 'b' + i, head: pool.length ? pool[Math.floor(Math.random() * pool.length)].id : 'mask', bot: true });
     // teams: people take turns, so real players are spread over both teams
-    list.forEach((p, i) => (p.team = this.mode === 'pvp' ? (i % 2 ? 'B' : 'A') : 'A'));
-    this.me = 'p1';
-    for (const g of Object.values(this.guests)) g.conn.send({ t: 'start', roster: list, you: g.id });
+    list.forEach((p, i) => (p.team = this.ffa ? 'T' + i : this.mode === 'pvp' ? (i % 2 ? 'B' : 'A') : 'A'));
+    this.me = 'p1'; this.layout = Math.floor(Math.random() * 5);
+    for (const g of Object.values(this.guests)) g.conn.send({ t: 'start', roster: list, you: g.id, ffa: this.ffa, layout: this.layout });
     this.begin(list);
   },
 
@@ -637,14 +706,20 @@ const MP = {
   arenaDef() {
     const W = 32, H = 32, tiles = new Array(W * H).fill(T.EMPTY), set = (x, y, v) => (tiles[y * W + x] = v);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (y <= 14 || y >= 30 || x === 0 || x === W - 1) set(x, y, T.SOLID);
-    for (const [a, b, y] of [[4, 8, 25], [23, 27, 25], [12, 19, 21]]) for (let x = a; x <= b; x++) set(x, y, T.ONEWAY);
-    const theme = this.mode === 'pvp' ? 70 : this.BOSSES[this.bossId].theme;
+    // battle arenas come in 5 layouts (co-op boss fights keep the classic one)
+    const LAYOUTS = [[[4, 8, 25], [23, 27, 25], [12, 19, 21]], [[3, 7, 26], [11, 14, 23], [17, 20, 23], [24, 28, 26], [13, 18, 19]],
+      [[2, 6, 22], [25, 29, 22], [8, 23, 26], [12, 19, 18]], [[5, 9, 27], [22, 26, 27], [9, 13, 23], [18, 22, 23], [14, 17, 19], [3, 5, 19], [26, 28, 19]],
+      [[2, 29, 24], [6, 10, 20], [21, 25, 20], [14, 17, 17]]];
+    const L = this.mode === 'pvp' ? LAYOUTS[(this.layout || 0) % LAYOUTS.length] : LAYOUTS[0];
+    for (const [a, b, y] of L) for (let x = a; x <= b; x++) set(x, y, T.ONEWAY);
+    const theme = this.mode === 'pvp' ? [70, 60, 30, 92, 5001][(this.layout || 0) % 5] : this.BOSSES[this.bossId].theme;
     const A = { gateX: 0, triggerX: 1e9, x1: TILE, x2: (W - 1) * TILE, floorY: 30 * TILE, ceilY: 15 * TILE, camX: (W * TILE - VIEW_W) / 2, camY: 14 * TILE + 16, bossSpawn: { x: 18 * TILE, y: 16 * TILE }, mp: true, name: this.mode === 'pvp' ? 'BATTLE!' : this.BOSSES[this.bossId].name };
     this.boss = null;
     return { number: theme, w: W, h: H, tiles, spawn: { x: 4, y: 29 }, shards: [], bigShards: [], enemies: [], platforms: [], pads: [], droppers: [], chases: [], geysers: [], pendulums: [], firebars: [], checkpoints: [], finish: { x: -50, y: 29 }, decor: [], signs: [], arena: A, mp: true };
   },
   spawnSpot(id) {
     const A = Game.def.arena, r = this.roster.find((p) => p.id === id), team = this.roster.filter((p) => p.team === r.team), k = team.indexOf(r);
+    if (this.ffa) { const i = this.roster.indexOf(r), n = this.roster.length, x = A.x1 + 60 + (A.x2 - A.x1 - 150) * (n > 1 ? i / (n - 1) : 0.5); return { x, y: A.floorY - 40, face: x < (A.x1 + A.x2) / 2 ? 1 : -1 }; }
     const left = this.mode === 'coop' || r.team === 'A';
     return { x: left ? A.x1 + 60 + k * 56 : A.x2 - 90 - k * 56, y: A.floorY - 40, face: left ? 1 : -1 };
   },
@@ -654,6 +729,7 @@ const MP = {
     LEVELS[9001] = () => def;
     Game.mp = this; this.active = true; this.ended = false;
     clearTimeout(this.offerT); this.hideOffer();
+    this.myEmo = null; this.bindEmotes(); document.getElementById('mp-emotes').classList.remove('hidden');
     UI.show(null); Game.startLevel(9001, true); UI.show(null);
     Game.titleT = 0; Game.bossLock = true; Game.updateCamera(1, true);
     const mine = roster.find((p) => p.id === this.me);
@@ -669,6 +745,27 @@ const MP = {
     this.respawnT = 0; this.sendT = 0; this.snapT = 0; this.lastRecv = performance.now();
     this.countdown = 3.2; this.endT = 0; this.targetT = 0; this.target = null;
     Sfx.stopMusic(); Sfx.startMusic('boss');
+  },
+  emote(i) {
+    if (!this.active || this.ended && this.endT <= 0) return;
+    if ((this.emoCd || 0) > performance.now()) return; this.emoCd = performance.now() + 900;
+    this.myEmo = { e: i, t: 2.4 }; Sfx.play('click');
+    this.send({ t: 'emo', id: this.me, e: i });
+  },
+  bindEmotes() {
+    if (this.emoBound) return; this.emoBound = true;
+    addEventListener('keydown', (e) => { const m = /^Digit([1-8])$/.exec(e.code); if (m && this.active) this.emote(+m[1] - 1); });
+    const bar = document.getElementById('mp-emotes');
+    bar.innerHTML = this.EMOTES.map((x, i) => `<button data-emo="${i}" title="Key ${i + 1}">${x}<small>${i + 1}</small></button>`).join('');
+    bar.addEventListener('click', (e) => { const b = e.target.closest('[data-emo]'); if (b) { this.emote(+b.dataset.emo); b.blur(); } });
+  },
+  drawEmote(ctx, r, emo) {
+    if (!emo || emo.t <= 0) return;
+    const a = Math.min(1, emo.t * 3), x = r.x + r.w / 2, y = r.y - 48 - (2.4 - emo.t) * 6;
+    ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(255,255,255,0.95)'; Draw.rr(ctx, x - 22, y - 16, 44, 30, 12); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x - 5, y + 13); ctx.lineTo(x + 5, y + 13); ctx.lineTo(x, y + 20); ctx.fill();
+    ctx.font = '900 19px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#2a1a4a'; ctx.fillText(this.EMOTES[emo.e], x, y);
+    ctx.restore();
   },
   label(o) {   // what a player is called on screen
     if (o.bot) return `AI ${o.botNo}`;
@@ -693,8 +790,11 @@ const MP = {
       if (Math.ceil(this.countdown) !== before && this.countdown > 0) Sfx.play('click');
       if (this.countdown <= 0) { Sfx.play('gate'); if (this.mode === 'coop' && this.isHost) this.spawnBoss(g); }
     }
+    if (this.myEmo) this.myEmo.t -= dt;
     for (const o of Object.values(this.others)) {
       const r = o.pup;
+      if (o.emo) o.emo.t -= dt;
+      if (o.bot && this.isHost && !o.emo && Math.random() < dt * 0.04) { o.emo = { e: Math.floor(Math.random() * this.EMOTES.length), t: 2.4 }; this.broadcast({ t: 'emo', id: o.id, e: o.emo.e }); }   // AIs emote sometimes too
       if (o.bot && this.isHost) this.botStep(o, dt, g);
       else {
         if (Math.abs(o.rt.x - r.x) > 220 || Math.abs(o.rt.y - r.y) > 220) { r.x = o.rt.x; r.y = o.rt.y; }
@@ -712,7 +812,7 @@ const MP = {
     }
     if (this.mode === 'coop' && this.isHost && g.boss) {
       this.snapT -= dt;
-      if (this.snapT <= 0) { this.snapT = 1 / 12; this.broadcast({ t: 'b', b: this.snap(g.boss), pr: g.projectiles.filter((q) => q.hostile && !q.dead).slice(0, 60).map((q) => this.snap(q)) }); }
+      if (this.snapT <= 0) { this.snapT = 1 / 12; this.broadcast({ t: 'b', k: this.curBoss, n: g.def.arena.name, b: this.snap(g.boss), pr: g.projectiles.filter((q) => q.hostile && !q.dead).slice(0, 60).map((q) => this.snap(q)) }); }
     }
     for (const q of g.projectiles) if (!q.hostile && !q.net && !q.cosmetic && !q.synced) { q.synced = true; this.send({ t: 'shot', from: this.me, d: this.snap(q) }); }
     // battles: Phantom Dash and Emma's pounce hit enemies too
@@ -745,8 +845,25 @@ const MP = {
     return r;
   },
   spawnBoss(g) {
-    const A = g.def.arena, Cls = this.BOSSES[this.bossId].cls(), b = new Cls(A.bossSpawn.x - 60, A.bossSpawn.y, A);
-    g.startBoss(b); b.maxHp = b.hp = this.BOSS_HP_PER_PLAYER * this.total; g.bossTitleT = 3.4;
+    if (this.bossId === 'rush') {
+      if (!this.rushList) { const ids = Object.keys(this.BOSSES).filter((k) => !this.BOSSES[k].rush && k !== 'jeffery'); this.rushList = []; while (this.rushList.length < 3 && ids.length) this.rushList.push(ids.splice(Math.floor(Math.random() * ids.length), 1)[0]); this.rushI = 0; }
+      this.curBoss = this.rushList[this.rushI];
+      g.def.arena.name = `${this.BOSSES[this.curBoss].name}  (${this.rushI + 1}/3)`;
+    } else this.curBoss = this.bossId;
+    const A = g.def.arena, Cls = this.BOSSES[this.curBoss].cls(), b = new Cls(A.bossSpawn.x - 60, A.bossSpawn.y, A);
+    g.startBoss(b); b.maxHp = b.hp = Math.round(this.BOSS_HP_PER_PLAYER * this.total * (this.bossId === 'rush' ? 0.7 : 1)); g.bossTitleT = 3.4;
+  },
+  nextRush(g) {   // boss rush: on to the next boss, and everybody gets a life back
+    this.rushI++;
+    this.broadcast({ t: 'rush', i: this.rushI });
+    this.rushHeal(g);
+    g.boss = null; g.bossDefeated = false; g.projectiles = g.projectiles.filter((q) => !q.hostile);
+    setTimeout(() => { if (this.active && !this.ended) this.spawnBoss(g); }, 2600);
+  },
+  rushHeal(g) {
+    this.myLives = Math.min(this.COOP_LIVES, this.myLives + 1); if (this.out && this.myLives > 0) this.out = false;
+    if (this.isHost) for (const o of Object.values(this.others)) if (o.bot) { o.lives = Math.min(this.COOP_LIVES, o.lives + 1); if (o.lives > 0) o.out = false; }
+    g.toast(`BOSS ${this.rushI} DOWN! Next boss coming... (+1 life)`, 2.6); Sfx.play('victory');
   },
   // HOST: the boss takes turns chasing different players
   bossUpdate(b, dt, g) {
@@ -763,11 +880,11 @@ const MP = {
   checkEnd() {
     if (this.ended || this.countdown > 0) return;
     if (this.mode === 'pvp') {
-      const alive = { A: 0, B: 0 };
-      if (!this.out) alive[this.myTeam]++;
-      for (const o of Object.values(this.others)) if (!o.out) alive[o.team]++;
-      const lose = alive.A === 0 ? 'A' : alive.B === 0 ? 'B' : null;
-      if (lose) { const win = lose === 'A' ? 'B' : 'A'; this.broadcast({ t: 'end', win }); this.over(this.myTeam === win ? 'won' : 'lost'); }
+      const alive = {};
+      if (!this.out) alive[this.myTeam] = (alive[this.myTeam] || 0) + 1;
+      for (const o of Object.values(this.others)) if (!o.out) alive[o.team] = (alive[o.team] || 0) + 1;
+      const left = Object.keys(alive);
+      if (left.length <= 1) { const win = left[0] || null; this.broadcast({ t: 'end', win }); this.over(win && this.myTeam === win ? 'won' : 'lost'); }
     } else {
       let anyone = !this.out || (Game.player && !Game.player.dead) || this.myLives > 0;
       for (const o of Object.values(this.others)) if (!o.out) anyone = true;
@@ -833,7 +950,11 @@ const MP = {
     if (this.myLives <= 0) this.out = true;
     g.toast(this.myLives > 0 ? `You got knocked out! ${this.myLives} ${this.myLives === 1 ? 'life' : 'lives'} left` : 'You are OUT! Your team is still fighting...', 2.4);
   },
-  bossDefeated(b) { if (this.isHost && !this.ended) { this.broadcast({ t: 'end', win: 'A' }); this.over('won'); } },
+  bossDefeated(b) {
+    if (!this.isHost || this.ended) return;
+    if (this.bossId === 'rush' && this.rushI < 2) { this.nextRush(Game); return; }
+    this.broadcast({ t: 'end', win: 'A' }); this.over('won');
+  },
 
   // ---------- messages ----------
   fromGuest(gu, d) {   // HOST: a message from one of my players
@@ -851,6 +972,7 @@ const MP = {
       case 'out': d.id = gu.id; this.recv(d); this.broadcast(d, gu.id); return;
       case 'hit': if (d.to === this.me) this.takeHit(d.d, d.k); else { const o = this.others[d.to]; if (o && o.bot) this.botHurt(o, d.d, d.k); else this.sendTo(d.to, d); } return;
       case 'bhit': if (this.active && Game.boss && !Game.boss.dead) Game.boss.hurt(d.d, Game); return;
+      case 'emo': d.id = gu.id; this.recv(d); this.broadcast(d, gu.id); return;
       case 'bye': gu.conn.close(); this.guestLeft(gu); return;
     }
   },
@@ -865,7 +987,7 @@ const MP = {
       case 'start':
         if (this.active) return;
         if (this.finder) { /* keep my connection; stop looking */ }
-        this.me = d.you; this.started = true; this.begin(d.roster); return;
+        this.me = d.you; this.started = true; this.ffa = !!d.ffa; this.layout = d.layout || 0; this.begin(d.roster); return;
       case 's': {
         if (!this.active) return;
         const o = this.others[d.id]; if (!o) return;
@@ -878,6 +1000,7 @@ const MP = {
       case 'out': { const o = this.others[d.id]; if (o) { o.out = true; o.dead = true; o.hp = 0; g.burst(o.pup.x + o.pup.w / 2, o.pup.y + o.pup.h / 2, 24, '#ffd040', 300); } return; }
       case 'b': {   // co-op: the boss and its attacks, from the host
         if (!this.active || this.isHost || this.ended) return;
+        if (d.k && this.BOSSES[d.k]) this.curBoss = d.k; if (d.n) g.def.arena.name = d.n;
         let b = this.boss;
         if (!b || b !== g.boss || !(b instanceof this.BOSSES[this.bossId].cls())) {   // (a boss left over from an EARLIER match made the new one invisible)
           const A = g.def.arena, Cls = this.BOSSES[this.bossId].cls();
@@ -901,6 +1024,8 @@ const MP = {
         return;
       }
       case 'hit': if (!d.to || d.to === this.me) this.takeHit(d.d, d.k); return;
+      case 'rush': if (this.active && !this.ended) { this.rushI = d.i; this.rushHeal(g); this.boss = null; g.boss = null; g.bossDefeated = false; } return;
+      case 'emo': { const o = this.others[d.id]; if (o && d.e >= 0 && d.e < this.EMOTES.length) o.emo = { e: d.e, t: 2.4 }; return; }
       case 'end': if (this.active && !this.ended) this.over(d.win === null ? 'lost' : (d.win === this.myTeam ? 'won' : 'lost')); return;
       case 'bye': this.hostGone(); return;
     }
@@ -989,12 +1114,13 @@ const MP = {
   over(result) {
     if (this.ended) return;
     this.ended = true; this.result = result; this.endT = 2.6;
-    const prize = result === 'won' ? Math.round((this.mode === 'pvp' ? this.WIN_PVP : this.WIN_COOP) * (this.bot ? 0.5 : 1)) : 0;   // half prize when AIs played
+    const prize = result === 'won' ? Math.round((this.ffa ? this.WIN_FFA : this.mode === 'pvp' ? this.WIN_PVP : this.bossId === 'rush' ? this.WIN_RUSH : this.WIN_COOP) * (this.bot ? 0.5 : 1)) : 0;
+    this.record(result);   // half prize when AIs played
     this.prize = prize;
     if (prize) { Save.data.shards += prize; Save.data.shardsEarned = (Save.data.shardsEarned || 0) + prize; Save.write(); }
     Sfx.stopMusic(); Sfx.play(result === 'won' ? 'victory' : 'die');
     Game.toast(result === 'won' ? (this.mode === 'pvp' ? 'YOUR TEAM WINS!' : 'TEAM VICTORY!') : (this.mode === 'pvp' ? 'Your team got knocked out!' : 'Your team was defeated...'), 2.6);
-    if (this.teamSize === 1 && result === 'won') Game.toasts[Game.toasts.length - 1].text = 'YOU WIN THE BATTLE!';
+    if ((this.teamSize === 1 || this.ffa) && result === 'won') Game.toasts[Game.toasts.length - 1].text = this.ffa ? 'LAST ONE STANDING! YOU WIN!' : 'YOU WIN THE BATTLE!';
   },
   leave() {
     if (!this.active) { this.cancelSearch(); return; }
@@ -1010,16 +1136,17 @@ const MP = {
     if (!Game.mp) return;
     this.active = false; const wasBot = this.bot; this.closeAll();
     Game.mp = null; Game.state = 'menu'; Game.world = null; Sfx.stopMusic();
+    { const bar = document.getElementById('mp-emotes'); if (bar) bar.classList.add('hidden'); }
     Art.applyTheme(themeForLevel(1)); Game.menuDummy = Game.makeDummy(Save.data.equipped); Save.write();
     const r = this.result, pvp = this.mode === 'pvp';
     const title = r === 'won' ? (pvp ? 'VICTORY!' : 'TEAM VICTORY!') : r === 'lost' ? (pvp ? 'DEFEATED' : 'YOUR TEAM FELL') : r === 'left' ? 'THE HOST LEFT' : 'YOU LEFT THE MATCH';
     const msg = r === 'won' ? `You won ${this.prize.toLocaleString()} tokens!${wasBot ? ' (half prize when AIs play)' : ''}` : r === 'lost' ? (pvp ? 'So close! Try again.' : `${this.BOSSES[this.bossId].name} was too strong this time. Try again!`) : 'No tokens this time.';
     document.getElementById('mp-res-title').textContent = title;
-    document.getElementById('mp-res-msg').textContent = msg;
+    document.getElementById('mp-res-msg').textContent = msg + (this.rankUp && r === 'won' ? `  🎉 ${this.rankUp}` : '');
     document.getElementById('mp-res-title').className = r === 'won' ? 'mp-win' : 'mp-lose';
     UI.refreshMenu(); UI.show('mpresult');
   },
-  again() { const n = this.mode === 'pvp' ? this.teamSize : this.total; this.search(this.mode, this.bossId, n); },   // (play again = a normal public search)
+  again() { const n = this.mode === 'pvp' && !this.ffa ? this.teamSize : this.total; this.search(this.mode, this.bossId, n, this.ffa ? { ffa: true } : {}); },   // (play again = a normal public search)
   cleanupConn() { this.closeAll(); },
 
   // ---------- drawing (called from Game.render) ----------
@@ -1032,11 +1159,13 @@ const MP = {
       ctx.font = '900 11px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = 'rgba(0,0,0,0.55)'; Draw.rr(ctx, r.x + r.w / 2 - 26, r.y - 34, 52, 16, 8); ctx.fill();
       ctx.fillStyle = col; ctx.fillText(tag, r.x + r.w / 2, r.y - 26);
+      this.drawEmote(ctx, r, o.emo);
       if (this.mode === 'pvp') { ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(r.x + r.w / 2 - 18, r.y - 14, 36, 4); ctx.fillStyle = col; ctx.fillRect(r.x + r.w / 2 - 18, r.y - 14, 36 * Math.max(0, o.hp / this.PVP_HP), 4); }
     }
   },
   drawHUD(ctx) {
     if (!this.active) return;
+    if (Game.player) { ctx.save(); ctx.translate(-Game.cam.x, -Game.cam.y); this.drawEmote(ctx, Game.player, this.myEmo); ctx.restore(); }
     ctx.save(); ctx.textBaseline = 'middle';
     const others = Object.values(this.others);
     if (this.mode === 'pvp') {
@@ -1054,7 +1183,7 @@ const MP = {
         });
       };
       panel(136, this.teamSize === 1 ? 'YOU' : 'YOUR TEAM', mine, '#5ae08a', false);
-      panel(VIEW_W - 256, this.teamSize === 1 ? 'RIVAL' : 'ENEMY TEAM', theirs, '#ff5a5a', true);
+      panel(VIEW_W - 256, this.ffa ? 'EVERYONE ELSE' : this.teamSize === 1 ? 'RIVAL' : 'ENEMY TEAM', theirs, '#ff5a5a', true);
     } else {
       const hearts = (n) => '♥'.repeat(Math.max(0, n)) + '♡'.repeat(Math.max(0, this.COOP_LIVES - n));
       const list = [{ name: 'YOU', lives: this.myLives, me: true }, ...others.map((o) => ({ name: this.label(o), lives: o.lives }))];
@@ -1074,7 +1203,7 @@ const MP = {
       const n = Math.ceil(this.countdown); ctx.textAlign = 'center';
       setGlow(ctx, '#ffd040', 20); ctx.fillStyle = '#fff'; ctx.font = '80px Creepster, Nunito, cursive';
       ctx.fillText(n > 3 ? '3' : String(n), VIEW_W / 2, VIEW_H / 2 - 40); clearGlow(ctx);
-      ctx.font = '900 18px Nunito, sans-serif'; ctx.fillStyle = '#ffe8a0'; ctx.fillText(this.mode === 'pvp' ? (this.teamSize === 1 ? 'Knock out your RIVAL to win!' : 'Knock out the whole ENEMY TEAM to win!') : 'Beat the boss TOGETHER!', VIEW_W / 2, VIEW_H / 2 + 20);
+      ctx.font = '900 18px Nunito, sans-serif'; ctx.fillStyle = '#ffe8a0'; ctx.fillText(this.ffa ? 'EVERYONE vs EVERYONE! Be the last one standing!' : this.bossId === 'rush' ? '3 BOSSES IN A ROW! Beat them all TOGETHER!' : this.mode === 'pvp' ? (this.teamSize === 1 ? 'Knock out your RIVAL to win!' : 'Knock out the whole ENEMY TEAM to win!') : 'Beat the boss TOGETHER!', VIEW_W / 2, VIEW_H / 2 + 20);
     } else if (Game.time < 4.2 && this.mode === 'pvp') {
       ctx.textAlign = 'center'; setGlow(ctx, '#ff5a3a', 20); ctx.fillStyle = '#fff'; ctx.font = '70px Creepster, Nunito, cursive'; ctx.fillText('FIGHT!', VIEW_W / 2, VIEW_H / 2 - 40); clearGlow(ctx);
     }
