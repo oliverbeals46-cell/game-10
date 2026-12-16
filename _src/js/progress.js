@@ -1,10 +1,18 @@
 // PLAYER LEVELS (1–100) and ACHIEVEMENTS (trophies).
 // You earn XP from everything: beating levels and bosses, grabbing tokens, multiplayer, daily rewards.
-// Every level up gives tokens (a big bonus every 10 levels). Achievements give tokens too.
+// Every level up gives tokens (a big bonus every 10 levels). Trophies are just for bragging (no tokens).
 const Progress = {
   MAX: 100,
   need(L) { return 100 + L * 60; },   // XP needed to go from level L to L+1
-  data() { const d = Save.data; d.xp = d.xp || { lv: 1, xp: 0, total: 0 }; d.ach = d.ach || {}; return d; },
+  data() {
+    const d = Save.data; d.xp = d.xp || { lv: 1, xp: 0, total: 0 }; d.ach = d.ach || {};
+    if (!d.achTake1) {   // ONE TIME: trophies don't give tokens anymore, so the tokens they gave are taken back
+      d.achTake1 = true; let back = 0;
+      for (const a of this.LIST) if (d.ach[a[0]]) back += a[4];
+      if (back) { d.shards = Math.max(0, d.shards - back); }
+    }
+    return d;
+  },
   addXP(n, why) {
     const d = this.data(), X = d.xp; if (!(n > 0)) return;
     X.total += n; if (X.lv >= this.MAX) { Save.write(); return; }
@@ -67,7 +75,7 @@ const Progress = {
     for (const [id, icon, name, , tok, fn] of this.LIST) {
       if (d.ach[id]) continue;
       let ok = false; try { ok = !!fn(d); } catch (e) { /* */ }
-      if (ok) { d.ach[id] = Date.now(); d.shards += tok; got++; this.pop(`🏆 ACHIEVEMENT: ${icon} ${name}! +${tok.toLocaleString()} tokens`); }
+      if (ok) { d.ach[id] = Date.now(); got++; this.pop(`🏆 TROPHY: ${icon} ${name}!`); }   // (trophies are just for bragging: no tokens)
     }
     if (got) { Save.write(); try { UI.refreshMenu(); } catch (e) { /* */ } }
   },
@@ -88,7 +96,7 @@ const Progress = {
     const d = this.data(); this.check();
     const have = this.LIST.filter((a) => d.ach[a[0]]).length;
     document.getElementById('ach-sum').textContent = `${have} / ${this.LIST.length} trophies · Player Level ${d.xp.lv} · ${d.xp.total.toLocaleString()} XP earned`;
-    document.getElementById('ach-grid').innerHTML = this.LIST.map(([id, icon, name, how, tok]) => `<div class="ach${d.ach[id] ? ' done' : ''}"><span class="ach-icon">${d.ach[id] ? icon : '🔒'}</span><b>${name}</b><small>${how}</small><em>${d.ach[id] ? '✅ Done' : `+${tok.toLocaleString()} tokens`}</em></div>`).join('');
+    document.getElementById('ach-grid').innerHTML = this.LIST.map(([id, icon, name, how, tok]) => `<div class="ach${d.ach[id] ? ' done' : ''}"><span class="ach-icon">${d.ach[id] ? icon : '🔒'}</span><b>${name}</b><small>${how}</small><em>${d.ach[id] ? '✅ Done' : '🔒 Locked'}</em></div>`).join('');
     UI.show('ach');
   },
 };

@@ -273,7 +273,7 @@ const UI = {
     grid.innerHTML = '';
     this.fuseCells = [];
     // your own heads. Skull Run skins only show up after the Collab code (it gives you all of them).
-    for (const h of HEADS.filter((x) => d.owned.includes(x.id) && (x.set !== 'skullrun' || d.srCode))) {
+    for (const h of HEADS.filter((x) => d.owned.includes(x.id) && (x.set !== 'skullrun' || d.srCode || (d.srGifted || []).includes(x.id)))) {
       const cell = document.createElement('button'); cell.className = 'fuse-cell';
       const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64; this.drawIcon(cv, h);
       const nm = document.createElement('span'); nm.textContent = h.name;
@@ -394,6 +394,8 @@ const UI = {
       case 'adm-clear': Announce.send(''); break;
       case 'adm-gift-tokens': Announce.gift('tokens'); break;
       case 'adm-gift-skin': Announce.gift('skin'); break;
+      case 'adm-gift-sr': Announce.gift('sr'); break;
+      case 'adm-gift-srall': Announce.gift('srall'); break;
       case 'chat-send': Chat.send(); break;
       case 'chat-mute': Chat.toggleMute(); break;
       case 'reset-go': try { Reset.apply(); } catch (e) { Reset.oops(e); } break;
@@ -581,7 +583,7 @@ const UI = {
     // Skull Run heads NEVER come from this code. If they weren't from the Collab code, they go away.
     if (!d.collabUsed) {
       d.srCode = false;
-      d.owned = d.owned.filter((id) => !String(id).startsWith('sr_'));
+      d.owned = d.owned.filter((id) => !String(id).startsWith('sr_') || (d.srGifted || []).includes(id));   // (Skull Run skins the admin GAVE you stay)
       if (!d.owned.includes(d.equipped)) d.equipped = 'mask';
     }
     if (d.shards < 1e9) d.shards = 1e9;   // "infinite": it never runs out (shown as ∞)
@@ -709,7 +711,7 @@ const UI = {
     // page tabs: Creepy Collection / Christmas / Thanksgiving
     const tabs = document.getElementById('shop-tabs');
     tabs.innerHTML = '';
-    for (const s of [...HEAD_SETS.filter((x) => !x.secret || Save.data.srCode), { id: 'packs', name: 'Mystery Packs' }]) {
+    for (const s of [...HEAD_SETS.filter((x) => !x.secret || Save.data.srCode || (x.id === 'skullrun' && (Save.data.srGifted || []).length)), { id: 'packs', name: 'Mystery Packs' }]) {
       const b = document.createElement('button');
       b.textContent = s.name + (s.season ? (setOnSale(s.id) ? ' · ON SALE' : '') : '');
       b.className = (s.id === setId ? 'on ' : '') + 'set-' + s.id;

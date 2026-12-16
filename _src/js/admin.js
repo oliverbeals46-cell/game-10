@@ -39,6 +39,8 @@ const Announce = {
     if (!Save.data.isAdmin) return;
     this.start(); UI.show('admin'); this.renderPanel();
     if (Save.data.annPw && !this.key) this.unlock(Save.data.annPw, true);
+    const srs = document.getElementById('adm-sr');
+    if (!srs.options.length) srs.innerHTML = HEADS.filter((h) => h.set === 'skullrun').map((h) => `<option value="${h.id}">${h.name}${h.rarity ? ' (' + h.rarity + ')' : ''}</option>`).join('');
     const sel = document.getElementById('adm-skin');
     if (!sel.options.length) {   // EVERY skin in the game can be gifted, grouped by set (exclusives first)
       const sets = [['gift', '⭐ Exclusive Gifts'], ['mprank', '🏆 Multiplayer Rank Skins'], ['streak', '🔥 Streak Skins'], ...HEAD_SETS.filter((s) => !['gift', 'mprank', 'streak'].includes(s.id)).map((s) => [s.id, s.name])];
@@ -76,10 +78,11 @@ const Announce = {
     if (to && !/^HH-[A-Z0-9]{4,8}$/.test(to)) { msg.textContent = 'That friend code doesn\'t look right (it starts with HH-). Leave it empty to give to EVERYONE online.'; return; }
     const p = { kind, to: to || 'all', at: Date.now() };
     if (kind === 'tokens') { p.n = Math.max(1, Math.min(100000, Math.floor(+document.getElementById('adm-tokens').value || 0))); if (!+document.getElementById('adm-tokens').value) { msg.textContent = 'Type how many tokens.'; return; } }
-    else { p.skin = document.getElementById('adm-skin').value; if (!HEADS.some((h) => h.id === p.skin)) { msg.textContent = 'Pick a skin.'; return; } }
+    else if (kind === 'srall') { /* every Skull Run skin */ }
+    else { p.skin = document.getElementById(kind === 'sr' ? 'adm-sr' : 'adm-skin').value; p.kind = 'skin'; if (!HEADS.some((h) => h.id === p.skin)) { msg.textContent = 'Pick a skin.'; return; } }
     const body = JSON.stringify(p), m = { body, sig: await this.sign(body) };
     Bus.pub(this.GIFT_TOPIC, m);
-    msg.textContent = `🎁 Sent ${kind === 'tokens' ? p.n.toLocaleString() + ' tokens' : 'the ' + HEADS.find((h) => h.id === p.skin).name + ' skin'} to ${to ? to : 'EVERYONE online right now'}!`;
+    msg.textContent = `🎁 Sent ${kind === 'tokens' ? p.n.toLocaleString() + ' tokens' : kind === 'srall' ? 'ALL the Skull Run skins' : 'the ' + HEADS.find((h) => h.id === p.skin).name + ' skin'} to ${to ? to : 'EVERYONE online right now'}!`;
   },
   async gotGift(m) {
     if (!m || typeof m.body !== 'string' || !m.sig) return;
@@ -94,7 +97,8 @@ const Announce = {
     d.adminGifts.push(p.at); if (d.adminGifts.length > 50) d.adminGifts.shift();
     let text = '';
     if (p.kind === 'tokens') { const n = Math.max(1, Math.min(100000, Math.floor(+p.n || 0))); d.shards += n; text = `🎁 The game maker gave you ${n.toLocaleString()} tokens!`; }
-    else if (p.kind === 'skin') { const h = HEADS.find((x) => x.id === p.skin); if (!h) return; if (!d.owned.includes(h.id)) d.owned.push(h.id); if (d.sold) delete d.sold[h.id]; text = `🎁 The game maker gave you the ${h.name} skin! Go equip it in the Heads Shop.`; }
+    else if (p.kind === 'srall') { const all = HEADS.filter((h) => h.set === 'skullrun'); d.srGifted = d.srGifted || []; for (const h of all) { if (!d.owned.includes(h.id)) d.owned.push(h.id); if (!d.srGifted.includes(h.id)) d.srGifted.push(h.id); if (d.sold) delete d.sold[h.id]; } text = `🎁 The game maker gave you ALL ${all.length} Skull Run skins! Go equip them in the Heads Shop.`; }
+    else if (p.kind === 'skin') { const h = HEADS.find((x) => x.id === p.skin); if (!h) return; if (!d.owned.includes(h.id)) d.owned.push(h.id); if (d.sold) delete d.sold[h.id]; if (h.set === 'skullrun') { d.srGifted = d.srGifted || []; if (!d.srGifted.includes(h.id)) d.srGifted.push(h.id); } text = `🎁 The game maker gave you the ${h.name} skin! Go equip it in the Heads Shop.`; }
     Save.write(); try { UI.refreshMenu(); } catch (e) { /* */ }
     this.show({ text, at: p.at, gift: true });
   },
