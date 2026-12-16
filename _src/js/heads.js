@@ -835,6 +835,7 @@ function drawHead(ctx, id, t, opts = {}) {
     for (const [pet, y] of [['ralph', 3], ['rosie', -15], ['mj', -33]]) { ctx.save(); ctx.translate(0, y); ctx.scale(0.78, 0.78); drawHead(ctx, pet, t, Object.assign({}, opts, { noShadow: true })); ctx.restore(); }
     ctx.restore(); return;
   }
+  if (String(id).startsWith('lg_')) { const lh = HEADS.find((x) => x.id === id); if (lh) drawLeagueHead(ctx, lh, t, flash); ctx.restore(); return; }
   if (String(id).startsWith('sp_')) { drawSportsHead(ctx, id, t, flash); ctx.restore(); return; }
   if (['mp_gold', 'mp_diamond', 'mp_legend', 'founder'].includes(id)) { drawRankHead(ctx, id, t, flash); ctx.restore(); return; }
   if (['auroraskull', 'goldphoenix', 'cosmicmask', 'diamondking', 'eternalflame'].includes(id)) { drawStreakHead(ctx, id, t, flash); ctx.restore(); return; }
