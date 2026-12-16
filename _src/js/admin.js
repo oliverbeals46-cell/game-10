@@ -40,7 +40,13 @@ const Announce = {
     this.start(); UI.show('admin'); this.renderPanel();
     if (Save.data.annPw && !this.key) this.unlock(Save.data.annPw, true);
     const sel = document.getElementById('adm-skin');
-    if (!sel.options.length) sel.innerHTML = HEADS.filter((h) => h.id !== 'mask').sort((a, b) => (b.gift ? 1 : 0) - (a.gift ? 1 : 0)).map((h) => `<option value="${h.id}">${h.gift ? '⭐ ' : ''}${h.name}</option>`).join('');
+    if (!sel.options.length) {   // EVERY skin in the game can be gifted, grouped by set (exclusives first)
+      const sets = [['gift', '⭐ Exclusive Gifts'], ['mprank', '🏆 Multiplayer Rank Skins'], ['streak', '🔥 Streak Skins'], ...HEAD_SETS.filter((s) => !['gift', 'mprank', 'streak'].includes(s.id)).map((s) => [s.id, s.name])];
+      const used = new Set(), html = [];
+      for (const [id, name] of sets) { const list = HEADS.filter((h) => h.set === id && h.id !== 'mask'); if (!list.length) continue; list.forEach((h) => used.add(h.id)); html.push(`<optgroup label="${name}">${list.map((h) => `<option value="${h.id}">${h.name}</option>`).join('')}</optgroup>`); }
+      const rest = HEADS.filter((h) => !used.has(h.id) && h.id !== 'mask'); if (rest.length) html.push(`<optgroup label="Other skins">${rest.map((h) => `<option value="${h.id}">${h.name}</option>`).join('')}</optgroup>`);
+      sel.innerHTML = html.join('');
+    }
   },
   renderPanel() {
     const locked = !this.key;
