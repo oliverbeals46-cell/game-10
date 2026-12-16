@@ -482,6 +482,7 @@ const MPNet = {
 const MP = {
   V: 5,
   BOSSES: {
+    rush5: { name: 'MEGA BOSS RUSH', rush: true, n: 5, group: 'rush', cls: () => MP.BOSSES[MP.curBoss || 'eclipse'].cls(), theme: 52, blurb: '5 bosses in a row! +1 life after each one. Beat all 5: +3,000 tokens!' },
     rush: { name: 'BOSS RUSH', rush: true, group: 'rush', cls: () => MP.BOSSES[MP.curBoss || 'eclipse'].cls(), theme: 60, blurb: '3 random bosses in a row. +1 life after each one. Beat all 3: +1,500 tokens!' },
     eclipse: { name: 'THE ECLIPSE', cls: () => EclipseBoss, theme: 60, blurb: 'A black sun with one giant eye. Solar flares, sun beams and a crushing dive.' },
     golem: { name: 'THE STORM GOLEM', cls: () => StormGolemBoss, theme: 30, blurb: 'A stone giant full of lightning. Pillars of light, rolling boulders and quakes.' },
@@ -490,7 +491,11 @@ const MP = {
   },
   PVP_SIZES: [1, 2, 3, 4], COOP_SIZES: [2, 3, 4, 5], FFA_SIZES: [3, 4, 5, 6], WIN_FFA: 500, WIN_RUSH: 1500,
   GROUPS: [['mp', '⚡ Multiplayer Bosses'], ['story', '💀 Story Bosses'], ['sudie', '🏫 Sudie Friends'], ['pibble', '🐶 Pibble'], ['heist', '🌴 Palm Bay'], ['rush', '🔥 Boss Rush']],
-  EMOTES: ['👍', '😂', 'GG', '😮', '❤️', '👋', '😡', '🔥'],
+  EMOTES: ['👍', '😂', 'GG', '😮', '❤️', '👋', '😡', '🔥', '💀', '😎', '🤡', '🙏'],
+  ITEMS: { heal: { icon: '❤️', name: 'HEALTH' }, speed: { icon: '⚡', name: 'SPEED BOOST' }, power: { icon: '💪', name: 'POWER UP' }, shield: { icon: '🛡️', name: 'SHIELD' } },
+  CHALLENGES: [['play', 3, 'Play 3 matches'], ['winb', 1, 'Win a team battle'], ['winf', 1, 'Win a free-for-all'], ['boss', 2, 'Beat 2 co-op bosses'], ['emote', 5, 'Use 5 emotes'],
+    ['item', 4, 'Grab 4 power-ups'], ['rush', 1, 'Win a Boss Rush'], ['ko', 3, 'Knock out 3 players'], ['win', 2, 'Win 2 matches']],
+  CH_PRIZE: 300,
   // every boss from the rest of the game can be fought in co-op too
   addBosses() {
     if (this.moreBosses) return; this.moreBosses = true;
@@ -524,15 +529,37 @@ const MP = {
   // ---------- stats + ranks ----------
   RANKS: [[0, '🥉 Bronze', 0], [5, '🥈 Silver', 500], [15, '🥇 Gold', 1500], [30, '💎 Diamond', 3000], [60, '👑 Legend', 6000]],
   stats() { const d = Save.data; d.mpStats = d.mpStats || { games: 0, wins: 0, coop: 0, battles: 0, ffa: 0, rush: 0, beaten: {} }; return d.mpStats; },
+  // ---------- daily challenges (3 new ones every day) ----------
+  daily() {
+    const S = this.stats(), day = new Date().toDateString();
+    if (!S.ch || S.ch.day !== day) {
+      let seed = 0; for (const c of day) seed = (seed * 31 + c.charCodeAt(0)) >>> 0;
+      const pool = this.CHALLENGES.map((c) => c[0]), pick = [];
+      while (pick.length < 3) { seed = (seed * 1103515245 + 12345) >>> 0; const k = pool.splice(seed % pool.length, 1)[0]; pick.push(k); }
+      S.ch = { day, list: pick.map((k) => ({ k, n: 0, done: false })) };
+    }
+    return S.ch;
+  },
+  track(k, amt = 1) {
+    const ch = this.daily();
+    for (const c of ch.list) if (c.k === k && !c.done) {
+      const def = this.CHALLENGES.find((x) => x[0] === k); c.n += amt;
+      if (c.n >= def[1]) { c.done = true; Save.data.shards += this.CH_PRIZE; try { Game.toast(`✅ CHALLENGE DONE: ${def[2]}! +${this.CH_PRIZE} tokens`, 2.6); } catch (e) { /* */ } }
+    }
+    Save.write();
+  },
   rank(w) { let r = this.RANKS[0]; for (const x of this.RANKS) if (w >= x[0]) r = x; return r; },
   record(result) {
     const S = this.stats(), before = this.rank(S.wins);
     S.games++;
     if (result === 'won') {
       S.wins++;
-      if (this.mode === 'coop') { if (this.bossId === 'rush') S.rush++; else { S.coop++; S.beaten[this.bossId] = true; } }
+      if (this.mode === 'coop') { if (this.isRush()) S.rush++; else { S.coop++; S.beaten[this.bossId] = true; } }
       else if (this.ffa) S.ffa++; else S.battles++;
     }
+    // win streak bonus: +100 tokens per win in a row (up to +500)
+    if (result === 'won') { S.streak = (S.streak || 0) + 1; this.streakBonus = Math.min(5, S.streak - 1) * 100; Save.data.shards += this.streakBonus; } else { S.streak = 0; this.streakBonus = 0; }
+    this.track('play'); if (result === 'won') { this.track('win'); if (this.mode === 'coop') { if (this.isRush()) this.track('rush'); else this.track('boss'); } else this.track(this.ffa ? 'winf' : 'winb'); }
     const after = this.rank(S.wins);
     if (after !== before) { Save.data.shards += after[2]; this.rankUp = `RANK UP: ${after[1]}! +${after[2].toLocaleString()} tokens`; } else this.rankUp = '';
     Save.write();
@@ -554,7 +581,9 @@ const MP = {
       b.addEventListener('click', () => { Sfx.play('click'); this.search('pvp', null, n, { ffa: true }); }); fv.appendChild(b);
     }
     const S = this.stats(), R = this.rank(S.wins), next = this.RANKS.find((x) => x[0] > S.wins), all = Object.keys(this.BOSSES).filter((k) => !this.BOSSES[k].rush).length;
-    document.getElementById('mp-stats').innerHTML = `<b>${R[1]}</b> · ${S.wins} wins in ${S.games} games · Bosses beaten together: <b>${Object.keys(S.beaten).length} / ${all}</b> · Boss Rushes won: ${S.rush}${next ? ` · <small>${next[0] - S.wins} more wins for ${next[1]} (+${next[2].toLocaleString()} tokens)</small>` : ''}`;
+    const ch = this.daily();
+    document.getElementById('mp-daily').innerHTML = '<b>📅 DAILY CHALLENGES</b> ' + ch.list.map((c) => { const d = this.CHALLENGES.find((x) => x[0] === c.k); return `<span class="mp-ch${c.done ? ' done' : ''}">${c.done ? '✅' : '⬜'} ${d[2]} <small>${Math.min(c.n, d[1])}/${d[1]} · +${this.CH_PRIZE}</small></span>`; }).join('');
+    document.getElementById('mp-stats').innerHTML = `<b>${R[1]}</b> · 🔥 Win streak: ${S.streak || 0} · ${S.wins} wins in ${S.games} games · Bosses beaten together: <b>${Object.keys(S.beaten).length} / ${all}</b> · Boss Rushes won: ${S.rush}${next ? ` · <small>${next[0] - S.wins} more wins for ${next[1]} (+${next[2].toLocaleString()} tokens)</small>` : ''}`;
     const tabs = document.getElementById('mp-tabs'); tabs.innerHTML = '';
     this.tab = this.tab || 'mp';
     for (const [g, label] of this.GROUPS) {
@@ -744,19 +773,73 @@ const MP = {
     this.myHp = this.PVP_HP; this.myLives = this.COOP_LIVES; this.out = false;
     this.respawnT = 0; this.sendT = 0; this.snapT = 0; this.lastRecv = performance.now();
     this.countdown = 3.2; this.endT = 0; this.targetT = 0; this.target = null;
+    this.items = []; this.itemT = 6; this.itemN = 0; this.fightT = 0; this.suddenDeath = false; this.buffs = {};
     Sfx.stopMusic(); Sfx.startMusic('boss');
+  },
+  // ---------- POWER-UPS (the host drops them, whoever touches one first gets it) ----------
+  stepItems(dt, g) {
+    this.fightT += dt;
+    if (this.mode === 'pvp' && !this.suddenDeath && this.fightT > 90) { this.suddenDeath = true; g.toast('⚠️ SUDDEN DEATH! DOUBLE DAMAGE!', 3); g.shake = 12; Sfx.play('roar'); }
+    for (const k in this.buffs) { this.buffs[k] -= dt; if (this.buffs[k] <= 0) { delete this.buffs[k]; this.applyBuffs(g); } }
+    if (this.isHost) {
+      this.itemT -= dt;
+      if (this.itemT <= 0 && this.items.length < 3) {
+        this.itemT = 7 + Math.random() * 5;
+        const A = g.def.arena, kinds = Object.keys(this.ITEMS), k = kinds[Math.floor(Math.random() * kinds.length)];
+        const spots = [], W = g.world;
+        for (let x = 2; x < W.w - 2; x++) for (let y = 16; y < 30; y++) { const t = W.get(x, y), up = W.get(x, y - 1); if ((t === T.SOLID || t === T.ONEWAY) && up === T.EMPTY) spots.push([x, y]); }
+        const s = spots[Math.floor(Math.random() * spots.length)] || [16, 30];
+        this.items.push({ id: ++this.itemN, k, x: s[0] * TILE + 4, y: (s[1] - 1) * TILE + 4 });
+        this.broadcast({ t: 'items', items: this.items });
+      }
+      // AIs grab power-ups too
+      for (const o of Object.values(this.others)) if (o.bot && !o.dead && !o.out) for (const it of this.items) if (rectsOverlap(o.pup, { x: it.x, y: it.y, w: 24, h: 24 })) { this.give(o.id, it.id); break; }
+    }
+    const p = g.player;
+    if (!p.dead && !this.out) for (const it of this.items) if (!it.asked && rectsOverlap(p, { x: it.x, y: it.y, w: 24, h: 24 })) { it.asked = true; if (this.isHost) this.give(this.me, it.id); else this.conn.send({ t: 'take', id: it.id }); }
+  },
+  give(who, id) {   // HOST: this player got that power-up
+    const it = this.items.find((x) => x.id === id); if (!it) return;
+    this.items = this.items.filter((x) => x !== it);
+    const m = { t: 'got', who, k: it.k, items: this.items };
+    this.broadcast(m); this.recv(m);
+    const o = this.others[who]; if (o && o.bot) { if (it.k === 'heal') { if (this.mode === 'pvp') o.hp = Math.min(this.PVP_HP, o.hp + 8); else o.lives = Math.min(this.COOP_LIVES, o.lives + 1); } }
+  },
+  gotItem(d, g) {
+    this.items = d.items || [];
+    const o = this.others[d.who], I = this.ITEMS[d.k]; if (!I) return;
+    if (o) { g.burst(o.pup.x + o.pup.w / 2, o.pup.y, 12, '#ffd040', 200); return; }
+    if (d.who !== this.me) return;
+    this.track('item'); Sfx.play('bigshard'); g.toast(`${I.icon} ${I.name}!`, 1.6); g.burst(g.player.x + g.player.w / 2, g.player.y, 16, '#ffd040', 240);
+    if (d.k === 'heal') { if (this.mode === 'pvp') this.myHp = Math.min(this.PVP_HP, this.myHp + 8); else this.myLives = Math.min(this.COOP_LIVES, this.myLives + 1); }
+    if (d.k === 'speed') { this.buffs.speed = 7; this.applyBuffs(g); }
+    if (d.k === 'power') { this.buffs.power = 7; this.applyBuffs(g); }
+    if (d.k === 'shield') { g.player.invuln = Math.max(g.player.invuln, 5); }
+  },
+  applyBuffs(g) {
+    const p = g.player; if (!p) return;
+    if (!p.baseSt) p.baseSt = p.st;
+    p.st = Object.assign({}, p.baseSt, { speed: p.baseSt.speed * (this.buffs.speed ? 1.35 : 1), dmg: p.baseSt.dmg * (this.buffs.power ? 2 : 1) });
+  },
+  drawItems(ctx, t) {
+    for (const it of this.items || []) {
+      const I = this.ITEMS[it.k], y = it.y + Math.sin(t * 4 + it.id) * 4;
+      ctx.save(); setGlow(ctx, '#ffd040', 14); ctx.fillStyle = 'rgba(40,20,70,0.85)'; Draw.circ(ctx, it.x + 12, y + 12, 15); clearGlow(ctx);
+      ctx.strokeStyle = '#ffd040'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(it.x + 12, y + 12, 15, 0, Math.PI * 2); ctx.stroke();
+      ctx.font = '17px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(I.icon, it.x + 12, y + 13); ctx.restore();
+    }
   },
   emote(i) {
     if (!this.active || this.ended && this.endT <= 0) return;
     if ((this.emoCd || 0) > performance.now()) return; this.emoCd = performance.now() + 900;
-    this.myEmo = { e: i, t: 2.4 }; Sfx.play('click');
+    this.myEmo = { e: i, t: 2.4 }; Sfx.play('click'); this.track('emote');
     this.send({ t: 'emo', id: this.me, e: i });
   },
   bindEmotes() {
     if (this.emoBound) return; this.emoBound = true;
-    addEventListener('keydown', (e) => { const m = /^Digit([1-8])$/.exec(e.code); if (m && this.active) this.emote(+m[1] - 1); });
+    addEventListener('keydown', (e) => { if (!this.active) return; const keys = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0', 'Minus', 'Equal'], i = keys.indexOf(e.code); if (i >= 0) this.emote(i); });
     const bar = document.getElementById('mp-emotes');
-    bar.innerHTML = this.EMOTES.map((x, i) => `<button data-emo="${i}" title="Key ${i + 1}">${x}<small>${i + 1}</small></button>`).join('');
+    bar.innerHTML = this.EMOTES.map((x, i) => `<button data-emo="${i}" title="Key ${'1234567890-='[i]}">${x}<small>${'1234567890-='[i]}</small></button>`).join('');
     bar.addEventListener('click', (e) => { const b = e.target.closest('[data-emo]'); if (b) { this.emote(+b.dataset.emo); b.blur(); } });
   },
   drawEmote(ctx, r, emo) {
@@ -791,6 +874,7 @@ const MP = {
       if (this.countdown <= 0) { Sfx.play('gate'); if (this.mode === 'coop' && this.isHost) this.spawnBoss(g); }
     }
     if (this.myEmo) this.myEmo.t -= dt;
+    if (this.countdown <= 0 && !this.ended) this.stepItems(dt, g);
     for (const o of Object.values(this.others)) {
       const r = o.pup;
       if (o.emo) o.emo.t -= dt;
@@ -845,14 +929,16 @@ const MP = {
     return r;
   },
   spawnBoss(g) {
-    if (this.bossId === 'rush') {
-      if (!this.rushList) { const ids = Object.keys(this.BOSSES).filter((k) => !this.BOSSES[k].rush && k !== 'jeffery'); this.rushList = []; while (this.rushList.length < 3 && ids.length) this.rushList.push(ids.splice(Math.floor(Math.random() * ids.length), 1)[0]); this.rushI = 0; }
+    if (this.isRush()) {
+      if (!this.rushList) { const ids = Object.keys(this.BOSSES).filter((k) => !this.BOSSES[k].rush && k !== 'jeffery'); this.rushList = []; while (this.rushList.length < this.rushN() && ids.length) this.rushList.push(ids.splice(Math.floor(Math.random() * ids.length), 1)[0]); this.rushI = 0; }
       this.curBoss = this.rushList[this.rushI];
-      g.def.arena.name = `${this.BOSSES[this.curBoss].name}  (${this.rushI + 1}/3)`;
+      g.def.arena.name = `${this.BOSSES[this.curBoss].name}  (${this.rushI + 1}/${this.rushN()})`;
     } else this.curBoss = this.bossId;
     const A = g.def.arena, Cls = this.BOSSES[this.curBoss].cls(), b = new Cls(A.bossSpawn.x - 60, A.bossSpawn.y, A);
-    g.startBoss(b); b.maxHp = b.hp = Math.round(this.BOSS_HP_PER_PLAYER * this.total * (this.bossId === 'rush' ? 0.7 : 1)); g.bossTitleT = 3.4;
+    g.startBoss(b); b.maxHp = b.hp = Math.round(this.BOSS_HP_PER_PLAYER * this.total * (this.isRush() ? 0.7 : 1)); g.bossTitleT = 3.4;
   },
+  isRush() { return !!(this.bossId && this.BOSSES[this.bossId] && this.BOSSES[this.bossId].rush); },
+  rushN() { return (this.BOSSES[this.bossId] && this.BOSSES[this.bossId].n) || 3; },
   nextRush(g) {   // boss rush: on to the next boss, and everybody gets a life back
     this.rushI++;
     this.broadcast({ t: 'rush', i: this.rushI });
@@ -895,7 +981,9 @@ const MP = {
   // ---------- hitting other players (battles) ----------
   hitPlayer(id, dmg, dir) {
     const o = this.others[id]; if (!o || o.dead || o.out) return;
+    if (this.suddenDeath) dmg *= 2;   // SUDDEN DEATH: double damage
     dmg = Math.round(dmg * 10) / 10;
+    if (o.hp - dmg <= 0) this.track('ko');
     if (o.bot) { if (this.isHost) this.botHurt(o, dmg, dir); else this.conn.send({ t: 'hit', to: id, d: dmg, k: dir }); }
     else this.sendTo(id, { t: 'hit', to: id, d: dmg, k: dir });
     Sfx.play('hit');
@@ -952,7 +1040,7 @@ const MP = {
   },
   bossDefeated(b) {
     if (!this.isHost || this.ended) return;
-    if (this.bossId === 'rush' && this.rushI < 2) { this.nextRush(Game); return; }
+    if (this.isRush() && this.rushI < this.rushN() - 1) { this.nextRush(Game); return; }
     this.broadcast({ t: 'end', win: 'A' }); this.over('won');
   },
 
@@ -973,6 +1061,7 @@ const MP = {
       case 'hit': if (d.to === this.me) this.takeHit(d.d, d.k); else { const o = this.others[d.to]; if (o && o.bot) this.botHurt(o, d.d, d.k); else this.sendTo(d.to, d); } return;
       case 'bhit': if (this.active && Game.boss && !Game.boss.dead) Game.boss.hurt(d.d, Game); return;
       case 'emo': d.id = gu.id; this.recv(d); this.broadcast(d, gu.id); return;
+      case 'take': this.give(gu.id, d.id); return;
       case 'bye': gu.conn.close(); this.guestLeft(gu); return;
     }
   },
@@ -997,7 +1086,7 @@ const MP = {
         o.hp = d.hp; o.lives = d.lives; o.dead = !!d.dead; o.out = !!d.out;
         return;
       }
-      case 'out': { const o = this.others[d.id]; if (o) { o.out = true; o.dead = true; o.hp = 0; g.burst(o.pup.x + o.pup.w / 2, o.pup.y + o.pup.h / 2, 24, '#ffd040', 300); } return; }
+      case 'out': { const o = this.others[d.id]; if (o && !o.out) g.toast(`💥 ${this.label(o)} is OUT!`, 1.6); if (o) { o.out = true; o.dead = true; o.hp = 0; g.burst(o.pup.x + o.pup.w / 2, o.pup.y + o.pup.h / 2, 24, '#ffd040', 300); } return; }
       case 'b': {   // co-op: the boss and its attacks, from the host
         if (!this.active || this.isHost || this.ended) return;
         if (d.k && this.BOSSES[d.k]) this.curBoss = d.k; if (d.n) g.def.arena.name = d.n;
@@ -1025,6 +1114,8 @@ const MP = {
       }
       case 'hit': if (!d.to || d.to === this.me) this.takeHit(d.d, d.k); return;
       case 'rush': if (this.active && !this.ended) { this.rushI = d.i; this.rushHeal(g); this.boss = null; g.boss = null; g.bossDefeated = false; } return;
+      case 'items': if (this.active) this.items = d.items || []; return;
+      case 'got': if (this.active) this.gotItem(d, g); return;
       case 'emo': { const o = this.others[d.id]; if (o && d.e >= 0 && d.e < this.EMOTES.length) o.emo = { e: d.e, t: 2.4 }; return; }
       case 'end': if (this.active && !this.ended) this.over(d.win === null ? 'lost' : (d.win === this.myTeam ? 'won' : 'lost')); return;
       case 'bye': this.hostGone(); return;
@@ -1099,6 +1190,7 @@ const MP = {
     }
   },
   botHitsPlayer(id, dmg, dir) {   // an AI hits someone (host only)
+    if (this.suddenDeath) dmg *= 2;
     if (id === this.me) { this.takeHit(dmg, dir); return; }
     const o = this.others[id]; if (!o) return;
     if (o.bot) this.botHurt(o, dmg, dir); else this.sendTo(id, { t: 'hit', to: id, d: dmg, k: dir });
@@ -1107,14 +1199,14 @@ const MP = {
     const r = o.pup; if (o.dead || o.out || r.invuln > 0 || this.ended || this.countdown > 0) return;
     o.hp = Math.max(0, o.hp - dmg); r.invuln = 0.45; r.vx = (dir || 1) * 380; r.vy = -280; r.ctrlLock = 0.22;
     Game.burst(r.x + r.w / 2, r.y + r.h / 2, 10, '#ff5a5a', 220);
-    if (o.hp <= 0) { o.dead = o.out = true; r.dead = true; Game.burst(r.x + r.w / 2, r.y + r.h / 2, 30, '#ffd040', 320); this.broadcast({ t: 'out', id: o.id }); }
+    if (o.hp <= 0) { Game.toast(`💥 ${this.label(o)} is OUT!`, 1.6); o.dead = o.out = true; r.dead = true; Game.burst(r.x + r.w / 2, r.y + r.h / 2, 30, '#ffd040', 320); this.broadcast({ t: 'out', id: o.id }); }
   },
 
   // ---------- the end ----------
   over(result) {
     if (this.ended) return;
     this.ended = true; this.result = result; this.endT = 2.6;
-    const prize = result === 'won' ? Math.round((this.ffa ? this.WIN_FFA : this.mode === 'pvp' ? this.WIN_PVP : this.bossId === 'rush' ? this.WIN_RUSH : this.WIN_COOP) * (this.bot ? 0.5 : 1)) : 0;
+    const prize = result === 'won' ? Math.round((this.ffa ? this.WIN_FFA : this.mode === 'pvp' ? this.WIN_PVP : this.bossId === 'rush5' ? 3000 : this.isRush() ? this.WIN_RUSH : this.WIN_COOP) * (this.bot ? 0.5 : 1)) : 0;
     this.record(result);   // half prize when AIs played
     this.prize = prize;
     if (prize) { Save.data.shards += prize; Save.data.shardsEarned = (Save.data.shardsEarned || 0) + prize; Save.write(); }
@@ -1142,7 +1234,7 @@ const MP = {
     const title = r === 'won' ? (pvp ? 'VICTORY!' : 'TEAM VICTORY!') : r === 'lost' ? (pvp ? 'DEFEATED' : 'YOUR TEAM FELL') : r === 'left' ? 'THE HOST LEFT' : 'YOU LEFT THE MATCH';
     const msg = r === 'won' ? `You won ${this.prize.toLocaleString()} tokens!${wasBot ? ' (half prize when AIs play)' : ''}` : r === 'lost' ? (pvp ? 'So close! Try again.' : `${this.BOSSES[this.bossId].name} was too strong this time. Try again!`) : 'No tokens this time.';
     document.getElementById('mp-res-title').textContent = title;
-    document.getElementById('mp-res-msg').textContent = msg + (this.rankUp && r === 'won' ? `  🎉 ${this.rankUp}` : '');
+    document.getElementById('mp-res-msg').textContent = msg + (r === 'won' && this.streakBonus ? `  🔥 Win streak bonus: +${this.streakBonus}!` : '') + (this.rankUp && r === 'won' ? `  🎉 ${this.rankUp}` : '');
     document.getElementById('mp-res-title').className = r === 'won' ? 'mp-win' : 'mp-lose';
     UI.refreshMenu(); UI.show('mpresult');
   },
@@ -1152,6 +1244,7 @@ const MP = {
   // ---------- drawing (called from Game.render) ----------
   drawWorld(ctx, t) {
     if (!this.active) return;
+    this.drawItems(ctx, t);
     for (const o of Object.values(this.others)) {
       if (o.dead || o.out) continue;
       const r = o.pup; r.mine = false; drawPlayer(ctx, r, t);   // (other players don't get YOUR accessories)
@@ -1199,11 +1292,13 @@ const MP = {
       if (p.dead && this.myLives <= 0 && !this.ended) { ctx.textAlign = 'center'; ctx.font = '900 20px Nunito, sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText("You're out! Cheer on your team!", VIEW_W / 2, VIEW_H / 2); }
     }
     if (this.mode === 'pvp' && this.out && !this.ended) { ctx.textAlign = 'center'; ctx.font = '900 20px Nunito, sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText("You're knocked out! Cheer on your team!", VIEW_W / 2, VIEW_H / 2); }
+    { const bs = Object.entries(this.buffs || {}); if (bs.length) { ctx.textAlign = 'left'; ctx.font = '900 14px Nunito, sans-serif'; bs.forEach(([k, v], i) => { ctx.fillStyle = 'rgba(0,0,0,0.55)'; Draw.rr(ctx, 20, VIEW_H - 90 - i * 26, 150, 22, 8); ctx.fill(); ctx.fillStyle = '#ffd040'; ctx.fillText(`${this.ITEMS[k].icon} ${this.ITEMS[k].name} ${v.toFixed(0)}s`, 28, VIEW_H - 79 - i * 26); }); } }
+    if (this.suddenDeath && !this.ended) { ctx.textAlign = 'center'; ctx.font = '900 14px Nunito, sans-serif'; ctx.fillStyle = '#ff5a5a'; ctx.fillText('⚠️ SUDDEN DEATH: DOUBLE DAMAGE', VIEW_W / 2, 20); }
     if (this.countdown > 0) {
       const n = Math.ceil(this.countdown); ctx.textAlign = 'center';
       setGlow(ctx, '#ffd040', 20); ctx.fillStyle = '#fff'; ctx.font = '80px Creepster, Nunito, cursive';
       ctx.fillText(n > 3 ? '3' : String(n), VIEW_W / 2, VIEW_H / 2 - 40); clearGlow(ctx);
-      ctx.font = '900 18px Nunito, sans-serif'; ctx.fillStyle = '#ffe8a0'; ctx.fillText(this.ffa ? 'EVERYONE vs EVERYONE! Be the last one standing!' : this.bossId === 'rush' ? '3 BOSSES IN A ROW! Beat them all TOGETHER!' : this.mode === 'pvp' ? (this.teamSize === 1 ? 'Knock out your RIVAL to win!' : 'Knock out the whole ENEMY TEAM to win!') : 'Beat the boss TOGETHER!', VIEW_W / 2, VIEW_H / 2 + 20);
+      ctx.font = '900 18px Nunito, sans-serif'; ctx.fillStyle = '#ffe8a0'; ctx.fillText(this.ffa ? 'EVERYONE vs EVERYONE! Be the last one standing!' : this.isRush() ? `${this.rushN()} BOSSES IN A ROW! Beat them all TOGETHER!` : this.mode === 'pvp' ? (this.teamSize === 1 ? 'Knock out your RIVAL to win!' : 'Knock out the whole ENEMY TEAM to win!') : 'Beat the boss TOGETHER!', VIEW_W / 2, VIEW_H / 2 + 20);
     } else if (Game.time < 4.2 && this.mode === 'pvp') {
       ctx.textAlign = 'center'; setGlow(ctx, '#ff5a3a', 20); ctx.fillStyle = '#fff'; ctx.font = '70px Creepster, Nunito, cursive'; ctx.fillText('FIGHT!', VIEW_W / 2, VIEW_H / 2 - 40); clearGlow(ctx);
     }
