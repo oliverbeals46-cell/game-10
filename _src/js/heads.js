@@ -64,6 +64,18 @@ const HEADS = [
   { id: 'octokey',   set: 'jupiter', name: 'Octo-Key',        price: 1000, accent: '#b060ff', perk: 'A purple space octopus shaped like a key: floaty tentacle jumps, and its big eye sees far in the dark', stats: { floaty: 0.55, light: 1.8 } },
   { id: 'rosie',     set: 'dogs', name: 'Rosie',           price: 200000, accent: '#e8b04a', perk: 'A golden retriever who can EAT ANYTHING, even BOSSES: run into a boss and she takes a giant CHOMP out of it instead of getting hurt. Monsters and shots get gobbled up too', stats: { eatAll: 1, eatBoss: 1 } },
   { id: 'founder', set: 'gift', name: 'OG Founder', price: 0, gift: true, accent: '#b86aff', perk: 'SUPER EXCLUSIVE! Only given out by the game maker. A gold-crowned OG skull with glowing purple eyes: faster, stronger, and one free hit.', stats: { speed: 1.1, dmg: 1.2, shield: 1 } },
+  { id: 'sp_basketball', set: 'sports', name: 'Basketball Head', price: 2000, accent: '#ff8a2a', perk: 'A bouncy basketball: jumps higher', stats: { jump: 1.08 } },
+  { id: 'sp_soccerball', set: 'sports', name: 'Soccer Ball Head', price: 2000, accent: '#f0f0f0', perk: 'A rolling soccer ball: runs faster', stats: { speed: 1.08 } },
+  { id: 'sp_baseball', set: 'sports', name: 'Baseball Head', price: 2000, accent: '#e8e0d0', perk: 'A fastball: the Wisp Bolt recharges faster', stats: { boltCd: 0.8 } },
+  { id: 'sp_football', set: 'sports', name: 'Football Head', price: 2000, accent: '#8a4a2a', perk: 'A spiral pass: dashes go farther', stats: { dash: 1.15 } },
+  { id: 'sp_qb', set: 'sports', name: 'Quarterback', price: 3500, accent: '#2a5aff', perk: 'A football helmet with a facemask: one free hit per checkpoint', stats: { shield: 1 } },
+  { id: 'sp_slugger', set: 'sports', name: 'Slugger', price: 3500, accent: '#e0202a', perk: 'A batting helmet and eye black: hits harder', stats: { dmg: 1.15 } },
+  { id: 'sp_striker', set: 'sports', name: 'Striker', price: 3500, accent: '#2ac85a', perk: 'A headband and fast feet: runs faster', stats: { speed: 1.1 } },
+  { id: 'sp_hooper', set: 'sports', name: 'Hooper', price: 3500, accent: '#ff6a1a', perk: 'A headband and big hops: jumps higher', stats: { jump: 1.1 } },
+  { id: 'sp_goldenqb', set: 'sports', name: 'Golden QB', price: 9000, accent: '#ffd04a', perk: 'LEGEND: a glowing gold helmet. One free hit AND long dashes', stats: { shield: 1, dash: 1.2 } },
+  { id: 'sp_hrking', set: 'sports', name: 'Home Run King', price: 9000, accent: '#ffd04a', perk: 'LEGEND: a crowned batting helmet. Hits WAY harder', stats: { dmg: 1.3 } },
+  { id: 'sp_goldenboot', set: 'sports', name: 'Golden Boot', price: 9000, accent: '#ffe04a', perk: 'LEGEND: golden hair and the captain band. Super fast', stats: { speed: 1.18 } },
+  { id: 'sp_dunkking', set: 'sports', name: 'Slam Dunk King', price: 9000, accent: '#ff5a1a', perk: 'LEGEND: a flaming headband. Jumps SUPER high', stats: { jump: 1.15 } },
   { id: 'mp_gold', set: 'mprank', name: 'Gold Champion', price: 0, gift: true, mprank: 'Gold', accent: '#ffd04a', perk: 'EXCLUSIVE! Only from the game maker. A golden skull with a laurel: hits harder.', stats: { dmg: 1.15 } },
   { id: 'mp_diamond', set: 'mprank', name: 'Diamond Warrior', price: 0, gift: true, mprank: 'Diamond', accent: '#7ae8ff', perk: 'EXCLUSIVE! Only from the game maker. A crystal helmet: faster and one free hit.', stats: { speed: 1.1, shield: 1 } },
   { id: 'mp_legend', set: 'mprank', name: 'Multiplayer Legend', price: 0, gift: true, mprank: 'Legend', accent: '#ff5aff', perk: 'EXCLUSIVE! Only from the game maker. A glowing crowned legend: faster, stronger, higher.', stats: { speed: 1.12, dmg: 1.25, jump: 1.06, shield: 1 } },
@@ -108,6 +120,7 @@ const HEAD_SETS = [
   { id: 'dogs', name: 'Pet Collection' },
   { id: 'pocket', name: 'Pocket Monsters' },
   { id: 'sudie', name: 'Sudie Bosses' },                // skins of every Sudie boss (bought with tokens)            // only from the Pocket Monster Pack
+  { id: 'sports', name: 'Sports Pack' },
   { id: 'jupiter', name: 'Jupiter Crew' },
   { id: 'streak', name: 'Streak Rewards' },
   { id: 'mprank', name: 'Multiplayer Ranks' },
@@ -513,6 +526,78 @@ function drawAccessories(ctx, list, flash) {
   if (has('crown')) { ctx.fillStyle = c('#ffd23a'); Draw.poly(ctx, [-8, -9, -9, -19, -4, -14, 0.5, -21, 5, -14, 10, -19, 9, -9]); ctx.fillStyle = c('#e0202a'); Draw.circ(ctx, 0.5, -13, 1.5); }
   ctx.restore();
 }
+// the SPORTS PACK (all our own designs: no real players or team logos)
+function drawSportsHead(ctx, id, t, flash) {
+  const c = (col) => (flash ? '#fff' : col), skin = c('#e0a880');
+  const eyes = (y = 0) => { ctx.fillStyle = c('#ffffff'); Draw.ell(ctx, -3.4, y, 2.4, 2.6); Draw.ell(ctx, 4.4, y, 2.4, 2.6); ctx.fillStyle = c('#1a1410'); Draw.circ(ctx, -3, y + 0.3, 1.3); Draw.circ(ctx, 4.8, y + 0.3, 1.3); };
+  const smile = (y = 5) => { ctx.strokeStyle = c('#3a1a10'); ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(0.8, y - 1.5, 3, 0.3, Math.PI - 0.3); ctx.stroke(); };
+  const face = () => { ctx.fillStyle = skin; Draw.ell(ctx, 0.5, 0, 10.5, 11.5); };
+  const band = (col) => { ctx.fillStyle = c(col); ctx.fillRect(-10.5, -7, 22, 3.4); ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillRect(-10.5, -7, 22, 0.8); };
+  const hair = (col) => { ctx.fillStyle = c(col); ctx.beginPath(); ctx.ellipse(0.5, -5, 11.2, 8, 0, Math.PI, Math.PI * 2); ctx.fill(); };
+  const helmet = (col, stripe) => {
+    ctx.fillStyle = c(col); ctx.beginPath(); ctx.ellipse(0.5, -2, 12.4, 12.6, 0, Math.PI * 0.95, Math.PI * 2.05); ctx.fill(); ctx.fillRect(-11.9, -2, 24.8, 7);
+    ctx.fillStyle = c(stripe); ctx.fillRect(-1, -14.4, 3, 12);
+    ctx.fillStyle = 'rgba(255,255,255,0.35)'; Draw.ell(ctx, -5, -9, 4, 2, -0.5);
+    ctx.fillStyle = skin; Draw.rr(ctx, -6.5, -2, 14, 12, 4); ctx.fill(); eyes(1.5);
+    ctx.strokeStyle = c('#c8c8d0'); ctx.lineWidth = 1.4; for (const y of [5, 8]) Draw.line(ctx, -8, y, 9, y); Draw.line(ctx, 0.5, 4, 0.5, 10); Draw.line(ctx, -8, 3, -8, 10); Draw.line(ctx, 9, 3, 9, 10);   // facemask
+  };
+  const battingHelmet = (col) => {
+    face(); eyes(1); ctx.fillStyle = c('#1a1a1a'); ctx.fillRect(-6, 3.6, 4, 1.2); ctx.fillRect(3, 3.6, 4, 1.2);   // eye black
+    smile(8);
+    ctx.fillStyle = c(col); ctx.beginPath(); ctx.ellipse(0.5, -3, 11.6, 10, 0, Math.PI, Math.PI * 2); ctx.fill();
+    Draw.rr(ctx, -4, -4.4, 17, 3, 1.4); ctx.fill();   // brim
+    Draw.ell(ctx, -10, 0, 3.4, 5);                     // ear flap
+    ctx.fillStyle = 'rgba(255,255,255,0.35)'; Draw.ell(ctx, -3, -9, 4, 1.8, -0.3);
+  };
+  switch (id) {
+    case 'sp_basketball': {
+      ctx.fillStyle = c('#ff8a2a'); Draw.circ(ctx, 0.5, 0, 11.5);
+      ctx.strokeStyle = c('#2a1408'); ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(0.5, 0, 11.5, 0, Math.PI * 2); ctx.stroke();
+      Draw.line(ctx, -11, 0, 12, 0); Draw.line(ctx, 0.5, -11.5, 0.5, 11.5);
+      ctx.beginPath(); ctx.arc(-14, 0, 10, -0.9, 0.9); ctx.stroke(); ctx.beginPath(); ctx.arc(15, 0, 10, Math.PI - 0.9, Math.PI + 0.9); ctx.stroke();
+      eyes(-3); smile(5); break;
+    }
+    case 'sp_soccerball': {
+      ctx.fillStyle = c('#f6f6f6'); Draw.circ(ctx, 0.5, 0, 11.5);
+      ctx.fillStyle = c('#1a1a1a'); const pent = (x, y, r) => { ctx.beginPath(); for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * Math.PI * 2 / 5; ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } ctx.closePath(); ctx.fill(); };
+      pent(0.5, -8, 3.2); pent(-8.5, 3, 2.8); pent(9.5, 3, 2.8); pent(-4, 9.4, 2.4); pent(5, 9.4, 2.4);
+      ctx.strokeStyle = c('#1a1a1a'); ctx.lineWidth = 0.6; ctx.beginPath(); ctx.arc(0.5, 0, 11.5, 0, Math.PI * 2); ctx.stroke();
+      eyes(-1); smile(5); break;
+    }
+    case 'sp_baseball': {
+      ctx.fillStyle = c('#f4efe4'); Draw.circ(ctx, 0.5, 0, 11.5);
+      ctx.strokeStyle = c('#d0202a'); ctx.lineWidth = 0.9;
+      for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(0.5 + s * 16, 0, 10, Math.PI / 2 + s * Math.PI / 2 - 0.9, Math.PI / 2 + s * Math.PI / 2 + 0.9); ctx.stroke();
+        for (let k = -3; k <= 3; k++) { const a = Math.PI / 2 + s * Math.PI / 2 + k * 0.25, x = 0.5 + s * 16 + Math.cos(a) * 10, y = Math.sin(a) * 10; Draw.line(ctx, x - 1.2, y - 0.8, x + 1.2, y + 0.8); } }
+      ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.arc(0.5, 0, 11.5, 0, Math.PI * 2); ctx.stroke();
+      eyes(-1); smile(5); break;
+    }
+    case 'sp_football': {
+      ctx.fillStyle = c('#8a4a2a'); Draw.ell(ctx, 0.5, 0, 13, 10);
+      ctx.strokeStyle = c('#f0f0f0'); ctx.lineWidth = 1.4; Draw.line(ctx, -9, -5.6, -9, 5.6); Draw.line(ctx, 10, -5.6, 10, 5.6);
+      Draw.line(ctx, -4, -8.6, 5, -8.6); ctx.lineWidth = 1; for (let i = -3; i <= 4; i += 1.75) Draw.line(ctx, i, -10, i, -7.2);   // laces
+      eyes(0); smile(6); break;
+    }
+    case 'sp_qb': helmet('#2a5aff', '#ffffff'); break;
+    case 'sp_goldenqb': if (!flash) setGlow(ctx, '#ffd04a', 14); helmet('#ffc83a', '#ffffff'); clearGlow(ctx); ctx.fillStyle = c('#fff8c0'); for (let k = 0; k < 3; k++) { const a = t * 2 + k * 2.1; Draw.circ(ctx, Math.cos(a) * 15, Math.sin(a) * 15 - 2, 0.8); } break;
+    case 'sp_slugger': battingHelmet('#d0202a'); break;
+    case 'sp_hrking': battingHelmet('#1a2a6a'); ctx.fillStyle = c('#ffd04a'); Draw.poly(ctx, [-7, -11, -8, -18, -3.5, -14, 0.5, -20, 4.5, -14, 9, -18, 8, -11]); ctx.fillStyle = c('#ff3a5a'); Draw.circ(ctx, 0.5, -13.5, 1.3); break;
+    case 'sp_striker': { face(); hair('#3a2414'); ctx.fillStyle = c('#3a2414'); Draw.poly(ctx, [-9, -6, -2, -13, 6, -14, 11, -8, 4, -10]); band('#2ac85a'); eyes(1); smile(7); break; }
+    case 'sp_goldenboot': {
+      face(); ctx.fillStyle = c('#ffd84a'); ctx.beginPath(); ctx.ellipse(0.5, -5, 11.4, 8.4, 0, Math.PI, Math.PI * 2); ctx.fill();
+      for (let k = 0; k < 5; k++) Draw.poly(ctx, [-9 + k * 4.4, -8, -7 + k * 4.4, -16 - (k % 2) * 2, -4.5 + k * 4.4, -8]);   // spiky gold hair
+      eyes(1); smile(7); ctx.fillStyle = c('#ffffff'); ctx.font = '900 6px Nunito, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = c('#2a2a2a'); Draw.rr(ctx, -12, 6, 6, 5, 1.2); ctx.fill(); ctx.fillStyle = c('#ffd04a'); ctx.fillText('C', -9, 10.2);   // captain band
+      if (!flash) { ctx.fillStyle = 'rgba(255,230,120,0.8)'; for (let k = 0; k < 3; k++) { const a = t * 2.5 + k * 2.1; Draw.circ(ctx, Math.cos(a) * 15, Math.sin(a) * 14 - 3, 0.8); } }
+      break;
+    }
+    case 'sp_hooper': { face(); hair('#1a1410'); band('#ff6a1a'); eyes(1); smile(7); ctx.fillStyle = 'rgba(160,220,255,0.7)'; Draw.ell(ctx, 9, -1, 0.9, 1.5); break; }
+    case 'sp_dunkking': {
+      if (!flash) { for (let k = 0; k < 5; k++) { ctx.fillStyle = k % 2 ? '#ffb02a' : '#ff4a1a'; const x = -9 + k * 4.4, h = 8 + Math.sin(t * 10 + k) * 2.5; Draw.poly(ctx, [x - 2.4, -8, x, -8 - h, x + 2.4, -8]); } }   // flames
+      face(); hair('#1a1410'); band('#ff3a1a'); ctx.fillStyle = c('#ffd04a'); Draw.circ(ctx, 0.5, -5.3, 1.3); eyes(1); smile(7); break;
+    }
+  }
+}
 // the multiplayer RANK skins
 function drawRankHead(ctx, id, t, flash) {
   const c = (col) => (flash ? '#fff' : col);
@@ -750,6 +835,7 @@ function drawHead(ctx, id, t, opts = {}) {
     for (const [pet, y] of [['ralph', 3], ['rosie', -15], ['mj', -33]]) { ctx.save(); ctx.translate(0, y); ctx.scale(0.78, 0.78); drawHead(ctx, pet, t, Object.assign({}, opts, { noShadow: true })); ctx.restore(); }
     ctx.restore(); return;
   }
+  if (String(id).startsWith('sp_')) { drawSportsHead(ctx, id, t, flash); ctx.restore(); return; }
   if (['mp_gold', 'mp_diamond', 'mp_legend', 'founder'].includes(id)) { drawRankHead(ctx, id, t, flash); ctx.restore(); return; }
   if (['auroraskull', 'goldphoenix', 'cosmicmask', 'diamondking', 'eternalflame'].includes(id)) { drawStreakHead(ctx, id, t, flash); ctx.restore(); return; }
   switch (id) {
