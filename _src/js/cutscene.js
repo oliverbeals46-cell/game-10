@@ -55,6 +55,8 @@ const STORY_MAIN = [   // the main game, act by act (10 levels each)
     talk: [['wisp', 'These halls go on forever.']], cp: [['wisp', 'So many doors...']] },
 ];
 const STORY_MAIN_BOSS = {
+  watcher: { intro: [['narr', 'A huge gallery. Every portrait turns to look at you... and the biggest one OPENS ITS EYE.'], ['wisp', 'THE WATCHER. It has been watching us since Level 1!'], ['boss:watcher', 'I see you... I have ALWAYS seen you.'], ['you', 'Then watch THIS.']],
+    end: [['narr', 'The giant eye cracks and closes for good. The portraits stop staring.'], ['wisp', 'We did it... the WHOLE world is free!'], ['you', 'Hallow Heads: BEATEN.']] },
   warden: { intro: [['boss:warden', 'NONE LEAVE THE GRAVEYARD.'], ['wisp', 'The Grave Warden! It guards the gate!'], ['you', 'Then I\'m going through it.']], end: [['wisp', 'You did it! The gate is open!'], ['you', 'Something in the fog just... blinked.']] },
   widow: { intro: [['boss:widow', 'Who dares walk in MY snow?'], ['you', 'Someone who wants to go home.'], ['wisp', 'Dodge the icicles!']], end: [['narr', 'The Frozen Widow falls... and the ice cracks beneath you.'], ['wisp', 'Uh oh. UH OH. WE\'RE FALLIIIING!']] },
   troll: { intro: [['boss:troll', 'TROLL SMASH LITTLE MASK!'], ['wisp', 'Don\'t let it touch you!']], end: [['wisp', 'It\'s down! Listen... ticking. Far below.'], ['you', 'Then that\'s where we\'re going.']] },
