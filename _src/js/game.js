@@ -153,7 +153,7 @@ const Game = {
     if (this.state === 'playing') {
       this.acc += dt;
       let n = 0;
-      while (this.acc >= STEP && n < 6 && this.state === 'playing' && this.world) { this.step(STEP); Input.endStep(); this.acc -= STEP; n++; }
+      while (this.acc >= STEP && n < 6 && this.state === 'playing' && this.world) { this.held = false; this.step(STEP); if (!this.held) Input.endStep(); this.acc -= STEP; n++; }   // (a key pressed during a hit-freeze is kept, not thrown away)
       if (n >= 6) this.acc = 0;
     } else {
       Input.endStep();
@@ -171,7 +171,7 @@ const Game = {
     this.shake = Math.max(0, this.shake - dt * 40);
     this.toasts.forEach((m) => (m.t -= dt));
     this.toasts = this.toasts.filter((m) => m.t > 0);
-    if (this.freeze > 0) { this.freeze -= dt; return; }
+    if (this.freeze > 0) { this.freeze -= dt; this.held = true; return; }   // hit-freeze: the game pauses for a blink, but your jump press waits for it
     this.updateParticles(dt);
     if (this.def && this.def.heist) Heist.step(dt, this);   // Palm Bay: wanted stars and police drones
     if (this.mp) { MP.step(dt, this); if (!this.world) return; }   // MULTIPLAYER
@@ -456,7 +456,7 @@ const Game = {
   pogo(p) {
     if (p.pogoDone) return;
     p.pogoDone = true;
-    p.vy = -PHYS.POGO * p.st.pogo; p.canDash = true; p.jumping = false; p.airJumps = 1;
+    p.vy = -PHYS.POGO * p.st.pogo; p.canDash = true; p.jumping = false; p.airJumps = 1 + p.st.airJumps;
     Sfx.play('pogo');
   },
 
