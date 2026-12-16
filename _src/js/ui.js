@@ -1,6 +1,6 @@
 // Menus, shop and overlays (HTML on top of the canvas).
 const UI = {
-  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'sudie', 'daily', 'records', 'fuse', 'ideas', 'sellheads', 'quests', 'mp', 'mpwait', 'mpresult', 'friends', 'invite', 'gift', 'trade', 'story', 'pibble', 'campaign', 'scene', 'bossideas', 'reset', 'heist', 'skinacc', 'maker', 'chat', 'admin', 'ach'],
+  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'sudie', 'daily', 'records', 'fuse', 'ideas', 'sellheads', 'quests', 'mp', 'mpwait', 'mpresult', 'friends', 'invite', 'gift', 'trade', 'story', 'pibble', 'campaign', 'scene', 'bossideas', 'reset', 'heist', 'skinacc', 'maker', 'chat', 'admin', 'ach', 'arena'],
   shopAnim: null,
 
   init() {
@@ -389,6 +389,9 @@ const UI = {
       case 'chat': Chat.open(); break;
       case 'admin': Announce.open(); break;
       case 'ach': Progress.open(); break;
+      case 'arena': Arena.open(); break;
+      case 'arena-again': Arena.start(Arena.id); break;
+      case 'arena-back': Arena.on = false; Arena.open(); break;
       case 'adm-unlock': Announce.unlock(document.getElementById('adm-pw').value); break;
       case 'adm-go': Announce.send(document.getElementById('adm-text').value); break;
       case 'adm-clear': Announce.send(''); break;
