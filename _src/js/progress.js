@@ -1,6 +1,6 @@
 // PLAYER LEVELS (1–100) and ACHIEVEMENTS (trophies).
 // You earn XP from everything: beating levels and bosses, grabbing tokens, multiplayer, daily rewards.
-// Every level up gives tokens (a big bonus every 10 levels). Trophies are just for bragging (no tokens).
+// Level ups and trophies are just for bragging (no tokens).
 const Progress = {
   MAX: 100,
   need(L) { return 100 + L * 60; },   // XP needed to go from level L to L+1
@@ -11,6 +11,11 @@ const Progress = {
       for (const a of this.LIST) if (d.ach[a[0]]) back += a[4];
       if (back) { d.shards = Math.max(0, d.shards - back); }
     }
+    if (!d.xpTake1) {   // ONE TIME: level ups don't give tokens anymore, so the tokens they gave are taken back
+      d.xpTake1 = true; let back = 0;
+      for (let L = 2; L <= d.xp.lv; L++) back += L % 10 === 0 ? 1000 * (L / 10) : L * 20;
+      if (back) d.shards = Math.max(0, d.shards - back);
+    }
     return d;
   },
   addXP(n, why) {
@@ -19,9 +24,7 @@ const Progress = {
     X.xp += n;
     while (X.lv < this.MAX && X.xp >= this.need(X.lv)) {
       X.xp -= this.need(X.lv); X.lv++;
-      const prize = X.lv % 10 === 0 ? 1000 * (X.lv / 10) : X.lv * 20;
-      d.shards += prize;
-      this.pop(`⭐ LEVEL UP! You are now Level ${X.lv}! +${prize.toLocaleString()} tokens`, true);
+      this.pop(`⭐ LEVEL UP! You are now Level ${X.lv}!`, true);   // (level ups are just for bragging: no tokens)
     }
     Save.write(); this.check(); this.badge();
   },
