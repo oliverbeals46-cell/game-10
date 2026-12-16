@@ -7,9 +7,11 @@ const Announce = {
   SALT: 'IEtyhhQSVnEJ6Yig+T81JQ==', IV: 'CWGDVu+HmpSH+DF1', ENC: 'WrZL7gAz3yhLNDBU3tR6pFEoBqa3F2aW+nXGZ/G6dzjD0B47QrtGGoDQS83tsY/4/r1aXAV2/3u7fmsh6BNLp3VyilqDn46pYoSBI6AcwhvnBJ9eICko51cmmxYNV1gvCRJH/C6QP8AthpQX3ONtmf8WvHcIoa6ZUbdK5FqtnPkw2232wuVYtxDQ5GM3whaRpoZggUH5hNJggYAlYsF5tOX+HIgmclMfYpPpmNUItWcOwXhUUT1rShEV63O5XlM8',
   key: null,
   b64(s) { return Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); },
+  GIFT_TOPIC: 'hallowheads7/admingift1',
   start() {
     if (this.on || typeof Bus === 'undefined' || !window.crypto || !crypto.subtle) return; this.on = true;
     Bus.sub(this.TOPIC, (m) => this.got(m));
+    Bus.sub(this.GIFT_TOPIC, (m) => this.gotGift(m));
   },
   async verify(m) {
     try {
@@ -30,13 +32,15 @@ const Announce = {
     const b = document.getElementById('ann-banner'); if (!b) return;
     b.querySelector('.ann-text').textContent = m.text;
     b.classList.remove('hidden'); try { Sfx.play('gate'); } catch (e) { /* */ }
-    b.querySelector('.ann-ok').onclick = () => { b.classList.add('hidden'); Save.data.annSeen = m.at; Save.write(); };
+    b.querySelector('.ann-ok').onclick = () => { b.classList.add('hidden'); if (!m.gift) { Save.data.annSeen = m.at; Save.write(); } };
   },
   // ---------- the admin panel ----------
   open() {
     if (!Save.data.isAdmin) return;
     this.start(); UI.show('admin'); this.renderPanel();
     if (Save.data.annPw && !this.key) this.unlock(Save.data.annPw, true);
+    const sel = document.getElementById('adm-skin');
+    if (!sel.options.length) sel.innerHTML = HEADS.filter((h) => h.id !== 'mask').sort((a, b) => (b.gift ? 1 : 0) - (a.gift ? 1 : 0)).map((h) => `<option value="${h.id}">${h.gift ? '⭐ ' : ''}${h.name}</option>`).join('');
   },
   renderPanel() {
     const locked = !this.key;
@@ -56,6 +60,37 @@ const Announce = {
       msg.textContent = quiet ? '' : 'Unlocked! Type your announcement.';
     } catch (e) { this.key = null; if (!quiet) msg.textContent = 'Wrong announcement password.'; }
     this.renderPanel();
+  },
+  // ---------- GIFTS: the admin gives tokens or a skin to everyone online (or one friend code) ----------
+  async sign(s) { return btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, this.key, new TextEncoder().encode(s))))); },
+  async gift(kind) {
+    const msg = document.getElementById('adm-msg');
+    if (!this.key) { msg.textContent = 'Unlock first.'; return; }
+    const to = document.getElementById('adm-to').value.trim().toUpperCase();
+    if (to && !/^HH-[A-Z0-9]{4,8}$/.test(to)) { msg.textContent = 'That friend code doesn\'t look right (it starts with HH-). Leave it empty to give to EVERYONE online.'; return; }
+    const p = { kind, to: to || 'all', at: Date.now() };
+    if (kind === 'tokens') { p.n = Math.max(1, Math.min(100000, Math.floor(+document.getElementById('adm-tokens').value || 0))); if (!+document.getElementById('adm-tokens').value) { msg.textContent = 'Type how many tokens.'; return; } }
+    else { p.skin = document.getElementById('adm-skin').value; if (!HEADS.some((h) => h.id === p.skin)) { msg.textContent = 'Pick a skin.'; return; } }
+    const body = JSON.stringify(p), m = { body, sig: await this.sign(body) };
+    Bus.pub(this.GIFT_TOPIC, m);
+    msg.textContent = `🎁 Sent ${kind === 'tokens' ? p.n.toLocaleString() + ' tokens' : 'the ' + HEADS.find((h) => h.id === p.skin).name + ' skin'} to ${to ? to : 'EVERYONE online right now'}!`;
+  },
+  async gotGift(m) {
+    if (!m || typeof m.body !== 'string' || !m.sig) return;
+    try {
+      const k = await crypto.subtle.importKey('jwk', this.PUB, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+      if (!(await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, k, this.b64(m.sig), new TextEncoder().encode(m.body)))) return;   // fake: ignore
+    } catch (e) { return; }
+    let p; try { p = JSON.parse(m.body); } catch (e) { return; }
+    if (Math.abs(Date.now() - p.at) > 10 * 60000) return;   // only gifts from the last few minutes (an old one can't be sent again later)
+    if (p.to !== 'all' && p.to !== Friends.code()) return;
+    const d = Save.data; d.adminGifts = d.adminGifts || []; if (d.adminGifts.includes(p.at)) return;
+    d.adminGifts.push(p.at); if (d.adminGifts.length > 50) d.adminGifts.shift();
+    let text = '';
+    if (p.kind === 'tokens') { const n = Math.max(1, Math.min(100000, Math.floor(+p.n || 0))); d.shards += n; text = `🎁 The game maker gave you ${n.toLocaleString()} tokens!`; }
+    else if (p.kind === 'skin') { const h = HEADS.find((x) => x.id === p.skin); if (!h) return; if (!d.owned.includes(h.id)) d.owned.push(h.id); if (d.sold) delete d.sold[h.id]; text = `🎁 The game maker gave you the ${h.name} skin! Go equip it in the Heads Shop.`; }
+    Save.write(); try { UI.refreshMenu(); } catch (e) { /* */ }
+    this.show({ text, at: p.at, gift: true });
   },
   async tryCode(pw) {   // is this the announcement password? (checked by actually unlocking the secret key)
     if (!window.crypto || !crypto.subtle) return false;

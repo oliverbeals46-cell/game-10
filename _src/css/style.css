@@ -705,3 +705,17 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 .mp-ch { background: rgba(40,24,70,0.8); border: 1px solid #5b3f8c; border-radius: 10px; padding: 3px 8px; color: #fff; }
 .mp-ch.done { border-color: #5ae08a; color: #9affb8; } .mp-ch small { color: #c9b8f0; }
 .mp-emotes button { width: 34px; }
+
+.mp-modes .mp-pvp { min-width: 250px; }
+.mp-koth { border-color: #ffd04a !important; background: linear-gradient(180deg, #4a3a08, #201802) !important; } .mp-koth b { color: #ffe890 !important; }
+.mp-size.koth { background: linear-gradient(180deg, #e8b82a, #8a6a0a) !important; border-color: #ffe890 !important; }
+.mp-modes .mp-size { width: 58px !important; font-size: 15px !important; }
+.mp-hard { margin: 2px auto 6px; display: block; width: auto; padding: 5px 14px; border-radius: 14px; border: 2px solid #7a5ac0; background: #241640; color: #c9b8f0; font: 800 13px Nunito, sans-serif; cursor: pointer; }
+.mp-hard.on { background: linear-gradient(180deg, #a8102a, #5a0812); border-color: #ff5a6a; color: #fff; box-shadow: 0 0 14px rgba(255,60,80,0.5); }
+.mp-modes .mp-pvp-sizes { gap: 5px !important; }
+.mp-modes .mp-size { width: 50px !important; font-size: 14px !important; padding: 4px 0 !important; }
+.mp-modes .mp-size small { font-size: 8px; }
+
+.adm-gift-title { margin: 10px 0 0; color: #ffd04a; font: 900 16px Nunito, sans-serif; }
+.adm-row select { flex: 1; max-width: 300px; padding: 8px; border-radius: 8px; border: 2px solid #7a5ad8; background: #0e0820; color: #fff; font-size: 14px; }
+.admin-panel { max-height: 94vh; overflow-y: auto; }

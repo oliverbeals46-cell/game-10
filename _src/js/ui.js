@@ -391,6 +391,8 @@ const UI = {
       case 'adm-unlock': Announce.unlock(document.getElementById('adm-pw').value); break;
       case 'adm-go': Announce.send(document.getElementById('adm-text').value); break;
       case 'adm-clear': Announce.send(''); break;
+      case 'adm-gift-tokens': Announce.gift('tokens'); break;
+      case 'adm-gift-skin': Announce.gift('skin'); break;
       case 'chat-send': Chat.send(); break;
       case 'chat-mute': Chat.toggleMute(); break;
       case 'reset-go': try { Reset.apply(); } catch (e) { Reset.oops(e); } break;
@@ -574,7 +576,7 @@ const UI = {
     d.devUnlock = true; d.codeV = 2; d.revoked = [];
     d.unlocks = d.unlocks || {}; for (const a of ATTACKS) d.unlocks[a.id] = true;   // every attack
     // every head from THIS game. Skull Run heads only ever come from the Collab code.
-    for (const h of HEADS) if (h.set !== 'skullrun' && !h.code && !['rosie', 'ralph', 'mj'].includes(h.id) && !d.owned.includes(h.id)) d.owned.push(h.id);   // (the dogs have to be bought, even with the code)
+    for (const h of HEADS) if (h.set !== 'skullrun' && !h.code && !h.gift && !['rosie', 'ralph', 'mj'].includes(h.id) && !d.owned.includes(h.id)) d.owned.push(h.id);   // (the dogs have to be bought, even with the code)
     // Skull Run heads NEVER come from this code. If they weren't from the Collab code, they go away.
     if (!d.collabUsed) {
       d.srCode = false;
@@ -825,6 +827,8 @@ const UI = {
       else if (owned) c.btn.textContent = 'Equip';
       else if (c.h.code) { c.btn.textContent = 'Secret code only'; c.btn.classList.add('locked'); }
       else if (c.h.pocket) { c.btn.textContent = `${c.h.pocket}: Pocket Monster Pack only`; c.btn.classList.add('locked'); }
+      else if (c.h.gift) { c.btn.textContent = 'Gift from the game maker only'; c.btn.classList.add('locked'); }
+      else if (c.h.mprank) { c.btn.textContent = `Reach ${c.h.mprank} rank in Multiplayer`; c.btn.classList.add('locked'); }
       else if (c.h.streak) { c.btn.textContent = `Streak: Day ${Math.min(this.dailyInfo().claimed ? this.dailyInfo().day : this.dailyInfo().day - 1, c.h.streak)} / ${c.h.streak}`; c.btn.classList.add('locked'); }
       else if (c.h.set && !setOnSale(c.h.set)) {
         c.btn.textContent = `Back ${HEAD_SETS.find((s) => s.id === c.h.set).season}`;
@@ -916,7 +920,7 @@ const UI = {
     if (d.equipped === h.id) return;
     if (d.owned.includes(h.id)) { d.equipped = h.id; Sfx.play('click'); }
     else if (h.set && !setOnSale(h.set)) { Sfx.play('deny'); return; }
-    else if (h.streak || h.pocket || h.code) { Sfx.play('deny'); return; }   // streak skins and Pocket Monsters can't be bought   // streak skins can't be bought, only earned
+    else if (h.streak || h.pocket || h.code || h.mprank || h.gift) { Sfx.play('deny'); return; }   // streak skins and Pocket Monsters can't be bought   // streak skins can't be bought, only earned
     else if (d.shards >= h.price) { d.shards -= h.price; d.owned.push(h.id); d.equipped = h.id; if (Array.isArray(d.revoked)) d.revoked = d.revoked.filter((x) => x !== h.id); Save.gotHead(h.id); QUESTS.track('buyhead'); Sfx.play('buy'); }
     else { Sfx.play('deny'); return; }
     Save.write();
