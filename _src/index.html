@@ -26,6 +26,7 @@
           <button data-action="heist" class="heist-btn">Palm Bay Heist</button>
           <button data-action="maker" class="maker-btn">🛠️ Level Maker</button>
           <button data-action="ach" class="ach-btn">🏆 Trophies</button>
+          <button data-action="arena" class="arena-btn">⚽ Sports Arena</button>
           <button data-action="admin" id="admin-btn" class="admin-btn hidden">📢 Admin</button>
           <button data-action="mp" class="mp-btn">Multiplayer</button>
           <button data-action="friends" class="friends-btn">Friends</button>
@@ -208,6 +209,22 @@
         <div class="mk-row"><button data-mk="left" class="mk-arrow">◀</button><div id="mk-wrap" class="mk-wrap"><canvas id="mk-canvas"></canvas></div><button data-mk="right" class="mk-arrow">▶</button></div>
         <div class="mk-bottom"><p id="mk-msg" class="mk-msg"></p>
           <input id="mk-code" placeholder="Level Code (paste a friend's here)"><button data-mk="share">📋 Share Code</button><button data-mk="load">📥 Load Code</button></div>
+      </div>
+    </div>
+    <div id="screen-arena" class="screen panel hidden">
+      <div class="card wide center arena-panel">
+        <div id="arena-menu">
+          <h2 class="arena-title">⚽ SPORTS ARENA 🏀</h2>
+          <p class="sub">4 sports, starring YOUR skin. Score points for tokens (and XP)!</p>
+          <div id="arena-cards" class="arena-cards"></div>
+          <p id="arena-today" class="sub"></p>
+          <nav class="menu row"><button data-action="menu">Back</button></nav>
+        </div>
+        <div id="arena-play" class="hidden">
+          <div class="arena-top"><b id="arena-title"></b><span id="arena-how"></span></div>
+          <canvas id="arena-canvas" width="960" height="540"></canvas>
+          <nav class="menu row arena-row"><button data-action="arena-again">Play again</button><button data-action="arena-back">Back</button></nav>
+        </div>
       </div>
     </div>
     <div id="screen-ach" class="screen panel hidden">
@@ -665,6 +682,7 @@
   <script src="js/heist.js"></script>
   <script src="js/mansion.js"></script>
   <script src="js/league.js"></script>
+  <script src="js/sportsarena.js"></script>
   <script src="js/maker.js"></script>
   <script src="js/campaign.js"></script>
   <script src="js/cutscene.js"></script>
