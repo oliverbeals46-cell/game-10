@@ -510,6 +510,7 @@ const MP = {
     add('hag', 'THE MIRE HAG', 70, 'story', 'Poison potions, swamp bubbles and curses.');
     add('giggles', 'MR. GIGGLES', 80, 'story', 'The killer clown. Juggling pins and creepy laughs.');
     add('tank', 'THE IRON BEAST', 100, 'story', 'A haunted tank. Cannon shells and crushing treads.');
+    add('watcher', 'THE WATCHER', 120, 'story', 'The FINAL boss: a haunted portrait with one giant eye. Eye beams, falling frames and candles.');
     add('ben', 'BEN', 3001, 'sudie', 'Flying Rosie, Ralph and MJ, plus comics and pencils.');
     add('oliver', 'OLIVER', 3001, 'sudie', 'Boxing punches and super-fast fastballs.');
     add('besoo', 'BESOO', 3001, 'sudie', 'A scream so loud it makes shockwaves, and the mog beam.');
