@@ -17,6 +17,7 @@
     <div id="screen-menu" class="screen">
       <h1 class="title">Hallow<span>Heads</span></h1>
       <p class="tagline">A hollow wanderer. A cursed graveyard. Something is always watching.</p>
+      <div id="xp-badge" class="xp-badge" data-action="ach"></div>
       <nav class="menu home-menu">
         <button data-action="play" class="play-btn">Play</button>
         <div class="home-grid">
@@ -24,6 +25,7 @@
           <button data-action="pibble" class="pibble-btn">Pibble Escape</button>
           <button data-action="heist" class="heist-btn">Palm Bay Heist</button>
           <button data-action="maker" class="maker-btn">🛠️ Level Maker</button>
+          <button data-action="ach" class="ach-btn">🏆 Trophies</button>
           <button data-action="admin" id="admin-btn" class="admin-btn hidden">📢 Admin</button>
           <button data-action="mp" class="mp-btn">Multiplayer</button>
           <button data-action="friends" class="friends-btn">Friends</button>
@@ -62,7 +64,7 @@
     </div>
 
     <!-- FRIENDS -->
-    <div id="ann-banner" class="ann-banner hidden"><div class="ann-head">📢 MESSAGE FROM THE GAME MAKER</div><div class="ann-text"></div><button class="ann-ok">OK</button></div><div id="mp-emotes" class="mp-emotes hidden"></div><div id="chat-toast" class="chat-toast hidden"></div><div id="friend-pop" class="friend-pop hidden"><p id="friend-pop-text"></p><div id="friend-pop-actions" class="friend-pop-actions"></div></div>
+    <div id="ach-toast" class="ach-toast hidden"></div><div id="ann-banner" class="ann-banner hidden"><div class="ann-head">📢 MESSAGE FROM THE GAME MAKER</div><div class="ann-text"></div><button class="ann-ok">OK</button></div><div id="mp-emotes" class="mp-emotes hidden"></div><div id="chat-toast" class="chat-toast hidden"></div><div id="friend-pop" class="friend-pop hidden"><p id="friend-pop-text"></p><div id="friend-pop-actions" class="friend-pop-actions"></div></div>
     <div id="screen-friends" class="screen panel hidden">
       <div class="card wide center friends-panel">
         <h2 class="friends-title">FRIENDS</h2>
@@ -205,6 +207,14 @@
         <div class="mk-row"><button data-mk="left" class="mk-arrow">◀</button><div id="mk-wrap" class="mk-wrap"><canvas id="mk-canvas"></canvas></div><button data-mk="right" class="mk-arrow">▶</button></div>
         <div class="mk-bottom"><p id="mk-msg" class="mk-msg"></p>
           <input id="mk-code" placeholder="Level Code (paste a friend's here)"><button data-mk="share">📋 Share Code</button><button data-mk="load">📥 Load Code</button></div>
+      </div>
+    </div>
+    <div id="screen-ach" class="screen panel hidden">
+      <div class="card wide center ach-panel">
+        <h2 class="ach-title">🏆 TROPHIES</h2>
+        <p id="ach-sum" class="sub"></p>
+        <div id="ach-grid" class="ach-grid"></div>
+        <nav class="menu row"><button data-action="menu">Back</button></nav>
       </div>
     </div>
     <div id="screen-admin" class="screen panel hidden">
@@ -644,6 +654,7 @@
   <script src="js/trade.js"></script>
   <script src="js/chat.js"></script>
   <script src="js/admin.js"></script>
+  <script src="js/progress.js"></script>
   <script src="js/reset.js"></script>
   <script src="js/story.js"></script>
   <script src="js/pibble.js"></script>

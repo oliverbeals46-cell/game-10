@@ -1,6 +1,6 @@
 // Menus, shop and overlays (HTML on top of the canvas).
 const UI = {
-  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'sudie', 'daily', 'records', 'fuse', 'ideas', 'sellheads', 'quests', 'mp', 'mpwait', 'mpresult', 'friends', 'invite', 'gift', 'trade', 'story', 'pibble', 'campaign', 'scene', 'bossideas', 'reset', 'heist', 'skinacc', 'maker', 'chat', 'admin'],
+  screens: ['menu', 'code', 'backup', 'levels', 'howto', 'controls', 'credits', 'shop', 'pause', 'victory', 'chess', 'holiday', 'sudie', 'daily', 'records', 'fuse', 'ideas', 'sellheads', 'quests', 'mp', 'mpwait', 'mpresult', 'friends', 'invite', 'gift', 'trade', 'story', 'pibble', 'campaign', 'scene', 'bossideas', 'reset', 'heist', 'skinacc', 'maker', 'chat', 'admin', 'ach'],
   shopAnim: null,
 
   init() {
@@ -66,6 +66,7 @@ const UI = {
     if (info.claimed) return;
     const d = Save.data;
     d.daily = { last: this.dayKey(new Date()), streak: info.day };
+    try { Progress.addXP(50, 'daily'); } catch (e) { /* */ }
     if (info.freezeUse) d.streakFreezes = Math.max(0, (d.streakFreezes || 0) - info.freezeUse);   // used up to save the streak
     QUESTS.track('dailyclaim');
     d.shards += info.amount;
@@ -387,6 +388,7 @@ const UI = {
       case 'trade-send': Trade.send(); break;
       case 'chat': Chat.open(); break;
       case 'admin': Announce.open(); break;
+      case 'ach': Progress.open(); break;
       case 'adm-unlock': Announce.unlock(document.getElementById('adm-pw').value); break;
       case 'adm-go': Announce.send(document.getElementById('adm-text').value); break;
       case 'adm-clear': Announce.send(''); break;
@@ -690,6 +692,7 @@ const UI = {
     this.applySuper();
     const d = Save.data;
     { const ab = document.getElementById('admin-btn'); if (ab) ab.classList.toggle('hidden', !d.isAdmin); }
+    try { Progress.badge(); Progress.check(); } catch (e) { /* progress not loaded yet */ }
     try { const n = Chat.unread(), fb = document.querySelector('#screen-menu .friends-btn'); if (fb) fb.textContent = n ? `Friends 💬${n}` : 'Friends'; } catch (e) { /* chat not loaded yet */ }
     document.getElementById('menu-candy').innerHTML = `Tokens: <b>${this.coinText(d.shards)}</b>`;
     document.getElementById('menu-equipped').innerHTML = 'Head: <b></b>';

@@ -1282,7 +1282,8 @@ const MP = {
     if (this.ended) return;
     this.ended = true; this.result = result; this.endT = 2.6;
     const prize = result === 'won' ? Math.round((this.hard ? 2 : 1) * (this.koth ? 400 : this.ffa ? this.WIN_FFA : this.mode === 'pvp' ? this.WIN_PVP : this.bossId === 'rush5' ? 3000 : this.isRush() ? this.WIN_RUSH : this.WIN_COOP) * (this.bot ? 0.5 : 1)) : 0;
-    this.record(result);   // half prize when AIs played
+    this.record(result);
+    try { Progress.addXP(result === 'won' ? 150 : 40, 'mp'); } catch (e) { /* */ }   // half prize when AIs played
     this.prize = prize;
     if (prize) { Save.data.shards += prize; Save.data.shardsEarned = (Save.data.shardsEarned || 0) + prize; Save.write(); }
     Sfx.stopMusic(); Sfx.play(result === 'won' ? 'victory' : 'die');
