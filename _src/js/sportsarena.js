@@ -138,11 +138,32 @@ const Arena = {
     if (g.charging) { g.power += g.dir * dt * 1.4; if (g.power > 1) { g.power = 1; g.dir = -1; } if (g.power < 0) { g.power = 0; g.dir = 1; } }
     const b = g.ball;
     if (b) {
-      const py = b.y; b.vy += 900 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
-      if (!b.scored && b.vy > 0 && py < g.hy && b.y >= g.hy && Math.abs(b.x - (g.hx - 4)) < 24) {   // SWISH
-        b.scored = true; const pts = g.far ? 3 : 2; g.score += pts; this.say(pts === 3 ? 'THREE!' : 'SWISH!'); this.burst(g.hx, g.hy, '#ffd04a'); Sfx.play('bigshard');
+      // real physics in small steps: the BACKBOARD and the RIM bounce the ball (bank shots work!)
+      const R = 12, steps = 4, h = dt / steps;
+      for (let s = 0; s < steps && g.ball; s++) {
+        const py = b.y; b.vy += 900 * h; b.x += b.vx * h; b.y += b.vy * h; b.age = (b.age || 0) + h;
+        // backboard: a glass plate at hx+18..hx+28, from hy-70 to hy+20
+        const bl = g.hx + 18, bt = g.hy - 70, bb = g.hy + 20;
+        if (b.vx > 0 && b.x + R > bl && b.x < bl + 10 && b.y > bt - R * 0.5 && b.y < bb + R * 0.5) { b.x = bl - R; b.vx = -b.vx * 0.62; b.vy *= 0.9; b.bank = true; Sfx.play('bump'); g.shakeT = 0.12; }
+        // the rim: two hard points (front + back) the ball bounces off
+        for (const [rx, ry] of [[g.hx - 31, g.hy], [g.hx + 23, g.hy]]) {
+          const dx = b.x - rx, dy = b.y - ry, d = Math.hypot(dx, dy);
+          if (d < R + 3 && d > 0) {
+            const nx = dx / d, ny = dy / d, vn = b.vx * nx + b.vy * ny;
+            if (vn < 0) { b.vx -= 1.6 * vn * nx; b.vy -= 1.6 * vn * ny; b.vx *= 0.85; b.vy *= 0.85; b.rim = (b.rim || 0) + 1; if (b.rim < 6) Sfx.play('bump'); }
+            b.x = rx + nx * (R + 3); b.y = ry + ny * (R + 3);
+          }
+        }
+        // through the hoop (going down, between the rim points)
+        if (!b.scored && b.vy > 0 && py < g.hy && b.y >= g.hy && b.x > g.hx - 31 + 4 && b.x < g.hx + 23 - 4) {
+          b.scored = true; const pts = g.far ? 3 : 2; g.score += pts;
+          this.say(b.bank ? 'BANK SHOT!' : b.rim ? (pts === 3 ? 'THREE!' : 'IN!') : pts === 3 ? 'THREE! SWISH!' : 'SWISH!'); this.burst(g.hx - 4, g.hy + 10, '#ffd04a'); Sfx.play('bigshard');
+        }
+        // the floor
+        if (b.y + R > 470) { b.y = 470 - R; b.vy = -Math.abs(b.vy) * 0.55; b.vx *= 0.8; if (Math.abs(b.vy) > 80) Sfx.play('bump'); }
       }
-      if (b.y > this.H + 40 || b.x > this.W + 40 || b.x < -40) { if (!b.scored) this.say('MISS', 0.7); else this.newHoop(g); g.ball = null; }
+      if (g.ball && b.scored && b.y > g.hy + 60) { this.newHoop(g); g.ball = null; }   // made it: next shot right away
+      if (g.ball && (b.y > this.H + 40 || b.x > this.W + 40 || b.x < -40 || b.age > 4 || (b.y + R >= 469 && Math.abs(b.vy) < 60 && b.age > 1))) { if (!b.scored) this.say(b.rim ? 'RIMMED OUT!' : 'MISS', 0.8); else this.newHoop(g); g.ball = null; }
     }
     if (g.time <= 0 && !g.ball) this.finish(g.score >= 20 ? 'ON FIRE!' : 'Nice shooting!');
   },
