@@ -563,7 +563,7 @@ const MP = {
     const after = this.rank(S.wins);
     if (after !== before) { Save.data.shards += after[2]; this.rankUp = `RANK UP: ${after[1]}! +${after[2].toLocaleString()} tokens`; } else this.rankUp = '';
     // rank skins: Gold, Diamond and Legend each unlock an exclusive skin
-    for (const h of HEADS) if (h.mprank) { const need = this.RANKS.find((x) => x[1].includes(h.mprank)); if (need && S.wins >= need[0] && !Save.data.owned.includes(h.id)) { Save.data.owned.push(h.id); this.rankUp += ` · NEW SKIN: ${h.name}!`; } }
+    // (rank skins are gifts from the game maker only)
     Save.write();
   },
   PVP_HP: 20, COOP_LIVES: 3, WIN_PVP: 300, WIN_COOP: 600, BOSS_HP_PER_PLAYER: 75,

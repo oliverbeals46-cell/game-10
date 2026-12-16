@@ -46,8 +46,7 @@ const UI = {
     document.getElementById('daily-msg').textContent = info.claimed
       ? `Come back tomorrow for +${this.dailyAmount(info.day + 1)} tokens!`
       : 'It gets bigger every day you come back. Miss a day and it starts over at 10, unless a streak freeze saves it!';
-    { const next = HEADS.filter((h) => h.streak && !Save.data.owned.includes(h.id)).sort((a, b) => a.streak - b.streak)[0];
-      if (next) document.getElementById('daily-msg').textContent += ` Reach Day ${next.streak} in a row for the EXCLUSIVE ${next.name} skin!`; }
+
     if (info.freezeUse && !info.claimed) document.getElementById('daily-msg').textContent = `🧊 You missed ${info.freezeUse} day${info.freezeUse > 1 ? 's' : ''}, but your streak freeze${info.freezeUse > 1 ? 's' : ''} saved your streak! Claim to keep it going.`;
     document.getElementById('daily-freezes').textContent = `🧊 Streak freezes: ${Save.data.streakFreezes || 0} / ${this.FREEZE_MAX}`;
     const row = document.getElementById('daily-row'); row.innerHTML = '';
@@ -71,7 +70,7 @@ const UI = {
     QUESTS.track('dailyclaim');
     d.shards += info.amount;
     d.shardsEarned = (d.shardsEarned || 0) + info.amount;
-    const won = HEADS.filter((h) => h.streak && info.day >= h.streak && !d.owned.includes(h.id));   // 50-day streak skin
+    const won = [];   // (streak skins are gifts from the game maker only now)   // 50-day streak skin
     for (const h of won) { d.owned.push(h.id); Save.gotHead(h.id); }
     Save.write();
     Sfx.play('buy');
