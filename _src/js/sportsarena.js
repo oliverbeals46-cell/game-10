@@ -64,15 +64,22 @@ const Arena = {
   },
 
   // ---------- drawing helpers ----------
-  player(ctx, x, y, s, pose = 0) {   // your skin on a little athlete body
-    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
-    ctx.fillStyle = '#2a2a3a'; ctx.fillRect(-6, 10, 5, 16); ctx.fillRect(2, 10, 5, 16);
-    ctx.fillStyle = '#5a8aff'; Draw.rr(ctx, -9, -6, 19, 18, 4); ctx.fill();
-    ctx.strokeStyle = '#e0a880'; ctx.lineWidth = 4; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(-8, -2); ctx.lineTo(-14, 6 - pose * 14); ctx.moveTo(9, -2); ctx.lineTo(15, 6 - pose * 16); ctx.stroke();
-    ctx.translate(0, -18); drawHead(ctx, Save.data.equipped || 'mask', this.g.t, {});
-    ctx.restore();
+  player(ctx, x, y, s, pose = 0, face = 1) {   // the REAL Hallow Heads character, wearing your skin
+    if (!this.hero || this.hero.head !== (Save.data.equipped || 'mask')) { this.hero = new Player(0, 0, Save.data.equipped || 'mask'); this.hero.onGround = true; }
+    const p = this.hero; p.facing = face; p.vx = 0; p.anim = this.g.t; p.attackT = pose > 0.6 ? 0.1 : 0; p.attackDir = 'side';
+    ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.35)'; Draw.ell(ctx, x, y + 2, 22 * s / 2, 6 * s / 2); ctx.translate(x, y); ctx.scale(s, s);
+    p.x = -p.w / 2; p.y = -p.h; drawPlayer(ctx, p, this.g.t); ctx.restore();
   },
+  shadow(ctx, x, y, r) { ctx.fillStyle = 'rgba(0,0,0,0.3)'; Draw.ell(ctx, x, y, r, r * 0.3); },
+  trail(ctx, pts, col, r) { pts.forEach((q, i) => { ctx.globalAlpha = (i / pts.length) * 0.5; ctx.fillStyle = col; Draw.circ(ctx, q[0], q[1], r * (i / pts.length)); }); ctx.globalAlpha = 1; },
+  lights(ctx, xs, y) {   // stadium floodlights
+    for (const x of xs) {
+      const g = ctx.createRadialGradient(x, y, 4, x, y, 220); g.addColorStop(0, 'rgba(255,255,230,0.5)'); g.addColorStop(1, 'rgba(255,255,230,0)'); ctx.fillStyle = g; ctx.fillRect(x - 220, y - 220, 440, 440);
+      ctx.fillStyle = '#3a3a4a'; ctx.fillRect(x - 2, y, 4, 60); ctx.fillStyle = '#fffbe0'; Draw.rr(ctx, x - 26, y - 12, 52, 18, 4); ctx.fill();
+      ctx.fillStyle = '#fff'; for (let i = 0; i < 4; i++) Draw.circ(ctx, x - 18 + i * 12, y - 3, 4);
+    }
+  },
+  stars(ctx, h) { ctx.fillStyle = 'rgba(255,255,255,0.7)'; for (let i = 0; i < 60; i++) Draw.circ(ctx, (i * 151) % this.W, (i * 89) % h, (i % 3) * 0.5 + 0.5); },
   meter(ctx, x, y, w, v, label, good) {
     ctx.fillStyle = 'rgba(0,0,0,0.5)'; Draw.rr(ctx, x - 2, y - 2, w + 4, 18, 6); ctx.fill();
     if (good) { ctx.fillStyle = 'rgba(90,255,140,0.35)'; ctx.fillRect(x + good[0] * w, y, (good[1] - good[0]) * w, 14); }
@@ -98,7 +105,17 @@ const Arena = {
     ctx.textBaseline = 'alphabetic';
   },
   sky(ctx, a, b) { const gr = ctx.createLinearGradient(0, 0, 0, this.H); gr.addColorStop(0, a); gr.addColorStop(1, b); ctx.fillStyle = gr; ctx.fillRect(0, 0, this.W, this.H); },
-  crowd(ctx, y) { for (let i = 0; i < 70; i++) { const x = (i * 37) % this.W, yy = y + (i % 3) * 14 + Math.sin(this.g.t * 6 + i) * 2; ctx.fillStyle = ['#ff5a5a', '#5a8aff', '#ffd04a', '#5aff8a', '#ff8ad8'][i % 5]; Draw.circ(ctx, x, yy, 7); ctx.fillStyle = '#e0a880'; Draw.circ(ctx, x, yy - 10, 5); } },
+  crowd(ctx, y, rows = 3, h = 120) {   // stands full of fans: bodies, heads, waving arms, camera flashes
+    const gr = ctx.createLinearGradient(0, y - 10, 0, y + h); gr.addColorStop(0, '#1a1428'); gr.addColorStop(1, '#2a2238'); ctx.fillStyle = gr; ctx.fillRect(0, y - 10, this.W, h);
+    for (let r = 0; r < rows; r++) for (let i = 0; i < 34; i++) {
+      const x = i * 29 + (r % 2) * 14 + 6, yy = y + r * 30 + 18 + Math.max(0, Math.sin(this.g.t * 5 + i * 1.7 + r)) * -4, k = (i * 7 + r * 3) % 6;
+      ctx.fillStyle = ['#ff5a5a', '#5a8aff', '#ffd04a', '#5aff8a', '#ff8ad8', '#ffffff'][k]; Draw.rr(ctx, x - 9, yy - 4, 18, 18, 6); ctx.fill();
+      ctx.fillStyle = ['#f4d0b0', '#d09a70', '#8a5a3a', '#e8b890'][(i + r) % 4]; Draw.circ(ctx, x, yy - 10, 7);
+      if ((i + r) % 4 === 0) { ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 3; ctx.lineCap = 'round'; const w = Math.sin(this.g.t * 8 + i) * 4; Draw.line(ctx, x - 7, yy - 2, x - 12, yy - 16 + w); Draw.line(ctx, x + 7, yy - 2, x + 12, yy - 16 - w); }
+    }
+    if (Math.random() < 0.3) { ctx.fillStyle = 'rgba(255,255,255,0.9)'; Draw.circ(ctx, Math.random() * this.W, y + Math.random() * rows * 30, 3 + Math.random() * 3); }   // camera flashes
+    ctx.fillStyle = '#0e0a18'; ctx.fillRect(0, y + h - 14, this.W, 14);
+  },
 
   // ================= 🏀 HOOPS =================
   init_hoops(g) { g.time = 45; g.power = 0; g.charging = false; g.ball = null; this.newHoop(g); },
@@ -130,16 +147,30 @@ const Arena = {
     if (g.time <= 0 && !g.ball) this.finish(g.score >= 20 ? 'ON FIRE!' : 'Nice shooting!');
   },
   draw_hoops(ctx, g) {
-    this.sky(ctx, '#2a1a4a', '#0a0614'); this.crowd(ctx, 230);
-    ctx.fillStyle = '#c8803a'; ctx.fillRect(0, 430, this.W, 110); ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(this.W - 40, 480, 220, Math.PI, Math.PI * 1.5); ctx.stroke();
-    // the hoop
-    ctx.fillStyle = '#eee'; ctx.fillRect(g.hx + 22, g.hy - 60, 8, 70); ctx.fillRect(g.hx + 26, g.hy + 10, 6, 430 - g.hy - 10);
-    ctx.strokeStyle = '#ff5a1a'; ctx.lineWidth = 4; Draw.line(ctx, g.hx - 30, g.hy, g.hx + 22, g.hy);
-    ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 1.5; for (let i = 0; i < 5; i++) Draw.line(ctx, g.hx - 28 + i * 12, g.hy, g.hx - 22 + i * 8, g.hy + 26);
-    if (g.far) { ctx.fillStyle = '#ffd04a'; ctx.font = '900 14px Nunito'; ctx.textAlign = 'center'; ctx.fillText('3 PTS', g.hx, g.hy - 70); }
-    this.player(ctx, 130, 400, 2.2, g.charging ? 1 : 0.2);
-    const b = g.ball; ctx.fillStyle = '#ff8a2a'; Draw.circ(ctx, b ? b.x : 150, b ? b.y : 360, 11); ctx.strokeStyle = '#3a1a08'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(b ? b.x : 150, b ? b.y : 360, 11, 0, Math.PI * 2); ctx.stroke();
-    if (g.charging) this.meter(ctx, 80, 470, 200, g.power, 'POWER: let go in the GREEN!', [g.need - 0.04, g.need + 0.04]);
+    this.sky(ctx, '#0a0614', '#1a1030'); this.lights(ctx, [160, 480, 800], 26); this.crowd(ctx, 150, 4, 150);
+    ctx.fillStyle = '#0e0a18'; ctx.fillRect(0, 296, this.W, 140);
+    ctx.fillStyle = '#2a2a3a'; Draw.rr(ctx, 380, 300, 200, 60, 8); ctx.fill(); ctx.fillStyle = '#ffd04a'; ctx.font = '900 26px Nunito'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(`🏀 ${g.score}`, 480, 330); ctx.textBaseline = 'alphabetic';   // jumbotron
+    // the glossy wooden court
+    const fl = ctx.createLinearGradient(0, 430, 0, this.H); fl.addColorStop(0, '#e0a050'); fl.addColorStop(1, '#a8682a'); ctx.fillStyle = fl; ctx.fillRect(0, 430, this.W, 110);
+    ctx.strokeStyle = 'rgba(90,50,20,0.35)'; ctx.lineWidth = 1; for (let x = 0; x < this.W; x += 48) Draw.line(ctx, x, 430, x - 30, this.H);
+    ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(0, 432, this.W, 6);
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(this.W - 30, 470, 300, 50, 0, Math.PI * 0.95, Math.PI * 1.5); ctx.stroke();
+    // the hoop: pole, glass backboard, orange square, rim, swishing net
+    ctx.fillStyle = '#3a3a4a'; ctx.fillRect(g.hx + 60, g.hy - 20, 10, 470 - g.hy); ctx.fillRect(g.hx + 26, g.hy - 30, 40, 6);
+    ctx.fillStyle = 'rgba(200,230,255,0.35)'; ctx.fillRect(g.hx + 18, g.hy - 70, 10, 90); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.strokeRect(g.hx + 18, g.hy - 70, 10, 90);
+    ctx.strokeStyle = '#ff5a1a'; ctx.lineWidth = 2; ctx.strokeRect(g.hx + 20, g.hy - 30, 6, 26);
+    const sw = g.ball && g.ball.scored ? Math.sin(g.t * 30) * 3 : 0;
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.4;
+    for (let i = 0; i <= 6; i++) { const x1 = g.hx - 30 + i * 8.6, x2 = g.hx - 22 + i * 6 + sw; Draw.line(ctx, x1, g.hy, x2, g.hy + 30); }
+    for (const y of [10, 20]) Draw.line(ctx, g.hx - 27 + y * 0.2, g.hy + y, g.hx + 18 - y * 0.2, g.hy + y);
+    ctx.strokeStyle = '#ff5a1a'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(g.hx - 4, g.hy, 27, 5, 0, 0, Math.PI * 2); ctx.stroke();
+    if (g.far) { ctx.fillStyle = '#ffd04a'; ctx.font = '900 16px Nunito'; ctx.textAlign = 'center'; ctx.fillText('3 POINTER!', g.hx, g.hy - 84); }
+    this.player(ctx, 130, 470, 2.4, g.charging ? 1 : 0.2);
+    const b = g.ball, bx = b ? b.x : 150, by = b ? b.y : 380;
+    if (b) { b.tr = b.tr || []; b.tr.push([bx, by]); if (b.tr.length > 10) b.tr.shift(); this.trail(ctx, b.tr, '#ff8a2a', 11); this.shadow(ctx, bx, 470, 10); }
+    ctx.save(); ctx.translate(bx, by); ctx.rotate(g.t * (b ? 8 : 0)); const bg = ctx.createRadialGradient(-4, -4, 2, 0, 0, 13); bg.addColorStop(0, '#ffb060'); bg.addColorStop(1, '#d8601a'); ctx.fillStyle = bg; Draw.circ(ctx, 0, 0, 12);
+    ctx.strokeStyle = '#3a1a08'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.stroke(); Draw.line(ctx, -12, 0, 12, 0); Draw.line(ctx, 0, -12, 0, 12); ctx.restore();
+    if (g.charging) this.meter(ctx, 80, 500, 220, g.power, 'POWER: let go in the GREEN!', [g.need - 0.04, g.need + 0.04]);
   },
 
   // ================= ⚾ HOME RUN DERBY =================
@@ -166,20 +197,30 @@ const Arena = {
       } }
   },
   draw_derby(ctx, g) {
-    this.sky(ctx, '#3a6aba', '#a8d8ff');
-    ctx.fillStyle = '#2a5a2a'; ctx.fillRect(this.W - 120, 150, 120, 320); ctx.fillStyle = '#ffd04a'; ctx.font = '900 16px Nunito'; ctx.textAlign = 'center'; ctx.fillText('HOME RUN', this.W - 60, 140);
-    this.crowd(ctx, 175);
-    ctx.fillStyle = '#3aa84a'; ctx.fillRect(0, 400, this.W, 140); ctx.fillStyle = '#c8905a'; ctx.beginPath(); ctx.ellipse(500, 440, 420, 40, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fff'; Draw.poly(ctx, [240, 430, 262, 430, 262, 440, 251, 448, 240, 440]);   // home plate
-    ctx.fillStyle = '#c8905a'; Draw.circ(ctx, 800, 420, 30);   // the mound
-    // the pitcher (a little robot pitcher)
-    ctx.fillStyle = '#8a8aa0'; Draw.rr(ctx, 786, 330, 28, 60, 8); ctx.fill(); ctx.fillStyle = '#ff5a5a'; Draw.circ(ctx, 800, 322, 14); ctx.fillStyle = '#fff'; Draw.circ(ctx, 795, 320, 3); Draw.circ(ctx, 805, 320, 3);
-    // you with the bat
-    this.player(ctx, 210, 380, 2.2, 0.4);
-    ctx.save(); ctx.translate(232, 350); ctx.rotate(g.swing > 0 ? -2.4 + (0.25 - g.swing) * 14 : -2.4); ctx.fillStyle = '#c8904a'; Draw.rr(ctx, -4, -70, 9, 72, 4); ctx.fill(); ctx.restore();
-    const b = g.ball; if (b && !b.hitDone) { ctx.fillStyle = '#fff'; Draw.circ(ctx, b.x, b.y, 8); ctx.strokeStyle = '#d0202a'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(b.x, b.y, 8, 0.5, 2.5); ctx.stroke(); }
-    if (g.hit) { ctx.fillStyle = '#fff'; Draw.circ(ctx, g.hit.x, g.hit.y, 8); }
-    ctx.strokeStyle = 'rgba(255,255,90,0.6)'; ctx.setLineDash([4, 4]); ctx.strokeRect(228, 300, 44, 70); ctx.setLineDash([]);
+    this.sky(ctx, '#0a1030', '#2a3a6a'); this.stars(ctx, 120); this.lights(ctx, [120, 840], 40);
+    this.crowd(ctx, 110, 3, 110);
+    // outfield wall with a HOME RUN zone
+    ctx.fillStyle = '#1a5a2a'; ctx.fillRect(0, 214, this.W, 46); ctx.fillStyle = '#ffd04a'; ctx.fillRect(0, 212, this.W, 4);
+    ctx.fillStyle = '#ffffff'; ctx.font = '900 13px Nunito'; ctx.textAlign = 'center'; for (const [x, d] of [[120, 330], [480, 400], [840, 330]]) ctx.fillText(d, x, 244);
+    ctx.fillStyle = 'rgba(255,208,74,0.2)'; ctx.fillRect(this.W - 130, 140, 130, 120); ctx.fillStyle = '#ffd04a'; ctx.font = '900 18px Nunito'; ctx.fillText('HOME RUN ➜', this.W - 70, 200);
+    // striped grass + dirt infield with bases
+    for (let i = 0; i < 8; i++) { ctx.fillStyle = i % 2 ? '#2e8a3a' : '#34963f'; ctx.fillRect(0, 260 + i * 35, this.W, 35); }
+    ctx.fillStyle = '#c8905a'; ctx.beginPath(); ctx.moveTo(250, 450); ctx.lineTo(560, 330); ctx.lineTo(870, 450); ctx.lineTo(560, 540); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#34963f'; ctx.beginPath(); ctx.moveTo(330, 450); ctx.lineTo(560, 370); ctx.lineTo(790, 450); ctx.lineTo(560, 520); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff'; for (const [x, y] of [[560, 332], [868, 448], [560, 538]]) { ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4); ctx.fillRect(-7, -7, 14, 14); ctx.restore(); }
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 2; Draw.line(ctx, 250, 450, 0, 545); Draw.line(ctx, 250, 450, this.W, 300);
+    ctx.fillStyle = '#d8a06a'; Draw.ell(ctx, 800, 430, 46, 14); ctx.fillStyle = '#fff'; ctx.fillRect(792, 426, 16, 4);   // the mound
+    // the pitcher: a big robot pitcher with a glowing eye
+    ctx.fillStyle = '#5a5a70'; Draw.rr(ctx, 784, 366, 32, 58, 8); ctx.fill(); ctx.fillStyle = '#3a3a4a'; ctx.fillRect(788, 420, 10, 10); ctx.fillRect(802, 420, 10, 10);
+    ctx.fillStyle = '#8a8aa0'; Draw.circ(ctx, 800, 352, 16); setGlow(ctx, '#ff3a3a', 10); ctx.fillStyle = '#ff3a3a'; Draw.rr(ctx, 788, 346, 24, 6, 3); ctx.fill(); clearGlow(ctx);
+    ctx.fillStyle = '#1a2a6a'; ctx.beginPath(); ctx.ellipse(800, 342, 17, 7, 0, Math.PI, Math.PI * 2); ctx.fill(); ctx.fillRect(784, 341, 26, 3);
+    ctx.fillStyle = '#fff'; Draw.poly(ctx, [238, 446, 262, 446, 262, 452, 250, 460, 238, 452]);   // home plate
+    this.player(ctx, 214, 446, 2.3, 0.4);
+    ctx.save(); ctx.translate(228, 404); ctx.rotate(g.swing > 0 ? -2.4 + (0.25 - g.swing) * 14 : -2.4); const bt = ctx.createLinearGradient(-4, 0, 6, 0); bt.addColorStop(0, '#e8b87a'); bt.addColorStop(1, '#a8743a'); ctx.fillStyle = bt; Draw.rr(ctx, -4, -76, 10, 78, 5); ctx.fill(); ctx.fillStyle = '#1a1a1a'; ctx.fillRect(-3, -8, 8, 10); ctx.restore();
+    const ball = (x, y) => { ctx.fillStyle = '#fff'; Draw.circ(ctx, x, y, 8); ctx.strokeStyle = '#d0202a'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x - 3, y, 6, -0.9, 0.9); ctx.stroke(); ctx.beginPath(); ctx.arc(x + 3, y, 6, Math.PI - 0.9, Math.PI + 0.9); ctx.stroke(); };
+    const b = g.ball; if (b && !b.hitDone) { b.tr = b.tr || []; b.tr.push([b.x, b.y]); if (b.tr.length > 8) b.tr.shift(); this.trail(ctx, b.tr, '#ffffff', 8); this.shadow(ctx, b.x, 450, 7); ball(b.x, b.y); }
+    if (g.hit) { const h = g.hit; h.tr = h.tr || []; h.tr.push([h.x, h.y]); if (h.tr.length > 14) h.tr.shift(); this.trail(ctx, h.tr, h.hr ? '#ffd04a' : '#ffffff', 9); ball(h.x, h.y); }
+    ctx.strokeStyle = 'rgba(255,255,90,0.5)'; ctx.setLineDash([4, 4]); ctx.strokeRect(228, 360, 44, 74); ctx.setLineDash([]);
   },
 
   // ================= ⚽ PENALTY SHOOTOUT =================
@@ -211,18 +252,33 @@ const Arena = {
     if (g.phase === 'wait') { g.waitT -= dt; if (g.waitT <= 0) { if (g.kicks <= 0) this.finish(g.score >= 7 ? 'WORLD CLASS!' : 'Good shooting!'); else { g.phase = 'aim'; g.pow = 0; g.ball = null; g.keeper = 480; } } }
   },
   draw_penalty(ctx, g) {
-    this.sky(ctx, '#1a2a5a', '#3a5aaa'); this.crowd(ctx, 60);
-    ctx.fillStyle = '#2a8a3a'; ctx.fillRect(0, 130, this.W, 410); for (let i = 0; i < 8; i++) { ctx.fillStyle = i % 2 ? '#2a8a3a' : '#30963f'; ctx.fillRect(0, 130 + i * 52, this.W, 52); }
-    // the goal + net
-    ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1; for (let x = 260; x <= 700; x += 20) Draw.line(ctx, x, 140, x, 270); for (let y = 140; y <= 270; y += 20) Draw.line(ctx, 260, y, 700, y);
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(258, 272); ctx.lineTo(258, 138); ctx.lineTo(702, 138); ctx.lineTo(702, 272); ctx.stroke();
-    // the goalie (a big gloved robot keeper)
-    const kx = g.keeper; ctx.fillStyle = '#ffb02a'; Draw.rr(ctx, kx - 18, 200, 36, 60, 8); ctx.fill(); ctx.fillStyle = '#3a3a4a'; Draw.circ(ctx, kx, 190, 16); ctx.fillStyle = '#5aff8a'; Draw.circ(ctx, kx - 5, 188, 3); Draw.circ(ctx, kx + 5, 188, 3);
-    ctx.fillStyle = '#fff'; Draw.circ(ctx, kx - 30, 210 + Math.sin(g.t * 6) * 6, 10); Draw.circ(ctx, kx + 30, 210 - Math.sin(g.t * 6) * 6, 10);
-    this.player(ctx, 420, 470, 2, 0.1);
-    const b = g.ball; ctx.fillStyle = '#fff'; Draw.circ(ctx, b ? b.x : 480, b ? b.y : 450, b ? 12 - Math.min(1, b.t) * 4 : 12); ctx.fillStyle = '#1a1a1a'; Draw.circ(ctx, b ? b.x : 480, b ? b.y : 450, 4);
-    if (g.phase === 'aim') { const tx = 480 + g.aim * 230; ctx.strokeStyle = '#ffd04a'; ctx.lineWidth = 4; ctx.setLineDash([10, 8]); Draw.line(ctx, 480, 440, tx, 210); ctx.setLineDash([]); ctx.fillStyle = '#ffd04a'; Draw.circ(ctx, tx, 210, 8); }
-    if (g.phase === 'power') this.meter(ctx, 380, 505, 200, g.pow, 'POWER (too much = over the bar!)', [0.25, 0.85]);
+    this.sky(ctx, '#0a1030', '#1a2a5a'); this.lights(ctx, [100, 860], 16); this.crowd(ctx, 40, 3, 100);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 128, this.W, 10); ctx.fillStyle = '#1a3a8a'; for (let i = 0; i < 8; i++) { ctx.fillStyle = i % 2 ? '#1a3a8a' : '#c8202a'; ctx.fillRect(i * 120, 128, 120, 10); }   // ad boards
+    // grass with perspective stripes
+    for (let i = 0; i < 9; i++) { ctx.fillStyle = i % 2 ? '#2a8a3a' : '#33994a'; const y0 = 138 + i * i * 5, y1 = 138 + (i + 1) * (i + 1) * 5; ctx.fillRect(0, y0, this.W, y1 - y0); }
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(150, 290); ctx.lineTo(810, 290); ctx.lineTo(880, 380); ctx.lineTo(80, 380); ctx.closePath(); ctx.stroke();
+    ctx.fillStyle = '#fff'; Draw.ell(ctx, 480, 452, 7, 3);   // penalty spot
+    // the goal: back net in perspective, then posts
+    ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.beginPath(); ctx.moveTo(258, 272); ctx.lineTo(290, 150); ctx.lineTo(670, 150); ctx.lineTo(702, 272); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1; for (let i = 0; i <= 22; i++) { const x = 260 + i * 20; Draw.line(ctx, x, 140, 290 + i * 17.3, 152); Draw.line(ctx, x, 140, x, 270); } for (let y = 150; y <= 270; y += 15) Draw.line(ctx, 260, y, 700, y);
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(258, 274); ctx.lineTo(258, 138); ctx.lineTo(702, 138); ctx.lineTo(702, 274); ctx.stroke(); ctx.lineCap = 'butt';
+    // the keeper: jersey, gloves, shadow
+    const kx = g.keeper, dv = g.phase === 'fly' ? clamp((g.dive - 480) / 200, -1, 1) : 0;
+    this.shadow(ctx, kx, 272, 26);
+    ctx.save(); ctx.translate(kx, 262); ctx.rotate(dv * 0.9);
+    ctx.fillStyle = '#1a1a2a'; ctx.fillRect(-14, -12, 10, 14); ctx.fillRect(4, -12, 10, 14);
+    ctx.fillStyle = '#ffb02a'; Draw.rr(ctx, -18, -62, 36, 52, 8); ctx.fill(); ctx.fillStyle = '#1a1a2a'; ctx.font = '900 18px Nunito'; ctx.textAlign = 'center'; ctx.fillText('1', 0, -30);
+    ctx.fillStyle = '#d09a70'; Draw.circ(ctx, 0, -74, 14); ctx.fillStyle = '#2a1a10'; ctx.beginPath(); ctx.ellipse(0, -80, 14, 9, 0, Math.PI, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#1a1a1a'; Draw.circ(ctx, -5, -74, 2); Draw.circ(ctx, 5, -74, 2);
+    const arm = Math.sin(g.t * 6) * 6; ctx.strokeStyle = '#ffb02a'; ctx.lineWidth = 8; ctx.lineCap = 'round'; Draw.line(ctx, -16, -54, -32, -70 + arm); Draw.line(ctx, 16, -54, 32, -70 - arm);
+    ctx.fillStyle = '#5aff8a'; Draw.circ(ctx, -34, -72 + arm, 8); Draw.circ(ctx, 34, -72 - arm, 8); ctx.restore();
+    this.player(ctx, 420, 500, 2.2, 0.1);
+    const b = g.ball, bx = b ? b.x : 480, by = b ? b.y : 450, br = b ? 12 - Math.min(1, b.t) * 5 : 12;
+    if (b) { b.tr = b.tr || []; b.tr.push([bx, by]); if (b.tr.length > 10) b.tr.shift(); this.trail(ctx, b.tr, '#ffffff', br); }
+    this.shadow(ctx, bx, b ? 452 - Math.min(1, b.t) * 180 : 458, br);
+    ctx.save(); ctx.translate(bx, by); ctx.rotate(g.t * (b ? 10 : 0)); ctx.fillStyle = '#ffffff'; Draw.circ(ctx, 0, 0, br); ctx.fillStyle = '#1a1a1a';
+    for (const [x, y] of [[0, 0], [br * 0.6, -br * 0.5], [-br * 0.6, -br * 0.5], [0, br * 0.7]]) Draw.circ(ctx, x, y, br * 0.28); ctx.restore();
+    if (g.phase === 'aim') { const tx = 480 + g.aim * 230; ctx.strokeStyle = '#ffd04a'; ctx.lineWidth = 4; ctx.setLineDash([10, 8]); Draw.line(ctx, 480, 440, tx, 210); ctx.setLineDash([]); setGlow(ctx, '#ffd04a', 12); ctx.fillStyle = '#ffd04a'; Draw.circ(ctx, tx, 210, 9); clearGlow(ctx); }
+    if (g.phase === 'power') this.meter(ctx, 380, 515, 200, g.pow, 'POWER (too much = over the bar!)', [0.25, 0.85]);
   },
 
   // ================= 🏈 FIELD GOAL =================
@@ -249,19 +305,27 @@ const Arena = {
     if (g.phase === 'wait') { g.waitT -= dt; if (g.waitT <= 0) { if (g.kick >= 10) this.finish(g.score >= 7 ? 'MONEY KICKER!' : 'Good kicking!'); else this.newFG(g); } }
   },
   draw_fieldgoal(ctx, g) {
-    this.sky(ctx, '#0a1030', '#2a3a6a'); this.crowd(ctx, 70);
-    ctx.fillStyle = '#2a7a2a'; ctx.fillRect(0, 150, this.W, 390);
-    ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2; for (let i = 0; i < 7; i++) { const y = 170 + i * i * 9; Draw.line(ctx, 480 - (200 + i * 70), y, 480 + (200 + i * 70), y); }
-    // the uprights (they look smaller for longer kicks)
+    this.sky(ctx, '#05081a', '#1a2550'); this.stars(ctx, 60); this.lights(ctx, [90, 870], 30); this.crowd(ctx, 60, 3, 100);
+    // the field in perspective: stripes, yard lines and numbers, an end zone
+    ctx.fillStyle = '#1a6a2a'; ctx.fillRect(0, 160, this.W, 380);
+    for (let i = 0; i < 10; i++) { const y0 = 160 + i * i * 4, y1 = 160 + (i + 1) * (i + 1) * 4; ctx.fillStyle = i % 2 ? '#2a7a2a' : '#30883a'; const w0 = 300 + i * i * 6; ctx.beginPath(); ctx.moveTo(480 - w0, y0); ctx.lineTo(480 + w0, y0); ctx.lineTo(480 + w0 + 40, y1); ctx.lineTo(480 - w0 - 40, y1); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 1 + i * 0.25; Draw.line(ctx, 480 - w0, y0, 480 + w0, y0);
+      if (i > 2 && i < 9) { ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.font = `900 ${8 + i * 2}px Nunito`; ctx.textAlign = 'center'; ctx.fillText(String(Math.max(10, 50 - (i - 3) * 10)), 480 - w0 + 40, y0 + 14); } }
+    ctx.fillStyle = '#8a1a2a'; ctx.beginPath(); ctx.moveTo(180, 160); ctx.lineTo(780, 160); ctx.lineTo(800, 175); ctx.lineTo(160, 175); ctx.closePath(); ctx.fill();   // end zone
+    // the uprights (smaller for longer kicks), glowing
     const s = Math.max(0.45, 1 - (g.dist - 20) / 80), w = 120 * s;
-    ctx.strokeStyle = '#ffd04a'; ctx.lineWidth = 6 * s + 2; Draw.line(ctx, 480, 260, 480, 200); Draw.line(ctx, 480 - w, 200, 480 + w, 200); Draw.line(ctx, 480 - w, 200, 480 - w, 60); Draw.line(ctx, 480 + w, 200, 480 + w, 60);
-    // wind flag
-    ctx.fillStyle = '#fff'; ctx.font = '900 18px Nunito'; ctx.textAlign = 'center'; ctx.fillText(`WIND ${g.wind > 0 ? '→' : g.wind < 0 ? '←' : ''} ${Math.abs(g.wind)} mph`, 480, 300);
-    this.player(ctx, 420, 470, 2, 0.1);
-    const b = g.ball;
-    if (b) { const k = Math.min(1, b.t), x = 480 + b.side * w * k * 1.6, y = 450 - (450 - (b.reach >= g.dist ? 130 : 230)) * k - Math.sin(k * Math.PI) * 120; ctx.save(); ctx.translate(x, y); ctx.rotate(g.t * 10); ctx.fillStyle = '#8a4a2a'; Draw.ell(ctx, 0, 0, 12 * (1 - k * 0.6), 7 * (1 - k * 0.6)); ctx.restore(); }
-    else { ctx.fillStyle = '#8a4a2a'; Draw.ell(ctx, 480, 450, 12, 7); }
-    if (g.phase === 'aim') { const tx = 480 + g.aim * w * 1.6; ctx.strokeStyle = '#5aff8a'; ctx.lineWidth = 4; ctx.setLineDash([10, 8]); Draw.line(ctx, 480, 440, tx, 150); ctx.setLineDash([]); }
-    if (g.phase === 'power') this.meter(ctx, 380, 505, 200, g.pow, `POWER (need ${g.dist} yds)`, [g.dist / 70, 1]);
+    setGlow(ctx, '#ffd04a', 14); ctx.strokeStyle = '#ffd04a'; ctx.lineWidth = 6 * s + 2; ctx.lineCap = 'round';
+    Draw.line(ctx, 480, 270, 480, 200); Draw.line(ctx, 480 - w, 200, 480 + w, 200); Draw.line(ctx, 480 - w, 200, 480 - w, 50); Draw.line(ctx, 480 + w, 200, 480 + w, 50); clearGlow(ctx); ctx.lineCap = 'butt';
+    // wind flags on top
+    for (const x of [480 - w, 480 + w]) { ctx.fillStyle = '#ff3a3a'; const wv = Math.sin(g.t * 8) * 2, len = 6 + Math.abs(g.wind) * 1.6, d = Math.sign(g.wind) || 1; ctx.beginPath(); ctx.moveTo(x, 50); ctx.lineTo(x + d * len, 54 + wv); ctx.lineTo(x, 60); ctx.closePath(); ctx.fill(); }
+    ctx.fillStyle = 'rgba(0,0,0,0.5)'; Draw.rr(ctx, 400, 290, 160, 30, 10); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '900 17px Nunito'; ctx.textAlign = 'center'; ctx.fillText(`WIND ${g.wind > 0 ? '→' : g.wind < 0 ? '←' : '•'} ${Math.abs(g.wind)} mph`, 480, 311);
+    ctx.fillStyle = '#ff8a1a'; Draw.poly(ctx, [474, 462, 486, 462, 480, 450]);   // kicking tee
+    this.player(ctx, 420, 480, 2.2, 0.1);
+    const b = g.ball, fb = (x, y, r, rot) => { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); const gr = ctx.createLinearGradient(0, -r, 0, r); gr.addColorStop(0, '#b0683a'); gr.addColorStop(1, '#6a3418'); ctx.fillStyle = gr; Draw.ell(ctx, 0, 0, r * 1.6, r); ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1, r / 5); Draw.line(ctx, -r * 0.5, -r * 0.3, r * 0.5, -r * 0.3); ctx.restore(); };
+    if (b) { const k = Math.min(1, b.t), x = 480 + b.side * w * k * 1.6, y = 450 - (450 - (b.reach >= g.dist ? 130 : 230)) * k - Math.sin(k * Math.PI) * 120, r = 8 * (1 - k * 0.6);
+      b.tr = b.tr || []; b.tr.push([x, y]); if (b.tr.length > 10) b.tr.shift(); this.trail(ctx, b.tr, '#ffd8a0', r); fb(x, y, r, g.t * 12); }
+    else fb(480, 446, 8, -0.4);
+    if (g.phase === 'aim') { const tx = 480 + g.aim * w * 1.6; ctx.strokeStyle = '#5aff8a'; ctx.lineWidth = 4; ctx.setLineDash([10, 8]); Draw.line(ctx, 480, 440, tx, 150); ctx.setLineDash([]); setGlow(ctx, '#5aff8a', 10); ctx.fillStyle = '#5aff8a'; Draw.circ(ctx, tx, 150, 8); clearGlow(ctx); }
+    if (g.phase === 'power') this.meter(ctx, 380, 515, 200, g.pow, `POWER (need ${g.dist} yds)`, [g.dist / 70, 1]);
   },
 };
