@@ -63,6 +63,10 @@ const HEADS = [
   { id: 'mj',        set: 'dogs', name: 'MJ',              price: 200000, accent: '#5ab8ff', perk: 'GANGSTER MJ: shades, a gold chain and a WATER GUN (hold L or V to squirt). Nine lives: survives one monster hit per checkpoint, and jumps higher', stats: { shield: 1, jump: 1.08, squirt: 1 } },
   { id: 'octokey',   set: 'jupiter', name: 'Octo-Key',        price: 1000, accent: '#b060ff', perk: 'A purple space octopus shaped like a key: floaty tentacle jumps, and its big eye sees far in the dark', stats: { floaty: 0.55, light: 1.8 } },
   { id: 'rosie',     set: 'dogs', name: 'Rosie',           price: 200000, accent: '#e8b04a', perk: 'A golden retriever who can EAT ANYTHING, even BOSSES: run into a boss and she takes a giant CHOMP out of it instead of getting hurt. Monsters and shots get gobbled up too', stats: { eatAll: 1, eatBoss: 1 } },
+  { id: 'founder', set: 'gift', name: 'OG Founder', price: 0, gift: true, accent: '#b86aff', perk: 'SUPER EXCLUSIVE! Only given out by the game maker. A gold-crowned OG skull with glowing purple eyes: faster, stronger, and one free hit.', stats: { speed: 1.1, dmg: 1.2, shield: 1 } },
+  { id: 'mp_gold', set: 'mprank', name: 'Gold Champion', price: 0, mprank: 'Gold', accent: '#ffd04a', perk: 'EXCLUSIVE! Reach GOLD rank in Multiplayer. A golden skull with a laurel: hits harder.', stats: { dmg: 1.15 } },
+  { id: 'mp_diamond', set: 'mprank', name: 'Diamond Warrior', price: 0, mprank: 'Diamond', accent: '#7ae8ff', perk: 'EXCLUSIVE! Reach DIAMOND rank in Multiplayer. A crystal helmet: faster and one free hit.', stats: { speed: 1.1, shield: 1 } },
+  { id: 'mp_legend', set: 'mprank', name: 'Multiplayer Legend', price: 0, mprank: 'Legend', accent: '#ff5aff', perk: 'EXCLUSIVE! Reach LEGEND rank in Multiplayer. A glowing crowned legend: faster, stronger, higher.', stats: { speed: 1.12, dmg: 1.25, jump: 1.06, shield: 1 } },
   { id: 'auroraskull', set: 'streak', name: 'Aurora Skull', price: 0, streak: 75, accent: '#7affc8', perk: 'EXCLUSIVE! 75-day streak. A skull glowing with northern lights: jumps higher.', stats: { jump: 1.08 } },
   { id: 'goldphoenix', set: 'streak', name: 'Golden Phoenix', price: 0, streak: 100, accent: '#ffb02a', perk: 'EXCLUSIVE! 100-day streak. A fiery golden bird: survives one monster hit per checkpoint and runs faster.', stats: { shield: 1, speed: 1.1 } },
   { id: 'cosmicmask', set: 'streak', name: 'Cosmic Mask', price: 0, streak: 150, accent: '#8a6aff', perk: 'EXCLUSIVE! 150-day streak. A mask full of stars: hold jump to float, dashes go farther.', stats: { floaty: 0.5, dash: 1.2 } },
@@ -105,7 +109,9 @@ const HEAD_SETS = [
   { id: 'pocket', name: 'Pocket Monsters' },
   { id: 'sudie', name: 'Sudie Bosses' },                // skins of every Sudie boss (bought with tokens)            // only from the Pocket Monster Pack
   { id: 'jupiter', name: 'Jupiter Crew' },
-  { id: 'streak', name: 'Streak Rewards' },              // won by claiming the daily reward many days in a row
+  { id: 'streak', name: 'Streak Rewards' },
+  { id: 'mprank', name: 'Multiplayer Ranks' },
+  { id: 'gift', name: 'Exclusive Gifts' },                 // only given out by the game maker (admin panel)              // won by ranking up in multiplayer              // won by claiming the daily reward many days in a row
   { id: 'skullrun', name: 'Skull Run', secret: true },   // only shows after the Collab code
 ];
 function setOnSale(setId, date = new Date()) {
@@ -507,6 +513,38 @@ function drawAccessories(ctx, list, flash) {
   if (has('crown')) { ctx.fillStyle = c('#ffd23a'); Draw.poly(ctx, [-8, -9, -9, -19, -4, -14, 0.5, -21, 5, -14, 10, -19, 9, -9]); ctx.fillStyle = c('#e0202a'); Draw.circ(ctx, 0.5, -13, 1.5); }
   ctx.restore();
 }
+// the multiplayer RANK skins
+function drawRankHead(ctx, id, t, flash) {
+  const c = (col) => (flash ? '#fff' : col);
+  if (id === 'mp_gold') {
+    if (!flash) setGlow(ctx, '#ffd04a', 12); ctx.fillStyle = c('#ffd04a'); Draw.ell(ctx, 0.5, -1, 10.5, 11); clearGlow(ctx);
+    ctx.fillStyle = c('#b8860b'); Draw.ell(ctx, -3.6, -1, 2.8, 3.2); Draw.ell(ctx, 4.6, -1, 2.8, 3.2); Draw.poly(ctx, [0.5, 2.5, -1, 5, 2, 5]);
+    ctx.fillStyle = c('#fff8d0'); for (let i = 0; i < 5; i++) ctx.fillRect(-4 + i * 2, 7, 1.4, 2.2);
+    ctx.fillStyle = c('#3aa84a'); for (let k = 0; k < 5; k++) { Draw.ell(ctx, -9 + k * 1.2, -8 + k * 1.6, 2.4, 1.2, -0.8 + k * 0.3); Draw.ell(ctx, 10 - k * 1.2, -8 + k * 1.6, 2.4, 1.2, 0.8 - k * 0.3); }   // laurel
+  } else if (id === 'mp_diamond') {
+    if (!flash) setGlow(ctx, '#7ae8ff', 14); ctx.fillStyle = c('#bff6ff'); Draw.poly(ctx, [0.5, -14, 11, -4, 9, 9, -8, 9, -10, -4]); clearGlow(ctx);
+    ctx.fillStyle = c('#2a6a8a'); Draw.rr(ctx, -7, -2, 15, 5, 2); ctx.fill();   // visor
+    ctx.fillStyle = c('#9affff'); Draw.rr(ctx, -5, -1, 4, 2, 1); ctx.fill(); Draw.rr(ctx, 2, -1, 4, 2, 1); ctx.fill();
+    ctx.strokeStyle = c('#5ab8d8'); ctx.lineWidth = 0.6; Draw.line(ctx, 0.5, -14, 0.5, -2); Draw.line(ctx, -10, -4, 11, -4);
+  } else if (id === 'founder') {   // OG FOUNDER: black-and-gold skull, glowing purple eyes, a gold crown with "OG"
+    const g = ctx.createLinearGradient(-10, -12, 10, 12); g.addColorStop(0, c('#2a2238')); g.addColorStop(1, c('#0e0a16'));
+    ctx.fillStyle = g; Draw.ell(ctx, 0.5, -1, 10.5, 11);
+    ctx.strokeStyle = c('#ffd04a'); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(0.5, -1, 10.5, 11, 0, 0, Math.PI * 2); ctx.stroke();
+    if (!flash) setGlow(ctx, '#b86aff', 12); ctx.fillStyle = c('#c88aff'); Draw.ell(ctx, -3.6, -1, 2.8, 3.2); Draw.ell(ctx, 4.6, -1, 2.8, 3.2); clearGlow(ctx);
+    ctx.fillStyle = c('#ffffff'); Draw.circ(ctx, -3.6, -1.4, 0.9); Draw.circ(ctx, 4.6, -1.4, 0.9);
+    ctx.fillStyle = c('#ffd04a'); Draw.poly(ctx, [0.5, 2.6, -1, 5, 2, 5]); for (let i = 0; i < 5; i++) ctx.fillRect(-4 + i * 2, 7, 1.4, 2.2);
+    ctx.fillStyle = c('#ffd04a'); Draw.poly(ctx, [-8, -9, -9, -17, -4.5, -13, 0.5, -19, 5.5, -13, 10, -17, 9, -9]);
+    ctx.fillStyle = c('#1a0a2a'); ctx.font = '900 5px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('OG', 0.5, -12);
+    if (!flash) { ctx.fillStyle = 'rgba(200,140,255,0.8)'; for (let k = 0; k < 3; k++) { const a = t * 2 + k * 2.1; Draw.circ(ctx, Math.cos(a) * 14, Math.sin(a) * 14 - 2, 0.9); } }   // sparkles orbiting
+  } else if (id === 'mp_legend') {
+    if (!flash) setGlow(ctx, '#ff5aff', 16); const g = ctx.createLinearGradient(-10, -10, 10, 10); g.addColorStop(0, c('#ff5aff')); g.addColorStop(1, c('#5a8aff'));
+    ctx.fillStyle = g; Draw.ell(ctx, 0.5, 0, 10.5, 11); clearGlow(ctx);
+    ctx.fillStyle = c('#ffffff'); Draw.ell(ctx, -3.6, 0, 2.6, 2.2); Draw.ell(ctx, 4.6, 0, 2.6, 2.2);
+    ctx.fillStyle = c('#1a0a2a'); Draw.circ(ctx, -3.4, 0.2, 1.2); Draw.circ(ctx, 4.8, 0.2, 1.2);
+    ctx.fillStyle = c('#ffd04a'); Draw.poly(ctx, [-8, -8, -9, -17, -4, -12, 0.5, -19 + Math.sin(t * 4), 5, -12, 10, -17, 9, -8]);   // crown
+    ctx.fillStyle = c('#ff3a5a'); Draw.circ(ctx, 0.5, -11, 1.4);
+  }
+}
 // the long-streak skins
 function drawStreakHead(ctx, id, t, flash) {
   const c = (col) => (flash ? '#fff' : col);
@@ -712,6 +750,7 @@ function drawHead(ctx, id, t, opts = {}) {
     for (const [pet, y] of [['ralph', 3], ['rosie', -15], ['mj', -33]]) { ctx.save(); ctx.translate(0, y); ctx.scale(0.78, 0.78); drawHead(ctx, pet, t, Object.assign({}, opts, { noShadow: true })); ctx.restore(); }
     ctx.restore(); return;
   }
+  if (['mp_gold', 'mp_diamond', 'mp_legend', 'founder'].includes(id)) { drawRankHead(ctx, id, t, flash); ctx.restore(); return; }
   if (['auroraskull', 'goldphoenix', 'cosmicmask', 'diamondking', 'eternalflame'].includes(id)) { drawStreakHead(ctx, id, t, flash); ctx.restore(); return; }
   switch (id) {
     case 'mask': {
