@@ -7,7 +7,7 @@
   <title>Hallow Heads</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612160129">
+  <link rel="stylesheet" href="css/style.css?v=202612160142">
 </head>
 <body>
   <div id="stage">
@@ -24,6 +24,7 @@
           <button data-action="pibble" class="pibble-btn">Pibble Escape</button>
           <button data-action="heist" class="heist-btn">Palm Bay Heist</button>
           <button data-action="maker" class="maker-btn">🛠️ Level Maker</button>
+          <button data-action="admin" id="admin-btn" class="admin-btn hidden">📢 Admin</button>
           <button data-action="mp" class="mp-btn">Multiplayer</button>
           <button data-action="friends" class="friends-btn">Friends</button>
           <button data-action="holiday" class="holiday-btn">Holiday Exclusives</button>
@@ -61,7 +62,7 @@
     </div>
 
     
-    <div id="chat-toast" class="chat-toast hidden"></div><div id="friend-pop" class="friend-pop hidden"><p id="friend-pop-text"></p><div id="friend-pop-actions" class="friend-pop-actions"></div></div>
+    <div id="ann-banner" class="ann-banner hidden"><div class="ann-head">📢 MESSAGE FROM THE GAME MAKER</div><div class="ann-text"></div><button class="ann-ok">OK</button></div><div id="mp-emotes" class="mp-emotes hidden"></div><div id="chat-toast" class="chat-toast hidden"></div><div id="friend-pop" class="friend-pop hidden"><p id="friend-pop-text"></p><div id="friend-pop-actions" class="friend-pop-actions"></div></div>
     <div id="screen-friends" class="screen panel hidden">
       <div class="card wide center friends-panel">
         <h2 class="friends-title">FRIENDS</h2>
@@ -130,9 +131,14 @@
     <div id="screen-mp" class="screen panel hidden">
       <div class="card wide center mp-panel">
         <h2 class="mp-title">MULTIPLAYER</h2>
-        <p class="sub">Play online with a random player. No names, no chat: just the game.</p>
-        <div class="mp-pvp"><b>BATTLES</b><span>Fight other players with your attacks. Knock out the whole enemy team to win: +300 tokens</span><div id="mp-pvp-sizes" class="mp-pvp-sizes"></div></div>
-        <h3 class="mp-sub">CO-OP BOSS FIGHTS <small>(team up against a boss that only lives in multiplayer. Pick how many players. Win: +600 tokens)</small></h3>
+        <p class="sub">Play online with random players. No names, no chat: just the game (and emotes: press 1-8 in a match!).</p>
+        <p id="mp-stats" class="mp-stats"></p>
+        <div class="mp-modes">
+          <div class="mp-pvp"><b>⚔️ TEAM BATTLES</b><span>Knock out the whole enemy team: +300 tokens</span><div id="mp-pvp-sizes" class="mp-pvp-sizes"></div></div>
+          <div class="mp-pvp mp-ffa"><b>💥 FREE-FOR-ALL</b><span>Everyone vs everyone. Last one standing: +500 tokens</span><div id="mp-ffa-sizes" class="mp-pvp-sizes"></div></div>
+        </div>
+        <h3 class="mp-sub">CO-OP BOSS FIGHTS <small>(team up against ANY boss in the game. Pick how many players. Win: +600 tokens)</small></h3>
+        <div id="mp-tabs" class="mp-tabs"></div>
         <div id="mp-bosses" class="mp-bosses"></div>
         <nav class="menu row"><button data-action="menu">Back</button></nav>
       </div>
@@ -196,6 +202,19 @@
         <div class="mk-row"><button data-mk="left" class="mk-arrow">◀</button><div id="mk-wrap" class="mk-wrap"><canvas id="mk-canvas"></canvas></div><button data-mk="right" class="mk-arrow">▶</button></div>
         <div class="mk-bottom"><p id="mk-msg" class="mk-msg"></p>
           <input id="mk-code" placeholder="Level Code (paste a friend's here)"><button data-mk="share">📋 Share Code</button><button data-mk="load">📥 Load Code</button></div>
+      </div>
+    </div>
+    <div id="screen-admin" class="screen panel hidden">
+      <div class="card center admin-panel">
+        <h2 class="admin-title">📢 ADMIN PANEL</h2>
+        <p class="sub">Send a message that pops up on EVERYONE's screen (people who open the game later see it too, for 3 days).</p>
+        <div id="adm-lock"><p class="sub">Type the announcement password (you only need to do this once on this computer).</p>
+          <div class="adm-row"><input id="adm-pw" type="password" placeholder="Announcement password"><button data-action="adm-unlock" class="buy">Unlock</button></div></div>
+        <div id="adm-send" class="hidden"><textarea id="adm-text" maxlength="200" rows="3" placeholder="Type your announcement... (200 letters max)"></textarea>
+          <div class="adm-row"><button data-action="adm-go" class="buy">📢 Send to everyone</button><button data-action="adm-clear">Clear announcement</button></div></div>
+        <p id="adm-last" class="sub adm-last"></p>
+        <p id="adm-msg" class="friend-msg"></p>
+        <nav class="menu row"><button data-action="menu">Back</button></nav>
       </div>
     </div>
     <div id="screen-heist" class="screen panel hidden">
@@ -593,6 +612,6 @@
     </div>
   </div>
 
-  <script src="js/game.min.js?v=202612160129"></script>
+  <script src="js/game.min.js?v=202612160142"></script>
 </body>
 </html>

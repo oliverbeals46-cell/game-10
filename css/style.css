@@ -590,3 +590,35 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 .friend-row button.chat-btn { padding: 8px 12px; }
 @media (max-width: 760px) { .friend-row { grid-template-columns: 14px 1fr auto auto auto auto auto; } }
 .chat-toast.in-game { left: auto; right: 16px; top: 70px; bottom: auto; transform: none; max-width: 40%; font-size: 13px; padding: 6px 12px; }
+.mp-stats { margin: 2px 0 6px; font: 700 13px Nunito, sans-serif; color: #ffe8a0; }
+.mp-stats small { color: #c9b8f0; }
+.mp-modes { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.mp-modes .mp-pvp { flex: 1; min-width: 300px; margin: 0; }
+.mp-ffa { border-color: #ff8a3a !important; }
+.mp-size.ffa { background: linear-gradient(180deg, #ff8a3a, #c83a1a) !important; }
+.mp-size small { display: block; font-size: 9px; }
+.mp-tabs { display: flex; gap: 5px; justify-content: center; flex-wrap: wrap; margin: 4px 0 8px; }
+.mp-tab { padding: 5px 12px; margin: 0; width: auto; font: 800 13px Nunito, sans-serif; border-radius: 16px; background: #241640; color: #fff; border: 2px solid #4a2f7a; cursor: pointer; }
+.mp-tab.on { background: #4a2f7a; border-color: #ffd04a; color: #ffe8a0; }
+.mp-bosses { max-height: 330px; overflow-y: auto; }
+.mp-emotes { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 40; display: flex; gap: 4px; background: rgba(0,0,0,0.45); padding: 4px 6px; border-radius: 14px; }
+.mp-emotes button { width: 38px; height: 34px; margin: 0; padding: 0; font: 900 16px Nunito, sans-serif; border-radius: 10px; border: 2px solid #7a5ac0; background: rgba(40,24,70,0.9); color: #fff; cursor: pointer; position: relative; line-height: 1; }
+.mp-emotes button small { position: absolute; right: 2px; bottom: 1px; font-size: 8px; color: #c9b8f0; }
+.mp-modes .mp-pvp { padding: 8px; } .mp-modes .mp-pvp b { font-size: 17px; }
+.mp-ffa { background: linear-gradient(180deg, #5a2a10, #2a1006) !important; } .mp-ffa b { color: #ffc890 !important; }
+.mp-panel { max-height: 96vh; overflow-y: auto; }
+.mp-modes .mp-pvp-sizes { display: flex !important; flex-wrap: nowrap; gap: 8px; justify-content: center; }
+.mp-modes .mp-size { padding: 6px 0 !important; width: 78px !important; min-width: 0 !important; font-size: 17px !important; margin: 0 !important; }
+.mp-modes .mp-pvp span { font-size: 12px; }
+.admin-btn { background: linear-gradient(180deg, #ff4a6a, #a8102a) !important; color: #fff !important; }
+.admin-panel { width: 640px; } .admin-title { color: #ff8aa0; }
+.adm-row { display: flex; gap: 8px; justify-content: center; margin: 8px 0; }
+.adm-row input { flex: 1; max-width: 300px; padding: 8px; border-radius: 8px; border: 2px solid #7a5ad8; background: #0e0820; color: #fff; font-size: 15px; }
+.adm-row button { margin: 0; width: auto; padding: 8px 16px; border-radius: 10px; border: 2px solid #7a5ad8; background: #2a1a4a; color: #fff; font: 800 14px Nunito, sans-serif; cursor: pointer; }
+.adm-row button.buy { background: linear-gradient(180deg, #3aa85a, #1e6a3a); border-color: #7dffb0; }
+#adm-text { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 10px; border: 2px solid #7a5ad8; background: #0e0820; color: #fff; font: 600 15px Nunito, sans-serif; resize: none; }
+.adm-last { font-size: 13px; color: #ffe8a0; }
+.ann-banner { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); z-index: 70; width: min(680px, 90%); background: linear-gradient(180deg, #3a1060, #1a0830); border: 3px solid #ffd04a; border-radius: 16px; padding: 12px 18px; text-align: center; color: #fff; box-shadow: 0 10px 40px rgba(0,0,0,0.6), 0 0 24px rgba(255,208,74,0.5); }
+.ann-head { font: 900 13px Nunito, sans-serif; letter-spacing: 2px; color: #ffd04a; }
+.ann-text { font: 800 20px Nunito, sans-serif; margin: 6px 0 10px; word-wrap: break-word; }
+.ann-ok { padding: 6px 26px; margin: 0; width: auto; border-radius: 10px; border: 2px solid #ffd04a; background: #ffd04a; color: #2a1000; font: 900 15px Nunito, sans-serif; cursor: pointer; }
