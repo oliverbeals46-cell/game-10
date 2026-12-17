@@ -38,6 +38,7 @@ function buildSudieLevel(n) {
   const i = n - SUDIE_FIRST + 1;
   def.number = n; def.sudie = i; def.diffN = k; def.title = `Sudie ${i}`; def.levelName = S.title || '';
   def.chases = []; def.droppers = [];   // no chasing monsters or falling things in the hallways
+  if (typeof schoolEnemies === 'function') schoolEnemies(def);   // paper balls, flying textbooks and pencil bugs (not graveyard monsters)
   def.decor = [];                       // no graveyard stuff (gravestones, dead trees) at school
   if (def.arena) def.arena.school = true; // the boss room is the school gym
   if (def.signs && def.signs.length) def.signs[0].text = i === 1 ? 'Welcome to SUDIE SPECTACULAR! 20 levels at school. Every 2nd level, one of your friends is the boss!' : S.boss ? `Sudie ${i}: a BOSS level! ${S.name} is waiting at the end.` : `Sudie ${i}: parkour time! Reach the portal.`;
