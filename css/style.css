@@ -797,3 +797,7 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 .myth-name { display: block; font-size: 26px; color: #ffe8ff; }
 .mythic-card.is-mythic h2 { background: linear-gradient(90deg, #ff5ae8, #ffd040, #5ae8ff, #ff5ae8); -webkit-background-clip: text; color: transparent; background-size: 300%; animation: mythText 2s linear infinite; }
 @keyframes mythText { to { background-position: 300%; } }
+.tower-row { display: flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 0 auto 8px; padding: 6px 12px; border-radius: 12px; border: 2px solid #5ad8ff; background: linear-gradient(90deg, #0a2a4a, #1a0a3a); color: #d8f4ff; width: fit-content; }
+.tower-row > b { color: #7ae8ff; font-size: 16px; }
+.tower-row span { font-size: 13px; }
+.tower-row button { padding: 5px 12px; border-radius: 9px; border: 0; background: #5ad8ff; color: #04202a; font-weight: 900; cursor: pointer; }
