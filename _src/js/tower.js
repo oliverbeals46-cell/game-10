@@ -87,3 +87,69 @@ HEADS.push({ id: 'pb_golden', set: 'pibbleskins', name: 'GOLDEN PIBBLE', price: 
   const ex = Game.exitToLevels;
   Game.exitToLevels = function () { const rush = this.def && this.def.rushMode; const r = ex.apply(this, arguments); try { if (rush === 'pibble') openPibble(); else if (rush === 'heist') openHeist(); } catch (e) {} return r; };
 })();
+
+// 🗓️ THE WEEKLY CHALLENGE: one special level every week, with a crazy twist (moon gravity, super speed, giant tokens...).
+// Beat it for a big prize (once per week). Beat 4 different weeks for the CHALLENGER skin.
+var WEEKLY_FIRST = 6001;
+var WEEKLY_TWISTS = [
+  { id: 'moon', name: '🌙 MOON GRAVITY', blurb: 'Gravity is low: HUGE floaty jumps!' },
+  { id: 'speed', name: '⚡ SUPER SPEED', blurb: 'You run 50% faster. Can you control it?' },
+  { id: 'giant', name: '💰 GIANT TOKENS', blurb: 'Every token is worth 3x!' },
+  { id: 'heavy', name: '🪨 HEAVY GRAVITY', blurb: 'Gravity is HIGH: short jumps, fast falls!' },
+  { id: 'boss', name: '👑 DOUBLE BOSS', blurb: 'A boss waits at the end... and it is TOUGH.' },
+];
+var Weekly = {
+  week() { return Math.floor((Date.now() / 86400000 + 3) / 7); },   // changes every Monday
+  twist(w = this.week()) { return WEEKLY_TWISTS[w % WEEKLY_TWISTS.length]; },
+  done() { const d = Save.data; return Array.isArray(d.weeklyDone) ? d.weeklyDone : (d.weeklyDone = []); },
+  start() { UI.show(null); Game.startLevel(WEEKLY_FIRST, true); UI.show(null); },
+};
+LEVELS[WEEKLY_FIRST] = () => {
+  const w = Weekly.week(), T = Weekly.twist(w), k = 30 + (w * 37) % 85, kk = k % 10 === 0 ? k + 1 : k, saved = BOSSES[kk];
+  if (T.id === 'boss') { const id = TOWER_BOSSES[(w * 7) % TOWER_BOSSES.length]; let name = id.toUpperCase(); try { name = new (bossClass(id))(0, 0, { x1: 0, x2: 2000, floorY: 400, ceilY: 0 }).name || name; } catch (e) {} BOSSES[kk] = { id, name, sign: `WEEKLY CHALLENGE BOSS: ${name}` }; } else delete BOSSES[kk];
+  let def; try { def = generateLevel(kk); } finally { if (saved) BOSSES[kk] = saved; else delete BOSSES[kk]; }
+  def.number = WEEKLY_FIRST; def.weekly = T.id; def.diffN = kk; def.title = 'Weekly Challenge'; def.levelName = T.name;
+  if (def.signs && def.signs.length) def.signs[0].text = `WEEKLY CHALLENGE: ${T.name}! ${T.blurb} Beat it for +3000 tokens!`;
+  return def;
+};
+(function () {
+  const G0 = PHYS.GRAV;
+  const sl = Game.startLevel;
+  Game.startLevel = function () {
+    PHYS.GRAV = G0;   // (always back to normal first)
+    const r = sl.apply(this, arguments);
+    try {
+      const W = this.def && this.def.weekly;
+      if (W === 'moon') PHYS.GRAV = G0 * 0.55; if (W === 'heavy') PHYS.GRAV = G0 * 1.35;
+      if (W === 'speed' && this.player) { this.player.st = Object.assign({}, this.player.st); this.player.st.speed = (this.player.st.speed || 1) * 1.5; }
+      if (W === 'boss') { const sb = this; setTimeout(() => {}, 0); }
+      if (W) this.toast(`🗓️ ${Weekly.twist().name}`, 3);
+    } catch (e) {}
+    return r;
+  };
+  const ex = Game.exitToLevels;
+  Game.exitToLevels = function () { PHYS.GRAV = G0; return ex.apply(this, arguments); };
+  const cs = Game.collectShard;
+  Game.collectShard = function (s) { if (!(this.def && this.def.weekly === 'giant')) return cs.apply(this, arguments); const v = s.value; s.value = v * 3; try { return cs.apply(this, arguments); } finally { s.value = v; } };
+  const sbs = Game.startBoss;
+  Game.startBoss = function (boss) { const r = sbs.apply(this, arguments); try { if (this.def && this.def.weekly === 'boss' && boss && boss.maxHp > 1) { const pump = () => { boss.maxHp = boss.hp = Math.round(boss.maxHp * 1.5); }; requestAnimationFrame(() => requestAnimationFrame(pump)); } } catch (e) {} return r; };
+  const lc = Game.levelComplete;
+  Game.levelComplete = function () {
+    const r = lc.apply(this, arguments);
+    try { if (this.def && this.def.weekly) { const d = Save.data, w = Weekly.week(), D = Weekly.done(); PHYS.GRAV = G0; if (!D.includes(w)) { D.push(w); d.shards += 3000; d.shardsEarned = (d.shardsEarned || 0) + 3000; this.toast('🗓️ WEEKLY CHALLENGE BEATEN! +3000 tokens!', 3.5); if (D.length >= 4 && !d.owned.includes('challenger')) { d.owned.push('challenger'); this.toast('🗓️ 4 WEEKS BEATEN! You unlocked THE CHALLENGER skin!', 4); } Save.write(); } } } catch (e) {}
+    return r;
+  };
+  const ol = UI.openLevels;
+  UI.openLevels = function () {
+    const r = ol.apply(this, arguments);
+    try {
+      let b = document.getElementById('weekly-row');
+      if (!b) { b = document.createElement('div'); b.id = 'weekly-row'; b.className = 'tower-row weekly-row'; const t = document.getElementById('tower-btn'); t.parentNode.insertBefore(b, t.nextSibling); }
+      const T = Weekly.twist(), beat = Weekly.done().includes(Weekly.week()), left = 7 - ((Math.floor(Date.now() / 86400000) + 3) % 7);
+      b.innerHTML = `<b>🗓️ WEEKLY CHALLENGE</b><span>This week: <b>${T.name}</b> · ${T.blurb} · ${beat ? '✅ beaten!' : '+3000 tokens'} · new one in ${left} day${left === 1 ? '' : 's'} · ${Weekly.done().length}/4 weeks for the CHALLENGER skin</span>`;
+      const s = document.createElement('button'); s.textContent = beat ? 'Play again' : 'PLAY!'; s.onclick = () => { Sfx.play('click'); Weekly.start(); }; b.appendChild(s);
+    } catch (e) {}
+    return r;
+  };
+})();
+if (HEADS.find((h) => h.id === 'mask')) HEADS.push({ id: 'challenger', set: 'mythic', name: 'THE CHALLENGER', price: 0, gift: true, accent: '#5ad8ff', perk: 'Beat 4 Weekly Challenges. Faster, higher, stronger: +15% speed, jump and damage', stats: { speed: 1.15, jump: 1.15, dmg: 1.15 }, mythic: { base: 'mask', fx: 'zap', filter: 'grayscale(1) sepia(1) saturate(5) hue-rotate(160deg) brightness(1.2)' } });

@@ -829,3 +829,6 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 .sudie-panel.snow .sudie-sub { color: #1a3a6a; }
 .rush-btn.mode-rush { display: block; margin: 4px auto 8px; padding: 8px 18px; border-radius: 12px; border: 3px solid #8a0a1a; background: linear-gradient(#ff4a3a, #b0101e); color: #fff; font-weight: 900; cursor: pointer; box-shadow: 0 3px 0 #5a0610; }
 .rush-btn.mode-rush small { color: #ffe680; }
+.weekly-row { border-color: #ffd040 !important; background: linear-gradient(90deg, #3a2a04, #2a0a3a) !important; }
+.weekly-row > b { color: #ffd040 !important; }
+.weekly-row button { background: #ffd040 !important; color: #2a1404 !important; }
