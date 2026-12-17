@@ -1,9 +1,12 @@
 // SUDIE SPECTACULAR SEASON 2: AFTER DARK. 24 more levels at school... at NIGHT.
 // Every 2nd level is a boss: 6 brand-new school monsters, plus ROUND 2 rematches with Silas, Besoo, Noah and James.
 // Level numbers 3101–3124 (saved as l3101 ... l3124). Boss rooms: cafeteria, gym, library, science lab, hallway, roof.
-var SUDIE2_FIRST = 3101, SUDIE2_COUNT = 36;   // 1–24: Season 2. 25–36 (3125–3136): FIELD TRIP
+var SUDIE2_FIRST = 3101, SUDIE2_COUNT = 48;   // 1–24: Season 2. 25–36 (3125–3136): FIELD TRIP
 var S2_LAST = 24;
-function sudie2Label(i, big) { return i > S2_LAST ? (big ? `FIELD TRIP - ${i - S2_LAST}` : `Field Trip · ${i - S2_LAST}`) : (big ? `SEASON 2 - ${i}` : `Season 2 · ${i}`); }
+var S2_CHAPTERS = [{ tab: 2, from: 1, to: 24, name: 'Season 2', big: 'SEASON 2' }, { tab: 3, from: 25, to: 36, name: 'Field Trip', big: 'FIELD TRIP' }, { tab: 4, from: 37, to: 48, name: 'Snow Day', big: 'SNOW DAY' }];
+function s2Chapter(i) { return S2_CHAPTERS.find((c) => i >= c.from && i <= c.to) || S2_CHAPTERS[0]; }
+function sudie2Label(i, big) { const c = s2Chapter(i), k = i - c.from + 1; return big ? `${c.big} - ${k}` : `${c.name} · ${k}`; }
+function sudie2LabelOld(i, big) { return i > S2_LAST ? (big ? `FIELD TRIP - ${i - S2_LAST}` : `Field Trip · ${i - S2_LAST}`) : (big ? `SEASON 2 - ${i}` : `Season 2 · ${i}`); }
 var SUDIE2_LEVELS = [
   { base: 33 },
   { base: 34, boss: 'meatloaf', name: 'MEATLOAF MONSTER', title: 'Mystery Meat', room: 'cafe', sign: 'The MEATLOAF MONSTER is in the cafeteria. It throws slop, flings lunch trays and dumps milk cartons from the ceiling. GROSS!' },
@@ -42,6 +45,19 @@ var SUDIE2_LEVELS = [
   { base: 57, trip: true },
   { base: 60, trip: true, bus: true },
   { base: 64, trip: true, boss: 'schoolbus', name: 'THE BUS', title: 'Ride Home', room: 'parking', sign: 'THE BUS is past this gate: the school bus came alive and it does NOT want to drive you home. It CHARGES, honks, and throws backpacks. Jump over it!' },
+  // ---- SNOW DAY: the schoolyard is buried in snow. SNOWBALL WAR! ----
+  { base: 36, snow: true },
+  { base: 38, snow: true },
+  { base: 41, snow: true },
+  { base: 44, snow: true, boss: 'frosty', name: 'FROSTY THE BULLY', title: 'King of the Snow Fort', room: 'snowyard', sign: 'FROSTY THE BULLY is past this gate: a GIANT snowman who rules the snow fort. Snowball barrages, ice slides and he rolls into a giant snowball!' },
+  { base: 46, snow: true },
+  { base: 49, snow: true },
+  { base: 52, snow: true },
+  { base: 55, snow: true, boss: 'yeti', name: 'THE YETI JANITOR', title: 'Do Not Track Snow Inside', room: 'snowyard', sign: 'THE YETI JANITOR is past this gate. He is FURIOUS that you tracked snow in. Mop swings, icicles and slippery puddles!' },
+  { base: 58, snow: true },
+  { base: 60, snow: true },
+  { base: 62, snow: true },
+  { base: 66, snow: true, boss: 'snowplow', name: 'THE SNOWPLOW', title: 'Plowed', sign: 'THE SNOWPLOW, the FINAL Snow Day boss, is past this gate. It plows snow walls at you, shoots ice chunks and CHARGES. Jump over it!', room: 'snowyard' },
 ];
 var isSudie2 = (n) => n >= SUDIE2_FIRST && n < SUDIE2_FIRST + SUDIE2_COUNT;
 
@@ -52,10 +68,10 @@ function buildSudie2Level(n) {
   if (S.boss) BOSSES[k] = { id: S.boss, name: S.name, sign: S.sign }; else delete BOSSES[k];
   let def;
   try { def = generateLevel(k); } finally { if (saved) BOSSES[k] = saved; else delete BOSSES[k]; }
-  def.number = n; def.sudie2 = i; def.trip = !!S.trip; def.diffN = k; def.title = sudie2Label(i); def.levelName = S.title || '';
+  def.number = n; def.sudie2 = i; def.trip = !!S.trip; def.snow = !!S.snow; def.diffN = k; def.title = sudie2Label(i); def.levelName = S.title || '';
   def.chases = []; def.droppers = []; def.decor = [];
-  if (def.arena) { def.arena.school = true; def.arena.room = S.room || 'gym'; def.arena.night = true; def.arena.trip = !!S.trip; }
-  if (def.signs && def.signs.length) def.signs[0].text = S.trip ? (i === S2_LAST + 1 ? 'FIELD TRIP! The whole class is on the BUS to the MUSEUM. 12 levels, 3 bosses. Hold on to the seats!' : S.bus ? `Field Trip ${i - S2_LAST}: on the BUS! Hop over the seats.` : S.boss ? `Field Trip ${i - S2_LAST}: BOSS! ${S.name} is waiting.` : `Field Trip ${i - S2_LAST}: keep up with the class!`) : i === 1 ? 'SUDIE SEASON 2: AFTER DARK. You got locked in the school at NIGHT. 24 levels, 12 bosses. Find the way out!' : S.boss ? `Season 2 · ${i}: BOSS! ${S.name} is waiting.` : `Season 2 · ${i}: the dark halls. Keep moving.`;
+  if (def.arena) { def.arena.school = true; def.arena.room = S.room || 'gym'; def.arena.night = true; def.arena.trip = !!S.trip; def.arena.snow = !!S.snow; }
+  if (def.signs && def.signs.length) def.signs[0].text = S.snow ? (i === 37 ? 'SNOW DAY!! School is OPEN but the whole schoolyard is buried in snow... and everyone is in a SNOWBALL WAR. 12 levels, 3 bosses!' : S.boss ? `Snow Day ${i - 36}: BOSS! ${S.name} is waiting.` : `Snow Day ${i - 36}: watch out for snowballs!`) : S.trip ? (i === S2_LAST + 1 ? 'FIELD TRIP! The whole class is on the BUS to the MUSEUM. 12 levels, 3 bosses. Hold on to the seats!' : S.bus ? `Field Trip ${i - S2_LAST}: on the BUS! Hop over the seats.` : S.boss ? `Field Trip ${i - S2_LAST}: BOSS! ${S.name} is waiting.` : `Field Trip ${i - S2_LAST}: keep up with the class!`) : i === 1 ? 'SUDIE SEASON 2: AFTER DARK. You got locked in the school at NIGHT. 24 levels, 12 bosses. Find the way out!' : S.boss ? `Season 2 · ${i}: BOSS! ${S.name} is waiting.` : `Season 2 · ${i}: the dark halls. Keep moving.`;
   return def;
 }
 for (let n = SUDIE2_FIRST; n < SUDIE2_FIRST + SUDIE2_COUNT; n++) LEVELS[n] = () => buildSudie2Level(n);
@@ -121,6 +137,8 @@ function drawSchoolRoom(ctx, x, y, w, h, t, room) {
     if (typeof drawSchoolBack === 'function') { ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.translate(x, y); drawSchoolBack(ctx, x, 0, t); ctx.restore(); }
     // a spinning red siren glow
     const a = t * 4; ctx.fillStyle = `rgba(255,40,40,${0.08 + 0.08 * Math.max(0, Math.sin(a))})`; ctx.fillRect(x, y, w, h);
+  } else if (room === 'snowyard') {
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.translate(x, y); drawSnowYard(ctx, x, 0, t); ctx.restore();
   } else if (room === 'museum') {
     ctx.fillStyle = '#e8dcc0'; ctx.fillRect(x, y, w, h);
     for (let c = 0; c < 6; c++) { const cx = x + 30 + c * (w - 60) / 5; ctx.fillStyle = '#f4ecd8'; ctx.fillRect(cx - 14, y + 40, 28, h - 110); ctx.fillStyle = '#d0c4a8'; ctx.fillRect(cx - 18, y + 30, 36, 12); ctx.fillRect(cx - 18, y + h - 74, 36, 10); }   // columns
@@ -148,7 +166,7 @@ function drawSchoolRoom(ctx, x, y, w, h, t, room) {
     for (let i = 0; i * 60 < w; i++) { const bh = 60 + (i * 37) % 120; ctx.fillStyle = '#0a0a1e'; ctx.fillRect(x + i * 60, y + h - 70 - bh, 56, bh); ctx.fillStyle = '#ffe680'; for (let k = 0; k < 6; k++) if ((i + k) % 3) ctx.fillRect(x + i * 60 + 8 + (k % 3) * 16, y + h - 60 - bh + Math.floor(k / 3) * 20, 8, 10); }
     ctx.fillStyle = '#4a4a52'; ctx.fillRect(x, y + h - 70, w, 70); ctx.fillStyle = '#5a5a62'; for (let xx = x; xx < x + w; xx += 80) ctx.fillRect(xx, y + h - 74, 60, 6);
   } else drawSchoolGym(ctx, x, y, w, h, t);
-  if (room !== 'museum' && room !== 'parking') { ctx.fillStyle = 'rgba(8,12,40,0.5)'; ctx.fillRect(x, y, w, h); }   // it's night (not on the field trip)
+  if (room !== 'museum' && room !== 'parking' && room !== 'snowyard') { ctx.fillStyle = 'rgba(8,12,40,0.5)'; ctx.fillRect(x, y, w, h); }   // it's night (not on the field trip)
 }
 
 // ---------- the bosses ----------
@@ -429,6 +447,18 @@ var STORY_SUDIE2 = {
     [['narr', 'The gift shop. Everything is shaking.'], ['you', 'Why are the snow globes shaking?']],
     [['narr', 'Everyone gets on the bus to go home. The doors SLAM shut. The bus starts driving... with NO driver.'], ['you', 'Uh... where is the bus driver?!']],
     [['narr', 'The bus revs its engine. Its headlights glow red.'], ['boss:schoolbus', 'HONK HONK! NOBODY... GOES... HOME!']],
+    [['narr', 'You wake up and look outside. SNOW. Everywhere. Like, up to the windows.'], ['you', 'SNOW DAY!!'], ['narr', 'Your phone buzzes: "school is still open lol". Oh no.']],
+    [['narr', 'The schoolyard. A snowball flies past your head.'], ['you', 'Who threw that?!']],
+    [['narr', 'Snow forts everywhere. Kids are throwing snowballs like it is a WAR.'], ['you', 'This is AWESOME.']],
+    [['narr', 'The biggest snow fort of all. And on top: a GIANT snowman with a mean face.'], ['boss:frosty', 'THIS IS MY FORT. GET OFF MY SNOW!']],
+    [['narr', 'Frosty is just a pile of snow now. You take his carrot nose as a trophy.'], ['you', 'Victory carrot.']],
+    [['narr', 'The playground. The slide is ice. The swings are ice. EVERYTHING is ice.'], ['you', 'Careful... careful...']],
+    [['narr', 'You run inside to warm up... with snow ALL over your boots.'], ['you', 'Uh oh. The floor.']],
+    [['narr', 'A HUGE furry shape stands at the end of the hall holding a mop. It is NOT happy.'], ['boss:yeti', 'WHO. TRACKED. SNOW. IN.']],
+    [['narr', 'The Yeti slips on his own puddle and goes down. You run back outside.'], ['you', 'Sorry about the floor!']],
+    [['narr', 'The parking lot. The snow is getting DEEPER.'], ['you', 'I can barely walk!']],
+    [['narr', 'You hear a rumble. Something big is plowing the parking lot.'], ['you', 'Finally, someone is clearing the snow!']],
+    [['narr', 'Big orange lights. A giant plow. Headlights that look like ANGRY EYES.'], ['boss:snowplow', 'BEEP. BEEP. BEEP. PLOWING... EVERYTHING.']],
   ],
   boss: {
     meatloaf: { intro: [['boss:meatloaf', 'BLAAARGH! Have some LUNCH!'], ['you', 'Ew! You are SO gross!']], end: [['narr', 'The Meatloaf Monster melts into a puddle of gravy.'], ['you', 'I am getting pizza when I get out.']] },
@@ -445,6 +475,9 @@ var STORY_SUDIE2 = {
     trex: { intro: [['boss:trex', 'RAAAAWR!!'], ['you', 'You are a SKELETON! You do not even have lungs!']], end: [['narr', 'The T-Rex falls apart into a big pile of bones.'], ['you', 'Somebody is going to have to put that back together.']] },
     mummy: { intro: [['boss:mummy', 'Mmmmmmmph!'], ['you', 'I cannot understand you through the bandages!']], end: [['narr', 'The Mummy unravels into a pile of bandages.'], ['you', 'Gross. But cool.']] },
     schoolbus: { intro: [['boss:schoolbus', 'HONK! ALL ABOARD... FOREVER!'], ['you', 'I just want to go HOME!']], end: [['narr', 'The bus sputters, coughs, and its headlights turn back to normal.'], ['boss:schoolbus', '...honk?'], ['narr', 'The bus drives you home. FIELD TRIP: COMPLETE!']] },
+    frosty: { intro: [['boss:frosty', 'SNOWBALL FIGHT! You versus ME!'], ['you', 'You are made of snowballs!']], end: [['narr', 'Frosty melts into a puddle. His top hat floats on top.'], ['you', 'I am keeping the hat.']] },
+    yeti: { intro: [['boss:yeti', 'I JUST MOPPED THIS FLOOR!'], ['you', 'It is just a little snow!']], end: [['boss:yeti', '...fine. But wipe your feet next time.'], ['you', 'I will! I promise!']] },
+    snowplow: { intro: [['boss:snowplow', 'BEEP BEEP BEEP. TARGET: ONE KID.'], ['you', 'You are supposed to plow SNOW, not ME!']], end: [['narr', 'The Snowplow runs out of gas and stops with a sad beep.'], ['narr', 'School is cancelled after all. SNOW DAY: COMPLETE!']] },
     nightprin: { intro: [['boss:nightprin', 'ATTENTION STUDENT. YOU ARE OUT OF YOUR CLASSROOM.'], ['you', 'I just want to go HOME!'], ['boss:nightprin', 'NOBODY... LEAVES... MY SCHOOL!']], end: [['boss:nightprin', 'No... the bell... the final bell...'], ['narr', 'THE NIGHT PRINCIPAL fades away. The sun comes up. The doors unlock. SEASON 2: BEATEN!']] },
   },
 };
@@ -615,7 +648,7 @@ class HallPass {
   const dark = Game.drawDarkness;
   Game.drawDarkness = function (ctx, cam) {
     dark.call(this, ctx, cam);
-    if (!this.def || !this.def.sudie2 || this.def.trip || this.bossStarted || !this.player) return;
+    if (!this.def || !this.def.sudie2 || this.def.trip || this.def.snow || this.bossStarted || !this.player) return;
     const p = this.player, px = p.x + p.w / 2 - cam.x, py = p.y + p.h / 2 - cam.y, fl = Math.sin(performance.now() / 90) > 0.97 ? 0.9 : 1;
     const g = ctx.createRadialGradient(px, py, 90, px, py, 420 * fl);
     g.addColorStop(0, 'rgba(4,6,24,0)'); g.addColorStop(0.6, 'rgba(4,6,24,0.25)'); g.addColorStop(1, 'rgba(4,6,24,0.6)');
@@ -828,3 +861,112 @@ function paintBusTile(ctx, W, tx, ty, px, py) {
     ctx.strokeStyle = 'rgba(0,0,0,0.18)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.strokeRect(px + 4, py + 9, TILE - 8, TILE - 16); ctx.setLineDash([]);
   }
 }
+
+// ---------- SNOW DAY: the snowy schoolyard + 3 bosses ----------
+function drawSnowYard(ctx, camX, camY, t) {
+  const g = ctx.createLinearGradient(0, 0, 0, VIEW_H); g.addColorStop(0, '#9ac8f0'); g.addColorStop(1, '#e8f4ff'); ctx.fillStyle = g; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  // the school in the distance, covered in snow
+  const sx = ((-camX * 0.15) % 1400 + 1400) % 1400 - 200, sy = 160 - camY * 0.08;
+  ctx.fillStyle = '#d8d4cc'; ctx.fillRect(sx, sy, 520, 170); ctx.fillStyle = '#ffffff'; ctx.fillRect(sx - 10, sy - 14, 540, 18);
+  ctx.fillStyle = '#2a8a4a'; ctx.fillRect(sx, sy + 70, 520, 10); ctx.fillStyle = '#ffd030'; ctx.fillRect(sx, sy + 80, 520, 4);
+  ctx.fillStyle = '#8ab8e0'; for (let k = 0; k < 6; k++) ctx.fillRect(sx + 30 + k * 82, sy + 20, 46, 40);
+  try { drawSudieLion(ctx, sx + 260, sy + 130, 0.7); } catch (e) {}
+  // snowy hills and pine trees
+  ctx.fillStyle = '#f4f8ff'; for (let k = -1; k < 5; k++) { const hx = k * 420 - ((camX * 0.3) % 420); ctx.beginPath(); ctx.ellipse(hx + 210, 380 - camY * 0.08, 260, 80, 0, Math.PI, 0); ctx.fill(); }
+  for (let k = -1; k < 9; k++) { const tx = k * 190 - ((camX * 0.4) % 190), ty = 330 - camY * 0.1; ctx.fillStyle = '#2a5a3a'; for (let l = 0; l < 3; l++) { ctx.beginPath(); ctx.moveTo(tx, ty - 70 + l * 22); ctx.lineTo(tx - 24 + l * 2, ty - 30 + l * 22); ctx.lineTo(tx + 24 - l * 2, ty - 30 + l * 22); ctx.fill(); } ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(tx, ty - 72); ctx.lineTo(tx - 9, ty - 56); ctx.lineTo(tx + 9, ty - 56); ctx.fill(); }
+  // falling snow
+  ctx.fillStyle = 'rgba(255,255,255,0.9)'; for (let k = 0; k < 90; k++) { const x = ((k * 137 + t * 30 * (1 + (k % 3))) % (VIEW_W + 40)) - 20 + Math.sin(t + k) * 8, y = ((k * 71 + t * 60 * (1 + (k % 2))) % (VIEW_H + 20)) - 10; ctx.beginPath(); ctx.arc(x, y, 1.5 + (k % 3), 0, Math.PI * 2); ctx.fill(); }
+}
+class FrostyBoss extends Sudie2Boss {
+  constructor(x, y, arena) {
+    super(x, y, arena, 150); this.w = 110;
+    this.name = 'FROSTY THE BULLY'; this.bossHp = 50; this.fx = ['#ffffff', '#bfe8ff', '#3a6a9a'];
+    this.moves = ['snowballs', 'barrage', 'charge', 'leap', 'snowballs', 'sweep'];
+    this.custom = { snowballs: 5, barrage: 1 }; this.gap = { snowballs: 0.2 };
+    this.talk = { snowballs: ['SNOWBALL!', 'Eat snow!', 'Bullseye!'], barrage: ['SNOWBALL STORM!'], charge: ['BIG SNOWBALL ROLL!'], leap: ['SNOW STOMP!'] };
+    this.mad = 'NOBODY WRECKS MY FORT!!';
+  }
+  act(st, g) {
+    if (st === 'snowballs') { this.lobP(g, SNOW_P.ball, 18, 18); Sfx.play('spit'); }
+    if (st === 'barrage') { this.dropP(g, SNOW_P.ball, this.phase === 2 ? 13 : 10); g.shake = 6; Sfx.play('rumble'); }
+  }
+  body(ctx, t, c, f, busy, mad) {
+    const W = c('#f4f8ff'), sh = c('#c8daf0');
+    for (const [y, r] of [[-30, 34], [-84, 27], [-126, 20]]) { ctx.fillStyle = W; Draw.circ(ctx, 0, y, r); ctx.fillStyle = sh; Draw.ell(ctx, r * 0.3, y + r * 0.4, r * 0.6, r * 0.35); }
+    ctx.fillStyle = c('#1a1a1a'); for (const y of [-92, -80, -68]) Draw.circ(ctx, 0, y, 3);
+    ctx.strokeStyle = c('#6a3a1a'); ctx.lineWidth = 4; Draw.line(ctx, 24, -88, 50, busy ? -118 : -100); Draw.line(ctx, -24, -88, -48, -102);   // stick arms
+    ctx.fillStyle = c('#c8102e'); ctx.fillRect(-20, -110, 40, 8); ctx.fillRect(10, -110, 8, 26);   // scarf
+    ctx.fillStyle = c('#1a1a1a'); Draw.circ(ctx, -7, -130, 3); Draw.circ(ctx, 7, -130, 3);
+    if (mad || busy) { ctx.strokeStyle = c('#1a1a1a'); ctx.lineWidth = 2.5; Draw.line(ctx, -12, -138, -3, -134); Draw.line(ctx, 12, -138, 3, -134); }
+    ctx.fillStyle = c('#ff8a1a'); Draw.poly(ctx, [0, -126, 22, -122, 0, -119]);   // carrot nose
+    ctx.fillStyle = c('#1a1a1a'); for (let k = -2; k <= 2; k++) Draw.circ(ctx, k * 4, -114 + Math.abs(k), 1.4);
+    ctx.fillStyle = c('#1a1a1a'); ctx.fillRect(-16, -148, 32, 4); ctx.fillRect(-11, -170, 22, 22);   // top hat
+  }
+}
+class YetiBoss extends Sudie2Boss {
+  constructor(x, y, arena) {
+    super(x, y, arena, 160); this.w = 120;
+    this.name = 'THE YETI JANITOR'; this.bossHp = 56; this.fx = ['#ffffff', '#a8e8ff', '#2a4a6a'];
+    this.moves = ['mop', 'icicles', 'puddle', 'charge', 'leap', 'mop'];
+    this.custom = { mop: 3, icicles: 1, puddle: 3 }; this.gap = { mop: 0.3, puddle: 0.35 };
+    this.talk = { mop: ['MOP SLAP!', 'CLEAN THIS!'], icicles: ['ICICLES!', 'Look UP!'], puddle: ['WET FLOOR!', 'Slippery!'], charge: ['GRAAAAH!'] };
+    this.mad = 'NOW I HAVE TO MOP THE WHOLE SCHOOL!!';
+  }
+  act(st, g) {
+    if (st === 'mop') { this.shotP(g, SNOW_P.water, this.phase === 2 ? 520 : 440, 30, 14, true, 0); Sfx.play('spit'); }
+    if (st === 'icicles') { this.dropP(g, SNOW_P.icicle, this.phase === 2 ? 12 : 9); g.shake = 6; Sfx.play('rumble'); }
+    if (st === 'puddle') { const pr = this.shotP(g, SNOW_P.puddle, 330, 40, 12, false, 0); pr.vy = 0; pr.y = this.arena.floorY - 12; Sfx.play('spit'); }
+  }
+  body(ctx, t, c, f, busy, mad) {
+    const step = Math.sin(this.anim * 6) * (Math.abs(this.vx) > 30 ? 6 : 0), F = c('#eef4ff'), Fd = c('#c8d8ee');
+    ctx.fillStyle = Fd; Draw.rr(ctx, -30, -40 + step * 0.3, 22, 40, 8); ctx.fill(); Draw.rr(ctx, 8, -40 - step * 0.3, 22, 40, 8); ctx.fill();
+    ctx.fillStyle = F; Draw.ell(ctx, 0, -84, 46, 52);
+    for (let k = 0; k < 10; k++) { const a = k * 0.63; Draw.circ(ctx, Math.cos(a) * 44, -84 + Math.sin(a) * 48, 8); }
+    ctx.fillStyle = c('#5a9ac8'); Draw.ell(ctx, 0, -116, 22, 18);   // blue face
+    ctx.fillStyle = c('#ffffff'); Draw.circ(ctx, -8, -120, 5); Draw.circ(ctx, 8, -120, 5); ctx.fillStyle = c(mad ? '#c8102e' : '#1a1a1a'); Draw.circ(ctx, -7, -120, 2.5); Draw.circ(ctx, 9, -120, 2.5);
+    ctx.strokeStyle = c('#1a2a4a'); ctx.lineWidth = 3; Draw.line(ctx, -15, -130, -3, -126); Draw.line(ctx, 15, -130, 3, -126);
+    ctx.fillStyle = c('#1a2a4a'); ctx.beginPath(); ctx.ellipse(0, -106, 10, busy ? 7 : 3, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = c('#ffffff'); Draw.poly(ctx, [-7, -108, -4, -102, -1, -108]); Draw.poly(ctx, [1, -108, 4, -102, 7, -108]);
+    ctx.fillStyle = c('#3a6ac8'); Draw.rr(ctx, -30, -76, 60, 34, 6); ctx.fill(); ctx.fillStyle = c('#ffd040'); ctx.fillRect(-26, -72, 14, 10);   // janitor overalls + name tag
+    ctx.save(); ctx.translate(44, -80); ctx.rotate(busy ? Math.sin(t * 16) * 0.8 : 0.3); ctx.fillStyle = c('#8a5a2a'); ctx.fillRect(-3, -60, 6, 70); ctx.fillStyle = c('#c8c8b8'); for (let k = -3; k <= 3; k++) Draw.ell(ctx, k * 3, 14, 2.5, 10); ctx.restore();   // the mop
+  }
+}
+class SnowplowBoss extends Sudie2Boss {
+  constructor(x, y, arena) {
+    super(x, y, arena, 130); this.w = 220;
+    this.name = 'THE SNOWPLOW'; this.bossHp = 64; this.fx = ['#ffffff', '#ff9a1a', '#3a2a04'];
+    this.moves = ['charge', 'wall', 'ice', 'charge', 'leap', 'ice'];
+    this.custom = { wall: 2, ice: 4 }; this.gap = { wall: 0.6, ice: 0.22 };
+    this.talk = { wall: ['SNOW WALL!', 'PLOWING!'], ice: ['ICE CHUNKS!'], charge: ['BEEP BEEP BEEP!', 'COMING THROUGH!'] };
+    this.mad = 'WARNING: PLOW MODE: MAXIMUM!';
+  }
+  act(st, g) {
+    if (st === 'wall') { const pr = this.shotP(g, SNOW_P.wall, 360, 40, 46, false, 0); pr.vy = 0; pr.y = this.arena.floorY - 46; Sfx.play('rumble'); }
+    if (st === 'ice') { this.lobP(g, SNOW_P.chunk, 20, 18).spin = 6; Sfx.play('spit'); }
+  }
+  body(ctx, t, c, f, busy, mad) {
+    const vib = Math.sin(t * 40) * (busy ? 1.5 : 0.5); ctx.translate(0, vib);
+    ctx.fillStyle = c('#ff8a1a'); Draw.rr(ctx, -100, -100, 150, 74, 10); ctx.fill();
+    ctx.fillStyle = c('#a8d8f0'); Draw.rr(ctx, -10, -126, 60, 40, 6); ctx.fill(); ctx.fillStyle = c('#ff8a1a'); ctx.fillRect(-14, -130, 68, 6);
+    const on = Math.sin(t * 10) > 0; setGlow(ctx, '#ffb02a', on ? 16 : 4); ctx.fillStyle = c(on ? '#ffd040' : '#c87a1a'); Draw.rr(ctx, 6, -140, 16, 10, 4); ctx.fill(); clearGlow(ctx);   // the flashing light
+    ctx.fillStyle = c('#1a1a1a'); for (const wx of [-70, 20]) { Draw.circ(ctx, wx, -22, 22); ctx.fillStyle = c('#5a5a62'); Draw.circ(ctx, wx, -22, 9); ctx.fillStyle = c('#1a1a1a'); }
+    ctx.fillStyle = c('#c8c8d0'); ctx.beginPath(); ctx.moveTo(50, -96); ctx.quadraticCurveTo(100, -60, 70, 0); ctx.lineTo(56, 0); ctx.quadraticCurveTo(76, -50, 46, -80); ctx.closePath(); ctx.fill();   // the giant plow blade
+    ctx.fillStyle = c('#ffffff'); Draw.ell(ctx, 74, -6, 26, 10); Draw.ell(ctx, 84, -24, 14, 10);   // snow on the blade
+    setGlow(ctx, mad ? '#ff2a2a' : '#fff4a0', 14); ctx.fillStyle = c(mad ? '#ff3a3a' : '#fff4a0'); Draw.circ(ctx, 44, -60, 7); clearGlow(ctx);   // angry headlight
+    ctx.fillStyle = c('#1a1a1a'); ctx.fillRect(-92, -72, 130, 6);
+  }
+}
+var SNOW_P = {
+  ball: (ctx) => { ctx.fillStyle = shade(ctx, -3, -3, 10, '#ffffff', '#e0ecff', '#9ab8d8'); Draw.circ(ctx, 0, 0, 9); },
+  water: (ctx, t) => { ctx.fillStyle = 'rgba(120,200,255,0.85)'; for (let k = -2; k <= 2; k++) Draw.circ(ctx, k * 6, Math.sin(t * 20 + k) * 3, 4); },
+  icicle: (ctx) => { ctx.fillStyle = '#bfe8ff'; Draw.poly(ctx, [-6, -10, 6, -10, 0, 12]); ctx.fillStyle = '#ffffff'; Draw.poly(ctx, [-3, -10, 0, -10, -1, 4]); },
+  puddle: (ctx, t) => { ctx.fillStyle = 'rgba(140,210,255,0.85)'; ctx.beginPath(); ctx.ellipse(0, 2, 20, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fillRect(-8, 0, 6, 1.5); },
+  wall: (ctx) => { ctx.fillStyle = '#ffffff'; Draw.rr(ctx, -20, -23, 40, 46, 10); ctx.fill(); ctx.fillStyle = '#d8e8f8'; Draw.circ(ctx, -8, -10, 6); Draw.circ(ctx, 8, 6, 7); },
+  chunk: (ctx) => { ctx.fillStyle = shade(ctx, -2, -2, 10, '#ffffff', '#a8d8f0', '#4a7aa8'); Draw.poly(ctx, [-9, -4, -3, -9, 7, -6, 9, 3, 2, 9, -7, 6]); },
+};
+Object.assign(SUDIE2_BOSS_CLASSES, { frosty: FrostyBoss, yeti: YetiBoss, snowplow: SnowplowBoss });
+Object.assign(S2_FACE, { frosty: [-128, 0.8], yeti: [-112, 0.7], snowplow: [-80, 0.4] });
+HEADS.push(
+  { id: 'sd2_frosty', set: 'sudie2', name: 'Frosty the Bully', price: 7000, accent: '#e8f4ff', perk: 'Snow Day boss. Ice cold: chasing monsters slow down, +15% damage', stats: { chaseSlow: 0.3, dmg: 1.15 } },
+  { id: 'sd2_yeti', set: 'sudie2', name: 'The Yeti Janitor', price: 7000, accent: '#5a9ac8', perk: 'Snow Day boss. Big and furry: survives one hit per checkpoint, +10% damage', stats: { shield: 1, dmg: 1.1 } },
+  { id: 'sd2_snowplow', set: 'sudie2', name: 'The Snowplow', price: 9500, accent: '#ff8a1a', perk: 'The FINAL Snow Day boss. Plows through: longer dashes and +20% damage', stats: { dash: 1.25, dmg: 1.2 } },
+);

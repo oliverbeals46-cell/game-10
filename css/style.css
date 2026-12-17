@@ -824,3 +824,6 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 .miss-chest span { font-size: 34px; } .miss-chest div { flex: 1; display: flex; flex-direction: column; }
 .miss-chest.ready { opacity: 1; border-style: solid; box-shadow: 0 0 18px rgba(255,208,64,0.6); }
 .miss-chest.got { opacity: 0.5; }
+.sudie-panel.snow { background: linear-gradient(#cfe8ff, #f4faff) !important; }
+.sudie-panel.snow .sudie-title { color: #2a6ad8; text-shadow: 0 0 10px #fff; }
+.sudie-panel.snow .sudie-sub { color: #1a3a6a; }
