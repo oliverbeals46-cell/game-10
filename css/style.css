@@ -742,3 +742,5 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 #lock-screen input { font: inherit; font-size: 15px; padding: 8px 12px; border-radius: 10px; border: 2px solid #4a3e66; background: #140c24; color: #fff; width: 190px; }
 #lock-screen button { font: inherit; font-weight: bold; padding: 8px 16px; border-radius: 10px; border: 2px solid #fff2b0; background: linear-gradient(#ffd04a, #e0a020); color: #2a1a00; cursor: pointer; }
 #lock-screen .lock-msg { color: #ff7a7a; min-height: 20px; margin-top: 8px; }
+#lock-screen .rules-list { text-align: left; font-size: 21px; line-height: 1.7; margin: 14px auto 20px; padding-left: 28px; display: inline-block; }
+#lock-screen .rules-ok { display: block; margin: 0 auto; font-size: 20px; padding: 10px 34px; }
