@@ -52,3 +52,38 @@ var Tower = {
     return r;
   };
 })();
+
+// ⚔️ PIBBLE BOSS RUSH + PALM BAY BOSS RUSH (Boss Mania style: wave after wave, sometimes two at once)
+Object.assign(HOLIDAY, {
+  1005: { id: 'pibblerush', hide: true, season: 'Pibble Boss Rush', icon: '🐶', title: 'Pibble Boss Rush', mania: true, arenaName: 'PIBBLE BOSS RUSH',
+    sign: 'PIBBLE BOSS RUSH! EVERY Pibble boss, wave after wave (sometimes TWO at once). The last one is KING PIBBLE. Beat it for the GOLDEN PIBBLE skin!',
+    waves: [['geeble'], ['pibble', 'profpibble'], ['washpibble'], ['gmail', 'handheld'], ['tpose', 'jotchua'], ['earbuds', 'djpibble'], ['sypau', 'mafia'], ['mystery', 'ghost'], ['profwash', 'astropibble'], ['pitbull'], ['kingpibble']],
+    winTitle: 'PIBBLE BOSS RUSH BEATEN!', winToast: 'PIBBLE BOSS RUSH BEATEN! KING PIBBLE HAS FALLEN!', finalTitle: 'FINAL BOSS: KING PIBBLE', winText: 'Every single Pibble, beaten in a row. You earned the GOLDEN PIBBLE skin!', reward: 3000, skin: 'pb_golden' },
+  1006: { id: 'heistrush', hide: true, season: 'Palm Bay Boss Rush', icon: '🌴', title: 'Palm Bay Boss Rush', mania: true, arenaName: 'PALM BAY BOSS RUSH',
+    sign: 'PALM BAY BOSS RUSH! Every Palm Bay boss, one after another. The last one is the ROBO-FLAMINGO!',
+    waves: [['drone'], ['gator'], ['kingpin'], ['greatwhite', 'drone'], ['neonqueen'], ['goldbeard'], ['roboflamingo']],
+    winTitle: 'PALM BAY BOSS RUSH BEATEN!', winToast: 'PALM BAY BOSS RUSH BEATEN!', finalTitle: 'FINAL BOSS: ROBO-FLAMINGO', winText: 'Every Palm Bay boss, beaten in a row. The whole city is cheering!', reward: 2500 },
+});
+for (const n of [1005, 1006]) {
+  LEVELS[n] = () => { const d = buildHolidayLevel(n); d.decor = []; if (n === 1005) d.arena.pibble = true; else d.arena.heist = true; d.rushMode = n === 1005 ? 'pibble' : 'heist'; return d; };
+  try { HOLIDAY_THEME[n] = Object.assign({}, n === 1005 ? PIBBLE_THEME : HEIST_THEME); } catch (e) {}
+}
+HEADS.push({ id: 'pb_golden', set: 'pibbleskins', name: 'GOLDEN PIBBLE', price: 0, gift: true, accent: '#ffd040', perk: 'Beat the Pibble Boss Rush. Pure gold: +30% tokens, jumps higher, +15% damage', stats: { shardMul: 1.3, jump: 1.1, dmg: 1.15 }, pibLook: { fur: '#ffd040', furD: '#c89a10', belly: '#fff0a0', collar: true } });
+(function () {
+  const bd = Game.onBossDefeated;
+  Game.onBossDefeated = function () {
+    const r = bd.apply(this, arguments);
+    try { const H = HOLIDAY[this.def && this.def.number]; if (this.bossDefeated && H && H.skin && !Save.data.owned.includes(H.skin)) { Save.data.owned.push(H.skin); Save.write(); this.toast(`🎁 NEW SKIN: ${HEADS.find((h) => h.id === H.skin).name}!`, 4); } } catch (e) {}
+    return r;
+  };
+  const addRush = (gridId, n, label) => {
+    const grid = document.getElementById(gridId); if (!grid) return; let b = document.getElementById('rush-' + n);
+    if (!b) { b = document.createElement('button'); b.id = 'rush-' + n; b.className = 'rush-btn mode-rush'; grid.parentNode.insertBefore(b, grid); b.addEventListener('click', () => { Sfx.play('click'); UI.show(null); Game.startLevel(n, true); UI.show(null); }); }
+    const H = HOLIDAY[n], beat = (Save.data.holiday || {})[H.id]; b.innerHTML = `⚔️ ${label} BOSS RUSH${beat ? ' ✓' : ` <small>+${H.reward}${H.skin ? ' + GOLDEN PIBBLE skin' : ''}</small>`}`;
+  };
+  const op = openPibble; openPibble = function () { const r = op.apply(this, arguments); try { addRush('pibble-grid', 1005, 'PIBBLE'); } catch (e) {} return r; };
+  const oh = openHeist; openHeist = function () { const r = oh.apply(this, arguments); try { addRush('heist-grid', 1006, 'PALM BAY'); } catch (e) {} return r; };
+  // after a rush, go back to its own screen
+  const ex = Game.exitToLevels;
+  Game.exitToLevels = function () { const rush = this.def && this.def.rushMode; const r = ex.apply(this, arguments); try { if (rush === 'pibble') openPibble(); else if (rush === 'heist') openHeist(); } catch (e) {} return r; };
+})();
