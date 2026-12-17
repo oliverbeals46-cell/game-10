@@ -825,16 +825,23 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 .shop-tabs button.hidden { display: none; }
 
 /* ---- private mode lock ---- */
-#lock-screen { position: fixed; inset: 0; z-index: 99999; background: radial-gradient(circle at 50% 40%, #2a1a48, #07040f 75%); display: flex; align-items: center; justify-content: center; font-family: inherit; }
-#lock-screen .lock-card { text-align: center; color: #e8dcff; padding: 32px 40px; border: 3px solid #6a4e9a; border-radius: 22px; background: rgba(20,12,36,0.92); box-shadow: 0 0 40px rgba(140,80,255,0.35); max-width: 90vw; }
-#lock-screen .lock-ico { font-size: 64px; }
-#lock-screen h1 { margin: 8px 0; color: #ffd04a; font-size: clamp(26px, 5vw, 44px); }
-#lock-screen p { margin: 6px 0; font-size: 18px; }
-#lock-screen .lock-safe { color: #8af0a8; }
-#lock-screen .lock-owner { margin-top: 22px; display: flex; gap: 8px; justify-content: center; }
-#lock-screen input { font: inherit; font-size: 15px; padding: 8px 12px; border-radius: 10px; border: 2px solid #4a3e66; background: #140c24; color: #fff; width: 190px; }
-#lock-screen button { font: inherit; font-weight: bold; padding: 8px 16px; border-radius: 10px; border: 2px solid #fff2b0; background: linear-gradient(#ffd04a, #e0a020); color: #2a1a00; cursor: pointer; }
-#lock-screen .lock-msg { color: #ff7a7a; min-height: 20px; margin-top: 8px; }
+.hh-cover { position: fixed; inset: 0; z-index: 99999; background: radial-gradient(circle at 50% 40%, #2a1a48, #07040f 75%); display: flex; align-items: center; justify-content: center; font-family: inherit; }
+.hh-cover .lock-card { text-align: center; color: #e8dcff; padding: 32px 40px; border: 3px solid #6a4e9a; border-radius: 22px; background: rgba(20,12,36,0.92); box-shadow: 0 0 40px rgba(140,80,255,0.35); max-width: 90vw; }
+.hh-cover .lock-ico { font-size: 64px; }
+.hh-cover h1 { margin: 8px 0; color: #ffd04a; font-size: clamp(26px, 5vw, 44px); }
+.hh-cover p { margin: 6px 0; font-size: 18px; }
+.hh-cover .lock-safe { color: #8af0a8; }
+.hh-cover .lock-owner { margin-top: 22px; display: flex; gap: 8px; justify-content: center; }
+.hh-cover input { font: inherit; font-size: 15px; padding: 8px 12px; border-radius: 10px; border: 2px solid #4a3e66; background: #140c24; color: #fff; width: 190px; }
+.hh-cover button { font: inherit; font-weight: bold; padding: 8px 16px; border-radius: 10px; border: 2px solid #fff2b0; background: linear-gradient(#ffd04a, #e0a020); color: #2a1a00; cursor: pointer; }
+.hh-cover .lock-msg { color: #ff7a7a; min-height: 20px; margin-top: 8px; }
 
-#lock-screen .rules-list { text-align: left; font-size: 21px; line-height: 1.7; margin: 14px auto 20px; padding-left: 28px; display: inline-block; }
-#lock-screen .rules-ok { display: block; margin: 0 auto; font-size: 20px; padding: 10px 34px; }
+.hh-cover .rules-list { text-align: left; font-size: 21px; line-height: 1.7; margin: 14px auto 20px; padding-left: 28px; display: inline-block; }
+.hh-cover .rules-ok { display: block; margin: 0 auto; font-size: 20px; padding: 10px 34px; }
+
+.priv-screen { z-index: 100000; }
+.adm-priv { margin: 10px 0 4px; padding: 10px; border: 2px dashed #6a4e9a; border-radius: 12px; }
+#adm-priv-state { margin: 4px 0 8px; font-weight: bold; }
+#adm-priv-ask { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 8px; color: #ffd04a; font-weight: bold; }
+.adm-priv-on { background: linear-gradient(#ff5a5a, #c82020) !important; color: #fff !important; }
+.adm-priv-off { background: linear-gradient(#5ae88a, #20a050) !important; color: #06240f !important; }
