@@ -1,4 +1,4 @@
-// LEVEL MAKER: build your own level out of anything in the game (blocks, invisible blocks, ledges, spikes, lava,
+// LEVEL MAKER (now with swinging blades, steam geysers, falling rocks, a CHASE wall and 5 more themes): build your own level out of anything in the game (blocks, invisible blocks, ledges, spikes, lava,
 // enemies, any boss, jump pads, fire bars, moving + crumbling platforms, checkpoints, tokens, signs and the end portal),
 // then play it. Levels are saved on this device (6 slots) and can be shared with a Level Code.
 const MAKER_LEVEL = 9100;
@@ -9,6 +9,7 @@ const MAKER_THEMES = [
   { n: 42, name: 'Burning Cathedral' }, { n: 52, name: 'The Void' }, { n: 62, name: 'Blood Moon Swamp' }, { n: 72, name: 'Clown Carnival' },
   { n: 82, name: 'Chess Hall' }, { n: 92, name: 'Battlefield' }, { n: 111, name: 'Haunted Mansion' },
   { n: 3001, name: 'Sudie School' }, { n: 4001, name: 'Pibble Dimension' }, { n: 5001, name: 'Palm Bay' },
+  { n: 3101, name: 'Sudie at NIGHT' }, { n: 3130, name: 'Field Trip' }, { n: 3137, name: 'Snow Day' }, { n: 121, name: 'The Sky Above' }, { n: 131, name: 'The Hollow Throne' },
 ];
 // tile letters in a saved level
 const MAKER_CH = { '.': T.EMPTY, '#': T.SOLID, 'i': T.HIDDEN, '=': T.ONEWAY, '^': T.SPIKE, '~': T.LAVA };
@@ -31,6 +32,10 @@ const MAKER_TOOLS = [
   { id: 'move', icon: '↔️', name: 'Moving Platform' },
   { id: 'lift', icon: '↕️', name: 'Elevator' },
   { id: 'crumble', icon: '🧱', name: 'Crumbling Platform' },
+  { id: 'swing', icon: '🪓', name: 'Swinging Blade' },
+  { id: 'geyser', icon: '💨', name: 'Steam Geyser' },
+  { id: 'drop', icon: '☄️', name: 'Falling Rocks' },
+  { id: 'chase', icon: '🏃', name: 'Chase! (a wall that hunts you)' },
   { id: 'sign', icon: '🪧', name: 'Sign' },
   { id: 'hand', icon: '✋', name: 'Scroll (move around)' },
 ];
@@ -50,6 +55,7 @@ function makerBossList() {
   try { for (const S of SUDIE_LEVELS) if (S.boss) add(S.boss, S.name); } catch (e) { /* */ }
   try { for (const S of PIBBLE_LEVELS) if (S.boss) add(S.boss, S.name); } catch (e) { /* */ }
   try { for (const S of HEIST_LEVELS) if (S.boss) add(S.boss, S.name); } catch (e) { /* */ }
+  try { for (const S of SUDIE2_LEVELS) if (S.boss) add(S.boss, S.name); } catch (e) { /* */ }
   return out;
 }
 const MAKER_BOSS_LOOK = (id) => { try { if (PIBBLE_LEVELS.some((S) => S.boss === id)) return 'pibble'; if (HEIST_LEVELS.some((S) => S.boss === id)) return 'heist'; } catch (e) { /* */ } return ''; };
@@ -299,7 +305,10 @@ const Maker = {
       firebars: of('fire').filter(keep).map((o, i) => ({ x: o.x, y: o.y, n: 4, speed: i % 2 ? -1.8 : 1.8 })),
       signs: of('sign').filter(keep).map((o) => ({ x: o.x, y: o.y, text: o.text || '' })),
       checkpoints: of('check').filter(keep).sort((a, b) => a.x - b.x).map((o) => ({ x: o.x, y: o.y })),
-      droppers: [], chases: [], geysers: [], pendulums: [], decor: [],
+      droppers: of('drop').filter(keep).map((o) => ({ x: o.x, y: 4, style: 'stalactite', big: false })),
+      chases: of('chase').filter(keep).slice(0, 1).map((o) => ({ x1: o.x, x2: Math.min(W - 2, (one('portal') || { x: W - 3 }).x + 2), g: o.y + 1, style: 'boulder', speed: 200 })),
+      geysers: of('geyser').filter(keep).map((o, i) => ({ x: o.x, g: o.y + 1, phase: i * 0.9 })),
+      pendulums: of('swing').filter(keep).map((o, i) => ({ x: o.x, g: o.y + 1, phase: i * 1.3 })), decor: [],
       finish: { x: F.x, y: F.y }, arena,
     };
   },
