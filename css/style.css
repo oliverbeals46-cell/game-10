@@ -757,3 +757,6 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 .spin-btn { margin-top: 10px; padding: 10px 26px; font-size: 20px; border-radius: 14px; border: 0; background: linear-gradient(#ffd040, #e08a10); color: #2a1404; font-weight: 900; cursor: pointer; }
 .spin-btn:disabled { background: #5a4a6a; color: #c8b8d8; }
 .spin-msg { min-height: 24px; margin-top: 6px; font-size: 20px; color: #7aff9a; }
+.mp-coins { border-color: #ffd040 !important; background: linear-gradient(#5a4a10, #2a2006) !important; }
+.mp-size.coins { background: linear-gradient(#ffd040, #c89a10) !important; color: #2a1404 !important; }
+.mp-new { color: #7aff9a; font-size: 0.7em; }
