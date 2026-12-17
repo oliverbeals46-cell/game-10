@@ -52,15 +52,16 @@ const ringE = (ctx, x, y, rx, ry) => { ctx.beginPath(); ctx.ellipse(x, y, rx, ry
 function isPibble(n) { return n >= 4001 && n < 4033; }   // (plain numbers: other files ask this before this file has loaded)
 
 function buildPibbleLevel(n) {
-  const S = PIBBLE_LEVELS[n - PIBBLE_FIRST], k = S.base, saved = BOSSES[k];
+  const S = PIBBLE_LEVELS[n - PIBBLE_FIRST], k = Math.max(30, S.base - 20), saved = BOSSES[k];   // EASIER: easier layouts than before
   if (S.boss) BOSSES[k] = { id: S.boss, name: S.name, sign: S.sign }; else delete BOSSES[k];
   let def;
   try { def = generateLevel(k); } finally { if (saved) BOSSES[k] = saved; else delete BOSSES[k]; }
   const i = n - PIBBLE_FIRST + 1;
   def.number = n; def.pibble = i; def.diffN = k; def.title = `Pibble ${i}`; def.levelName = S.title || '';
+  def.droppers = (def.droppers || []).filter((_, j) => j % 2);   // EASIER: half as much falling stuff
   def.chases = []; def.decor = [];   // no graveyard monsters or gravestones in the Pibble Dimension (the falling stuff stays: it's HARD)
   if (def.arena) def.arena.pibble = true;
-  if (def.signs && def.signs.length) def.signs[0].text = i === 1 ? "PIBBLE ESCAPE (Diego's Game Mode). Really HARD parkour. Every 2nd level, a Pibble is the boss. Escape if you can!" : S.boss ? `Pibble ${i}: BOSS level! ${S.name} is waiting at the end.` : `Pibble ${i}: hard parkour. Don't fall!`;
+  if (def.signs && def.signs.length) def.signs[0].text = i === 1 ? "PIBBLE ESCAPE (Diego's Game Mode). Parkour (a bit easier now). Every 2nd level, a Pibble is the boss. Escape if you can!" : S.boss ? `Pibble ${i}: BOSS level! ${S.name} is waiting at the end.` : `Pibble ${i}: hard parkour. Don't fall!`;
   return def;
 }
 for (let n = PIBBLE_FIRST; n < PIBBLE_FIRST + PIBBLE_COUNT; n++) LEVELS[n] = () => buildPibbleLevel(n);
@@ -249,11 +250,11 @@ class PibbleBoss extends GraveWarden {
     if (this.custom && this.custom[st]) { this.timer = 0.5 / this.spd; this.n = this.custom[st]; }
   }
   update(dt, g) {
-    if (!this.tuned) { this.tuned = true; if (this.bossHp) this.maxHp = this.hp = this.bossHp; }
+    if (!this.tuned) { this.tuned = true; if (this.bossHp) this.maxHp = this.hp = this.bossHp; this.easy = typeof Game !== 'undefined' && Game.def && Game.def.pibble; if (this.easy) this.maxHp = this.hp = Math.round(this.maxHp * 0.72); }   // Pibble bosses: EASIER
     const was = this.state;
     super.update(dt, g);
     this.lineT -= dt;
-    if (this.state === 'idle' && was !== 'idle') this.timer *= 0.8;   // HARD: short breaks
+    if (this.state === 'idle' && was !== 'idle') this.timer *= this.easy ? 1.25 : 0.8;   // Pibble: longer breaks (easier). Others: short breaks
     const st = this.state.startsWith('tele_') ? this.state.slice(5) : '';
     if (st && this.custom && this.custom[st] && this.timer <= 0) {
       const bc = this.x + this.w / 2, pcx = g.player.x + g.player.w / 2; this.facing = pcx < bc ? -1 : 1;
@@ -467,4 +468,22 @@ function openPibble() {
     if (S.boss) { try { const c = card.querySelector('canvas').getContext('2d'), B = new PIBBLE_BOSS_CLASSES[S.boss](0, 0, { x1: 0, x2: 9, floorY: 0, ceilY: 0 }); c.translate(48, 52); c.scale(0.9, 0.9); drawPibbleFace(c, B.look, 0, false); } catch (e) { /* decoration only */ } }
   }
   UI.show('pibble');
+}
+
+// PIBBLE SKINS: a skin for every Pibble boss (their real Pibble face). Bought with tokens in the shop.
+var PIBBLE_SKIN_IDS = ['pibble', 'geeble', 'profpibble', 'washpibble', 'profwash', ...Object.keys(PIBBLE2)];
+(function () {
+  const perks = [['Belly washed: +10% speed', { speed: 1.1 }], ['Electric: faster slashes', { atkCd: 0.88 }], ['Smart: the Wisp Bolt recharges faster', { boltCd: 0.8 }], ['Honest: survives one hit per checkpoint', { shield: 1 }],
+    ['Jumps higher', { jump: 1.08 }], ['+15% damage', { dmg: 1.15 }], ['Longer dash', { dash: 1.15 }], ['Monsters drop more tokens', { shardMul: 1.2 }]];
+  PIBBLE_SKIN_IDS.forEach((id, i) => {
+    const B = PIBBLE_BOSS_CLASSES[id]; let name = id, look = {};
+    try { const b = new B(0, 0, { x1: 0, x2: 9, floorY: 0, ceilY: 0 }); name = b.name; look = b.look; } catch (e) {}
+    const final = id === 'profwash' || id === 'pitbull', [perk, stats] = perks[i % perks.length];
+    HEADS.push({ id: 'pb_' + id, set: 'pibbleskins', name: name.replace(/\b\w+/g, (w) => w[0] + w.slice(1).toLowerCase()), price: final ? 9000 : 4500, accent: look.green ? '#7ad84a' : look.fur || '#ffb8c8', perk: `A Pibble Escape boss. ${perk}`, stats, pibLook: look });
+  });
+  try { HEAD_SETS.splice(HEAD_SETS.findIndex((s) => s.id === 'sudie') + 1, 0, { id: 'pibbleskins', name: 'Pibble Skins' }); } catch (e) {}
+})();
+function drawPibbleSkin(ctx, id, t, flash) {
+  const h = HEADS.find((x) => x.id === id); if (!h) return;
+  ctx.save(); ctx.translate(-1, 6); ctx.scale(0.36, 0.36); drawPibbleFace(ctx, h.pibLook || {}, t, flash); ctx.restore();
 }

@@ -243,7 +243,7 @@ const Game = {
       else {
       const Cls = bossClass(A.boss);
       this.startBoss(new Cls(A.bossSpawn.x, A.bossSpawn.y, A));
-      this.bossTitleT = 3.4;
+      this.bossTitleT = 3.4; this.titleT = 0;
       }
     }
     // Boss Mania: a short breather between waves, then the next bosses drop in
@@ -912,15 +912,15 @@ const Game = {
       ctx.fillText(mania ? this.maniaTitle : this.def.arena.name, VIEW_W / 2, 180);
       clearGlow(ctx);
       ctx.fillStyle = mania && this.maniaSub === 'FINAL BOSS' ? '#ffd040' : '#c9b8f0'; ctx.font = mania ? '900 20px Nunito, sans-serif' : '700 15px Nunito, sans-serif';
-      ctx.fillText(mania ? this.maniaSub : this.def.arena.mp ? 'Co-op Boss Fight' : this.def.custom ? 'Boss of your own level' : this.def.holiday ? 'Holiday Exclusive Boss' : this.def.sudie ? `Sudie Spectacular · Level ${this.def.sudie}` : this.def.pibble ? `Pibble Escape · Level ${this.def.pibble}` : this.def.heist ? `Palm Bay Heist · Level ${this.def.heist}` : `Boss of Level ${this.def.number}`, VIEW_W / 2, 225);
+      ctx.fillText(mania ? this.maniaSub : this.def.arena.mp ? 'Co-op Boss Fight' : this.def.custom ? 'Boss of your own level' : this.def.holiday ? 'Holiday Exclusive Boss' : this.def.sudie2 ? `Sudie Season 2 · Level ${this.def.sudie2}` : this.def.sudie ? `Sudie Spectacular · Level ${this.def.sudie}` : this.def.pibble ? `Pibble Escape · Level ${this.def.pibble}` : this.def.heist ? `Palm Bay Heist · Level ${this.def.heist}` : `Boss of Level ${this.def.number}`, VIEW_W / 2, 225);
       ctx.globalAlpha = 1;
     }
-    if (this.titleT > 0) {
+    if (this.titleT > 0 && !(this.bossTitleT > 0 && this.bossTitleT < 3)) {   // (never on top of the boss's name)
       const a = Math.min(1, this.titleT, (3.2 - this.titleT) * 2);
       ctx.globalAlpha = Math.max(0, a);
       ctx.fillStyle = '#e8e0cc'; ctx.font = '64px Creepster, Nunito, cursive';
       setGlow(ctx, '#c8102e', 18);
-      ctx.fillText(this.def.custom ? 'MY LEVEL' : this.def.sudie2 ? `SUDIE S2 · ${this.def.sudie2}` : this.def.sudie ? `SUDIE ${this.def.sudie}` : this.def.pibble ? `PIBBLE ${this.def.pibble}` : this.def.heist ? `PALM BAY ${this.def.heist}` : `LEVEL ${this.def.number}`, VIEW_W / 2, 170);
+      ctx.fillText(this.def.custom ? 'MY LEVEL' : this.def.sudie2 ? `SEASON 2 - ${this.def.sudie2}` : this.def.sudie ? `SUDIE ${this.def.sudie}` : this.def.pibble ? `PIBBLE ${this.def.pibble}` : this.def.heist ? `PALM BAY ${this.def.heist}` : `LEVEL ${this.def.number}`, VIEW_W / 2, 170);
       clearGlow(ctx);
       ctx.fillStyle = '#c9b8f0'; ctx.font = '700 15px Nunito, sans-serif';
       ctx.fillText(this.def.levelName ? `"${this.def.levelName}"` : this.def.arena ? 'A boss waits at the end...' : 'Reach the portal!', VIEW_W / 2, 215);
