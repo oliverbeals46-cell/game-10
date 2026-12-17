@@ -693,7 +693,13 @@ const UI = {
     this.refreshMenu();
   },
 
+  bigNotice(title, text) {
+    const el = document.createElement('div'); el.className = 'big-notice';
+    el.innerHTML = `<div><h2>${title}</h2><p>${text}</p><button>OK!</button></div>`; document.body.appendChild(el);
+    el.querySelector('button').addEventListener('click', () => el.remove());
+  },
   refreshMenu() {
+    try { const d = Save.data; if (d.wipeNotice) { d.wipeNotice = false; Save.write(); setTimeout(() => this.bigNotice('🔄 THE BIG RESET', 'Hallow Heads got a FRESH START! Everyone starts over: new tokens, new skins, new progress. Levels now give WAY more tokens. Codes still work: you can redeem them again. Good luck!'), 400); } } catch (e) {}
     this.applySuper();
     const d = Save.data;
     { const ab = document.getElementById('admin-btn'); if (ab) ab.classList.toggle('hidden', !d.isAdmin); }
@@ -856,7 +862,7 @@ const UI = {
     if (d.superCode) return false;                                   // super code already has every head and infinite tokens
     if (!HEADS.includes(h)) return false;                            // fused and custom heads are not in HEADS
     if (!(h.price > 0) || h.set === 'world' || String(h.id).startsWith('sr_')) return false;
-    return d.owned.includes(h.id);
+    return d.owned.includes(h.id) && Array.isArray(d.bought) && d.bought.includes(h.id);   // only heads you BOUGHT can be sold (not ones from packs, codes or gifts)
   },
   addSellBtn(card, h) {
     const b = document.createElement('button'); b.className = 'sell-btn hidden';
@@ -914,7 +920,7 @@ const UI = {
   sellHead(h) {
     if (!this.canSell(h)) return;
     const d = Save.data;
-    d.owned = d.owned.filter((x) => x !== h.id);
+    d.owned = d.owned.filter((x) => x !== h.id); if (Array.isArray(d.bought)) d.bought = d.bought.filter((x) => x !== h.id);
     if (d.equipped === h.id) d.equipped = 'mask';
     d.sold = d.sold || {}; d.sold[h.id] = Date.now();                // remembered so an old backup can't bring it back
     d.shards += this.sellPrice(h);
@@ -928,7 +934,7 @@ const UI = {
     if (d.owned.includes(h.id)) { d.equipped = h.id; Sfx.play('click'); }
     else if (h.set && !setOnSale(h.set)) { Sfx.play('deny'); return; }
     else if (h.streak || h.pocket || h.code || h.mprank || h.gift) { Sfx.play('deny'); return; }   // streak skins and Pocket Monsters can't be bought   // streak skins can't be bought, only earned
-    else if (d.shards >= h.price) { d.shards -= h.price; d.owned.push(h.id); d.equipped = h.id; if (Array.isArray(d.revoked)) d.revoked = d.revoked.filter((x) => x !== h.id); Save.gotHead(h.id); QUESTS.track('buyhead'); Sfx.play('buy'); }
+    else if (d.shards >= h.price) { d.shards -= h.price; d.owned.push(h.id); if (!Array.isArray(d.bought)) d.bought = []; if (!d.bought.includes(h.id)) d.bought.push(h.id); d.equipped = h.id; if (Array.isArray(d.revoked)) d.revoked = d.revoked.filter((x) => x !== h.id); Save.gotHead(h.id); QUESTS.track('buyhead'); Sfx.play('buy'); }
     else { Sfx.play('deny'); return; }
     Save.write();
     this.updateShop();

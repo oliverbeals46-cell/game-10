@@ -28,6 +28,7 @@ const Save = {
       best: {},        // best time per level (seconds)
       shardBest: {},   // most shards collected per level
       resume: null,    // { level, checkpoint, time, deaths, shards }: continue a level after closing the game
+      wipe: typeof WIPE_ID !== 'undefined' ? WIPE_ID : '', resetAt: typeof WIPE_AT !== 'undefined' ? WIPE_AT : 0, tokensV: true, collabPull1: true, petPull1: true, worldGift: true, adminFix: true, bought: [],
     };
   },
 
@@ -271,7 +272,19 @@ function petPull(d) {
   if (d.equipped && gone.has(d.equipped)) d.equipped = 'mask';
   return d;
 }
+// THE BIG RESET (Dec 17, 2026): EVERY save starts over from scratch, ONE time. Tokens, skins (even code skins),
+// levels, fusions, friends, trophies: all gone. Codes still exist and can be redeemed again.
+// Every copy of a save (main, backup, IndexedDB, old backup codes) is wiped before copies are merged, so nothing comes back.
+var WIPE_ID = 'bigreset-2026-12-17', WIPE_AT = 1766016000000;   // (Dec 18 2025 UTC is safely before any new save)
+function wipeCheck(d) {
+  if (!d || typeof d !== 'object' || d.wipe === WIPE_ID) return d;
+  const keep = { friendCode: d.friendCode };
+  for (const k of Object.keys(d)) delete d[k];
+  Object.assign(d, Save.defaults(), keep, { wipe: WIPE_ID, created: 0, savedAt: 0, resetAt: WIPE_AT, tokensV: true, collabPull1: true, petPull1: true, worldGift: true, adminFix: true, wipeNotice: true });
+  return d;
+}
 function mergeSaves(a, b) {
+  wipeCheck(a); wipeCheck(b);
   sudieMove(a); sudieMove(b); petPull(a); petPull(b);
   const okA = a && typeof a === 'object', okB = b && typeof b === 'object';
   if (!okA) return okB ? b : null;
@@ -309,6 +322,7 @@ function mergeSaves(a, b) {
   r.friendCode = newer.friendCode || older.friendCode;   // your friend code never changes
   { const seen = new Set(), fr = []; for (const f of [...arr(newer.friends), ...arr(older.friends)]) if (f && f.code && !seen.has(f.code)) { seen.add(f.code); fr.push(f); } r.friends = fr; }
   r.giftsSeen = [...new Set([...arr(newer.giftsSeen), ...arr(older.giftsSeen)])].slice(-200);
+  r.bought = [...new Set([...arr(newer.bought), ...arr(older.bought)])].filter((id) => r.owned.includes(id));   // heads you BOUGHT (only those can be sold)
   for (const k of ['srCode', 'v2', 'srRemoved', 'worldGift', 'superCode', 'collabUsed', 'bensOnly']) r[k] = !!(older[k] || newer[k]);
   // money: an old (pre-token) copy never brings shards back
   if (!newer.tokensV && older.tokensV) { r.shards = older.shards; r.shardsEarned = older.shardsEarned; r.oldShards = older.oldShards; }
