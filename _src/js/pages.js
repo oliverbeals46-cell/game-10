@@ -27,7 +27,8 @@ var MenuPages = {
 // Shop pages: sets are grouped into categories, only one category's tabs show at a time.
 var SHOP_CATS = [
   { id: 'coll', name: '🎭 Collections', sets: ['creepy', 'christmas', 'thanksgiving', 'nightmare', 'world', 'dogs', 'pocket'] },
-  { id: 'boss', name: '👑 Bosses & Places', sets: ['sudie', 'heist', 'jupiter', 'skullrun'] },
+  { id: 'boss', name: '👑 Bosses & Places', sets: ['sudie', 'sudie2', 'pibbleskins', 'heist', 'jupiter', 'skullrun'] },
+  { id: 'packsk', name: '🆕 Skin Packs', sets: ['neon', 'shadow', 'animals', 'emoji', 'goldgalaxy', 'crimson', 'mythic'] },
   { id: 'sport', name: '🏆 Sports', sets: ['sports', 'lg_football', 'lg_baseball', 'lg_soccer', 'lg_basketball'] },
   { id: 'earn', name: '🎖️ Rewards', sets: ['streak', 'mprank', 'gift'] },
   { id: 'packs', name: '🎁 Packs', sets: ['packs'] },
