@@ -149,7 +149,7 @@ function mulberry32(a) {
 function drawBackground(ctx, camX, camY, t) {
   const TH = THEME;
   if (TH.under) { drawUnderground(ctx, camX, camY, t, TH); return; }
-  if (TH.school) { drawSchoolBack(ctx, camX, camY, t); if (TH.night && typeof drawNightTint === 'function') drawNightTint(ctx, camX, camY, t); return; }
+  if (TH.school) { if (TH.bus && typeof drawBusInside === 'function') { drawBusInside(ctx, camX, camY, t); return; } drawSchoolBack(ctx, camX, camY, t); if (TH.night && typeof drawNightTint === 'function') drawNightTint(ctx, camX, camY, t); return; }
   if (TH.pibble) { drawPibbleBack(ctx, camX, camY, t); return; }
   if (TH.heist) { drawHeistBack(ctx, camX, camY, t); return; }   // Pibble Escape   // Sudie Spectacular
   const g = ctx.createLinearGradient(0, 0, 0, VIEW_H);

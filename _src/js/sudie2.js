@@ -30,9 +30,9 @@ var SUDIE2_LEVELS = [
   { base: 68 },
   { base: 70, boss: 'nightprin', name: 'THE NIGHT PRINCIPAL', title: 'Final Bell', room: 'roof', sign: 'THE NIGHT PRINCIPAL, the FINAL boss of Season 2, is on the roof. Bells, detention slips and the LOUDSPEAKER. This is it!' },
   // ---- FIELD TRIP: the class goes to the museum (daytime) ----
-  { base: 35, trip: true },
-  { base: 37, trip: true },
-  { base: 40, trip: true },
+  { base: 35, trip: true, bus: true },
+  { base: 37, trip: true, bus: true },
+  { base: 40, trip: true, bus: true },
   { base: 42, trip: true, boss: 'trex', name: 'T-REX BONES', title: 'Dinosaur Hall', room: 'museum', sign: 'T-REX BONES is past this gate. The dinosaur skeleton came ALIVE. Bone throws, ROARS and stomps that drop rocks!' },
   { base: 45, trip: true },
   { base: 47, trip: true },
@@ -40,7 +40,7 @@ var SUDIE2_LEVELS = [
   { base: 52, trip: true, boss: 'mummy', name: 'THE MUMMY', title: 'Ancient Egypt Wing', room: 'museum', sign: 'THE MUMMY is past this gate. Bandage wraps slow you down, scarab beetles fly, and sand pours from the ceiling!' },
   { base: 55, trip: true },
   { base: 57, trip: true },
-  { base: 60, trip: true },
+  { base: 60, trip: true, bus: true },
   { base: 64, trip: true, boss: 'schoolbus', name: 'THE BUS', title: 'Ride Home', room: 'parking', sign: 'THE BUS is past this gate: the school bus came alive and it does NOT want to drive you home. It CHARGES, honks, and throws backpacks. Jump over it!' },
 ];
 var isSudie2 = (n) => n >= SUDIE2_FIRST && n < SUDIE2_FIRST + SUDIE2_COUNT;
@@ -54,7 +54,7 @@ function buildSudie2Level(n) {
   def.number = n; def.sudie2 = i; def.trip = !!S.trip; def.diffN = k; def.title = sudie2Label(i); def.levelName = S.title || '';
   def.chases = []; def.droppers = []; def.decor = [];
   if (def.arena) { def.arena.school = true; def.arena.room = S.room || 'gym'; def.arena.night = true; def.arena.trip = !!S.trip; }
-  if (def.signs && def.signs.length) def.signs[0].text = S.trip ? (i === S2_LAST + 1 ? 'FIELD TRIP! The whole class is going to the MUSEUM. 12 levels, 3 bosses. Stay with the group!' : S.boss ? `Field Trip ${i - S2_LAST}: BOSS! ${S.name} is waiting.` : `Field Trip ${i - S2_LAST}: keep up with the class!`) : i === 1 ? 'SUDIE SEASON 2: AFTER DARK. You got locked in the school at NIGHT. 24 levels, 12 bosses. Find the way out!' : S.boss ? `Season 2 · ${i}: BOSS! ${S.name} is waiting.` : `Season 2 · ${i}: the dark halls. Keep moving.`;
+  if (def.signs && def.signs.length) def.signs[0].text = S.trip ? (i === S2_LAST + 1 ? 'FIELD TRIP! The whole class is on the BUS to the MUSEUM. 12 levels, 3 bosses. Hold on to the seats!' : S.bus ? `Field Trip ${i - S2_LAST}: on the BUS! Hop over the seats.` : S.boss ? `Field Trip ${i - S2_LAST}: BOSS! ${S.name} is waiting.` : `Field Trip ${i - S2_LAST}: keep up with the class!`) : i === 1 ? 'SUDIE SEASON 2: AFTER DARK. You got locked in the school at NIGHT. 24 levels, 12 bosses. Find the way out!' : S.boss ? `Season 2 · ${i}: BOSS! ${S.name} is waiting.` : `Season 2 · ${i}: the dark halls. Keep moving.`;
   return def;
 }
 for (let n = SUDIE2_FIRST; n < SUDIE2_FIRST + SUDIE2_COUNT; n++) LEVELS[n] = () => buildSudie2Level(n);
@@ -417,8 +417,8 @@ var STORY_SUDIE2 = {
     [['narr', 'The last hallway. The roof door is open. You can see the moon.'], ['you', 'Almost out. One more.']],
     [['narr', 'The roof. A HUGE shadow stands in front of the moon.'], ['you', 'Who... are you?'], ['boss:nightprin', 'I am the PRINCIPAL. And school... is NEVER... over.']],
     [['narr', 'FIELD TRIP DAY! The whole class gets on the bus to the City Museum.'], ['you', 'Finally. A day with NO tests.'], ['narr', 'The bus driver smiles. Kind of a weird smile.']],
-    [['narr', 'The museum is HUGE. Your teacher says: stay with the group!'], ['you', 'Where did everybody go?']],
-    [['narr', 'You hear a CRACK from the dinosaur hall.'], ['you', 'Bones are not supposed to move.']],
+    [['narr', 'The bus hits a HUGE bump. Backpacks fly everywhere.'], ['you', 'Hold on to the seats!']],
+    [['narr', 'Almost there! Climb over the seats to the front of the bus.'], ['you', 'Then... a CRACK from inside the museum. Bones are not supposed to move.']],
     [['narr', 'The giant T-Rex skeleton turns its head... and looks right at you.'], ['you', 'Nope. NOPE.']],
     [['narr', 'The Hall of Science. Robots, rockets and a Tesla coil.'], ['you', 'Do NOT touch anything.']],
     [['narr', 'The space exhibit. A rocket rumbles all by itself.'], ['you', 'Who pressed the button?!']],
@@ -426,7 +426,7 @@ var STORY_SUDIE2 = {
     [['narr', 'A golden coffin creaks open...'], ['you', 'Please be empty. Please be empty.']],
     [['narr', 'The Mummy is beaten. The museum is closing. The bus is outside.'], ['you', 'Time to go home!']],
     [['narr', 'The gift shop. Everything is shaking.'], ['you', 'Why are the snow globes shaking?']],
-    [['narr', 'The parking lot. The school bus honks. By itself.'], ['you', 'Uh... where is the bus driver?']],
+    [['narr', 'Everyone gets on the bus to go home. The doors SLAM shut. The bus starts driving... with NO driver.'], ['you', 'Uh... where is the bus driver?!']],
     [['narr', 'The bus revs its engine. Its headlights glow red.'], ['boss:schoolbus', 'HONK HONK! NOBODY... GOES... HOME!']],
   ],
   boss: {
@@ -732,3 +732,40 @@ HEADS.push(
   { id: 'sd2_mummy', set: 'sudie2', name: 'The Mummy', price: 6500, accent: '#e8dcb8', perk: 'Field Trip boss. All wrapped up: survives one hit per checkpoint', stats: { shield: 1 } },
   { id: 'sd2_schoolbus', set: 'sudie2', name: 'The Bus', price: 9000, accent: '#ffc820', perk: 'The FINAL Field Trip boss. VROOM: faster running and longer dashes', stats: { speed: 1.12, dash: 1.2 } },
 );
+
+// INSIDE THE SCHOOL BUS: green seats, the windows with the world zooming past, handrails, the aisle
+function drawBusInside(ctx, camX, camY, t) {
+  ctx.fillStyle = '#e8e4d8'; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  const wy = 70 - camY * 0.08, wh = 150, sp = 210, ox = ((camX * 0.3) % sp + sp) % sp;
+  // the windows, with the outside world going by FAST
+  for (let i = -1; i < VIEW_W / sp + 2; i++) {
+    const x = i * sp - ox + 20;
+    ctx.save(); ctx.beginPath(); Draw.rr(ctx, x, wy, sp - 40, wh, 14); ctx.clip();
+    const g = ctx.createLinearGradient(0, wy, 0, wy + wh); g.addColorStop(0, '#6ab8ff'); g.addColorStop(1, '#c8e8ff'); ctx.fillStyle = g; ctx.fillRect(x, wy, sp, wh);
+    const scroll = t * 420 + camX * 0.6;
+    ctx.fillStyle = 'rgba(255,255,255,0.9)'; for (let k = 0; k < 3; k++) { const cx = ((k * 260 - scroll * 0.15) % 700 + 700) % 700 - 100; Draw.ell(ctx, x + (cx % (sp)), wy + 30 + k * 12, 26, 9); }
+    ctx.fillStyle = '#5aa84a'; ctx.fillRect(x, wy + wh - 40, sp, 40);
+    for (let k = 0; k < 6; k++) { const tx = x + (((k * 97 - scroll) % 300) + 300) % 300 - 40; ctx.fillStyle = '#7a4a2a'; ctx.fillRect(tx + 8, wy + wh - 70, 6, 34); ctx.fillStyle = '#2a8a3a'; Draw.circ(ctx, tx + 11, wy + wh - 78, 16); }   // trees zooming by
+    ctx.fillStyle = 'rgba(255,255,255,0.25)'; Draw.poly(ctx, [x, wy, x + 40, wy, x, wy + 60]);
+    ctx.restore();
+    ctx.strokeStyle = '#9a9890'; ctx.lineWidth = 6; ctx.beginPath(); Draw.rr(ctx, x, wy, sp - 40, wh, 14); ctx.stroke();
+    ctx.fillStyle = '#9a9890'; ctx.fillRect(x, wy + 70, sp - 40, 5);
+  }
+  // the handrail along the ceiling
+  ctx.fillStyle = '#b8b8c0'; ctx.fillRect(0, 30 - camY * 0.08, VIEW_W, 6);
+  // rows of green bus seats
+  const sy = 250 - camY * 0.08, sw = 150, so = ((camX * 0.3) % sw + sw) % sw;
+  for (let i = -1; i < VIEW_W / sw + 2; i++) {
+    const x = i * sw - so;
+    ctx.fillStyle = '#1e6a3a'; Draw.rr(ctx, x + 10, sy, 26, 130, 8); ctx.fill();                              // seat back
+    ctx.fillStyle = '#2a8a4a'; Draw.rr(ctx, x + 14, sy + 6, 18, 118, 6); ctx.fill();
+    ctx.fillStyle = '#2a8a4a'; Draw.rr(ctx, x + 30, sy + 92, 100, 26, 8); ctx.fill();                         // the bench
+    ctx.fillStyle = '#c8c8d0'; ctx.fillRect(x + 8, sy - 6, 30, 6);                                             // the metal top bar
+    ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.fillRect(x + 30, sy + 118, 100, 8);
+    if ((i + Math.floor(camX * 0.3 / sw)) % 3 === 0) { ctx.fillStyle = ['#c8102e', '#2a6ad8', '#ff8a1a'][Math.abs(i) % 3]; Draw.rr(ctx, x + 70, sy + 66, 28, 30, 6); ctx.fill(); }   // a backpack on the seat
+  }
+  ctx.fillStyle = '#5a5a62'; ctx.fillRect(0, sy + 130, VIEW_W, VIEW_H);   // the aisle floor
+  ctx.fillStyle = '#4a4a52'; for (let x = -((camX * 0.3) % 40); x < VIEW_W; x += 40) ctx.fillRect(x, sy + 130, 2, VIEW_H);
+  // bumpy ride!
+  if (Math.sin(t * 1.7) > 0.97) { ctx.fillStyle = 'rgba(0,0,0,0.04)'; ctx.fillRect(0, 0, VIEW_W, VIEW_H); }
+}
