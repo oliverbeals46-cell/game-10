@@ -121,21 +121,38 @@ const Arena = {
   init_hoops(g) { g.time = 45; g.power = 0; g.charging = false; g.ball = null; this.newHoop(g); },
   newHoop(g) {
     g.hx = 620 + Math.random() * 260; g.hy = 180 + Math.random() * 140; g.far = g.hx > 780;
-    // the exact power for a swish (shown as a green zone on the meter)
-    const a = -0.95, dx = g.hx - 4 - 150, dy = g.hy - 380, v2 = 900 * dx * dx / (2 * Math.cos(a) ** 2 * (dy - Math.tan(a) * dx));
-    g.need = Math.max(0.05, Math.min(0.95, (Math.sqrt(Math.max(1, v2)) - 380) / 620));
+    // the exact power for a perfect swish: found by FLYING the ball with the same physics the game uses
+    // (shown as the green zone on the meter, so the green zone is always right)
+    // (the best shot drops through the middle and stays as FAR as possible from the rim and the backboard)
+    let best = 0.5, bestScore = -1e9;
+    const rims = [[g.hx - 31, g.hy], [g.hx + 23, g.hy]], bl = g.hx + 18;
+    for (let i = 0; i <= 500; i++) {
+      const pw = i / 500, sp = 380 + pw * 620; let x = 150, y = 380, vx = Math.cos(-0.95) * sp, vy = Math.sin(-0.95) * sp, clear = 1e9; const h = 1 / 240;
+      for (let k = 0; k < 2400; k++) {
+        const py = y; vy += 900 * h; x += vx * h; y += vy * h;
+        for (const [rx, ry] of rims) clear = Math.min(clear, Math.hypot(x - rx, y - ry));
+        if (x + 12 > bl && y > g.hy - 75 && y < g.hy + 25) clear = Math.min(clear, 0);
+        if (vy > 0 && py < g.hy && y >= g.hy) { const sc = x > g.hx - 27 && x < g.hx + 19 ? clear - Math.abs(x - (g.hx - 4)) * 0.3 : -1e6 - Math.abs(x - (g.hx - 4)); if (sc > bestScore) { bestScore = sc; best = pw; } break; }
+        if (y > 600 || x > 1200) break;
+      }
+    }
+    g.need = best;
   },
   press_hoops(g, down) {
-    if (g.ball) return;
+    if (g.ball || g.ret) return;
     if (down) { g.charging = true; g.power = 0; g.dir = 1; }
     else if (g.charging) {
-      g.charging = false; const sp = 380 + g.power * 620, a = -0.95;
+      g.charging = false;
+      // let go in the GREEN = a perfect shot. Close to the green = pulled most of the way to perfect.
+      const off = g.power - g.need; let pw = g.power;
+      if (Math.abs(off) <= 0.06) pw = g.need; else if (Math.abs(off) <= 0.14) pw = g.need + off * 0.4;
+      const sp = 380 + pw * 620, a = -0.95;
       g.ball = { x: 150, y: 380, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, scored: false }; Sfx.play('swing');
     }
   },
   step_hoops(g, dt) {
     g.time -= dt; g.info = `⏱ ${Math.max(0, g.time).toFixed(0)}s`;
-    if (g.charging) { g.power += g.dir * dt * 1.4; if (g.power > 1) { g.power = 1; g.dir = -1; } if (g.power < 0) { g.power = 0; g.dir = 1; } }
+    if (g.charging) { g.power += g.dir * dt * 0.95; if (g.power > 1) { g.power = 1; g.dir = -1; } if (g.power < 0) { g.power = 0; g.dir = 1; } }
     const b = g.ball;
     if (b) {
       // real physics in small steps: the BACKBOARD and the RIM bounce the ball (bank shots work!)
@@ -162,10 +179,12 @@ const Arena = {
         // the floor
         if (b.y + R > 470) { b.y = 470 - R; b.vy = -Math.abs(b.vy) * 0.55; b.vx *= 0.8; if (Math.abs(b.vy) > 80) Sfx.play('bump'); }
       }
-      if (g.ball && b.scored && b.y > g.hy + 60) { this.newHoop(g); g.ball = null; }   // made it: next shot right away
-      if (g.ball && (b.y > this.H + 40 || b.x > this.W + 40 || b.x < -40 || b.age > 4 || (b.y + R >= 469 && Math.abs(b.vy) < 60 && b.age > 1))) { if (!b.scored) this.say(b.rim ? 'RIMMED OUT!' : 'MISS', 0.8); else this.newHoop(g); g.ball = null; }
+      // the ball comes RIGHT BACK to you (a quick bounce pass) as soon as the shot is over
+      const done = g.ball && ((b.scored && b.y > g.hy + 50) || b.y > this.H + 40 || b.x > this.W + 40 || b.x < -40 || b.age > 2.6 || (!b.scored && b.y > g.hy + 40 && b.vy > 0 && (b.x > g.hx + 30 || b.age > 1.4)) || (b.y + R >= 469 && b.age > 0.8));
+      if (done) { if (!b.scored) this.say(b.rim ? 'RIMMED OUT!' : 'MISS', 0.8); g.ret = { x: Math.max(20, Math.min(this.W - 20, b.x)), y: Math.min(460, b.y), t: 0, made: b.scored }; g.ball = null; }
     }
-    if (g.time <= 0 && !g.ball) this.finish(g.score >= 20 ? 'ON FIRE!' : 'Nice shooting!');
+    if (g.ret) { g.ret.t += dt / 0.4; if (g.ret.t >= 1) { if (g.ret.made) this.newHoop(g); g.ret = null; } }   // the pass back takes 0.4 seconds
+    if (g.time <= 0 && !g.ball && !g.ret) this.finish(g.score >= 20 ? 'ON FIRE!' : 'Nice shooting!');
   },
   draw_hoops(ctx, g) {
     this.sky(ctx, '#0a0614', '#1a1030'); this.lights(ctx, [160, 480, 800], 26); this.crowd(ctx, 150, 4, 150);
@@ -187,11 +206,12 @@ const Arena = {
     ctx.strokeStyle = '#ff5a1a'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(g.hx - 4, g.hy, 27, 5, 0, 0, Math.PI * 2); ctx.stroke();
     if (g.far) { ctx.fillStyle = '#ffd04a'; ctx.font = '900 16px Nunito'; ctx.textAlign = 'center'; ctx.fillText('3 POINTER!', g.hx, g.hy - 84); }
     this.player(ctx, 130, 470, 2.4, g.charging ? 1 : 0.2);
-    const b = g.ball, bx = b ? b.x : 150, by = b ? b.y : 380;
+    const b = g.ball; let bx = b ? b.x : 150, by = b ? b.y : 380;
+    if (g.ret) { const k = Math.min(1, g.ret.t), e = 1 - (1 - k) * (1 - k); bx = g.ret.x + (150 - g.ret.x) * e; by = g.ret.y + (380 - g.ret.y) * e - Math.sin(k * Math.PI) * 60 + (k < 0.5 ? Math.abs(Math.sin(k * Math.PI * 2)) * 0 : 0); }   // the bounce pass back to you
     if (b) { b.tr = b.tr || []; b.tr.push([bx, by]); if (b.tr.length > 10) b.tr.shift(); this.trail(ctx, b.tr, '#ff8a2a', 11); this.shadow(ctx, bx, 470, 10); }
-    ctx.save(); ctx.translate(bx, by); ctx.rotate(g.t * (b ? 8 : 0)); const bg = ctx.createRadialGradient(-4, -4, 2, 0, 0, 13); bg.addColorStop(0, '#ffb060'); bg.addColorStop(1, '#d8601a'); ctx.fillStyle = bg; Draw.circ(ctx, 0, 0, 12);
+    ctx.save(); ctx.translate(bx, by); ctx.rotate(g.t * (b || g.ret ? 8 : 0)); const bg = ctx.createRadialGradient(-4, -4, 2, 0, 0, 13); bg.addColorStop(0, '#ffb060'); bg.addColorStop(1, '#d8601a'); ctx.fillStyle = bg; Draw.circ(ctx, 0, 0, 12);
     ctx.strokeStyle = '#3a1a08'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.stroke(); Draw.line(ctx, -12, 0, 12, 0); Draw.line(ctx, 0, -12, 0, 12); ctx.restore();
-    if (g.charging) this.meter(ctx, 80, 500, 220, g.power, 'POWER: let go in the GREEN!', [g.need - 0.04, g.need + 0.04]);
+    if (g.charging) this.meter(ctx, 80, 500, 220, g.power, 'POWER: let go in the GREEN = perfect shot!', [g.need - 0.06, g.need + 0.06]);
   },
 
   // ================= ⚾ HOME RUN DERBY =================
