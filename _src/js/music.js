@@ -52,11 +52,14 @@ var Jukebox = {
   auto(def) {
     if (!def) return 'graveyard';
     if (def.rush || (def.arena && def.arena.mania)) return 'rush';
-    if (def.sudie2) return 'midnight'; if (def.sudie) return 'school'; if (def.pibble) return 'pibble'; if (def.heist) return 'neon';
+    if (def.sudie2) return def.trip ? 'school' : 'midnight'; if (def.sudie) return 'school'; if (def.pibble) return 'pibble'; if (def.heist) return 'neon';
     const n = def.number || 1; return n > 130 ? 'throne' : n > 60 ? 'storm' : 'graveyard';
   },
   song(def) { const S = this.st(); return S.pick !== 'auto' && TUNES[S.pick] ? S.pick : this.auto(def); },
   preview: null,
+  menuSong() {   // music keeps playing on the menus (your picked song, or the main theme)
+    try { const S = this.st(); if (!S.level || (Game.world && Game.state !== 'menu')) return; const id = S.pick !== 'auto' && TUNES[S.pick] ? S.pick : (Sfx.musicName && TUNES[Sfx.musicName] ? Sfx.musicName : 'graveyard'); if (Sfx.musicName !== id) { Sfx.stopMusic(); setTimeout(() => Sfx.startMusic(id), 80); } } catch (e) {}
+  },
   open() {
     let el = document.getElementById('juke-pop');
     if (!el) { el = document.createElement('div'); el.id = 'juke-pop'; el.className = 'pets-pop'; document.body.appendChild(el); }
@@ -77,7 +80,7 @@ var Jukebox = {
     el.querySelector('.j-level').onclick = () => { S.level = !S.level; Save.write(); this.open(); };
     el.querySelector('.j-boss').onclick = () => { S.boss = !S.boss; Save.write(); this.open(); };
     el.querySelector('.j-auto').onclick = () => { S.pick = 'auto'; Save.write(); this.open(); };
-    el.querySelector('.pets-close').onclick = () => { Sfx.play('click'); if (!Game.world) Sfx.stopMusic(); el.remove(); };
+    el.querySelector('.pets-close').onclick = () => { Sfx.play('click'); el.remove(); if (!Game.world) this.menuSong(); };
   },
 };
 // music in the levels (not just boss fights), and your picked song in boss fights if you want
@@ -93,6 +96,12 @@ var Jukebox = {
     try { const S = Jukebox.st(); if (S.boss && S.pick !== 'auto' && TUNES[S.pick] && !TUNES[name] && typeof Game !== 'undefined' && Game.world) name = S.pick; } catch (e) {}
     return sm.call(this, name);
   };
+  // back to the menu: the menu music starts again
+  const ex = Game.exitToLevels;
+  Game.exitToLevels = function () { const r = ex.apply(this, arguments); setTimeout(() => { if (!Game.world || Game.state === 'menu') Jukebox.menuSong(); }, 1700); return r; };
+  // the first tap anywhere starts the menu music (browsers only allow sound after a tap)
+  const first = () => { document.removeEventListener('pointerdown', first, true); setTimeout(() => { try { Sfx.init(); } catch (e) {} if (!Game.world) Jukebox.menuSong(); }, 300); };
+  document.addEventListener('pointerdown', first, true);
   // after a boss is beaten, the level song comes back
   const bd = Game.onBossDefeated;
   Game.onBossDefeated = function () {

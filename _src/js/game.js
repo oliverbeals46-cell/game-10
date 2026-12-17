@@ -142,7 +142,7 @@ const Game = {
     const lit = this.checkpoints.filter((c) => c.lit).length;
     Save.setResume({ level: this.levelNum, checkpoint: lit, time: this.stats.time, deaths: this.stats.deaths, shards: this.stats.shards, taken: this.taken });
   },
-  exitToLevels() { if (this.mp) { MP.leave(); return; } if (this.def && this.def.custom) { this.state = 'menu'; this.world = null; Sfx.stopMusic(); Art.applyTheme(themeForLevel(1)); this.menuDummy = this.makeDummy(Save.data.equipped); Maker.open(); return; } const rush = this.def && this.def.rush, s2 = this.def && this.def.sudie2, sudie = this.def && this.def.sudie, pib = this.def && this.def.pibble, hst = this.def && this.def.heist; this.saveResume(); this.state = 'menu'; this.world = null; Sfx.stopMusic(); Save.write(); Art.applyTheme(themeForLevel(1)); this.menuDummy = this.makeDummy(Save.data.equipped); if (rush) UI.openSudie(rush); else if (s2) UI.openSudie(2); else if (sudie) UI.openSudie(); else if (pib) openPibble(); else if (hst) openHeist(); else UI.openLevels(); },
+  exitToLevels() { if (this.mp) { MP.leave(); return; } if (this.def && this.def.custom) { this.state = 'menu'; this.world = null; Sfx.stopMusic(); Art.applyTheme(themeForLevel(1)); this.menuDummy = this.makeDummy(Save.data.equipped); Maker.open(); return; } const rush = this.def && this.def.rush, s2 = this.def && this.def.sudie2, sudie = this.def && this.def.sudie, pib = this.def && this.def.pibble, hst = this.def && this.def.heist; this.saveResume(); this.state = 'menu'; this.world = null; Sfx.stopMusic(); Save.write(); Art.applyTheme(themeForLevel(1)); this.menuDummy = this.makeDummy(Save.data.equipped); if (rush) UI.openSudie(rush); else if (s2) UI.openSudie(s2 > S2_LAST ? 3 : 2); else if (sudie) UI.openSudie(); else if (pib) openPibble(); else if (hst) openHeist(); else UI.openLevels(); },
   quitToMenu() { if (this.mp) { MP.leave(); return; } this.saveResume(); this.state = 'menu'; this.world = null; Art.applyTheme(themeForLevel(1)); Sfx.stopMusic(); Save.write(); this.menuDummy = this.makeDummy(Save.data.equipped); UI.refreshMenu(); UI.show('menu'); },
 
   /* ---------------- main loop ---------------- */
@@ -859,7 +859,7 @@ const Game = {
     // level + checkpoint label (top-center)
     const lit = this.checkpoints.filter((c) => c.lit).length;
     ctx.font = '700 12px Nunito, sans-serif'; ctx.textAlign = 'center';
-    const label = this.def.custom ? `MY LEVEL: ${this.def.levelName}   ·   Checkpoint ${lit} / ${this.checkpoints.length}   ·   Tokens ${this.stats.shards} / ${this.shardTotal}` : this.def.holiday ? `${this.def.title}   ·   Tokens ${this.stats.shards} / ${this.shardTotal}` : `${this.def.sudie2 ? 'Sudie Season 2 · ' + this.def.sudie2 : this.def.sudie ? 'Sudie ' + this.def.sudie : this.def.pibble ? 'Pibble ' + this.def.pibble : this.def.heist ? 'Palm Bay ' + this.def.heist : 'Level ' + this.def.number}   ·   Checkpoint ${lit} / ${this.checkpoints.length}   ·   Tokens ${this.stats.shards} / ${this.shardTotal}`;
+    const label = this.def.custom ? `MY LEVEL: ${this.def.levelName}   ·   Checkpoint ${lit} / ${this.checkpoints.length}   ·   Tokens ${this.stats.shards} / ${this.shardTotal}` : this.def.holiday ? `${this.def.title}   ·   Tokens ${this.stats.shards} / ${this.shardTotal}` : `${this.def.sudie2 ? 'Sudie ' + sudie2Label(this.def.sudie2) : this.def.sudie ? 'Sudie ' + this.def.sudie : this.def.pibble ? 'Pibble ' + this.def.pibble : this.def.heist ? 'Palm Bay ' + this.def.heist : 'Level ' + this.def.number}   ·   Checkpoint ${lit} / ${this.checkpoints.length}   ·   Tokens ${this.stats.shards} / ${this.shardTotal}`;
     const lw = ctx.measureText(label).width + 24;
     ctx.fillStyle = 'rgba(8,5,16,0.55)'; Draw.rr(ctx, VIEW_W / 2 - lw / 2, 14, lw, 26, 9); ctx.fill();
     ctx.fillStyle = '#d8ccf0'; ctx.fillText(label, VIEW_W / 2, 28);
@@ -912,7 +912,7 @@ const Game = {
       ctx.fillText(mania ? this.maniaTitle : this.def.arena.name, VIEW_W / 2, 180);
       clearGlow(ctx);
       ctx.fillStyle = mania && this.maniaSub === 'FINAL BOSS' ? '#ffd040' : '#c9b8f0'; ctx.font = mania ? '900 20px Nunito, sans-serif' : '700 15px Nunito, sans-serif';
-      ctx.fillText(mania ? this.maniaSub : this.def.arena.mp ? 'Co-op Boss Fight' : this.def.custom ? 'Boss of your own level' : this.def.holiday ? 'Holiday Exclusive Boss' : this.def.sudie2 ? `Sudie Season 2 · Level ${this.def.sudie2}` : this.def.sudie ? `Sudie Spectacular · Level ${this.def.sudie}` : this.def.pibble ? `Pibble Escape · Level ${this.def.pibble}` : this.def.heist ? `Palm Bay Heist · Level ${this.def.heist}` : `Boss of Level ${this.def.number}`, VIEW_W / 2, 225);
+      ctx.fillText(mania ? this.maniaSub : this.def.arena.mp ? 'Co-op Boss Fight' : this.def.custom ? 'Boss of your own level' : this.def.holiday ? 'Holiday Exclusive Boss' : this.def.sudie2 ? `Sudie ${sudie2Label(this.def.sudie2)}` : this.def.sudie ? `Sudie Spectacular · Level ${this.def.sudie}` : this.def.pibble ? `Pibble Escape · Level ${this.def.pibble}` : this.def.heist ? `Palm Bay Heist · Level ${this.def.heist}` : `Boss of Level ${this.def.number}`, VIEW_W / 2, 225);
       ctx.globalAlpha = 1;
     }
     if (this.titleT > 0 && !(this.bossTitleT > 0 && this.bossTitleT < 3)) {   // (never on top of the boss's name)
@@ -920,7 +920,7 @@ const Game = {
       ctx.globalAlpha = Math.max(0, a);
       ctx.fillStyle = '#e8e0cc'; ctx.font = '64px Creepster, Nunito, cursive';
       setGlow(ctx, '#c8102e', 18);
-      ctx.fillText(this.def.custom ? 'MY LEVEL' : this.def.sudie2 ? `SEASON 2 - ${this.def.sudie2}` : this.def.sudie ? `SUDIE ${this.def.sudie}` : this.def.pibble ? `PIBBLE ${this.def.pibble}` : this.def.heist ? `PALM BAY ${this.def.heist}` : `LEVEL ${this.def.number}`, VIEW_W / 2, 170);
+      ctx.fillText(this.def.custom ? 'MY LEVEL' : this.def.sudie2 ? sudie2Label(this.def.sudie2, true) : this.def.sudie ? `SUDIE ${this.def.sudie}` : this.def.pibble ? `PIBBLE ${this.def.pibble}` : this.def.heist ? `PALM BAY ${this.def.heist}` : `LEVEL ${this.def.number}`, VIEW_W / 2, 170);
       clearGlow(ctx);
       ctx.fillStyle = '#c9b8f0'; ctx.font = '700 15px Nunito, sans-serif';
       ctx.fillText(this.def.levelName ? `"${this.def.levelName}"` : this.def.arena ? 'A boss waits at the end...' : 'Reach the portal!', VIEW_W / 2, 215);
