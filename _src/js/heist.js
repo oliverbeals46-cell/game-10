@@ -2,8 +2,8 @@
 // like the one everyone is waiting for, but with no real game's names, logos or people). 12 levels across rooftops,
 // docks, the swamp and a skyscraper, with 3 bosses, a story, and the Palm Bay skin pack in the Heads Shop.
 // Level numbers 5001-5012 (saved as l5001 ... l5012).
-const HEIST_FIRST = 5001, HEIST_COUNT = 12;
-function isHeist(n) { return n >= 5001 && n < 5013; }   // (plain numbers: other files ask before this file loads)
+const HEIST_FIRST = 5001, HEIST_COUNT = 20;   // Chapter 1: 1–12. Chapter 2 (the Mega Update): 13–20
+function isHeist(n) { return n >= 5001 && n < 5021; }   // (plain numbers: other files ask before this file loads)
 const HEIST_LEVELS = [
   { base: 33, story: 'Palm Bay. Neon lights, palm trees, and a city that never sleeps. Somebody stole the city\'s Golden Flamingo, and you\'re the only one fast enough to get it back.' },
   { base: 36, story: 'Rooftop to rooftop under the pink sky. The thieves left a trail of gold glitter.' },
@@ -20,8 +20,19 @@ const HEIST_LEVELS = [
   { base: 57, story: 'Up the side of Palm Tower, floor by floor. You can see the whole city from here.' },
   { base: 58, boss: 'kingpin', name: 'THE KINGPIN', title: 'Top Floor', sign: 'THE KINGPIN is past this gate. He throws stacks of cash, calls his drones, and charges at you. Get the Golden Flamingo back!',
     story: 'The top floor. A white suit, gold chains, sunglasses at night. THE KINGPIN is holding the Golden Flamingo. "You came all this way... for a FLAMINGO?"' },
+  // ---- CHAPTER 2: THE NEON QUEEN ----
+  { base: 59, story: 'CHAPTER 2. A week later, the Golden Flamingo is stolen AGAIN. This time the thieves left a glowing pink feather... and a ticket to a boat party.' },
+  { base: 61, story: 'The beach at night. Lifeguard towers, tiki torches and a party boat out on the water. Something big is swimming under it.' },
+  { base: 62, story: 'Across the pier, over the boats. A shark fin cuts through the water right next to you.' },
+  { base: 63, boss: 'greatwhite', name: 'THE GREAT WHITE', title: 'Jaws of Palm Bay', sign: 'THE GREAT WHITE is past this gate. Torpedoes, falling ANCHORS and tidal waves (jump them!). He bites HARD.',
+    story: 'A GIANT shark in a captain\'s hat leaps out of the bay. "Ahoy! This is MY boat party!"' },
+  { base: 66, story: 'The shark is beaten. Its captain\'s log says: "Deliver the Flamingo to THE NEON QUEEN. Club Neon, midnight."' },
+  { base: 68, story: 'The Neon District. Every sign blinks, every street hums with bass. Club Neon is at the very top.' },
+  { base: 69, story: 'Up the giant neon signs, letter by letter. The music gets LOUDER.' },
+  { base: 72, boss: 'neonqueen', name: 'THE NEON QUEEN', title: 'Club Neon', sign: 'THE NEON QUEEN is past this gate. Falling DISCO BALLS, laser shows and BASS DROPS. Dance or get dropped!',
+    story: 'The dance floor lights up. A crown, neon shades and a microphone: THE NEON QUEEN. "You want the Flamingo? You have to DANCE for it."' },
 ];
-const HEIST_END = 'The Kingpin drops the Golden Flamingo. You catch it and jump off Palm Tower onto a parachute, floating down over the neon city as the sun comes up. Palm Bay is saved, and everybody knows your name.';
+const HEIST_END = 'THE NEON QUEEN drops the Golden Flamingo, and the music stops. You grab it and ride a jet ski across the bay as the sun comes up. Palm Bay is saved... AGAIN. Chapter 2: COMPLETE!';
 
 function buildHeistLevel(n) {
   const S = HEIST_LEVELS[n - HEIST_FIRST], k = S.base, saved = BOSSES[k];
@@ -32,7 +43,7 @@ function buildHeistLevel(n) {
   def.number = n; def.heist = i; def.diffN = k; def.title = `Palm Bay ${i}`; def.levelName = S.title || '';
   def.chases = []; def.decor = [];
   if (def.arena) def.arena.heist = true;
-  if (def.signs && def.signs.length) def.signs[0].text = i === 1 ? 'PALM BAY HEIST! Get back the Golden Flamingo. 12 levels, 3 bosses.' : S.boss ? `Palm Bay ${i}: BOSS level! ${S.name} is waiting.` : `Palm Bay ${i}: keep moving!`;
+  if (def.signs && def.signs.length) def.signs[0].text = i === 1 ? 'PALM BAY HEIST! Get back the Golden Flamingo. 20 levels, 5 bosses (Chapter 2 is NEW!).' : S.boss ? `Palm Bay ${i}: BOSS level! ${S.name} is waiting.` : `Palm Bay ${i}: keep moving!`;
   return def;
 }
 for (let n = HEIST_FIRST; n < HEIST_FIRST + HEIST_COUNT; n++) LEVELS[n] = () => buildHeistLevel(n);
