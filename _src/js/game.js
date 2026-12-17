@@ -481,7 +481,8 @@ const Game = {
 
   // Shards are collected in levels (and dropped by monsters). They buy heads in the shop.
   collectShard(s) {
-    let val = (s.small ? s.value * this.player.st.shardMul : s.value) * this.player.st.cash;   // Pie Phantom: small shards worth 2; Cash: all shards x1.5
+    let val = (s.small ? s.value * this.player.st.shardMul : s.value) * this.player.st.cash;
+    val *= 3;   // MORE TOKENS: every token pickup is worth 3x   // Pie Phantom: small shards worth 2; Cash: all shards x1.5
     this.shardCarry = (this.shardCarry || 0) + val; val = Math.floor(this.shardCarry + 1e-9); this.shardCarry -= val;   // only whole shards (the leftover half is kept for the next one)
     if (this.def.custom) val = 0;   // MY LEVELS: tokens are just for fun (no free tokens from homemade levels)
     Save.data.shards += val;
@@ -534,7 +535,12 @@ const Game = {
     this.burst(this.finish.x, this.finish.y - 60, 30, '#ffd84d', 320);
     this.toast('LEVEL COMPLETE!', 3);
     if (this.def.custom) { Save.data.resume = null; this.finishT = 1.8; return; }   // a homemade level: no unlocks or records
-    try { Progress.addXP((this.def.arena ? 250 : 100) + (this.stats.shards || 0), 'level'); } catch (e) { /* */ }   // XP: beating a level (+ every token you grabbed)
+    try { Progress.addXP((this.def.arena ? 250 : 100) + (this.stats.shards || 0), 'level'); } catch (e) { /* */ }
+    {   // MORE TOKENS: a token bonus for beating a level (big the first time, smaller on replays)
+      const first = !Save.data.levels[this.key], n = Math.min(this.def.number || 1, 140), bonus = first ? 150 + n * 10 + (this.def.arena ? 300 : 0) : 60 + (this.def.arena ? 60 : 0);
+      Save.data.shards += bonus; Save.data.shardsEarned = (Save.data.shardsEarned || 0) + bonus; this.levelBonus = bonus;
+      setTimeout(() => { try { this.toast(`+${bonus} TOKENS for beating the level!`, 3); } catch (e) {} }, 900);
+    }   // XP: beating a level (+ every token you grabbed)
     // new attacks unlock every 20 levels (Level 20, 40, ...)
     // ...but ONLY if you beat every level before this one too (no skipping ahead with a code)
     this.wasBeaten = !!Save.data.levels[this.key];
