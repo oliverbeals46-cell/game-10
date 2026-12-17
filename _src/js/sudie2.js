@@ -510,3 +510,76 @@ HEADS.push(
   { id: 'sd2_thetest', set: 'sudie2', name: 'The Test', price: 7000, accent: '#e0202a', perk: 'Season 2 boss. You studied: the Wisp Bolt recharges faster', stats: { boltCd: 0.8 } },
   { id: 'sd2_douglas', set: 'sudie2', name: 'Miss Douglas', price: 8000, accent: '#7a3a9a', perk: 'Season 2 boss. A teacher: faster slashes and +15% damage', stats: { atkCd: 0.9, dmg: 1.15 } },
 );
+
+// ======================= SUDIE EXTRAS (both seasons) =======================
+// 1) SUDIE BOSS RUSH: every boss of a season, one after another (sometimes TWO at once). Uses the Boss Mania system.
+Object.assign(HOLIDAY, {
+  1003: { id: 'sudierush1', hide: true, season: 'Sudie Boss Rush', icon: '🦁', title: 'Sudie Boss Rush: Season 1', mania: true, arenaName: 'SUDIE BOSS RUSH',
+    sign: 'SUDIE BOSS RUSH (Season 1)! Every Season 1 boss, one after another. Sometimes TWO at once! If you die, you restart the wave you were on. The last one is JEFFERY.',
+    waves: [['editgod'], ['ben'], ['silas', 'oliver'], ['lucy'], ['calvin', 'besoo'], ['beni'], ['noah'], ['james'], ['jeffery']],
+    winTitle: 'SEASON 1 BOSS RUSH BEATEN!', winToast: 'BOSS RUSH BEATEN! JEFFERY HAS FALLEN!', finalTitle: 'FINAL BOSS: THE GIANT', winText: 'You beat EVERY Season 1 boss in a row. Nobody at Sudie can stop you now!', reward: 1500 },
+  1004: { id: 'sudierush2', hide: true, season: 'Sudie Boss Rush', icon: '🌙', title: 'Sudie Boss Rush: Season 2', mania: true, arenaName: 'AFTER DARK BOSS RUSH',
+    sign: 'AFTER DARK BOSS RUSH (Season 2)! Every Season 2 boss, one after another. Sometimes TWO at once! The last one is THE NIGHT PRINCIPAL.',
+    waves: [['meatloaf'], ['coachbot', 'shush'], ['erupto'], ['hallmon'], ['silas2', 'besoo2'], ['thetest'], ['douglas'], ['noah2', 'james2'], ['nightprin']],
+    winTitle: 'SEASON 2 BOSS RUSH BEATEN!', winToast: 'BOSS RUSH BEATEN! THE NIGHT PRINCIPAL HAS FALLEN!', finalTitle: 'FINAL BOSS: THE NIGHT PRINCIPAL', winText: 'You beat EVERY Season 2 boss in a row, at midnight. LEGEND.', reward: 2500 },
+});
+for (const n of [1003, 1004]) {
+  LEVELS[n] = () => { const d = buildHolidayLevel(n); d.decor = []; d.arena.school = true; if (n === 1004) { d.arena.night = true; d.arena.room = 'roof'; } d.rush = n === 1003 ? 1 : 2; return d; };
+  HOLIDAY_THEME[n] = Object.assign({}, SUDIE_THEME, n === 1004 ? { night: true } : {});
+}
+
+// 2) GOLDEN HALL PASSES: one hidden in every Sudie level (both seasons, 46 in all). Collect them for prizes.
+var HALL_PASS_PRIZES = [[10, 500], [20, 1000], [30, 1500], [40, 2000], [46, 3000, 'sd_goldlion']];
+function hallPassTotal() { return SUDIE_COUNT + SUDIE2_COUNT; }
+function hallPassCount() { return Object.keys(Save.data.hallPasses || {}).length; }
+class HallPass {
+  constructor(x, y, n) { this.x = x - 14; this.y = y - 10; this.w = 28; this.h = 20; this.n = n; this.t = 0; this.dead = false; this.id = 9999; this.value = 0; }
+  update(dt, g) {
+    this.t += dt; const p = g.player;
+    if (p.dead || Math.abs(p.x + p.w / 2 - (this.x + 14)) > 26 || Math.abs(p.y + p.h / 2 - (this.y + 10)) > 30) return;
+    this.dead = true; const d = Save.data; d.hallPasses = d.hallPasses || {}; d.hallPasses[this.n] = true;
+    const k = hallPassCount(); g.toast(`🎫 GOLDEN HALL PASS! (${k} / ${hallPassTotal()})`, 2.6); Sfx.play('victory'); g.burst(this.x + 14, this.y + 10, 24, '#ffd040', 260);
+    for (const [need, tok, skin] of HALL_PASS_PRIZES) if (k === need) {
+      d.shards += tok; d.shardsEarned = (d.shardsEarned || 0) + tok; g.toast(`${need} Hall Passes: +${tok} tokens!`, 3.2);
+      if (skin && !d.owned.includes(skin)) { d.owned.push(skin); g.toast('ALL 46! You unlocked the GOLDEN SUDIE LION skin!', 4); }
+    }
+    Save.write();
+  }
+  draw(ctx, t) {
+    const x = this.x + 14, y = this.y + 10 + Math.sin(this.t * 3) * 4;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(this.t * 2) * 0.15);
+    setGlow(ctx, '#ffd040', 18); ctx.fillStyle = '#ffd040'; Draw.rr(ctx, -15, -10, 30, 20, 3); ctx.fill(); clearGlow(ctx);
+    ctx.fillStyle = '#c89a10'; ctx.fillRect(-15, -10, 30, 5); ctx.fillStyle = '#7a5a04'; ctx.font = '900 6px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('HALL PASS', 0, 6);
+    ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillRect(-12 + ((this.t * 30) % 30), -10, 3, 20);
+    ctx.restore();
+  }
+}
+// add it when a Sudie level starts (high up, a bit off the main path: you have to look for it)
+(function () {
+  const start = Game.startLevel;
+  Game.startLevel = function (n, fresh) {
+    const r = start.apply(this, arguments);
+    try {
+      const d = this.def;
+      if (d && !this.mp && (d.sudie || d.sudie2) && !(Save.data.hallPasses || {})[d.number] && d.shards && d.shards.length) {
+        const s = d.shards[Math.floor(d.shards.length * 0.62)];
+        this.pickups.push(new HallPass(s[0] * TILE + 16, s[1] * TILE - 30, d.number));
+      }
+    } catch (e) { /* a missing hall pass never breaks a level */ }
+    return r;
+  };
+  // 3) FLASHLIGHT: Season 2's halls are DARK. You only see what's near you.
+  const dark = Game.drawDarkness;
+  Game.drawDarkness = function (ctx, cam) {
+    dark.call(this, ctx, cam);
+    if (!this.def || !this.def.sudie2 || this.bossStarted || !this.player) return;
+    const p = this.player, px = p.x + p.w / 2 - cam.x, py = p.y + p.h / 2 - cam.y, fl = Math.sin(performance.now() / 90) > 0.97 ? 0.9 : 1;
+    const g = ctx.createRadialGradient(px, py, 90, px, py, 420 * fl);
+    g.addColorStop(0, 'rgba(4,6,24,0)'); g.addColorStop(0.6, 'rgba(4,6,24,0.25)'); g.addColorStop(1, 'rgba(4,6,24,0.6)');
+    ctx.fillStyle = 'rgba(255,250,210,0.05)'; ctx.beginPath(); ctx.arc(px, py, 90, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = g; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  };
+})();
+// the GOLDEN SUDIE LION skin (only from collecting all 46 Hall Passes)
+HEADS.push({ id: 'sd_goldlion', set: 'sudie2', name: 'Golden Sudie Lion', price: 0, gift: true, accent: '#ffd040', perk: 'Collect ALL 46 Golden Hall Passes. +20% damage, jumps higher, faster slashes', stats: { dmg: 1.2, jump: 1.08, atkCd: 0.9 } });
+function drawGoldLion(ctx, t, flash) { ctx.save(); if (!flash) setGlow(ctx, '#ffd040', 14); ctx.scale(0.3, 0.3); drawSudieLion(ctx, 0, 0, 1); clearGlow(ctx); ctx.restore(); }
