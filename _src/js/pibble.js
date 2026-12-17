@@ -3,7 +3,7 @@
 //   GEEBLE (the green alien Pibble with antennas and electric powers), PIBBLE (wash my belly!),
 //   PROFESSOR PIBBLE, PIBBLE WASHINGTON, and the final boss PROFESSOR WASHINGTON PIBBLE.
 // Level numbers 4001-4010 (saved as l4001 ... l4010).
-const PIBBLE_FIRST = 4001, PIBBLE_COUNT = 32;
+const PIBBLE_FIRST = 4001, PIBBLE_COUNT = 40;   // 33–40: Chapter 2 (the Mega Update)
 const PIBBLE_LEVELS = [
   { base: 62, story: 'You fell asleep and woke up in the PIBBLE DIMENSION. Everything smells like puppy shampoo. A sign says: "NO ESCAPE." We will see about that.' },
   { base: 64, boss: 'geeble', name: 'GEEBLE', title: 'The Alien Pibble', sign: 'GEEBLE is past this gate. He came from space, he has ELECTRIC powers, and he HATES blue. Watch for the green marks: that is where lightning strikes!',
@@ -45,11 +45,22 @@ PIBBLE_LEVELS.push(
   { base: 106, boss: 'ghost', name: 'GHOST PIBBLE', title: 'Not Actually Gone', sign: 'GHOST PIBBLE is past this gate. The internet said Pibble was gone. It was just a rumor... but THIS one floats, teleports and fires spooky orbs.', story: '"R.I.P. Pibble," the sign said. "I\'M NOT GONE!" yelled a see-through Pibble, floating out of the wall. "IT WAS A RUMOR!"' },
   { base: 107, story: 'The rumor is over. One last hallway. At the end stands the Pibble that started it ALL, back when "pibble" just meant pit bull.' },
   { base: 110, boss: 'pitbull', name: 'PITBULL PIBBLE', title: 'The Original', sign: 'PITBULL PIBBLE, the FINAL boss of the Pibbleverse, is past this gate. BIG, strong and fast. He charges, slams, rolls and shakes the ground. This is it.', story: 'Before the French bulldogs, before the memes, there was the ORIGINAL pibble: a big strong pit bull. PITBULL PIBBLE cracked his neck. "Let\'s finish this."' },
+  // ---- CHAPTER 2: PIBBLES IN SPACE ----
+  { base: 100, story: 'CHAPTER 2. You thought it was over. Then a GIANT dog bone shaped spaceship lands in your backyard. The door opens. "Wash... our... bellies," it says.' },
+  { base: 102, story: 'Inside the spaceship. Everything is made of chew toys. A sign says: "THE PIBBLE KING WANTS YOU."' },
+  { base: 103, story: 'The ship takes off. Out the window: Earth getting smaller. And a Pibble in a SPACE SUIT floating outside.' },
+  { base: 104, boss: 'astropibble', name: 'ASTRO PIBBLE', title: 'Space Dog', sign: 'ASTRO PIBBLE is past this gate. Space lasers, DJ records from space, and he teleports around. Houston, we have a Pibble.',
+    story: 'ASTRO PIBBLE floats down from the ceiling in a tiny helmet. "One small step for dog... one GIANT bark for dogkind!"' },
+  { base: 106, story: 'Astro Pibble zooms away. The ship lands on a planet made of DOG FOOD. It smells... interesting.' },
+  { base: 107, story: 'Pibble Planet. Pibbles everywhere. Tiny ones, big ones, one wearing a hat. They all bow to a giant castle.' },
+  { base: 108, story: 'The castle gates. Two guard Pibbles salute you. "The King will see you now."' },
+  { base: 110, boss: 'kingpibble', name: 'KING PIBBLE', title: 'Ruler of Pibble Planet', sign: 'KING PIBBLE, the FINAL boss of Chapter 2, is past this gate. Treats, bones, cherries, books, zaps... he has EVERY Pibble attack. Long live the King!',
+    story: 'A HUGE Pibble on a throne made of squeaky toys. A cape. A crown. "Finally. A hero worthy of washing the ROYAL BELLY."' },
 );
-const PIBBLE_END = 'Pitbull Pibble sits down, wags his tail, and rolls onto his back. Every Pibble you fought comes out: Geeble, Gmail, the Professor, all of them. They want ONE thing: belly rubs. You give them all belly rubs, and they open the last portal home. You escaped the PIBBLEVERSE! Diego would be proud.';
+const PIBBLE_END = 'King Pibble rolls off his throne... onto his back. The whole planet goes quiet. You wash the ROYAL BELLY. Every Pibble on the planet cheers, and they fly you home in the dog bone spaceship. CHAPTER 2: COMPLETE!';
 const ringC = (ctx, x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke(); };
 const ringE = (ctx, x, y, rx, ry) => { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.stroke(); };
-function isPibble(n) { return n >= 4001 && n < 4033; }   // (plain numbers: other files ask this before this file has loaded)
+function isPibble(n) { return n >= 4001 && n < 4041; }   // (plain numbers: other files ask this before this file has loaded)
 
 function buildPibbleLevel(n) {
   const S = PIBBLE_LEVELS[n - PIBBLE_FIRST], k = Math.max(30, S.base - 20), saved = BOSSES[k];   // EASIER: easier layouts than before
@@ -363,7 +374,13 @@ class ProfWashPibbleBoss extends PibbleBoss {   // the FINAL boss: every attack
   }
 }
 // ---- ACT 2 bosses (one class, set up from a table) ----
+var PIB2P = {
+  bone: (ctx) => { ctx.fillStyle = '#f4ecd8'; ctx.fillRect(-10, -2.5, 20, 5); for (const x of [-10, 10]) for (const y of [-3, 3]) { ctx.beginPath(); ctx.arc(x, y, 3.4, 0, Math.PI * 2); ctx.fill(); } },
+  treat: (ctx) => { ctx.fillStyle = '#c8864a'; ctx.beginPath(); ctx.ellipse(0, 0, 9, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#8a5a2a'; for (const [x, y] of [[-4, -1], [2, 2], [4, -2]]) { ctx.beginPath(); ctx.arc(x, y, 1.2, 0, Math.PI * 2); ctx.fill(); } },
+};
 const PIBBLE_ACTS = {   // what each attack does
+  bones: (b, g) => { const pr = b.shoot(g, 'mail', b.phase === 2 ? 560 : 470, 26, 12); pr.paint = PIB2P.bone; pr.spin = 10; Sfx.play('spit'); },
+  treats: (b, g) => { const n0 = g.projectiles.length; b.drop(g, 'drop', b.phase === 2 ? 11 : 8); for (let i = n0; i < g.projectiles.length; i++) { g.projectiles[i].paint = PIB2P.treat; g.projectiles[i].spin = 4; } g.shake = 6; Sfx.play('rumble'); },
   mail: (b, g) => { b.shoot(g, 'mail', b.phase === 2 ? 560 : 470, 24, 16); Sfx.play('spit'); },
   spam: (b, g) => { b.drop(g, 'mail', b.phase === 2 ? 10 : 7); Sfx.play('rumble'); },
   slime: (b, g) => { b.drop(g, 'drop', b.phase === 2 ? 10 : 7); Sfx.play('rumble'); },
@@ -377,6 +394,8 @@ const PIBBLE_ACTS = {   // what each attack does
   cherries: (b, g) => { b.drop(g, 'cherry', b.phase === 2 ? 10 : 7); Sfx.play('rumble'); },
 };
 const PIBBLE2 = {
+  astropibble: { name: 'ASTRO PIBBLE', hp: 46, look: { headphones: true, fur: '#f0f4ff', furD: '#b8c8e8' }, fx: ['#ffffff', '#8ad8ff', '#1a2a5a'], moves: ['zap', 'records', 'port', 'bones', 'zap', 'pillars'], custom: { zap: 4, records: 3, bones: 4 }, gap: { zap: 0.22, bones: 0.25 }, talk: { zap: ['SPACE LASER!', 'Pew pew!'], records: ['Space jams!'], bones: ['Moon bones!', 'Fetch THIS!'], port: ['*beam me up*'] }, mad: 'HOUSTON... I AM MAD!' },
+  kingpibble: { name: 'KING PIBBLE', hp: 62, size: 1.3, look: { wig: true, coat: true, collar: true, big: 1.1, fur: '#fff0c8', furD: '#e0c890' }, fx: ['#ffffff', '#ffd040', '#5a3a0a'], moves: ['treats', 'bones', 'cherries', 'zap', 'charge', 'books', 'treats', 'leap'], custom: { treats: 1, bones: 5, cherries: 1, zap: 3, books: 3 }, gap: { bones: 0.2, zap: 0.25, books: 0.3 }, talk: { treats: ['ROYAL TREATS!', 'A gift from the King!'], bones: ['BONES FOR ALL!'], cherries: ['Royal cherries!'], zap: ['Royal lightning!'], books: ['Royal homework!'], charge: ['MAKE WAY FOR THE KING!'] }, mad: 'NOBODY DEFIES THE KING OF PIBBLES!!' },
   gmail:    { name: 'GMAIL', hp: 38, look: { spots: true }, fx: ['#ffffff', '#ff5a5a', '#5a0a0a'], moves: ['mail', 'spam', 'charge', 'leap', 'mail'], custom: { mail: 4, spam: 1 }, gap: { mail: 0.25 }, talk: { mail: ['You\'ve got MAIL!', 'New message!'], spam: ['SPAM STORM!', 'Inbox: 9999'], charge: ['This is GMAIL!'] }, mad: 'GMAIL IS FULL OF RAGE!' },
   handheld: { name: 'HANDHELD PUPPER', hp: 38, look: { hand: true }, fx: ['#ffffff', '#ffc8a0', '#6a3a1a'], moves: ['port', 'sweep', 'pillars', 'leap', 'port'], talk: { port: ['HAND SLAM!'], sweep: ['Swipe!'], pillars: ['Finger poke!'], leap: ['Up we go!'] }, mad: 'tiny but FURIOUS!' },
   tpose:    { name: 'T-POSE PUPPY', hp: 40, look: { tpose: true, crossEyes: true, belly: '#ffd0dc' }, fx: ['#ffffff', '#ffd0dc', '#6a2a3a'], moves: ['charge', 'leap', 'roller', 'sweep', 'charge'], talk: { charge: ['STOP FIGHTING!!!', 'T-POSE SPIN!'], leap: ['BELLY BOUNCE!'], sweep: ['STOP FIGHTING!!!'] }, mad: 'I SAID STOP FIGHTING!!!' },
