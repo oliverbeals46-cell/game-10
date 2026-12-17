@@ -47,6 +47,7 @@ var isSudie2 = (n) => n >= SUDIE2_FIRST && n < SUDIE2_FIRST + SUDIE2_COUNT;
 
 function buildSudie2Level(n) {
   const i = n - SUDIE2_FIRST + 1, S = SUDIE2_LEVELS[i - 1], k = S.base;
+  if (S.bus) return buildBusLevel(n, i, S);
   const saved = BOSSES[k];
   if (S.boss) BOSSES[k] = { id: S.boss, name: S.name, sign: S.sign }; else delete BOSSES[k];
   let def;
@@ -753,7 +754,8 @@ function drawBusInside(ctx, camX, camY, t) {
   }
   // the handrail along the ceiling
   ctx.fillStyle = '#b8b8c0'; ctx.fillRect(0, 30 - camY * 0.08, VIEW_W, 6);
-  // rows of green bus seats
+  // rows of green bus seats (far away, faded: the REAL seats are the ones you jump on)
+  ctx.save(); ctx.globalAlpha = 0.3;
   const sy = 250 - camY * 0.08, sw = 150, so = ((camX * 0.3) % sw + sw) % sw;
   for (let i = -1; i < VIEW_W / sw + 2; i++) {
     const x = i * sw - so;
@@ -764,8 +766,65 @@ function drawBusInside(ctx, camX, camY, t) {
     ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.fillRect(x + 30, sy + 118, 100, 8);
     if ((i + Math.floor(camX * 0.3 / sw)) % 3 === 0) { ctx.fillStyle = ['#c8102e', '#2a6ad8', '#ff8a1a'][Math.abs(i) % 3]; Draw.rr(ctx, x + 70, sy + 66, 28, 30, 6); ctx.fill(); }   // a backpack on the seat
   }
+  ctx.restore();
   ctx.fillStyle = '#5a5a62'; ctx.fillRect(0, sy + 130, VIEW_W, VIEW_H);   // the aisle floor
   ctx.fillStyle = '#4a4a52'; for (let x = -((camX * 0.3) % 40); x < VIEW_W; x += 40) ctx.fillRect(x, sy + 130, 2, VIEW_H);
   // bumpy ride!
   if (Math.sin(t * 1.7) > 0.97) { ctx.fillStyle = 'rgba(0,0,0,0.04)'; ctx.fillRect(0, 0, VIEW_W, VIEW_H); }
+}
+
+// ====== BUS LEVELS: the whole level IS the school bus. Run down the aisle, jump over the seats, climb the luggage racks.
+// Watch out for spilled thumbtacks, sticky juice puddles and bouncing backpacks. (Tiles: floor below, roof above, seats in between.)
+function buildBusLevel(n, i, S) {
+  const k = i - S2_LAST, W = 150 + k * 12, H = 22, FL = 17, RF = 4, tiles = new Array(W * H).fill(T.EMPTY);
+  const set = (x, y, v) => { if (x >= 0 && x < W && y >= 0 && y < H) tiles[y * W + x] = v; };
+  const fill = (x1, y1, x2, y2, v = T.SOLID) => { for (let y = y1; y <= y2; y++) for (let x = x1; x <= x2; x++) set(x, y, v); };
+  fill(0, FL, W - 1, H - 1); fill(0, 0, W - 1, RF - 1); fill(0, 0, 0, H - 1); fill(W - 1, 0, W - 1, H - 1);
+  const L = { shards: [], bigShards: [], enemies: [], platforms: [], pads: [], firebars: [], signs: [], decor: [], checkpoints: [], route: [], droppers: [], chases: [], geysers: [], pendulums: [] };
+  let seed = n * 7919; const rnd = () => ((seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296);
+  let x = 10, row = 0;
+  while (x < W - 16) {
+    const kind = row < 2 ? 'seat' : ['seat', 'seat', 'tall', 'rack', 'tacks', 'juice', 'seat', 'stack'][Math.floor(rnd() * 8)];
+    if (kind === 'seat' || kind === 'tall') {   // a bus seat: a low cushion and a tall back to jump over
+      const back = kind === 'tall' ? 4 : 3; fill(x, FL - 2, x + 2, FL - 1); fill(x + 3, FL - back, x + 3, FL - 1);
+      L.shards.push([x + 1, FL - 3]); x += 8 + Math.floor(rnd() * 3);
+    } else if (kind === 'rack') {   // climb the seats onto the luggage rack, run along it over a row of tacks
+      fill(x, FL - 2, x + 2, FL - 1); fill(x + 3, FL - 3, x + 3, FL - 1);
+      fill(x + 4, FL - 6, x + 14, FL - 6, T.ONEWAY); fill(x + 5, FL - 1, x + 13, FL - 1, T.SPIKE); fill(x + 14, FL - 2, x + 16, FL - 1);
+      L.shards.push([x + 7, FL - 7], [x + 11, FL - 7]); if (rnd() < 0.5) L.bigShards.push([x + 9, FL - 8]); x += 20;
+    } else if (kind === 'tacks') {   // spilled thumbtacks in the aisle: jump them
+      const len = 2 + Math.floor(rnd() * 2) + (k > 2 ? 1 : 0); fill(x, FL - 1, x + len - 1, FL - 1, T.SPIKE); L.shards.push([x + Math.floor(len / 2), FL - 4]); x += len + 6;
+    } else if (kind === 'juice') {   // a spilled juice puddle (sticky and deadly!) with a seat to jump from
+      fill(x, FL - 2, x + 2, FL - 1); fill(x + 3, FL - 3, x + 3, FL - 1); fill(x + 4, FL, x + 6 + (k > 2 ? 1 : 0), FL, T.LAVA); x += 12;
+    } else if (kind === 'stack') {   // backpacks piled up: stairs up and down
+      fill(x, FL - 1, x + 1, FL - 1); fill(x + 2, FL - 2, x + 3, FL - 1); fill(x + 4, FL - 3, x + 5, FL - 1); fill(x + 6, FL - 2, x + 7, FL - 1); L.shards.push([x + 4, FL - 5]); x += 12;
+    }
+    row++;
+    if (row % 6 === 0 && x < W - 30) { L.checkpoints.push({ x: x - 3, y: FL - 1 }); fill(x - 5, FL - 1, x, FL - 1, T.EMPTY); }
+  }
+  for (let xx = 1; xx < W - 1; xx++) if (tiles[(FL - 1) * W + xx] === T.LAVA) set(xx, FL - 1, T.EMPTY);
+  const fx = W - 6; fill(fx - 4, RF, W - 2, FL - 1, T.EMPTY); fill(fx - 4, FL, W - 2, FL);
+  return Object.assign({
+    number: n, sudie2: i, trip: true, bus: true, diffN: S.base, title: sudie2Label(i), levelName: k === 4 ? 'The Runaway Bus' : 'Bus Ride',
+    w: W, h: H, tiles, spawn: { x: 3, y: FL - 1 }, finish: { x: fx, y: FL - 1 }, arena: null,
+  }, L, {
+    signs: [{ x: 5, y: FL - 1, text: k === 1 ? 'FIELD TRIP! You are ON THE BUS to the museum. Jump over the seats, climb the luggage racks... and watch out for spilled tacks and juice!' : k === 4 ? 'The bus is driving by ITSELF! Get to the front and find a way out!' : `Field Trip ${k}: still on the bus. Hop over the seats to the front!` }],
+  });
+}
+// how the bus tiles look: a cream roof, green vinyl seats, a rubber floor
+function paintBusTile(ctx, W, tx, ty, px, py) {
+  const up = W.get(tx, ty - 1), dn = W.get(tx, ty + 1), roof = ty < 5, floor = !roof && dn === T.SOLID && W.get(tx, ty + 2) === T.SOLID && ty >= W.h - 6;
+  if (roof) {
+    ctx.fillStyle = '#e8e4d8'; ctx.fillRect(px, py, TILE, TILE);
+    if (dn !== T.SOLID) { ctx.fillStyle = '#c8c4b8'; ctx.fillRect(px, py + TILE - 6, TILE, 6); if (tx % 6 === 0) { ctx.fillStyle = '#fffbe0'; ctx.fillRect(px + 4, py + TILE - 4, TILE - 8, 4); } }
+    if (tx % 3 === 0) { ctx.fillStyle = '#b8b4a8'; ctx.beginPath(); ctx.arc(px + 16, py + 10, 2, 0, Math.PI * 2); ctx.fill(); }   // rivets
+  } else if (floor || ty >= W.h - 5) {
+    ctx.fillStyle = '#4a4a52'; ctx.fillRect(px, py, TILE, TILE);
+    if (up !== T.SOLID) { ctx.fillStyle = '#5a5a64'; ctx.fillRect(px, py, TILE, 8); ctx.fillStyle = '#3a3a42'; for (let k = 3; k < TILE; k += 8) ctx.fillRect(px + k, py + 2, 4, 3); }   // ridged rubber aisle
+  } else {   // a SEAT (green vinyl with stitching)
+    ctx.fillStyle = '#2a8a4a'; ctx.fillRect(px, py, TILE, TILE);
+    ctx.fillStyle = '#1e6a3a'; ctx.fillRect(px, py + TILE - 4, TILE, 4);
+    if (up !== T.SOLID) { ctx.fillStyle = '#3aa85a'; ctx.fillRect(px, py, TILE, 7); ctx.fillStyle = '#c8c8d0'; if (W.get(tx - 1, ty) !== T.SOLID || W.get(tx + 1, ty) !== T.SOLID) ctx.fillRect(px, py, TILE, 3); }
+    ctx.strokeStyle = 'rgba(0,0,0,0.18)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.strokeRect(px + 4, py + 9, TILE - 8, TILE - 16); ctx.setLineDash([]);
+  }
 }
