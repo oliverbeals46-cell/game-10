@@ -63,9 +63,7 @@ function generateLevel(n) {
     ['gasghost', 'warcrow', 'helmetskull'],
     ['shadowcrawler', 'shadowbat', 'shadowskull'],
     ['creepinghand', 'dollhead', 'ghostcandle'],
-    ['stormcrawler', 'skyskull', 'cloudwisp'],
-    ['throneguard', 'hollowknight', 'crownbat'],
-  ][Math.min(group, 13)];
+  ][Math.min(group, 11)];
   const dark = group === 10;               // Levels 101–110: memorize the map, then play with a tiny light
   if (olive) enemyTypes.splice(0, 3, 'screamolive', 'screamolive', 'oliveskitter', 'olivebat');
   const mansion = group === 11;             // Levels 111–120: the Haunted Mansion

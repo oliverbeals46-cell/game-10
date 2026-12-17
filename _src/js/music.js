@@ -110,3 +110,6 @@ var Jukebox = {
     return r;
   };
 })();
+
+// the Jukebox button on the menu (hooked up here: the game code is scrambled)
+(function () { const b = document.querySelector('.juke-btn'); if (b) b.addEventListener('click', (e) => { e.preventDefault(); try { Sfx.init(); Sfx.play('click'); } catch (x) {} Jukebox.open(); }); })();

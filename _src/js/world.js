@@ -106,7 +106,6 @@ class World {
 
   paintStone(ctx, tx, ty) {
     const px = tx * TILE, py = ty * TILE;
-    if (THEME.bus && typeof paintBusTile === 'function') { paintBusTile(ctx, this, tx, ty, px, py); return; }
     const d = this.depth(tx, ty);
     ctx.fillStyle = '#0c0a14';
     ctx.fillRect(px, py, TILE, TILE);
@@ -143,7 +142,6 @@ class World {
 
   paintGrass(ctx, tx, ty) {
     const px = tx * TILE, py = ty * TILE;
-    if (THEME.bus) return;   // (no grass in a bus)
     if (THEME.chess) { // checkerboard marble floor
       ctx.fillStyle = (tx + ty) % 2 ? '#e8e4d8' : '#2a2a32'; ctx.fillRect(px, py, TILE, 7);
       ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(px, py, TILE, 1.5);
@@ -172,7 +170,6 @@ class World {
   }
 
   paintRoots(ctx, tx, ty) {
-    if (THEME.bus) return;
     const px = tx * TILE, py = ty * TILE + TILE;
     if (THEME.under === 'cave') { // little stone drips under cave rock
       const k = hash2(tx, ty + 5);
@@ -190,7 +187,6 @@ class World {
 
   paintPlank(ctx, tx, ty) {
     const px = tx * TILE, py = ty * TILE;
-    if (THEME.bus) { const l = this.get(tx - 1, ty) !== T.ONEWAY, r = this.get(tx + 1, ty) !== T.ONEWAY; ctx.fillStyle = '#c8c8d0'; ctx.fillRect(px, py, TILE, 6); ctx.fillStyle = '#8a8a96'; ctx.fillRect(px, py + 6, TILE, 3); ctx.strokeStyle = '#a8a8b4'; ctx.lineWidth = 2; for (let k = 4; k < TILE; k += 9) { ctx.beginPath(); ctx.moveTo(px + k, py + 9); ctx.lineTo(px + k, py + 14); ctx.stroke(); } if (l || r) { ctx.fillStyle = '#8a8a96'; ctx.fillRect(l ? px : px + TILE - 4, py, 4, 16); } return; }   // the luggage rack
     const left = this.get(tx - 1, ty) !== T.ONEWAY, right = this.get(tx + 1, ty) !== T.ONEWAY;
     if (left) { ctx.fillStyle = lin(ctx, px + 3, 0, px + 8, 0, ['#3a281a', '#1e140c']); ctx.fillRect(px + 3, py + 8, 5, 18); }
     if (right) { ctx.fillStyle = lin(ctx, px + TILE - 8, 0, px + TILE - 3, 0, ['#3a281a', '#1e140c']); ctx.fillRect(px + TILE - 8, py + 8, 5, 18); }
