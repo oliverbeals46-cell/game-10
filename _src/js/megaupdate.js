@@ -181,3 +181,72 @@ Object.assign(HEIST_BOSS_CLASSES, { greatwhite: GreatWhiteBoss, neonqueen: NeonQ
     for (const [id, b] of Object.entries(this.BOSSES)) { try { if (!b.rush) b.cls(); } catch (e) { delete this.BOSSES[id]; } }
   };
 })();
+
+// ---------- PALM BAY CHAPTER 3: PIRATES ----------
+class GoldbeardBoss extends Sudie2Boss {
+  constructor(x, y, arena) {
+    super(x, y, arena, 140);
+    this.name = 'CAPTAIN GOLDBEARD'; this.bossHp = 58; this.fx = ['#ffffff', '#ffd040', '#5a3a0a'];
+    this.moves = ['cannon', 'coins', 'parrot', 'charge', 'leap', 'cannon'];
+    this.custom = { cannon: 3, coins: 1, parrot: 3 }; this.gap = { cannon: 0.45, parrot: 0.3 };
+    this.talk = { cannon: ['FIRE THE CANNONS!', 'BOOM!'], coins: ['GOLD RAIN!', 'Me treasure!'], parrot: ['Polly, ATTACK!', 'SQUAWK!'], charge: ['ARRRR!'], leap: ['Walk the plank!'] };
+    this.mad = 'ARRR! NOBODY STEALS FROM GOLDBEARD!!';
+  }
+  act(st, g) {
+    if (st === 'cannon') { this.lobP(g, PIRATE_P.ball, 22, 22); g.shake = 4; Sfx.play('rumble'); }
+    if (st === 'coins') { this.dropP(g, PIRATE_P.coin, this.phase === 2 ? 12 : 9); Sfx.play('rumble'); }
+    if (st === 'parrot') { this.shotP(g, PIRATE_P.parrot, this.phase === 2 ? 560 : 470, 26, 18, true, 0); Sfx.play('spit'); }
+  }
+  body(ctx, t, c, f, busy, mad) {
+    const step = Math.sin(this.anim * 7) * (Math.abs(this.vx) > 30 ? 6 : 0);
+    ctx.fillStyle = c('#2a1a10'); ctx.fillRect(-18, -40 + step * 0.3, 14, 40); ctx.fillStyle = c('#8a5a2a'); ctx.fillRect(6, -40 - step * 0.3, 8, 40);   // a peg leg!
+    ctx.fillStyle = c('#a8101e'); Draw.rr(ctx, -30, -96, 60, 60, 10); ctx.fill();
+    ctx.fillStyle = c('#ffd040'); for (let k = 0; k < 4; k++) Draw.circ(ctx, -4, -86 + k * 13, 3);
+    ctx.fillStyle = c('#1a1a1a'); ctx.fillRect(-30, -48, 60, 8); ctx.fillStyle = c('#ffd040'); ctx.fillRect(-6, -48, 12, 8);
+    ctx.fillStyle = c('#c8865a'); Draw.ell(ctx, 0, -112, 20, 20);
+    ctx.fillStyle = c('#ffd040'); setGlow(ctx, '#ffd040', 8); ctx.beginPath(); ctx.moveTo(-20, -112); ctx.quadraticCurveTo(-22, -84, 0, -76 + Math.sin(t * 4) * 2); ctx.quadraticCurveTo(22, -84, 20, -112); ctx.quadraticCurveTo(0, -100, -20, -112); ctx.fill(); clearGlow(ctx);   // the golden beard
+    ctx.fillStyle = c('#1a1a1a'); Draw.circ(ctx, 7, -118, 3); ctx.fillRect(-14, -122, 10, 7); Draw.line(ctx, -20, -126, 14, -120);   // eye patch
+    ctx.fillStyle = c('#1a1a1a'); ctx.beginPath(); ctx.moveTo(-32, -126); ctx.quadraticCurveTo(0, -160, 32, -126); ctx.lineTo(24, -132); ctx.quadraticCurveTo(0, -140, -24, -132); ctx.closePath(); ctx.fill();   // pirate hat
+    ctx.fillStyle = c('#ffffff'); Draw.circ(ctx, 0, -138, 4);
+    if (!busy) { ctx.save(); ctx.translate(28, -100 + Math.sin(t * 3) * 2); drawParrot(ctx, c); ctx.restore(); }   // Polly on his shoulder
+    ctx.strokeStyle = c('#c8c8d0'); ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-34, -70); ctx.quadraticCurveTo(-56, -90, -46, -110); ctx.stroke();   // cutlass
+  }
+}
+function drawParrot(ctx, c) { ctx.fillStyle = c('#3ac83a'); Draw.ell(ctx, 0, 0, 7, 10); ctx.fillStyle = c('#ff3a3a'); Draw.circ(ctx, 2, -9, 5); ctx.fillStyle = c('#ffd040'); Draw.poly(ctx, [6, -9, 11, -7, 6, -6]); ctx.fillStyle = c('#1a1a1a'); Draw.circ(ctx, 3, -10, 1.2); ctx.fillStyle = c('#2a8aff'); Draw.poly(ctx, [-4, 4, -9, 16, 0, 8]); }
+class RoboFlamingoBoss extends Sudie2Boss {
+  constructor(x, y, arena) {
+    super(x, y, arena, 200); this.w = 120;
+    this.name = 'ROBO-FLAMINGO'; this.bossHp = 70; this.fx = ['#ffffff', '#ff5ab8', '#5a0a3a'];
+    this.moves = ['lasers', 'feathers', 'stomp', 'charge', 'leap', 'lasers', 'feathers'];
+    this.custom = { lasers: 5, feathers: 4, stomp: 1 }; this.gap = { lasers: 0.16, feathers: 0.22 };
+    this.talk = { lasers: ['TARGET LOCKED.', 'PINK LASERS: ON.'], feathers: ['FEATHER DARTS.', 'FWOOSH.'], stomp: ['FLAMINGO STOMP!!'], charge: ['FLAMINGO PROTOCOL.'] };
+    this.mad = 'WARNING. WARNING. FLAMINGO: ANGRY.';
+  }
+  act(st, g) {
+    if (st === 'lasers') { this.shotP(g, PIRATE_P.laser, this.phase === 2 ? 760 : 660, 34, 6, true, 0); Sfx.play('bolt'); }
+    if (st === 'feathers') { this.shotP(g, PIRATE_P.feather, this.phase === 2 ? 560 : 480, 26, 10, false, 0); Sfx.play('spit'); }
+    if (st === 'stomp') { this.dropP(g, PIRATE_P.bolt, this.phase === 2 ? 12 : 9); g.shake = 14; Sfx.play('rumble'); }
+  }
+  body(ctx, t, c, f, busy, mad) {
+    const step = Math.sin(this.anim * 5) * (Math.abs(this.vx) > 30 ? 10 : 0);
+    ctx.strokeStyle = c('#8a8a96'); ctx.lineWidth = 6; Draw.line(ctx, -6, -100, -10 + step, 0); Draw.line(ctx, 6, -100, 0, -60); Draw.line(ctx, 0, -60, 14 - step, 0);   // robot legs (one bent like a flamingo)
+    ctx.fillStyle = c('#c8c8d0'); Draw.circ(ctx, 0, -60, 6);
+    ctx.fillStyle = c('#ff5ab8'); Draw.ell(ctx, 0, -120, 40, 26);   // pink metal body
+    ctx.fillStyle = c('#e83a98'); Draw.poly(ctx, [-40, -124, -62, -110 + Math.sin(t * 4) * 4, -36, -108]);   // tail
+    ctx.strokeStyle = c('#c8c8d0'); ctx.lineWidth = 1.5; for (let k = -24; k <= 24; k += 12) Draw.line(ctx, k, -142, k, -98);   // metal plates
+    ctx.strokeStyle = c('#ff5ab8'); ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(24, -132); ctx.quadraticCurveTo(46, -170, 26, -186); ctx.stroke();   // S-shaped neck
+    ctx.fillStyle = c('#ff5ab8'); Draw.circ(ctx, 28, -190, 13);
+    ctx.fillStyle = c('#1a1a1a'); Draw.poly(ctx, [36, -192, 56, -184, 52, -176, 38, -184]); ctx.fillStyle = c('#f0f0f0'); Draw.poly(ctx, [36, -192, 48, -188, 38, -186]);   // beak
+    setGlow(ctx, '#ff2aa0', mad || busy ? 20 : 10); ctx.fillStyle = c(mad ? '#ff2a2a' : '#ffe0f0'); Draw.circ(ctx, 30, -194, 4); clearGlow(ctx);
+    ctx.fillStyle = c('#ffd040'); Draw.rr(ctx, -12, -146, 24, 10, 3); ctx.fill(); ctx.fillStyle = c('#1a1a1a'); ctx.font = '900 7px sans-serif'; ctx.textAlign = 'center'; ctx.save(); ctx.scale(this.facing, 1); ctx.fillText('MK-1', 0, -139); ctx.restore();
+  }
+}
+var PIRATE_P = {
+  ball: (ctx) => { ctx.fillStyle = shade(ctx, -3, -3, 12, '#6a6a76', '#2a2a30', '#0a0a10'); Draw.circ(ctx, 0, 0, 10); ctx.fillStyle = '#ff8a1a'; Draw.circ(ctx, 6, -7, 2); },
+  coin: (ctx) => { ctx.fillStyle = '#ffd040'; Draw.circ(ctx, 0, 0, 7); ctx.fillStyle = '#c89a10'; Draw.circ(ctx, 0, 0, 4); ctx.fillStyle = '#ffe880'; ctx.font = '900 6px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('$', 0, 2); },
+  parrot: (ctx, t) => { ctx.save(); ctx.rotate(Math.sin(t * 20) * 0.2); drawParrot(ctx, (x) => x); ctx.restore(); },
+  laser: (ctx, t) => { setGlow(ctx, '#ff2aa0', 14); ctx.fillStyle = '#ff5ab8'; Draw.rr(ctx, -17, -3, 34, 6, 3); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.fillRect(-14, -1, 28, 2); clearGlow(ctx); },
+  feather: (ctx) => { ctx.fillStyle = '#ff8ad0'; ctx.beginPath(); ctx.ellipse(0, 0, 13, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#c84a98'; ctx.lineWidth = 1; Draw.line(ctx, -13, 0, 13, 0); },
+  bolt: (ctx) => { ctx.fillStyle = '#a8a8b4'; ctx.fillRect(-3, -8, 6, 14); ctx.fillStyle = '#c8c8d0'; ctx.fillRect(-6, -10, 12, 4); },
+};
+Object.assign(HEIST_BOSS_CLASSES, { goldbeard: GoldbeardBoss, roboflamingo: RoboFlamingoBoss });

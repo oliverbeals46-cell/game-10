@@ -2,8 +2,8 @@
 // like the one everyone is waiting for, but with no real game's names, logos or people). 12 levels across rooftops,
 // docks, the swamp and a skyscraper, with 3 bosses, a story, and the Palm Bay skin pack in the Heads Shop.
 // Level numbers 5001-5012 (saved as l5001 ... l5012).
-const HEIST_FIRST = 5001, HEIST_COUNT = 20;   // Chapter 1: 1–12. Chapter 2 (the Mega Update): 13–20
-function isHeist(n) { return n >= 5001 && n < 5021; }   // (plain numbers: other files ask before this file loads)
+const HEIST_FIRST = 5001, HEIST_COUNT = 28;   // Chapter 1: 1–12. Chapter 2 (the Mega Update): 13–20
+function isHeist(n) { return n >= 5001 && n < 5029; }   // (plain numbers: other files ask before this file loads)
 const HEIST_LEVELS = [
   { base: 33, story: 'Palm Bay. Neon lights, palm trees, and a city that never sleeps. Somebody stole the city\'s Golden Flamingo, and you\'re the only one fast enough to get it back.' },
   { base: 36, story: 'Rooftop to rooftop under the pink sky. The thieves left a trail of gold glitter.' },
@@ -31,8 +31,19 @@ const HEIST_LEVELS = [
   { base: 69, story: 'Up the giant neon signs, letter by letter. The music gets LOUDER.' },
   { base: 72, boss: 'neonqueen', name: 'THE NEON QUEEN', title: 'Club Neon', sign: 'THE NEON QUEEN is past this gate. Falling DISCO BALLS, laser shows and BASS DROPS. Dance or get dropped!',
     story: 'The dance floor lights up. A crown, neon shades and a microphone: THE NEON QUEEN. "You want the Flamingo? You have to DANCE for it."' },
+  // ---- CHAPTER 3: PIRATES OF PALM BAY ----
+  { base: 74, story: 'CHAPTER 3. A cannon BOOMS over the bay. A pirate ship sails into Palm Bay with a black flag... and a giant gold flamingo painted on it.' },
+  { base: 76, story: 'The marina. Pirates are stealing every golden thing in the city: trophies, rings, even the gold paint off the taxis.' },
+  { base: 77, story: 'Swing across the ship masts. Watch the cannonballs!' },
+  { base: 78, boss: 'goldbeard', name: 'CAPTAIN GOLDBEARD', title: 'The Pirate Ship', sign: 'CAPTAIN GOLDBEARD is past this gate. CANNONBALLS, gold coins and his parrot dives at you. Arrr!',
+    story: 'On the deck: a pirate with a beard made of solid GOLD. "Arrr! Every golden thing in Palm Bay belongs to Captain GOLDBEARD!"' },
+  { base: 81, story: 'Goldbeard walks the plank. In his treasure map: a secret lab under the old lighthouse. "Project: FLAMINGO."' },
+  { base: 82, story: 'The lighthouse. Its light is pink. That is not normal.' },
+  { base: 84, story: 'Under the lighthouse: a secret lab. Blueprints of a GIANT robot... shaped like the Golden Flamingo.' },
+  { base: 86, boss: 'roboflamingo', name: 'ROBO-FLAMINGO', title: 'Project Flamingo', sign: 'The ROBO-FLAMINGO, the FINAL boss of Chapter 3, is past this gate. Eye lasers, feather darts and a GIANT stomp. Take it down!',
+    story: 'The lab doors open. A robot flamingo as tall as a building. Its eyes glow pink. "FLAMINGO PROTOCOL: ACTIVATED."' },
 ];
-const HEIST_END = 'THE NEON QUEEN drops the Golden Flamingo, and the music stops. You grab it and ride a jet ski across the bay as the sun comes up. Palm Bay is saved... AGAIN. Chapter 2: COMPLETE!';
+const HEIST_END = 'The ROBO-FLAMINGO sparks, wobbles... and falls into the bay with a HUGE splash. The real Golden Flamingo is safe, the pirates are gone, and the whole city throws a party on the beach. Palm Bay is saved for good. CHAPTER 3: COMPLETE!';
 
 function buildHeistLevel(n) {
   const S = HEIST_LEVELS[n - HEIST_FIRST], k = S.base, saved = BOSSES[k];
@@ -43,7 +54,7 @@ function buildHeistLevel(n) {
   def.number = n; def.heist = i; def.diffN = k; def.title = `Palm Bay ${i}`; def.levelName = S.title || '';
   def.chases = []; def.decor = [];
   if (def.arena) def.arena.heist = true;
-  if (def.signs && def.signs.length) def.signs[0].text = i === 1 ? 'PALM BAY HEIST! Get back the Golden Flamingo. 20 levels, 5 bosses (Chapter 2 is NEW!).' : S.boss ? `Palm Bay ${i}: BOSS level! ${S.name} is waiting.` : `Palm Bay ${i}: keep moving!`;
+  if (def.signs && def.signs.length) def.signs[0].text = i === 1 ? 'PALM BAY HEIST! Get back the Golden Flamingo. 28 levels, 7 bosses (Chapter 3: PIRATES is NEW!).' : S.boss ? `Palm Bay ${i}: BOSS level! ${S.name} is waiting.` : `Palm Bay ${i}: keep moving!`;
   return def;
 }
 for (let n = HEIST_FIRST; n < HEIST_FIRST + HEIST_COUNT; n++) LEVELS[n] = () => buildHeistLevel(n);

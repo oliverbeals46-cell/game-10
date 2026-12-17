@@ -6,7 +6,7 @@ var BESTIARY = [
   ['Sudie Season 2', ['meatloaf', 'silas2', 'coachbot', 'shush', 'besoo2', 'erupto', 'noah2', 'hallmon', 'james2', 'thetest', 'douglas', 'nightprin']],
   ['Field Trip', ['trex', 'mummy', 'schoolbus']],
   ['Pibble Escape', ['geeble', 'pibble', 'profpibble', 'washpibble', 'profwash', 'gmail', 'handheld', 'tpose', 'jotchua', 'earbuds', 'djpibble', 'sypau', 'mafia', 'mystery', 'ghost', 'pitbull', 'astropibble', 'kingpibble']],
-  ['Palm Bay', ['drone', 'gator', 'kingpin', 'greatwhite', 'neonqueen']],
+  ['Palm Bay', ['drone', 'gator', 'kingpin', 'greatwhite', 'neonqueen', 'goldbeard', 'roboflamingo']],
 ];
 var BEST_PRIZES = [[10, 1000], [20, 2000], [30, 3000], [40, 4000], [50, 5000], [60, 7500]];
 var Bestiary = {
