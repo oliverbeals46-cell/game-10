@@ -810,3 +810,17 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 .best-page.got { border-color: #ffd040; background: rgba(255,208,64,0.08); }
 .best-page b { font-size: 11px; text-align: center; color: #fff; }
 .best-page:not(.got) b { color: #7a6a8a; }
+#screen-menu .code-btn.missions-btn { top: 100px; right: 18px; background: linear-gradient(#3ac87a, #1a7a4a) !important; color: #fff !important; border-color: #9affc0 !important; }
+.miss-card { border-color: #3ac87a; width: min(720px, 94vw); }
+.miss-list { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.miss-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,0.06); border: 2px solid rgba(255,255,255,0.12); }
+.miss-row.ready { border-color: #7aff9a; box-shadow: 0 0 12px rgba(122,255,154,0.4); }
+.miss-row.got { opacity: 0.6; }
+.m-ico { font-size: 28px; }
+.m-txt { flex: 1; } .m-txt .pass-fill { width: 100%; margin: 4px 0 2px; height: 10px; }
+.miss-row button, .miss-chest button { padding: 6px 12px; border-radius: 9px; border: 0; background: #7aff9a; color: #0a2a14; font-weight: 900; cursor: pointer; min-width: 90px; }
+.miss-row button:disabled { background: #4a3a5a; color: #c8b8d8; cursor: default; }
+.miss-chest { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px; border-radius: 12px; border: 2px dashed #ffd040; text-align: left; opacity: 0.7; }
+.miss-chest span { font-size: 34px; } .miss-chest div { flex: 1; display: flex; flex-direction: column; }
+.miss-chest.ready { opacity: 1; border-style: solid; box-shadow: 0 0 18px rgba(255,208,64,0.6); }
+.miss-chest.got { opacity: 0.5; }
