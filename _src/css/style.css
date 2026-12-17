@@ -813,3 +813,18 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 .pet-card button:disabled { background: #5a4a6a; color: #c8b8d8; cursor: default; }
 .pets-close, .pets-off { margin: 12px 6px 0; }
 .pets-off { background: #5a4a6a; color: #fff; }
+
+.juke-btn { background: linear-gradient(#7a4aff, #4a1ac8) !important; color: #fff !important; }
+.juke-card { border-color: #9a7aff; }
+.juke-opts { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 10px; }
+.juke-opts button { padding: 6px 12px; border-radius: 9px; border: 2px solid #6a4ac8; background: #1c1036; color: #fff; font-weight: 800; cursor: pointer; }
+.juke-opts button.on { background: #6a4ac8; }
+.juke-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: left; }
+.juke-song { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.06); border: 2px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 8px 10px; }
+.juke-song.on { border-color: #7aff9a; }
+.juke-song > div { flex: 1; display: flex; flex-direction: column; }
+.juke-song small { opacity: 0.8; }
+.j-ico { font-size: 28px; }
+.j-play, .j-pick { padding: 6px 10px; border-radius: 9px; border: 0; font-weight: 900; cursor: pointer; }
+.j-play { background: #7aff9a; color: #0a2a14; min-width: 34px; }
+.j-pick { background: #ffb84a; color: #2a1404; }
