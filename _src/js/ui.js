@@ -976,7 +976,11 @@ const UI = {
     const hasNext = sd ? sd < SUDIE_COUNT : pb ? pb < PIBBLE_COUNT : hb ? hb < HEIST_COUNT : !!LEVELS[Game.levelNum + 1];
     nb.disabled = !hasNext;
     nb.textContent = hb ? (hasNext ? `Palm Bay ${hb + 1}` : 'Palm Bay saved!') : pb ? (hasNext ? `Pibble ${pb + 1}` : 'You ESCAPED!') : sd ? (hasNext ? `Sudie ${sd + 1}` : 'Sudie Spectacular beaten!') : hasNext ? `Level ${Game.levelNum + 1}` : `Level ${Game.levelNum + 1} coming soon`;
-    document.querySelector('#screen-victory h2').textContent = hb ? `Palm Bay ${hb} Complete!` : pb ? `Pibble ${pb} Complete!` : sd ? `Sudie ${sd} Complete!` : `Level ${Game.levelNum} Complete!`;
+    if (Game.def.douglas) {   // the bonus boss: no 'Level 3050' / 'Level 3051' text
+      nb.disabled = true; nb.textContent = 'Miss Douglas beaten!';
+      document.querySelector('#screen-victory .unlock-title').textContent = 'BONUS BOSS'; document.querySelector('#screen-victory .unlock-name').textContent = 'Miss Douglas'; document.querySelector('#screen-victory .unlock-desc').textContent = 'You passed the pop quiz!';
+    }
+    document.querySelector('#screen-victory h2').textContent = Game.def.douglas ? 'Miss Douglas Beaten!' : hb ? `Palm Bay ${hb} Complete!` : pb ? `Pibble ${pb} Complete!` : sd ? `Sudie ${sd} Complete!` : `Level ${Game.levelNum} Complete!`;
     const STORY_END = {
       20: 'The Frozen Widow falls... and the ice cracks beneath you. You fall deep, deep underground. Something down there is awake.',
       30: 'The Troll crashes to the ground. Far below, you hear ticking...',

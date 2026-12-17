@@ -1217,6 +1217,7 @@ class Platform {
     this.x = this.x0; this.y = this.y0;
     this.ax = (o.dx || 0) * TILE; this.ay = (o.dy || 0) * TILE;
     this.period = o.period || 4; this.phase = o.phase || 0;
+    if (this.kind === 'move') { const s0 = (1 - Math.cos((this.phase / this.period) * Math.PI * 2)) / 2; this.x = this.x0 + this.ax * s0; this.y = this.y0 + this.ay * s0; }   // start where it really is (no jump on the first frame)
     this.dx = 0; this.dy = 0;
     this.state = 'solid'; this.timer = 0; this.shakeX = 0; this.crumbleT = o.crumble || 0.5;
   }
