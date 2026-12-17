@@ -778,3 +778,6 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 .pass-tier small { min-height: 30px; font-size: 11px; }
 .pass-tier button { padding: 4px 10px; border-radius: 8px; border: 0; font-weight: 900; background: #7aff9a; color: #0a2a14; cursor: pointer; }
 .pass-tier button:disabled { background: #4a3a5a; color: #c8b8d8; cursor: default; }
+.sudie-panel.trip { background: linear-gradient(#f8e8c8, #e8c890) !important; }
+.sudie-panel.trip .sudie-title { color: #8a1a1a; text-shadow: 0 0 10px #fff; }
+.sudie-panel.trip .sudie-sub { color: #5a3a1a; }

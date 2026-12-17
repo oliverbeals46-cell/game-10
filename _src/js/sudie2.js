@@ -1,7 +1,9 @@
 // SUDIE SPECTACULAR SEASON 2: AFTER DARK. 24 more levels at school... at NIGHT.
 // Every 2nd level is a boss: 6 brand-new school monsters, plus ROUND 2 rematches with Silas, Besoo, Noah and James.
 // Level numbers 3101–3124 (saved as l3101 ... l3124). Boss rooms: cafeteria, gym, library, science lab, hallway, roof.
-var SUDIE2_FIRST = 3101, SUDIE2_COUNT = 24;
+var SUDIE2_FIRST = 3101, SUDIE2_COUNT = 36;   // 1–24: Season 2. 25–36 (3125–3136): FIELD TRIP
+var S2_LAST = 24;
+function sudie2Label(i, big) { return i > S2_LAST ? (big ? `FIELD TRIP - ${i - S2_LAST}` : `Field Trip · ${i - S2_LAST}`) : (big ? `SEASON 2 - ${i}` : `Season 2 · ${i}`); }
 var SUDIE2_LEVELS = [
   { base: 33 },
   { base: 34, boss: 'meatloaf', name: 'MEATLOAF MONSTER', title: 'Mystery Meat', room: 'cafe', sign: 'The MEATLOAF MONSTER is in the cafeteria. It throws slop, flings lunch trays and dumps milk cartons from the ceiling. GROSS!' },
@@ -26,7 +28,20 @@ var SUDIE2_LEVELS = [
   { base: 65 },
   { base: 67, boss: 'douglas', name: 'MISS DOUGLAS', title: 'Pop Quiz', room: 'class', sign: 'MISS DOUGLAS is past this gate. HOMEWORK falls from the ceiling, POP QUIZZES fly at you, and she throws ACP grenades. Pencils out!' },
   { base: 68 },
-  { base: 70, boss: 'nightprin', name: 'THE NIGHT PRINCIPAL', title: 'Final Bell', room: 'roof', sign: 'THE NIGHT PRINCIPAL, the FINAL boss of Season 2, is on the roof. Bells, detention slips and the LOUDSPEAKER. This is it!' }
+  { base: 70, boss: 'nightprin', name: 'THE NIGHT PRINCIPAL', title: 'Final Bell', room: 'roof', sign: 'THE NIGHT PRINCIPAL, the FINAL boss of Season 2, is on the roof. Bells, detention slips and the LOUDSPEAKER. This is it!' },
+  // ---- FIELD TRIP: the class goes to the museum (daytime) ----
+  { base: 35, trip: true },
+  { base: 37, trip: true },
+  { base: 40, trip: true },
+  { base: 42, trip: true, boss: 'trex', name: 'T-REX BONES', title: 'Dinosaur Hall', room: 'museum', sign: 'T-REX BONES is past this gate. The dinosaur skeleton came ALIVE. Bone throws, ROARS and stomps that drop rocks!' },
+  { base: 45, trip: true },
+  { base: 47, trip: true },
+  { base: 50, trip: true },
+  { base: 52, trip: true, boss: 'mummy', name: 'THE MUMMY', title: 'Ancient Egypt Wing', room: 'museum', sign: 'THE MUMMY is past this gate. Bandage wraps slow you down, scarab beetles fly, and sand pours from the ceiling!' },
+  { base: 55, trip: true },
+  { base: 57, trip: true },
+  { base: 60, trip: true },
+  { base: 64, trip: true, boss: 'schoolbus', name: 'THE BUS', title: 'Ride Home', room: 'parking', sign: 'THE BUS is past this gate: the school bus came alive and it does NOT want to drive you home. It CHARGES, honks, and throws backpacks. Jump over it!' },
 ];
 var isSudie2 = (n) => n >= SUDIE2_FIRST && n < SUDIE2_FIRST + SUDIE2_COUNT;
 
@@ -36,10 +51,10 @@ function buildSudie2Level(n) {
   if (S.boss) BOSSES[k] = { id: S.boss, name: S.name, sign: S.sign }; else delete BOSSES[k];
   let def;
   try { def = generateLevel(k); } finally { if (saved) BOSSES[k] = saved; else delete BOSSES[k]; }
-  def.number = n; def.sudie2 = i; def.diffN = k; def.title = `Season 2 · ${i}`; def.levelName = S.title || '';
+  def.number = n; def.sudie2 = i; def.trip = !!S.trip; def.diffN = k; def.title = sudie2Label(i); def.levelName = S.title || '';
   def.chases = []; def.droppers = []; def.decor = [];
-  if (def.arena) { def.arena.school = true; def.arena.room = S.room || 'gym'; def.arena.night = true; }
-  if (def.signs && def.signs.length) def.signs[0].text = i === 1 ? 'SUDIE SEASON 2: AFTER DARK. You got locked in the school at NIGHT. 24 levels, 12 bosses. Find the way out!' : S.boss ? `Season 2 · ${i}: BOSS! ${S.name} is waiting.` : `Season 2 · ${i}: the dark halls. Keep moving.`;
+  if (def.arena) { def.arena.school = true; def.arena.room = S.room || 'gym'; def.arena.night = true; def.arena.trip = !!S.trip; }
+  if (def.signs && def.signs.length) def.signs[0].text = S.trip ? (i === S2_LAST + 1 ? 'FIELD TRIP! The whole class is going to the MUSEUM. 12 levels, 3 bosses. Stay with the group!' : S.boss ? `Field Trip ${i - S2_LAST}: BOSS! ${S.name} is waiting.` : `Field Trip ${i - S2_LAST}: keep up with the class!`) : i === 1 ? 'SUDIE SEASON 2: AFTER DARK. You got locked in the school at NIGHT. 24 levels, 12 bosses. Find the way out!' : S.boss ? `Season 2 · ${i}: BOSS! ${S.name} is waiting.` : `Season 2 · ${i}: the dark halls. Keep moving.`;
   return def;
 }
 for (let n = SUDIE2_FIRST; n < SUDIE2_FIRST + SUDIE2_COUNT; n++) LEVELS[n] = () => buildSudie2Level(n);
@@ -105,6 +120,18 @@ function drawSchoolRoom(ctx, x, y, w, h, t, room) {
     if (typeof drawSchoolBack === 'function') { ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.translate(x, y); drawSchoolBack(ctx, x, 0, t); ctx.restore(); }
     // a spinning red siren glow
     const a = t * 4; ctx.fillStyle = `rgba(255,40,40,${0.08 + 0.08 * Math.max(0, Math.sin(a))})`; ctx.fillRect(x, y, w, h);
+  } else if (room === 'museum') {
+    ctx.fillStyle = '#e8dcc0'; ctx.fillRect(x, y, w, h);
+    for (let c = 0; c < 6; c++) { const cx = x + 30 + c * (w - 60) / 5; ctx.fillStyle = '#f4ecd8'; ctx.fillRect(cx - 14, y + 40, 28, h - 110); ctx.fillStyle = '#d0c4a8'; ctx.fillRect(cx - 18, y + 30, 36, 12); ctx.fillRect(cx - 18, y + h - 74, 36, 10); }   // columns
+    ctx.fillStyle = '#8a1a1a'; ctx.fillRect(x + w / 2 - 150, y + 6, 300, 34); ctx.fillStyle = '#ffe8a0'; ctx.font = '900 20px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('CITY MUSEUM', x + w / 2, y + 30); ctx.textAlign = 'left';
+    ctx.strokeStyle = '#c8b890'; ctx.lineWidth = 2; for (let k = 0; k < 7; k++) { const fx = x + 80 + k * (w - 160) / 6; ctx.fillStyle = '#5a3a1a'; ctx.fillRect(fx - 22, y + 90, 44, 56); ctx.fillStyle = ['#7a9ab8', '#c8a060', '#8ab87a', '#c87a6a'][k % 4]; ctx.fillRect(fx - 18, y + 94, 36, 48); }   // paintings
+    ctx.fillStyle = '#b8a888'; ctx.fillRect(x, y + h - 64, w, 64); ctx.strokeStyle = '#a89878'; for (let xx = x; xx < x + w; xx += 60) Draw.line(ctx, xx, y + h - 64, xx, y + h);
+    ctx.strokeStyle = '#c8102e'; ctx.lineWidth = 3; ctx.beginPath(); for (let k = 0; k < 4; k++) { const px = x + 40 + k * 60; ctx.moveTo(px, y + h - 100); ctx.quadraticCurveTo(px + 30, y + h - 86, px + 60, y + h - 100); } ctx.stroke();   // velvet rope
+  } else if (room === 'parking') {
+    const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#ff9a5a'); g.addColorStop(1, '#ffd8a0'); ctx.fillStyle = g; ctx.fillRect(x, y, w, h);   // sunset
+    setGlow(ctx, '#fff0a0', 30); ctx.fillStyle = '#fff4c0'; Draw.circ(ctx, x + w * 0.75, y + 110, 46); clearGlow(ctx);
+    ctx.fillStyle = '#c8a888'; ctx.fillRect(x + 40, y + 120, 300, h - 190); ctx.fillStyle = '#e8d8c0'; for (let k = 0; k < 5; k++) ctx.fillRect(x + 60 + k * 56, y + 130, 18, h - 210);   // the museum
+    ctx.fillStyle = '#4a4a52'; ctx.fillRect(x, y + h - 70, w, 70); ctx.fillStyle = '#ffd040'; for (let xx = x + 20; xx < x + w; xx += 90) ctx.fillRect(xx, y + h - 40, 50, 5);   // parking lines
   } else if (room === 'class') {
     brick('#eef0e6', 'rgba(150,150,140,0.45)');
     const bx = x + w / 2 - 210; ctx.fillStyle = '#8a6a3a'; ctx.fillRect(bx - 10, y + 26, 440, 170); ctx.fillStyle = '#1e3a2a'; ctx.fillRect(bx, y + 36, 420, 150);
@@ -120,7 +147,7 @@ function drawSchoolRoom(ctx, x, y, w, h, t, room) {
     for (let i = 0; i * 60 < w; i++) { const bh = 60 + (i * 37) % 120; ctx.fillStyle = '#0a0a1e'; ctx.fillRect(x + i * 60, y + h - 70 - bh, 56, bh); ctx.fillStyle = '#ffe680'; for (let k = 0; k < 6; k++) if ((i + k) % 3) ctx.fillRect(x + i * 60 + 8 + (k % 3) * 16, y + h - 60 - bh + Math.floor(k / 3) * 20, 8, 10); }
     ctx.fillStyle = '#4a4a52'; ctx.fillRect(x, y + h - 70, w, 70); ctx.fillStyle = '#5a5a62'; for (let xx = x; xx < x + w; xx += 80) ctx.fillRect(xx, y + h - 74, 60, 6);
   } else drawSchoolGym(ctx, x, y, w, h, t);
-  ctx.fillStyle = 'rgba(8,12,40,0.5)'; ctx.fillRect(x, y, w, h);   // it's night
+  if (room !== 'museum' && room !== 'parking') { ctx.fillStyle = 'rgba(8,12,40,0.5)'; ctx.fillRect(x, y, w, h); }   // it's night (not on the field trip)
 }
 
 // ---------- the bosses ----------
@@ -389,6 +416,18 @@ var STORY_SUDIE2 = {
     [['narr', 'Miss Douglas is at her desk. She looks up over her glasses.'], ['boss:douglas', 'Oh good. You are just in time for the POP QUIZ.']],
     [['narr', 'The last hallway. The roof door is open. You can see the moon.'], ['you', 'Almost out. One more.']],
     [['narr', 'The roof. A HUGE shadow stands in front of the moon.'], ['you', 'Who... are you?'], ['boss:nightprin', 'I am the PRINCIPAL. And school... is NEVER... over.']],
+    [['narr', 'FIELD TRIP DAY! The whole class gets on the bus to the City Museum.'], ['you', 'Finally. A day with NO tests.'], ['narr', 'The bus driver smiles. Kind of a weird smile.']],
+    [['narr', 'The museum is HUGE. Your teacher says: stay with the group!'], ['you', 'Where did everybody go?']],
+    [['narr', 'You hear a CRACK from the dinosaur hall.'], ['you', 'Bones are not supposed to move.']],
+    [['narr', 'The giant T-Rex skeleton turns its head... and looks right at you.'], ['you', 'Nope. NOPE.']],
+    [['narr', 'The Hall of Science. Robots, rockets and a Tesla coil.'], ['you', 'Do NOT touch anything.']],
+    [['narr', 'The space exhibit. A rocket rumbles all by itself.'], ['you', 'Who pressed the button?!']],
+    [['narr', 'Down the stairs: ANCIENT EGYPT. It smells like dust and old bandages.'], ['you', 'This part of the museum is creepy.']],
+    [['narr', 'A golden coffin creaks open...'], ['you', 'Please be empty. Please be empty.']],
+    [['narr', 'The Mummy is beaten. The museum is closing. The bus is outside.'], ['you', 'Time to go home!']],
+    [['narr', 'The gift shop. Everything is shaking.'], ['you', 'Why are the snow globes shaking?']],
+    [['narr', 'The parking lot. The school bus honks. By itself.'], ['you', 'Uh... where is the bus driver?']],
+    [['narr', 'The bus revs its engine. Its headlights glow red.'], ['boss:schoolbus', 'HONK HONK! NOBODY... GOES... HOME!']],
   ],
   boss: {
     meatloaf: { intro: [['boss:meatloaf', 'BLAAARGH! Have some LUNCH!'], ['you', 'Ew! You are SO gross!']], end: [['narr', 'The Meatloaf Monster melts into a puddle of gravy.'], ['you', 'I am getting pizza when I get out.']] },
@@ -402,6 +441,9 @@ var STORY_SUDIE2 = {
     james2: { intro: [['boss:james2', 'Round two. Caroline is ready.'], ['you', 'Caroline does NOT want to be thrown!']], end: [['boss:james2', 'Okay. You got rizz too.'], ['you', 'Thank you.']] },
     thetest: { intro: [['boss:thetest', 'YOU HAVE... 60 MINUTES. BEGIN.'], ['you', 'Is that a BOMB that says RESET TICKET?!']], end: [['narr', 'THE TEST crumples into a ball and rolls away.'], ['you', 'I PASSED!']] },
     douglas: { intro: [['boss:douglas', 'Pencils out. Eyes on your OWN paper.'], ['you', 'Miss Douglas, it is MIDNIGHT!'], ['boss:douglas', 'Then you better work FAST.']], end: [['boss:douglas', 'Okay... you passed. Good job.'], ['you', 'Can I go home now?'], ['boss:douglas', 'Do not forget your homework.']] },
+    trex: { intro: [['boss:trex', 'RAAAAWR!!'], ['you', 'You are a SKELETON! You do not even have lungs!']], end: [['narr', 'The T-Rex falls apart into a big pile of bones.'], ['you', 'Somebody is going to have to put that back together.']] },
+    mummy: { intro: [['boss:mummy', 'Mmmmmmmph!'], ['you', 'I cannot understand you through the bandages!']], end: [['narr', 'The Mummy unravels into a pile of bandages.'], ['you', 'Gross. But cool.']] },
+    schoolbus: { intro: [['boss:schoolbus', 'HONK! ALL ABOARD... FOREVER!'], ['you', 'I just want to go HOME!']], end: [['narr', 'The bus sputters, coughs, and its headlights turn back to normal.'], ['boss:schoolbus', '...honk?'], ['narr', 'The bus drives you home. FIELD TRIP: COMPLETE!']] },
     nightprin: { intro: [['boss:nightprin', 'ATTENTION STUDENT. YOU ARE OUT OF YOUR CLASSROOM.'], ['you', 'I just want to go HOME!'], ['boss:nightprin', 'NOBODY... LEAVES... MY SCHOOL!']], end: [['boss:nightprin', 'No... the bell... the final bell...'], ['narr', 'THE NIGHT PRINCIPAL fades away. The sun comes up. The doors unlock. SEASON 2: BEATEN!']] },
   },
 };
@@ -572,7 +614,7 @@ class HallPass {
   const dark = Game.drawDarkness;
   Game.drawDarkness = function (ctx, cam) {
     dark.call(this, ctx, cam);
-    if (!this.def || !this.def.sudie2 || this.bossStarted || !this.player) return;
+    if (!this.def || !this.def.sudie2 || this.def.trip || this.bossStarted || !this.player) return;
     const p = this.player, px = p.x + p.w / 2 - cam.x, py = p.y + p.h / 2 - cam.y, fl = Math.sin(performance.now() / 90) > 0.97 ? 0.9 : 1;
     const g = ctx.createRadialGradient(px, py, 90, px, py, 420 * fl);
     g.addColorStop(0, 'rgba(4,6,24,0)'); g.addColorStop(0.6, 'rgba(4,6,24,0.25)'); g.addColorStop(1, 'rgba(4,6,24,0.6)');
@@ -583,3 +625,110 @@ class HallPass {
 // the GOLDEN SUDIE LION skin (only from collecting all 46 Hall Passes)
 HEADS.push({ id: 'sd_goldlion', set: 'sudie2', name: 'Golden Sudie Lion', price: 0, gift: true, accent: '#ffd040', perk: 'Collect ALL 46 Golden Hall Passes. +20% damage, jumps higher, faster slashes', stats: { dmg: 1.2, jump: 1.08, atkCd: 0.9 } });
 function drawGoldLion(ctx, t, flash) { ctx.save(); if (!flash) setGlow(ctx, '#ffd040', 14); ctx.scale(0.3, 0.3); drawSudieLion(ctx, 0, 0, 1); clearGlow(ctx); ctx.restore(); }
+
+// ---------- FIELD TRIP BOSSES ----------
+class TRexBoss extends Sudie2Boss {
+  constructor(x, y, arena) {
+    super(x, y, arena, 160); this.w = 150;
+    this.name = 'T-REX BONES'; this.bossHp = 44; this.fx = ['#ffffff', '#f4ecd8', '#5a4a3a'];
+    this.moves = ['bones', 'stomp', 'charge', 'sweep', 'bones', 'leap'];
+    this.custom = { bones: 4, stomp: 1 }; this.gap = { bones: 0.26 };
+    this.talk = { bones: ['RAAWR!', 'Fetch!', '*rattle rattle*'], stomp: ['STOMP!', 'EXTINCTION!'], charge: ['RAAAAAWR!'], sweep: ['Tail whip!'] };
+    this.mad = 'I WAS EXTINCT AND I AM STILL MAD!!';
+  }
+  act(st, g) {
+    if (st === 'bones') { this.shotP(g, TRIP_P.bone, this.phase === 2 ? 560 : 470, 26, 12, true, 10); Sfx.play('spit'); }
+    if (st === 'stomp') { this.dropP(g, TRIP_P.rock, this.phase === 2 ? 10 : 7); g.shake = 10; Sfx.play('rumble'); }
+  }
+  body(ctx, t, c, f, busy, mad) {
+    const step = Math.sin(this.anim * 7) * (Math.abs(this.vx) > 30 ? 8 : 0), B = c('#f4ecd8'), D = c('#5a4a3a');
+    ctx.strokeStyle = B; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    Draw.line(ctx, -14, -60, -20 + step, 0); Draw.line(ctx, 14, -60, 18 - step, 0);   // legs
+    ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-20, -70); ctx.quadraticCurveTo(-70, -60 + Math.sin(t * 3) * 6, -100, -40); ctx.stroke();   // tail
+    ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-24, -72); ctx.quadraticCurveTo(10, -96, 34, -110); ctx.stroke();   // spine
+    ctx.lineWidth = 3; for (let k = 0; k < 6; k++) { const xx = -16 + k * 8; ctx.beginPath(); ctx.arc(xx, -70 - k * 4, 12, 0.3, 2.8); ctx.stroke(); }   // ribs
+    ctx.lineWidth = 3; Draw.line(ctx, 24, -96, 34, -80); Draw.line(ctx, 34, -80, 40, -84);   // tiny arms
+    ctx.save(); ctx.translate(46, -124); ctx.rotate(busy ? -0.25 : 0);
+    ctx.fillStyle = B; Draw.rr(ctx, -16, -16, 52, 26, 10); ctx.fill();
+    ctx.fillStyle = B; ctx.save(); ctx.translate(0, busy ? 14 : 8); Draw.rr(ctx, -8, 0, 44, 10, 4); ctx.fill(); ctx.restore();   // jaw
+    ctx.fillStyle = D; Draw.ell(ctx, 6, -6, 6, 5); Draw.ell(ctx, 30, -8, 3, 2);
+    ctx.fillStyle = c(mad ? '#ff3a3a' : '#ffd040'); Draw.circ(ctx, 6, -6, 2);
+    ctx.fillStyle = B; for (let k = 0; k < 7; k++) { Draw.poly(ctx, [0 + k * 5, 10, 2.5 + k * 5, 16, 5 + k * 5, 10]); }
+    ctx.restore();
+    ctx.lineCap = 'butt';
+  }
+}
+class MummyBoss extends Sudie2Boss {
+  constructor(x, y, arena) {
+    super(x, y, arena, 132);
+    this.name = 'THE MUMMY'; this.bossHp = 48; this.fx = ['#ffffff', '#ffd27a', '#5a4a2a'];
+    this.moves = ['wraps', 'scarabs', 'sand', 'port', 'charge', 'wraps'];
+    this.custom = { wraps: 3, scarabs: 4, sand: 1 }; this.gap = { wraps: 0.35, scarabs: 0.22 };
+    this.talk = { wraps: ['Mmmmph!', 'MMMPH MMPH!'], scarabs: ['*click click click*'], sand: ['Mmmmmmmmph!!'], port: ['...'] };
+    this.mad = 'MMMMMMMMMPH!!!';
+  }
+  act(st, g) {
+    if (st === 'wraps') { this.shotP(g, TRIP_P.wrap, this.phase === 2 ? 460 : 380, 34, 10, true, 0); Sfx.play('spit'); }
+    if (st === 'scarabs') { this.lobP(g, TRIP_P.scarab, 18, 14).spin = 6; Sfx.play('spit'); }
+    if (st === 'sand') { this.dropP(g, TRIP_P.sand, this.phase === 2 ? 12 : 9); g.shake = 6; Sfx.play('rumble'); }
+  }
+  body(ctx, t, c, f, busy, mad) {
+    const step = Math.sin(this.anim * 6) * (Math.abs(this.vx) > 30 ? 5 : 0), W = c('#e8dcb8'), L = c('#b8a880');
+    ctx.fillStyle = W; ctx.fillRect(-18, -46 + step * 0.3, 14, 46); ctx.fillRect(4, -46 - step * 0.3, 14, 46);
+    Draw.rr(ctx, -30, -100, 60, 58, 10); ctx.fill();
+    ctx.save(); ctx.translate(-30, -92); ctx.rotate(busy ? -0.2 : 0.1); Draw.rr(ctx, -40, -4, 44, 12, 5); ctx.fill(); ctx.restore();   // arms out in front
+    ctx.save(); ctx.translate(30, -92); ctx.rotate(busy ? 0.2 : -0.1); Draw.rr(ctx, -4, -4, 44, 12, 5); ctx.fill(); ctx.restore();
+    Draw.ell(ctx, 0, -116, 24, 26);
+    ctx.strokeStyle = L; ctx.lineWidth = 2; for (let k = 0; k < 10; k++) { const yy = -136 + k * 10; Draw.line(ctx, -26, yy + (k % 2 ? 3 : -3), 26, yy + (k % 2 ? -3 : 3)); }
+    for (let k = 0; k < 4; k++) Draw.line(ctx, -30, -96 + k * 14, 30, -92 + k * 14 + (k % 2 ? 4 : -4));
+    ctx.fillStyle = c('#1a1206'); ctx.fillRect(-16, -124, 32, 10);
+    setGlow(ctx, '#7aff9a', mad ? 16 : 8); ctx.fillStyle = c('#7aff9a'); Draw.circ(ctx, -8, -119, 3); Draw.circ(ctx, 8, -119, 3); clearGlow(ctx);
+    ctx.fillStyle = W; const fl = Math.sin(t * 5) * 6; Draw.poly(ctx, [24, -70, 34 + fl, -40, 28, -66]);   // a loose bandage flapping
+  }
+}
+class SchoolBusBoss extends Sudie2Boss {
+  constructor(x, y, arena) {
+    super(x, y, arena, 120); this.w = 220;
+    this.name = 'THE BUS'; this.bossHp = 56; this.fx = ['#ffffff', '#ffd040', '#3a2a04'];
+    this.moves = ['charge', 'honk', 'packs', 'charge', 'exhaust', 'leap'];
+    this.custom = { honk: 3, packs: 1, exhaust: 4 }; this.gap = { honk: 0.4, exhaust: 0.2 };
+    this.talk = { honk: ['HONK HONK!', 'BEEP BEEP!'], packs: ['FORGOT YOUR BACKPACKS!'], exhaust: ['*cough cough*', 'VROOM!'], charge: ['NEXT STOP: YOU!', 'VROOOOM!'] };
+    this.mad = 'I AM OUT OF GAS... AND OUT OF PATIENCE!';
+  }
+  act(st, g) {
+    if (st === 'honk') { this.shotP(g, TRIP_P.honk, 400, 40, 26, true, 0); Sfx.play('bolt'); }
+    if (st === 'packs') { this.dropP(g, TRIP_P.pack, this.phase === 2 ? 10 : 7); g.shake = 6; Sfx.play('rumble'); }
+    if (st === 'exhaust') { const pr = this.shotP(g, TRIP_P.smoke, 300, 26, 26, false, 0); pr.vx = -pr.vx; Sfx.play('spit'); }
+  }
+  body(ctx, t, c, f, busy, mad) {
+    const vib = Math.sin(t * 40) * (busy ? 1.5 : 0.5);
+    ctx.translate(0, vib);
+    ctx.fillStyle = c('#ffc820'); Draw.rr(ctx, -110, -112, 220, 92, 12); ctx.fill();
+    ctx.fillStyle = c('#1a1a1a'); ctx.fillRect(-110, -60, 220, 6); ctx.fillRect(-110, -44, 220, 4);
+    ctx.fillStyle = c('#a8d8f0'); for (let k = 0; k < 5; k++) Draw.rr(ctx, -100 + k * 34, -104, 28, 26, 3), ctx.fill();   // windows
+    ctx.fillStyle = c('#a8d8f0'); Draw.rr(ctx, 76, -104, 28, 38, 3); ctx.fill();   // windshield
+    ctx.fillStyle = c('#1a1a1a'); for (const wx of [-70, 66]) { Draw.circ(ctx, wx, -18, 18); ctx.fillStyle = c('#8a8a90'); Draw.circ(ctx, wx, -18, 8); ctx.fillStyle = c('#1a1a1a'); }
+    setGlow(ctx, mad ? '#ff2a2a' : '#fff4a0', 16); ctx.fillStyle = c(mad ? '#ff3a3a' : '#fff4a0'); Draw.circ(ctx, 104, -40, 7); clearGlow(ctx);   // angry headlight eye
+    ctx.fillStyle = c('#1a1a1a'); ctx.save(); ctx.scale(this.facing, 1); ctx.font = '900 12px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = c('#1a1a1a'); ctx.fillText('SCHOOL BUS', -10 * this.facing, -66); ctx.restore();
+    ctx.fillStyle = c('#c8102e'); Draw.rr(ctx, -118, -92, 10, 10, 2); ctx.fill();   // stop sign
+    ctx.fillStyle = c('#c8c8d0'); Draw.rr(ctx, 92, -30, 22, 10, 3); ctx.fill();   // bumper grin
+    ctx.fillStyle = c('#1a1a1a'); for (let k = 0; k < 4; k++) ctx.fillRect(95 + k * 5, -28, 2, 6);
+  }
+}
+var TRIP_P = {
+  bone: (ctx) => { ctx.fillStyle = '#f4ecd8'; ctx.fillRect(-10, -2.5, 20, 5); for (const x of [-10, 10]) for (const y of [-3, 3]) { ctx.beginPath(); ctx.arc(x, y, 3.4, 0, Math.PI * 2); ctx.fill(); } },
+  rock: (ctx) => { ctx.fillStyle = shade(ctx, -2, -2, 10, '#c8b8a0', '#7a6a58', '#2a221c'); Draw.poly(ctx, [-9, -4, -3, -9, 6, -7, 9, 2, 3, 9, -7, 6]); },
+  wrap: (ctx, t) => { ctx.strokeStyle = '#e8dcb8'; ctx.lineWidth = 5; ctx.beginPath(); for (let k = -16; k <= 16; k += 4) ctx.lineTo(k, Math.sin(t * 20 + k) * 3); ctx.stroke(); },
+  scarab: (ctx) => { ctx.fillStyle = '#2a7a8a'; Draw.ell(ctx, 0, 0, 8, 6); ctx.fillStyle = '#1a4a5a'; ctx.fillRect(-0.5, -6, 1, 12); ctx.fillStyle = '#1a1a1a'; Draw.circ(ctx, 8, 0, 3); },
+  sand: (ctx) => { ctx.fillStyle = '#e8c878'; for (let k = 0; k < 6; k++) Draw.circ(ctx, Math.sin(k * 2) * 5, Math.cos(k * 3) * 6, 2.4); },
+  honk: (ctx, t) => { ctx.strokeStyle = '#ffd040'; ctx.lineWidth = 4; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(-14, 0, 8 + k * 8 + Math.sin(t * 18) * 2, -0.9, 0.9); ctx.stroke(); } ctx.fillStyle = '#1a1a1a'; ctx.font = '900 9px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('HONK', 6, 3); },
+  pack: (ctx) => { ctx.fillStyle = ['#c8102e', '#2a6ad8', '#3ac87a'][Math.floor(Math.abs(ctx.getTransform().e) / 37) % 3]; Draw.rr(ctx, -9, -10, 18, 20, 5); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,0.25)'; Draw.rr(ctx, -6, 0, 12, 8, 3); ctx.fill(); },
+  smoke: (ctx, t) => { ctx.fillStyle = 'rgba(90,90,100,0.75)'; for (let k = 0; k < 4; k++) Draw.circ(ctx, Math.sin(k * 2 + t * 3) * 6, Math.cos(k * 3) * 5, 8); },
+};
+Object.assign(SUDIE2_BOSS_CLASSES, { trex: TRexBoss, mummy: MummyBoss, schoolbus: SchoolBusBoss });
+Object.assign(S2_FACE, { trex: [-128, 0.6], mummy: [-118, 0.9], schoolbus: [-70, 0.4] });
+HEADS.push(
+  { id: 'sd2_trex', set: 'sudie2', name: 'T-Rex Bones', price: 6500, accent: '#f4ecd8', perk: 'Field Trip boss. Big bite: +20% damage and longer reach', stats: { dmg: 1.2, reach: 1.15 } },
+  { id: 'sd2_mummy', set: 'sudie2', name: 'The Mummy', price: 6500, accent: '#e8dcb8', perk: 'Field Trip boss. All wrapped up: survives one hit per checkpoint', stats: { shield: 1 } },
+  { id: 'sd2_schoolbus', set: 'sudie2', name: 'The Bus', price: 9000, accent: '#ffc820', perk: 'The FINAL Field Trip boss. VROOM: faster running and longer dashes', stats: { speed: 1.12, dash: 1.2 } },
+);
