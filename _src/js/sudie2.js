@@ -70,6 +70,7 @@ function buildSudie2Level(n) {
   try { def = generateLevel(k); } finally { if (saved) BOSSES[k] = saved; else delete BOSSES[k]; }
   def.number = n; def.sudie2 = i; def.trip = !!S.trip; def.snow = !!S.snow; def.diffN = k; def.title = sudie2Label(i); def.levelName = S.title || '';
   def.chases = []; def.droppers = []; def.decor = [];
+  if (typeof schoolEnemies === 'function') schoolEnemies(def);   // paper balls, flying textbooks and pencil bugs (not graveyard monsters)
   if (def.arena) { def.arena.school = true; def.arena.room = S.room || 'gym'; def.arena.night = true; def.arena.trip = !!S.trip; def.arena.snow = !!S.snow; }
   if (def.signs && def.signs.length) def.signs[0].text = S.snow ? (i === 37 ? 'SNOW DAY!! School is OPEN but the whole schoolyard is buried in snow... and everyone is in a SNOWBALL WAR. 12 levels, 3 bosses!' : S.boss ? `Snow Day ${i - 36}: BOSS! ${S.name} is waiting.` : `Snow Day ${i - 36}: watch out for snowballs!`) : S.trip ? (i === S2_LAST + 1 ? 'FIELD TRIP! The whole class is on the BUS to the MUSEUM. 12 levels, 3 bosses. Hold on to the seats!' : S.bus ? `Field Trip ${i - S2_LAST}: on the BUS! Hop over the seats.` : S.boss ? `Field Trip ${i - S2_LAST}: BOSS! ${S.name} is waiting.` : `Field Trip ${i - S2_LAST}: keep up with the class!`) : i === 1 ? 'SUDIE SEASON 2: AFTER DARK. You got locked in the school at NIGHT. 24 levels, 12 bosses. Find the way out!' : S.boss ? `Season 2 · ${i}: BOSS! ${S.name} is waiting.` : `Season 2 · ${i}: the dark halls. Keep moving.`;
   return def;
@@ -970,3 +971,8 @@ HEADS.push(
   { id: 'sd2_yeti', set: 'sudie2', name: 'The Yeti Janitor', price: 7000, accent: '#5a9ac8', perk: 'Snow Day boss. Big and furry: survives one hit per checkpoint, +10% damage', stats: { shield: 1, dmg: 1.1 } },
   { id: 'sd2_snowplow', set: 'sudie2', name: 'The Snowplow', price: 9500, accent: '#ff8a1a', perk: 'The FINAL Snow Day boss. Plows through: longer dashes and +20% damage', stats: { dash: 1.25, dmg: 1.2 } },
 );
+
+function schoolEnemies(def) {
+  const BAT = /bat|wisp|eye|ghoul|lantern|crow|balloon|candle|ghost/, SK = /skull|imp|tock|jack|skitter|doll|olive/;
+  for (const e of def.enemies || []) { const t = String(e.type), base = (ENEMY_SKINS[t] && ENEMY_SKINS[t].base) || (BAT.test(t) ? 'bat' : SK.test(t) ? 'skitter' : 'crawler'); e.type = base === 'bat' ? 'flyingbook' : base === 'skitter' ? 'paperball' : 'pencilbug'; }
+}
