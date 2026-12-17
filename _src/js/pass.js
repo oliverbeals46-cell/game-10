@@ -85,3 +85,11 @@ var HallowPass = {
   const rm = UI.refreshMenu;
   UI.refreshMenu = function () { const r = rm.apply(this, arguments); try { HallowPass.badge(); } catch (e) {} return r; };
 })();
+
+// menu buttons (hooked up here: the game code is scrambled, so the page can't call these by name)
+(function () {
+  const on = (sel, fn) => { const b = document.querySelector(sel); if (b) b.addEventListener('click', (e) => { e.preventDefault(); try { Sfx.init(); } catch (x) {} try { Sfx.play('click'); } catch (x) {} fn(); }); };
+  on('#pass-btn', () => HallowPass.open());
+  on('.store-btn', () => MegaStore.open());
+  on('.juke-btn', () => Jukebox.open());
+})();
