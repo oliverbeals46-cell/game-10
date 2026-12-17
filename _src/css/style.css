@@ -799,3 +799,17 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 .nightmare-btn small { font-weight: 600; opacity: 0.85; }
 .nightmare-btn.on { background: linear-gradient(#c8102e, #6a0010); color: #fff; border-color: #ff4a5a; box-shadow: 0 0 18px rgba(255,40,60,0.6); }
 #screen-levels.nightmare .card { box-shadow: 0 0 40px rgba(255,30,50,0.45); }
+
+.pets-btn { margin-left: 8px; background: linear-gradient(#ffb84a, #e07a10) !important; }
+.pets-pop { position: fixed; inset: 0; background: rgba(4,2,12,0.75); display: flex; align-items: center; justify-content: center; z-index: 60; }
+.pets-card { background: linear-gradient(#24143a, #160a26); border: 3px solid #ffb84a; border-radius: 18px; padding: 16px 20px; width: min(920px, 94vw); max-height: 92vh; overflow-y: auto; text-align: center; color: #f0e8ff; }
+.pets-card h2 { margin: 0; color: #ffd27a; font-size: 30px; }
+.pets-card .sub { margin: 4px 0 10px; }
+.pets-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.pet-card { background: rgba(255,255,255,0.06); border: 2px solid rgba(255,255,255,0.15); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.pet-card.on { border-color: #7aff9a; box-shadow: 0 0 14px rgba(122,255,154,0.4); }
+.pet-card small { opacity: 0.85; min-height: 30px; }
+.pet-card button, .pets-close, .pets-off { padding: 6px 12px; border-radius: 9px; border: 0; background: #ffb84a; color: #2a1404; font-weight: 900; cursor: pointer; }
+.pet-card button:disabled { background: #5a4a6a; color: #c8b8d8; cursor: default; }
+.pets-close, .pets-off { margin: 12px 6px 0; }
+.pets-off { background: #5a4a6a; color: #fff; }
