@@ -48,7 +48,7 @@ var TUNES = {
     chords: [T_('A2 C3 E3'), T_('F2 A2 C3'), T_('E2 G#2 B2')] },
 };
 var Jukebox = {
-  st() { const d = Save.data; d.juke = Object.assign({ level: true, pick: 'auto', boss: false }, d.juke || {}); return d.juke; },
+  st() { const d = Save.data; if (!d.juke || typeof d.juke !== 'object') d.juke = { level: true, pick: 'auto', boss: false }; return d.juke; },
   auto(def) {
     if (!def) return 'graveyard';
     if (def.rush || (def.arena && def.arena.mania)) return 'rush';
