@@ -440,15 +440,15 @@ const UI = {
   // SUDIE SPECTACULAR: 16 level cards. Level 1 is always open; beat a level to open the next.
   openSudie(season) {
     if (season === undefined) season = this.sudieSeason || 1; this.sudieSeason = season;
-    const s3 = season === 3 && typeof SUDIE2_LEVELS !== 'undefined', s2 = (season === 2 && typeof SUDIE2_LEVELS !== 'undefined') || s3;
+    const CH = typeof S2_CHAPTERS !== 'undefined' ? S2_CHAPTERS.find((c) => c.tab === season) : null, s3 = !!CH && season >= 3, s2 = !!CH;
     const crest = document.querySelector('.sudie-crest'); if (crest) crest.src = (location.pathname.includes('/_src/') ? '../' : '') + 'images/sudie-crest.png';
     const grid = document.getElementById('sudie-grid'); grid.innerHTML = '';
-    const panel = document.querySelector('.sudie-panel'); if (panel) { panel.classList.toggle('night', s2 && !s3); panel.classList.toggle('trip', s3); }
+    const panel = document.querySelector('.sudie-panel'); if (panel) { panel.classList.toggle('night', s2 && !s3); panel.classList.toggle('trip', season === 3); panel.classList.toggle('snow', season === 4); }
     const tabs = document.getElementById('sudie-seasons');
-    if (tabs) { tabs.innerHTML = ''; for (const [k, label] of [[1, '&#9728; Season 1'], [2, '&#127769; Season 2: After Dark'], [3, '&#129430; Field Trip <b>NEW!</b>']]) { const b = document.createElement('button'); b.innerHTML = label; b.className = k === season ? 'on' : ''; b.onclick = () => { Sfx.play('click'); this.openSudie(k); }; tabs.appendChild(b); } }
-    const sub = document.querySelector('.sudie-sub'); if (sub) { if (!sub.dataset.s1) sub.dataset.s1 = sub.innerHTML; sub.innerHTML = s3 ? '12 levels at the City Museum &middot; 3 new bosses: T-REX BONES, THE MUMMY and THE BUS' : s2 ? '24 levels at school... at NIGHT &middot; 8 new bosses (THE TEST, MISS DOUGLAS...) + 4 ROUND 2 rematches' : sub.dataset.s1; }
+    if (tabs) { tabs.innerHTML = ''; for (const [k, label] of [[1, '&#9728; Season 1'], [2, '&#127769; Season 2: After Dark'], [3, '&#129430; Field Trip'], [4, '&#10052;&#65039; Snow Day <b>NEW!</b>']]) { const b = document.createElement('button'); b.innerHTML = label; b.className = k === season ? 'on' : ''; b.onclick = () => { Sfx.play('click'); this.openSudie(k); }; tabs.appendChild(b); } }
+    const sub = document.querySelector('.sudie-sub'); if (sub) { if (!sub.dataset.s1) sub.dataset.s1 = sub.innerHTML; sub.innerHTML = season === 4 ? '12 levels in the snowy schoolyard &middot; SNOWBALL WAR &middot; 3 new bosses: FROSTY THE BULLY, THE YETI JANITOR and THE SNOWPLOW' : s3 ? '12 levels at the City Museum &middot; 3 new bosses: T-REX BONES, THE MUMMY and THE BUS' : s2 ? '24 levels at school... at NIGHT &middot; 8 new bosses (THE TEST, MISS DOUGLAS...) + 4 ROUND 2 rematches' : sub.dataset.s1; }
     const L = Save.data.levels || {};
-    const FIRST = s3 ? SUDIE2_FIRST + S2_LAST : s2 ? SUDIE2_FIRST : SUDIE_FIRST, COUNT = s3 ? SUDIE2_COUNT - S2_LAST : s2 ? S2_LAST : SUDIE_COUNT, LVLS = s3 ? SUDIE2_LEVELS.slice(S2_LAST) : s2 ? SUDIE2_LEVELS : SUDIE_LEVELS;
+    const FIRST = CH ? SUDIE2_FIRST + CH.from - 1 : SUDIE_FIRST, COUNT = CH ? CH.to - CH.from + 1 : SUDIE_COUNT, LVLS = CH ? SUDIE2_LEVELS.slice(CH.from - 1, CH.to) : SUDIE_LEVELS;
     for (let i = 1; i <= COUNT; i++) {
       const n = FIRST + i - 1, S = LVLS[i - 1], open = i === 1 || L['l' + (n - 1)] || Save.data.superCode, done = !!L['l' + n];
       // each level is a green school LOCKER: number plate, vents, handle; boss lockers show the boss's face and the level's name
@@ -982,9 +982,9 @@ const UI = {
     }
     const nb = document.getElementById('btn-next');
     const sd = Game.def.sudie, pb = Game.def.pibble, hb = Game.def.heist, s2 = Game.def.sudie2;
-    const hasNext = s2 ? s2 < SUDIE2_COUNT && s2 !== S2_LAST : sd ? sd < SUDIE_COUNT : pb ? pb < PIBBLE_COUNT : hb ? hb < HEIST_COUNT : !!LEVELS[Game.levelNum + 1];
+    const hasNext = s2 ? s2 < SUDIE2_COUNT && s2 !== s2Chapter(s2).to : sd ? sd < SUDIE_COUNT : pb ? pb < PIBBLE_COUNT : hb ? hb < HEIST_COUNT : !!LEVELS[Game.levelNum + 1];
     nb.disabled = !hasNext;
-    nb.textContent = s2 ? (hasNext ? sudie2Label(s2 + 1) : s2 > S2_LAST ? 'Field Trip done!' : 'Season 2 beaten!') : hb ? (hasNext ? `Palm Bay ${hb + 1}` : 'Palm Bay saved!') : pb ? (hasNext ? `Pibble ${pb + 1}` : 'You ESCAPED!') : sd ? (hasNext ? `Sudie ${sd + 1}` : 'Sudie Spectacular beaten!') : hasNext ? `Level ${Game.levelNum + 1}` : `Level ${Game.levelNum + 1} coming soon`;
+    nb.textContent = s2 ? (hasNext ? sudie2Label(s2 + 1) : `${s2Chapter(s2).name} done!`) : hb ? (hasNext ? `Palm Bay ${hb + 1}` : 'Palm Bay saved!') : pb ? (hasNext ? `Pibble ${pb + 1}` : 'You ESCAPED!') : sd ? (hasNext ? `Sudie ${sd + 1}` : 'Sudie Spectacular beaten!') : hasNext ? `Level ${Game.levelNum + 1}` : `Level ${Game.levelNum + 1} coming soon`;
     document.querySelector('#screen-victory h2').textContent = hb ? `Palm Bay ${hb} Complete!` : pb ? `Pibble ${pb} Complete!` : sd ? `Sudie ${sd} Complete!` : `Level ${Game.levelNum} Complete!`;
     const STORY_END = {
       20: 'The Frozen Widow falls... and the ice cracks beneath you. You fall deep, deep underground. Something down there is awake.',
@@ -1010,7 +1010,7 @@ const UI = {
     if (s2) {
       const S = SUDIE2_LEVELS[s2 - 1], C = STORY_SUDIE2.boss[S.boss];
       document.querySelector('#screen-victory h2').textContent = `${sudie2Label(s2)} Complete!`;
-      document.querySelector('#screen-victory .sub').textContent = s2 === S2_LAST ? SUDIE2_END : s2 === SUDIE2_COUNT ? 'The Bus drives everyone home, singing the whole way. Best. Field trip. EVER. FIELD TRIP: COMPLETE!' : S.boss ? `You beat ${S.name}! ${C && C.end ? C.end[C.end.length - 1][1] : ''}` : S.trip ? 'The field trip goes on... stay with the group!' : 'The dark halls go on... keep going.';
+      document.querySelector('#screen-victory .sub').textContent = s2 === S2_LAST ? SUDIE2_END : s2 === 36 ? 'The Bus drives everyone home, singing the whole way. Best. Field trip. EVER. FIELD TRIP: COMPLETE!' : s2 === 48 ? 'The Snowplow stops for good. School is CANCELLED, and everyone goes sledding. SNOW DAY: COMPLETE!' : S.boss ? `You beat ${S.name}! ${C && C.end ? C.end[C.end.length - 1][1] : ''}` : S.snow ? 'More snow... keep going!' : S.trip ? 'The field trip goes on... stay with the group!' : 'The dark halls go on... keep going.';
       document.querySelector('#screen-victory .unlock').classList.add('hidden');
     }
     nb.classList.toggle('hidden', !!Game.def.holiday);

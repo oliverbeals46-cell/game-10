@@ -5,6 +5,7 @@ var BESTIARY = [
   ['Sudie Season 1', ['editgod', 'ben', 'silas', 'oliver', 'lucy', 'calvin', 'besoo', 'beni', 'noah', 'james', 'jeffery']],
   ['Sudie Season 2', ['meatloaf', 'silas2', 'coachbot', 'shush', 'besoo2', 'erupto', 'noah2', 'hallmon', 'james2', 'thetest', 'douglas', 'nightprin']],
   ['Field Trip', ['trex', 'mummy', 'schoolbus']],
+  ['Snow Day', ['frosty', 'yeti', 'snowplow']],
   ['Pibble Escape', ['geeble', 'pibble', 'profpibble', 'washpibble', 'profwash', 'gmail', 'handheld', 'tpose', 'jotchua', 'earbuds', 'djpibble', 'sypau', 'mafia', 'mystery', 'ghost', 'pitbull', 'astropibble', 'kingpibble']],
   ['Palm Bay', ['drone', 'gator', 'kingpin', 'greatwhite', 'neonqueen', 'goldbeard', 'roboflamingo']],
 ];

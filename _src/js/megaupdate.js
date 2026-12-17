@@ -172,6 +172,9 @@ Object.assign(HEIST_BOSS_CLASSES, { greatwhite: GreatWhiteBoss, neonqueen: NeonQ
     add('trex', 'T-REX BONES', 3125, 'sudie2', 'Field Trip: the dinosaur skeleton came alive. Bones and stomps!');
     add('mummy', 'THE MUMMY', 3125, 'sudie2', 'Field Trip: bandage wraps, scarab beetles and falling sand.');
     add('schoolbus', 'THE BUS', 3125, 'sudie2', 'Field Trip final boss: the school bus came alive. VROOM!');
+    add('frosty', 'FROSTY THE BULLY', 3137, 'sudie2', 'Snow Day: a giant snowman. SNOWBALL WAR!');
+    add('yeti', 'THE YETI JANITOR', 3137, 'sudie2', 'Snow Day: mop slaps, icicles and puddles.');
+    add('snowplow', 'THE SNOWPLOW', 3137, 'sudie2', 'Snow Day final boss: plows snow walls at you.');
     add('stormking', 'THE STORM KING', 121, 'story', 'Lightning bolts, hail and wind gusts. King of the sky.');
     add('hollowking', 'THE HOLLOW KING', 131, 'story', 'The FINAL boss of Hallow Heads. Souls, crowns and meteors.');
     add('astropibble', 'ASTRO PIBBLE', 4001, 'pibble', 'Space lasers, records and moon bones.');
