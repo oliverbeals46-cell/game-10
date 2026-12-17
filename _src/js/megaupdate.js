@@ -154,7 +154,7 @@ Object.assign(HEIST_BOSS_CLASSES, { greatwhite: GreatWhiteBoss, neonqueen: NeonQ
 
 // ---------- MULTIPLAYER: the new bosses in co-op ----------
 (function () {
-  try { MP.GROUPS.splice(MP.GROUPS.findIndex((g) => g[0] === 'pibble'), 0, ['sudie2', '🌙 Sudie Season 2']); } catch (e) {}
+  try { MP.GROUPS.splice(MP.GROUPS.findIndex((g) => g[0] === 'pibble'), 0, ['sudie2', '🌙 Sudie Season 2 + Field Trip']); } catch (e) {}
   const ab = MP.addBosses;
   MP.addBosses = function () {
     const first = !this.moreBosses; ab.apply(this, arguments); if (!first) return;
@@ -169,6 +169,15 @@ Object.assign(HEIST_BOSS_CLASSES, { greatwhite: GreatWhiteBoss, neonqueen: NeonQ
     add('nightprin', 'THE NIGHT PRINCIPAL', 3101, 'sudie2', 'The Season 2 final boss. Bells, slips and the loudspeaker.');
     add('greatwhite', 'THE GREAT WHITE', 5001, 'heist', 'A giant shark captain. Torpedoes, anchors and tidal waves.');
     add('neonqueen', 'THE NEON QUEEN', 5001, 'heist', 'Disco balls, laser shows and bass drops.');
+    add('trex', 'T-REX BONES', 3125, 'sudie2', 'Field Trip: the dinosaur skeleton came alive. Bones and stomps!');
+    add('mummy', 'THE MUMMY', 3125, 'sudie2', 'Field Trip: bandage wraps, scarab beetles and falling sand.');
+    add('schoolbus', 'THE BUS', 3125, 'sudie2', 'Field Trip final boss: the school bus came alive. VROOM!');
+    add('stormking', 'THE STORM KING', 121, 'story', 'Lightning bolts, hail and wind gusts. King of the sky.');
+    add('hollowking', 'THE HOLLOW KING', 131, 'story', 'The FINAL boss of Hallow Heads. Souls, crowns and meteors.');
+    add('astropibble', 'ASTRO PIBBLE', 4001, 'pibble', 'Space lasers, records and moon bones.');
+    add('kingpibble', 'KING PIBBLE', 4001, 'pibble', 'The ruler of Pibble Planet. Every Pibble attack at once!');
+    add('silas2', 'SILAS 2.0', 3101, 'sudie2', 'ROUND 2: a bigger Taki sword.');
+    add('besoo2', 'BESOO 2.0', 3101, 'sudie2', 'ROUND 2: an even LOUDER scream.');
     for (const [id, b] of Object.entries(this.BOSSES)) { try { if (!b.rush) b.cls(); } catch (e) { delete this.BOSSES[id]; } }
   };
 })();
