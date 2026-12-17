@@ -361,7 +361,7 @@ HEADS.push(
   { id: 'sd2_hallmon', set: 'sudie2', name: 'Hall Monitor 9000', price: 6000, accent: '#ff3a3a', perk: 'Season 2 boss. Scans everything: monsters drop more tokens', stats: { shardMul: 1.25 } },
   { id: 'sd2_nightprin', set: 'sudie2', name: 'The Night Principal', price: 10000, accent: '#ffe040', perk: 'The FINAL Season 2 boss. Faster slashes AND longer reach', stats: { atkCd: 0.88, reach: 1.2 } },
 );
-try { HEAD_SETS.push({ id: 'sudie2', name: 'Sudie Season 2 Bosses' }); } catch (e) {}
+try { HEAD_SETS.splice(HEAD_SETS.findIndex((s) => s.id === 'sudie') + 1, 0, { id: 'sudie2', name: 'Sudie Season 2 Bosses' }); } catch (e) {}
 
 var STORY_SUDIE2 = {
   intro: [null,
