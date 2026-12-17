@@ -438,12 +438,19 @@ const UI = {
 
   // Level select: replay any level you've reached. Levels unlock in order.
   // SUDIE SPECTACULAR: 16 level cards. Level 1 is always open; beat a level to open the next.
-  openSudie() {
+  openSudie(season) {
+    if (season === undefined) season = this.sudieSeason || 1; this.sudieSeason = season;
+    const s2 = season === 2 && typeof SUDIE2_LEVELS !== 'undefined';
     const crest = document.querySelector('.sudie-crest'); if (crest) crest.src = (location.pathname.includes('/_src/') ? '../' : '') + 'images/sudie-crest.png';
     const grid = document.getElementById('sudie-grid'); grid.innerHTML = '';
+    const panel = document.querySelector('.sudie-panel'); if (panel) panel.classList.toggle('night', s2);
+    const tabs = document.getElementById('sudie-seasons');
+    if (tabs) { tabs.innerHTML = ''; for (const [k, label] of [[1, '&#9728; Season 1'], [2, '&#127769; Season 2: After Dark <b>NEW!</b>']]) { const b = document.createElement('button'); b.innerHTML = label; b.className = k === season ? 'on' : ''; b.onclick = () => { Sfx.play('click'); this.openSudie(k); }; tabs.appendChild(b); } }
+    const sub = document.querySelector('.sudie-sub'); if (sub) { if (!sub.dataset.s1) sub.dataset.s1 = sub.innerHTML; sub.innerHTML = s2 ? '24 levels at school... at NIGHT &middot; 8 new bosses (THE TEST, MISS DOUGLAS...) + 4 ROUND 2 rematches' : sub.dataset.s1; }
     const L = Save.data.levels || {};
-    for (let i = 1; i <= SUDIE_COUNT; i++) {
-      const n = SUDIE_FIRST + i - 1, S = SUDIE_LEVELS[i - 1], open = i === 1 || L['l' + (n - 1)] || Save.data.superCode, done = !!L['l' + n];
+    const FIRST = s2 ? SUDIE2_FIRST : SUDIE_FIRST, COUNT = s2 ? SUDIE2_COUNT : SUDIE_COUNT, LVLS = s2 ? SUDIE2_LEVELS : SUDIE_LEVELS;
+    for (let i = 1; i <= COUNT; i++) {
+      const n = FIRST + i - 1, S = LVLS[i - 1], open = i === 1 || L['l' + (n - 1)] || Save.data.superCode, done = !!L['l' + n];
       // each level is a green school LOCKER: number plate, vents, handle; boss lockers show the boss's face and the level's name
       const card = document.createElement('div'); card.className = 'sudie-card' + (S.boss ? ' boss' : '') + (open ? '' : ' locked') + (done ? ' done' : '');
       card.innerHTML = `<div class="locker-vents"><i></i><i></i><i></i><i></i></div><div class="locker-num">${i}</div>` +
@@ -966,10 +973,10 @@ const UI = {
       document.querySelector('#screen-victory .unlock-desc').textContent = na ? `Unlocks after you beat Level ${na.level}. A new attack every 20 levels!` : '';
     }
     const nb = document.getElementById('btn-next');
-    const sd = Game.def.sudie, pb = Game.def.pibble, hb = Game.def.heist;
-    const hasNext = sd ? sd < SUDIE_COUNT : pb ? pb < PIBBLE_COUNT : hb ? hb < HEIST_COUNT : !!LEVELS[Game.levelNum + 1];
+    const sd = Game.def.sudie, pb = Game.def.pibble, hb = Game.def.heist, s2 = Game.def.sudie2;
+    const hasNext = s2 ? s2 < SUDIE2_COUNT : sd ? sd < SUDIE_COUNT : pb ? pb < PIBBLE_COUNT : hb ? hb < HEIST_COUNT : !!LEVELS[Game.levelNum + 1];
     nb.disabled = !hasNext;
-    nb.textContent = hb ? (hasNext ? `Palm Bay ${hb + 1}` : 'Palm Bay saved!') : pb ? (hasNext ? `Pibble ${pb + 1}` : 'You ESCAPED!') : sd ? (hasNext ? `Sudie ${sd + 1}` : 'Sudie Spectacular beaten!') : hasNext ? `Level ${Game.levelNum + 1}` : `Level ${Game.levelNum + 1} coming soon`;
+    nb.textContent = s2 ? (hasNext ? `Season 2 · ${s2 + 1}` : 'Season 2 beaten!') : hb ? (hasNext ? `Palm Bay ${hb + 1}` : 'Palm Bay saved!') : pb ? (hasNext ? `Pibble ${pb + 1}` : 'You ESCAPED!') : sd ? (hasNext ? `Sudie ${sd + 1}` : 'Sudie Spectacular beaten!') : hasNext ? `Level ${Game.levelNum + 1}` : `Level ${Game.levelNum + 1} coming soon`;
     document.querySelector('#screen-victory h2').textContent = hb ? `Palm Bay ${hb} Complete!` : pb ? `Pibble ${pb} Complete!` : sd ? `Sudie ${sd} Complete!` : `Level ${Game.levelNum} Complete!`;
     const STORY_END = {
       20: 'The Frozen Widow falls... and the ice cracks beneath you. You fall deep, deep underground. Something down there is awake.',
@@ -990,6 +997,12 @@ const UI = {
     if (hb) document.querySelector('#screen-victory .sub').textContent = hb === HEIST_COUNT ? HEIST_END : HEIST_LEVELS[hb].story;
     if (pb) document.querySelector('#screen-victory .sub').textContent = pb === PIBBLE_COUNT ? PIBBLE_END : PIBBLE_LEVELS[pb].story;   // the story goes on...
     if (sd) document.querySelector('#screen-victory .unlock').classList.add('hidden');
+    if (s2) {
+      const S = SUDIE2_LEVELS[s2 - 1], C = STORY_SUDIE2.boss[S.boss];
+      document.querySelector('#screen-victory h2').textContent = `Season 2 · ${s2} Complete!`;
+      document.querySelector('#screen-victory .sub').textContent = s2 === SUDIE2_COUNT ? SUDIE2_END : S.boss ? `You beat ${S.name}! ${C && C.end ? C.end[C.end.length - 1][1] : ''}` : 'The dark halls go on... keep going.';
+      document.querySelector('#screen-victory .unlock').classList.add('hidden');
+    }
     nb.classList.toggle('hidden', !!Game.def.holiday);
     document.querySelector('#screen-victory .unlock').classList.toggle('hidden', !!Game.def.holiday);
     if (Game.def.holiday) {

@@ -687,3 +687,13 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 #arena-canvas { width: 100%; max-width: 960px; height: auto; border-radius: 12px; border: 2px solid #3ac85a; display: block; margin: 0 auto; touch-action: none; }
 .arena-row { margin-top: 6px !important; }
 #screen-menu .home-grid button { padding-top: 6px !important; padding-bottom: 6px !important; }
+.sudie-seasons { display: flex; gap: 8px; justify-content: center; margin: 4px 0 8px; }
+.sudie-seasons button { padding: 6px 14px; border-radius: 10px; border: 2px solid #2a8a4a; background: #fff; color: #1e4a2e; font-weight: 900; cursor: pointer; }
+.sudie-seasons button.on { background: #2a8a4a; color: #fff; }
+.sudie-seasons button b { color: #ffd030; font-size: 0.8em; }
+.sudie-panel.night { background: linear-gradient(#0b1030, #1c1a48) !important; color: #e8ecff; }
+.sudie-panel.night .sudie-title { color: #ffe680; text-shadow: 0 0 12px #6a7aff; }
+.sudie-panel.night .sudie-sub { color: #c8d0ff; }
+.sudie-panel.night .sudie-grid { background: #141a3a; }
+.sudie-panel.night .sudie-card { background: linear-gradient(#24306a, #1a2250); }
+.sudie-panel.night .sudie-card.boss { background: linear-gradient(#2a1a5a, #160e3a); }
