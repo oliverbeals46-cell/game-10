@@ -40,7 +40,7 @@ var MegaStore = {
     const pulled = typeof PULLED_HEADS !== 'undefined' ? PULLED_HEADS : [];
     return HEADS.filter((h) => h.price > 0 && !h.code && !h.gift && !h.streak && !h.pocket && !h.mprank && h.set !== 'skullrun' && !pulled.includes(h.id) && !['rosie', 'ralph', 'mj', 'caseoh'].includes(h.id) && (!h.set || setOnSale(h.set)));
   },
-  rarity(h) { return h.price >= 8000 ? ['LEGENDARY', '#ffd040'] : h.price >= 4500 ? ['EPIC', '#c87aff'] : h.price >= 2000 ? ['RARE', '#5ab8ff'] : ['COMMON', '#c8c8d0']; },
+  rarity(h) { if (h.mythic) return ['MYTHIC', '#ff5ae8']; return h.price >= 8000 ? ['LEGENDARY', '#ffd040'] : h.price >= 4500 ? ['EPIC', '#c87aff'] : h.price >= 2000 ? ['RARE', '#5ab8ff'] : ['COMMON', '#c8c8d0']; },
   deals() {
     const day = new Date().toDateString(); let seed = 7; for (const c of day) seed = (seed * 31 + c.charCodeAt(0)) >>> 0;
     const P = this.pool().sort((a, b) => (a.id < b.id ? -1 : 1)), out = [];

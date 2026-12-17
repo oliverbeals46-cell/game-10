@@ -835,6 +835,7 @@ function drawHead(ctx, id, t, opts = {}) {
     for (const [pet, y] of [['ralph', 3], ['rosie', -15], ['mj', -33]]) { ctx.save(); ctx.translate(0, y); ctx.scale(0.78, 0.78); drawHead(ctx, pet, t, Object.assign({}, opts, { noShadow: true })); ctx.restore(); }
     ctx.restore(); return;
   }
+  if (String(id).startsWith('my_') && typeof drawMythicHead === 'function') { drawMythicHead(ctx, id, t, opts); ctx.restore(); return; }
   if (String(id).startsWith('pass_') && typeof drawPassHead === 'function') { drawPassHead(ctx, id, t, opts); ctx.restore(); return; }
   if ((String(id).startsWith('gold_') || String(id).startsWith('galaxy_')) && typeof drawStoreHead === 'function') { drawStoreHead(ctx, id, t, opts); ctx.restore(); return; }
   if ((String(id).startsWith('neon_') || String(id).startsWith('shadow_')) && typeof drawMegaHead === 'function') { drawMegaHead(ctx, id, t, opts); ctx.restore(); return; }
