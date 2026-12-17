@@ -1,6 +1,6 @@
 // PRIVATE MODE: when GAME_PRIVATE is true, the game is locked for everyone except the owner.
 // Saves are NOT touched: when the game goes public again, everyone keeps all their stuff.
-var GAME_PRIVATE = true;
+var GAME_PRIVATE = false;
 var LOCK_HASH = '2ef0268ba79e79acdde8f6d036bb094d6ee98a744e42611579b13ce8023bdde7';
 (function () {
   if (!GAME_PRIVATE) return;
@@ -22,4 +22,16 @@ var LOCK_HASH = '2ef0268ba79e79acdde8f6d036bb094d6ee98a744e42611579b13ce8023bdde
   };
   el.querySelector('button').addEventListener('click', go);
   inp.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') go(); });
+})();
+
+// THE RULES: shown as soon as you get into the game, until you press "I agree".
+(function () {
+  if (GAME_PRIVATE) return;
+  try { if (localStorage.getItem('hh_rules1') === 'yes') return; } catch (e) { /* ignore */ }
+  const el = document.createElement('div'); el.id = 'lock-screen'; el.className = 'rules-screen';
+  el.innerHTML = '<div class="lock-card"><div class="lock-ico">📜</div><h1>THE RULES</h1><ol class="rules-list"><li>🚫 No spamming me (the creator).</li><li>🔄 The reset was for a reason.</li><li>🎉 Have fun!</li><li>🤝 Be respectful.</li></ol><button class="rules-ok">I agree</button></div>';
+  document.body.appendChild(el);
+  const stop = (e) => { if (!el.isConnected) return; if (e.target && e.target.closest && e.target.closest('#lock-screen')) return; e.stopImmediatePropagation(); e.preventDefault(); };
+  for (const t of ['keydown', 'keyup', 'pointerdown', 'mousedown', 'touchstart', 'click']) window.addEventListener(t, stop, true);
+  el.querySelector('.rules-ok').addEventListener('click', () => { try { localStorage.setItem('hh_rules1', 'yes'); } catch (e) { /* ignore */ } el.remove(); });
 })();
