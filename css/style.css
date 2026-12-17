@@ -750,3 +750,10 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 @keyframes crateIn { from { transform: scale(0.2) rotate(-20deg); opacity: 0; } 70% { transform: scale(1.15); } to { transform: scale(1); opacity: 1; } }
 #screen-menu .code-btn.store-btn { right: 196px; }
 #screen-menu .code-btn.juke-btn { right: 346px; }
+.store-card { width: min(1000px, 96vw); }
+.store-tabs button { padding: 6px 10px; font-size: 13px; }
+.legend-card { border-color: #ffd040 !important; box-shadow: 0 0 16px rgba(255,208,64,0.4); }
+.spin-wheel { display: block; margin: 0 auto; filter: drop-shadow(0 0 16px rgba(255,208,64,0.5)); }
+.spin-btn { margin-top: 10px; padding: 10px 26px; font-size: 20px; border-radius: 14px; border: 0; background: linear-gradient(#ffd040, #e08a10); color: #2a1404; font-weight: 900; cursor: pointer; }
+.spin-btn:disabled { background: #5a4a6a; color: #c8b8d8; }
+.spin-msg { min-height: 24px; margin-top: 6px; font-size: 20px; color: #7aff9a; }
