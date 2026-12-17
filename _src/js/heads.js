@@ -835,6 +835,7 @@ function drawHead(ctx, id, t, opts = {}) {
     for (const [pet, y] of [['ralph', 3], ['rosie', -15], ['mj', -33]]) { ctx.save(); ctx.translate(0, y); ctx.scale(0.78, 0.78); drawHead(ctx, pet, t, Object.assign({}, opts, { noShadow: true })); ctx.restore(); }
     ctx.restore(); return;
   }
+  if ((String(id).startsWith('neon_') || String(id).startsWith('shadow_')) && typeof drawMegaHead === 'function') { drawMegaHead(ctx, id, t, opts); ctx.restore(); return; }
   if (id === 'sd_goldlion' && typeof drawGoldLion === 'function') { drawGoldLion(ctx, t, flash); ctx.restore(); return; }
   if (String(id).startsWith('pb_') && typeof drawPibbleSkin === 'function') { drawPibbleSkin(ctx, id, t, flash); ctx.restore(); return; }
   if (String(id).startsWith('sd2_')) { if (id === 'sd2_douglas') drawSudieSkin(ctx, id, flash); else drawS2Skin(ctx, id, flash); ctx.restore(); return; }
