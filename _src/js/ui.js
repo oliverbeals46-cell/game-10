@@ -455,7 +455,7 @@ const UI = {
       const card = document.createElement('div'); card.className = 'sudie-card' + (S.boss ? ' boss' : '') + (open ? '' : ' locked') + (done ? ' done' : '');
       card.innerHTML = `<div class="locker-vents"><i></i><i></i><i></i><i></i></div><div class="locker-num">${i}</div>` +
         (S.boss ? `<canvas width="96" height="96"></canvas><div class="locker-name">${S.title || S.name}</div>` : '<div class="locker-name parkour">PARKOUR</div>') +
-        '<div class="locker-handle"></div>' + (done ? '<div class="locker-star">&#9733;</div>' : '') + (open ? '' : '<div class="locker-lock">&#128274;</div>');
+        '<div class="locker-handle"></div>' + (done ? '<div class="locker-star">&#9733;</div>' : '') + ((Save.data.hallPasses || {})[n] ? '<div class="locker-pass" title="Golden Hall Pass found">&#127915;</div>' : '') + (open ? '' : '<div class="locker-lock">&#128274;</div>');
       if (open) card.onclick = () => { Sfx.play('click'); this.show(null); Game.startLevel(n, true); this.show(null); };
       grid.appendChild(card);
       if (S.boss) {   // draw the boss's face on the locker
@@ -467,12 +467,20 @@ const UI = {
         } catch (e) { /* the face is just decoration */ }
       }
     }
+    const ex = document.getElementById('sudie-extra');
+    if (ex) {
+      const H = HOLIDAY[s2 ? 1004 : 1003], beat = (Save.data.holiday || {})[H.id];
+      ex.innerHTML = `<span class="hp-count">&#127915; Golden Hall Passes: <b>${hallPassCount()} / ${hallPassTotal()}</b> <small>(one hidden in every level: find them all for the Golden Lion skin!)</small></span>`;
+      const rb = document.createElement('button'); rb.className = 'rush-btn'; rb.innerHTML = `&#9876; ${s2 ? 'After Dark' : 'Season 1'} BOSS RUSH${beat ? ' &#10003;' : ` <small>+${H.reward}</small>`}`;
+      rb.onclick = () => { Sfx.play('click'); this.show(null); Game.startLevel(s2 ? 1004 : 1003, true); this.show(null); }; ex.appendChild(rb);
+    }
     this.show('sudie');
   },
   openHoliday() {
     const grid = document.getElementById('holiday-grid'); grid.innerHTML = '';
     const done = Save.data.holiday || {};
     for (const [n, H] of Object.entries(HOLIDAY)) {
+      if (H.hide) continue;   // (Sudie Boss Rushes live on the Sudie screen)
       const card = document.createElement('div'); card.className = 'holiday-card';
       card.innerHTML = `<div class="hol-icon">${H.icon || '🦃'}</div><h3>${H.title}</h3><p>${H.blurb}</p><p class="hol-gift">${done[H.id] ? 'Beaten! Tokens only come the first time, but you can still play for fun.' : `First win: +${H.reward} token gift (tokens only the first time!)`}</p>`;
       const b = document.createElement('button'); b.textContent = 'Play'; b.onclick = () => { Sfx.play('click'); this.show(null); Game.startLevel(+n, true); this.show(null); };

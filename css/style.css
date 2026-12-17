@@ -697,3 +697,10 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 .sudie-panel.night .sudie-grid { background: #141a3a; }
 .sudie-panel.night .sudie-card { background: linear-gradient(#24306a, #1a2250); }
 .sudie-panel.night .sudie-card.boss { background: linear-gradient(#2a1a5a, #160e3a); }
+.sudie-extra { display: flex; gap: 14px; align-items: center; justify-content: center; margin: 2px 0 6px; flex-wrap: wrap; }
+.sudie-extra .hp-count { font-weight: 800; color: #b8860b; }
+.sudie-panel.night .sudie-extra .hp-count { color: #ffd040; }
+.sudie-extra .hp-count small { font-weight: 600; opacity: 0.8; }
+.sudie-extra .rush-btn { padding: 8px 16px; border-radius: 12px; border: 3px solid #8a0a1a; background: linear-gradient(#ff4a3a, #b0101e); color: #fff; font-weight: 900; cursor: pointer; box-shadow: 0 3px 0 #5a0610; }
+.sudie-extra .rush-btn small { color: #ffe680; }
+.locker-pass { position: absolute; left: 8px; bottom: 8px; font-size: 18px; filter: drop-shadow(0 0 4px #ffd040); }
