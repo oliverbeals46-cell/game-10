@@ -7,7 +7,7 @@
   <title>Hallow Heads</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612172330">
+  <link rel="stylesheet" href="css/style.css?v=202612172333">
 </head>
 <body>
   <div id="stage">
@@ -260,6 +260,10 @@
           <div class="adm-row"><input id="adm-pw" type="password" placeholder="Announcement password"><button data-action="adm-unlock" class="buy">Unlock</button></div></div>
         <div id="adm-send" class="hidden"><textarea id="adm-text" maxlength="200" rows="3" placeholder="Type your announcement... (200 letters max)"></textarea>
           <div class="adm-row"><button data-action="adm-go" class="buy">📢 Send to everyone</button><button data-action="adm-clear">Clear announcement</button></div>
+          <h3 class="adm-gift-title">🔒 PRIVATE MODE</h3>
+          <div id="adm-priv" class="adm-priv"><p id="adm-priv-state"></p>
+            <div class="adm-row"><button id="adm-priv-on" class="adm-priv-on">🔒 Make game PRIVATE</button><button id="adm-priv-off" class="adm-priv-off">🔓 Make game PUBLIC</button></div>
+            <div id="adm-priv-ask"></div></div>
           <h3 class="adm-gift-title">🎁 GIVE</h3>
           <div class="adm-row"><input id="adm-to" maxlength="12" placeholder="Friend code (HH-...) or empty = EVERYONE online"></div>
           <div class="adm-row"><input id="adm-tokens" type="number" min="1" max="100000" placeholder="Tokens"><button data-action="adm-gift-tokens" class="buy">🪙 Give tokens</button></div>
@@ -667,6 +671,6 @@
     </div>
   </div>
 
-  <script src="js/game.min.js?v=202612172330"></script>
+  <script src="js/game.min.js?v=202612172333"></script>
 </body>
 </html>
