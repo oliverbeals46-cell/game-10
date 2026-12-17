@@ -998,6 +998,8 @@ const UI = {
       111: 'The ghost butler slams into the wall and fades away... but the mansion is huge, and the halls go on and on. On to the gallery...',
       120: 'THE WATCHER\'s giant eye cracks... and closes for good. The portraits stop staring. The mansion goes quiet, the sun comes up, and the whole world is finally free. YOU BEAT HALLOW HEADS!',
       100: 'The Iron Beast rolls to a stop, and its red light goes out. The fog lifts... for the first time, you can see the sun coming up. LEVEL 100! You are a legend.',
+      130: 'THE STORM KING rains himself out. The clouds part... and far away, on the edge of the world, a giant purple castle appears.',
+      140: 'THE HOLLOW KING falls from his throne. His crown rolls across the floor and cracks. Every monster in the world is free. You are the TRUE champion of HALLOW HEADS!',
       90: 'CHECKMATE. The giant King topples over and cracks in half. The board goes dark... for now.',
     };
     if (sd) Story.record(sd, stats);

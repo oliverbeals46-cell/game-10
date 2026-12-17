@@ -151,7 +151,7 @@ const Cutscene = {
   skip() { this.on = false; },
   step(dt) { this.bars = Math.min(1, this.bars + dt * 4); const L = this.lines[this.i]; if (L) this.shown = Math.min(L[1].length, this.shown + dt * 48); },
   // ---- which story goes where ----
-  mode(g) { const d = g.def; if (!d || g.mp || d.holiday || d.mania || d.custom) return null; if (d.sudie2) return 'sudie2'; if (d.sudie) return 'sudie'; if (d.pibble) return 'pibble'; if (d.heist) return 'heist'; if (d.number >= 1 && d.number <= 111) return 'main'; return null; },
+  mode(g) { const d = g.def; if (!d || g.mp || d.holiday || d.mania || d.custom) return null; if (d.sudie2) return 'sudie2'; if (d.sudie) return 'sudie'; if (d.pibble) return 'pibble'; if (d.heist) return 'heist'; if (d.number >= 1 && d.number <= 111) return 'main'; if (d.number >= 121 && d.number <= 140) return 'main2'; return null; },
   act(n) { let a = STORY_MAIN[0]; for (const x of STORY_MAIN) if (n >= x.from) a = x; return a; },
   levelStart(g, resumed) {
     const m = this.mode(g); if (!m || resumed) return;
