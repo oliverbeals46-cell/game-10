@@ -783,3 +783,17 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 .sudie-panel.trip .sudie-sub { color: #5a3a1a; }
 .mp-tag { border-color: #ff5a5a !important; background: linear-gradient(#5a1010, #2a0606) !important; }
 .mp-size.tag { background: linear-gradient(#ff5a5a, #a0101e) !important; color: #fff !important; }
+.mythic-pack { border-color: #ff5ae8 !important; background: linear-gradient(rgba(255,90,232,0.18), rgba(90,60,255,0.18)) !important; box-shadow: 0 0 20px rgba(255,90,232,0.5); }
+.mythic-row { display: flex; gap: 6px; justify-content: center; margin: 0 0 8px; }
+.myth-mini { background: rgba(255,90,232,0.08); border: 2px solid rgba(255,90,232,0.4); border-radius: 10px; padding: 3px 6px; display: flex; flex-direction: column; align-items: center; }
+.myth-mini.own { border-color: #ff5ae8; box-shadow: 0 0 10px rgba(255,90,232,0.5); }
+.myth-mini small { font-size: 10px; color: #ffc8f4; }
+.mythic-card { text-align: center; position: relative; overflow: hidden; border-color: #ffd040; }
+.mythic-card.is-mythic { border-color: #ff5ae8; animation: mythGlow 0.8s ease-in-out infinite alternate; }
+@keyframes mythGlow { from { box-shadow: 0 0 20px #ff5ae8; } to { box-shadow: 0 0 60px #7a5aff, 0 0 20px #ffd040; } }
+.myth-flash { position: absolute; inset: 0; background: white; pointer-events: none; animation: mythFlash 0.9s forwards; }
+@keyframes mythFlash { from { opacity: 1; } to { opacity: 0; } }
+.mythic-card canvas { display: block; margin: 0 auto; }
+.myth-name { display: block; font-size: 26px; color: #ffe8ff; }
+.mythic-card.is-mythic h2 { background: linear-gradient(90deg, #ff5ae8, #ffd040, #5ae8ff, #ff5ae8); -webkit-background-clip: text; color: transparent; background-size: 300%; animation: mythText 2s linear infinite; }
+@keyframes mythText { to { background-position: 300%; } }
