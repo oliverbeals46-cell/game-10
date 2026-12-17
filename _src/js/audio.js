@@ -138,6 +138,7 @@ const Sfx = (() => {
       music.name = name; music.wantSong = true;
       return;
     }
+    if (typeof TUNES !== 'undefined' && TUNES[name]) { startTune(TUNES[name], bus, name); return; }   // the Jukebox songs (music.js)
     const bpm = 138, beat = 60 / bpm;
     const bass = [45, 45, 48, 45, 44, 44, 47, 44];          // A, C, G# (harmonic minor)
     const arp = [57, 60, 64, 63, 57, 60, 65, 64, 56, 59, 64, 62, 56, 59, 62, 65];
@@ -220,6 +221,39 @@ const Sfx = (() => {
       }
     }, 40);
     music = { bus, timer, name: 'chad' };
+  }
+  // JUKEBOX SONGS: a little step sequencer. A song = bpm + a bass line, a lead melody, chords and a drum style (all original).
+  function startTune(T, bus, name) {
+    const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12), e8 = 60 / T.bpm / 2;
+    let next = ctx.currentTime + 0.1, step = 0;
+    const note = (f, t, d, type, v, det) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.value = f; if (det) o.detune.value = det;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(bus); o.start(t); o.stop(t + d + 0.05);
+    };
+    const nbuf = ctx.createBuffer(1, ctx.sampleRate * 0.4, ctx.sampleRate); { const d = nbuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const hit = (t, d, v, f, hp) => { const src = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(); src.buffer = nbuf; fl.type = hp ? 'highpass' : 'bandpass'; fl.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); src.connect(fl); fl.connect(g); g.connect(bus); src.start(t); src.stop(t + d + 0.02); };
+    const kick = (t, v = 0.55) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.14); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22); o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.25); };
+    const DR = {   // 16 eighth-notes = 2 bars. k = kick, s = snare, h = hat
+      rock:  ['k', 'h', 's', 'h', 'k', 'k', 's', 'h', 'k', 'h', 's', 'h', 'k', 'k', 's', 'h'],
+      dance: ['k', 'h', 'kh', 'h', 'ks', 'h', 'k', 'h', 'k', 'h', 'kh', 'h', 'ks', 'h', 'k', 'hh'],
+      trap:  ['k', 'h', 'h', 'h', 's', 'h', 'k', 'hh', 'h', 'k', 'h', 'h', 's', 'hh', 'h', 'hh'],
+      chill: ['k', '', 'h', '', 's', '', 'h', 'k', '', 'k', 'h', '', 's', '', 'h', ''],
+      march: ['k', 's', 's', 'k', 's', 's', 'k', 's', 'k', 's', 's', 'k', 's', 's', 'ks', 's'],
+      none:  [],
+    };
+    const drums = DR[T.drums] || [];
+    const timer = setInterval(() => {
+      while (next < ctx.currentTime + 0.3) {
+        const L = T.lead[step % T.lead.length], B = T.bass[step % T.bass.length], D = drums.length ? drums[step % drums.length] : '';
+        if (B != null) note(mtof(B), next, e8 * (T.bassLen || 1.8), T.bassType || 'sawtooth', T.bassVol || 0.15);
+        if (L != null) { note(mtof(L), next, e8 * (T.leadLen || 0.9), T.leadType || 'square', T.leadVol || 0.05); if (T.echo) note(mtof(L), next + e8 * 1.5, e8 * 0.8, T.leadType || 'square', (T.leadVol || 0.05) * 0.35); }
+        if (T.chords && step % 8 === 0) for (const m of T.chords[(step / 8) % T.chords.length]) note(mtof(m), next, e8 * 7.5, T.padType || 'triangle', T.padVol || 0.025, 6);
+        if (D.includes('k')) kick(next); if (D.includes('s')) hit(next, 0.16, 0.3, 1800); if (D.includes('h')) hit(next, 0.04, 0.12, 7000, true);
+        next += e8; step++;
+      }
+    }, 50);
+    music = { bus, timer, name };
   }
   function stopMusic() {
     if (!music) return;
