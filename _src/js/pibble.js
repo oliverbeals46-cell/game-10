@@ -480,7 +480,7 @@ function openPibble() {
   for (let i = 1; i <= PIBBLE_COUNT; i++) {
     const n = PIBBLE_FIRST + i - 1, S = PIBBLE_LEVELS[i - 1], open = i === 1 || L['l' + (n - 1)] || Save.data.superCode, isDone = !!L['l' + n];
     const card = document.createElement('div'); card.className = 'pib-card' + (S.boss ? ' boss' : '') + (open ? '' : ' locked') + (isDone ? ' done' : '');
-    card.innerHTML = `<div class="pib-num">${i}</div>` + (S.boss ? `<canvas width="96" height="80"></canvas><div class="pib-name">${S.name}</div>` : '<div class="pib-name parkour">HARD PARKOUR</div>') +
+    card.innerHTML = `<div class="pib-num">${i}</div>` + (S.boss ? `<canvas width="96" height="80"></canvas><div class="pib-name">${S.name}</div>` : '<div class="pib-name parkour">PARKOUR</div>') +
       (isDone ? '<div class="pib-star">&#9733;</div>' : '') + (open ? '' : '<div class="pib-lock">&#128274;</div>');
     if (open) card.onclick = () => { Sfx.play('click'); UI.show(null); Game.startLevel(n, true); UI.show(null); };
     grid.appendChild(card);
