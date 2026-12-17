@@ -41,6 +41,8 @@ const Progress = {
     ['lv120', '👁️', 'Closed The Eye', 'Beat THE WATCHER (Level 120): the end!', 5000, (d) => d.levels.l120],
     ['all120', '🏆', 'Completionist', 'Beat all 120 levels', 10000, (d) => Progress.mainBeat(d) >= 120],
     ['sudie', '🏫', 'School\'s Out', 'Beat Jeffery in Sudie Spectacular', 2000, (d) => d.levels['l' + (SUDIE_FIRST + SUDIE_COUNT - 1)]],
+    ['sudie2a', '🍖', 'Mystery Meat', 'Beat the Meatloaf Monster in Sudie Season 2', 500, (d) => d.levels.l3102],
+    ['sudie2', '🌙', 'Night Shift', 'Beat THE NIGHT PRINCIPAL in Sudie Season 2', 2500, (d) => d.levels.l3124],
     ['pibble', '🐶', 'Pibble Escapee', 'Beat Pitbull Pibble (Pibble Escape)', 2000, (d) => typeof PIBBLE_FIRST !== 'undefined' && d.levels['l' + (PIBBLE_FIRST + PIBBLE_COUNT - 1)]],
     ['heist', '🌴', 'Palm Bay Legend', 'Beat the Kingpin (Palm Bay Heist)', 2000, (d) => typeof HEIST_FIRST !== 'undefined' && d.levels['l' + (HEIST_FIRST + HEIST_COUNT - 1)]],
     ['tok1k', '🪙', 'Pocket Money', 'Earn 1,000 tokens', 100, (d) => (d.shardsEarned || 0) >= 1000],

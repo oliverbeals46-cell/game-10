@@ -1792,6 +1792,7 @@ class Projectile {
     const cx = this.x + this.w / 2, cy = this.y + this.h / 2;
     ctx.save();
     if (this.type === 'pk') pkDraw(ctx, this, cx, cy, t);
+    else if (this.paint) { ctx.translate(cx, cy); ctx.rotate(this.spin ? this.t * this.spin : Math.atan2(this.vy, this.vx) * (this.type === 'bullet' ? 1 : 0)); this.paint(ctx, this.t); }   // Season 2 boss stuff
     else if (this.skin === 'olivia') {   // Olivia: long straight black hair with bangs, flying through the air going "wheee"
       ctx.translate(cx, cy); ctx.rotate(Math.sin(this.t * 7) * 0.35);
       ctx.fillStyle = '#121014'; Draw.rr(ctx, -9, -13, 18, 22, 6); ctx.fill();                       // long straight hair behind her

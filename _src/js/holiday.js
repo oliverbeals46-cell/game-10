@@ -335,5 +335,5 @@ class CoopaChoopa extends GraveWarden {
 function bossClass(id) {
   return { warden: GraveWarden, giggles: MrGiggles, hag: MireHag, widow: FrozenWidow, troll: Troll, clock: ClockBoss, saint: SaintBoss,
     voidking: VoidKing, tank: IronBeast, lighteater: LightEater, gobbles: SirGobbles, coopa: CoopaChoopa,
-    editgod: EditGod, ben: BenBoss, silas: SilasBoss, oliver: OliverBoss, lucy: LucyBoss, calvin: CalvinBoss, besoo: BesooBoss, beni: BeniBoss, noah: NoahBoss, james: JamesBoss, jeffery: JefferyBoss, ...(typeof PIBBLE_BOSS_CLASSES !== 'undefined' ? PIBBLE_BOSS_CLASSES : {}), ...(typeof MANSION_BOSS_CLASSES !== 'undefined' ? MANSION_BOSS_CLASSES : {}), ...(typeof HEIST_BOSS_CLASSES !== 'undefined' ? HEIST_BOSS_CLASSES : {}) }[id] || GraveWarden;
+    editgod: EditGod, ben: BenBoss, silas: SilasBoss, oliver: OliverBoss, lucy: LucyBoss, calvin: CalvinBoss, besoo: BesooBoss, beni: BeniBoss, noah: NoahBoss, james: JamesBoss, jeffery: JefferyBoss, ...(typeof PIBBLE_BOSS_CLASSES !== 'undefined' ? PIBBLE_BOSS_CLASSES : {}), ...(typeof MANSION_BOSS_CLASSES !== 'undefined' ? MANSION_BOSS_CLASSES : {}), ...(typeof HEIST_BOSS_CLASSES !== 'undefined' ? HEIST_BOSS_CLASSES : {}), ...(typeof SUDIE2_BOSS_CLASSES !== 'undefined' ? SUDIE2_BOSS_CLASSES : {}) }[id] || GraveWarden;
 }

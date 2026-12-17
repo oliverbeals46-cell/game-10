@@ -1025,7 +1025,19 @@ class FriendBoss extends GraveWarden {
     // face: looking mostly forward, turned a little the way he faces
     const ex = L.centerFace ? -0.5 : 2, ey = hy0 - 1, iris = c(L.eyes || '#4a2a14');
     if (L.jupiterFace) drawJupiterFace(ctx, L, hy0, f, p2);   // drawn like the Jupiter Crew heads
-    if (L.glasses) {   // clear-framed glasses
+    if (L.blackGlasses) {   // eyes you can see, behind black-framed glasses (Miss Douglas)
+      for (const x of [-6.6, 6.6]) {
+        ctx.fillStyle = c('#f8f2ec'); ctx.beginPath(); ctx.moveTo(x - 3.6, ey + 0.3); ctx.quadraticCurveTo(x, ey - 2.8, x + 3.6, ey + 0.2); ctx.quadraticCurveTo(x, ey + 2.4, x - 3.6, ey + 0.3); ctx.fill();
+        ctx.fillStyle = c(L.eyes || '#2a1608'); Draw.circ(ctx, x + 0.3, ey + 0.2, 1.9); ctx.fillStyle = c('#0a0604'); Draw.circ(ctx, x + 0.3, ey + 0.2, 0.9);
+        ctx.fillStyle = c('#ffffff'); Draw.circ(ctx, x + 0.9, ey - 0.5, 0.5);
+        ctx.strokeStyle = c('#120a06'); ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(x - 3.7, ey + 0.3); ctx.quadraticCurveTo(x, ey - 2.9, x + 3.7, ey + 0.1); ctx.stroke();
+      }
+      ctx.strokeStyle = f ? '#fff' : '#0e0e10'; ctx.lineWidth = 1.7;
+      for (const x of [-6.6, 6.6]) { Draw.rr(ctx, x - 5.6, hy0 - 4.8, 11.2, 8.6, 2.2); ctx.stroke(); }
+      Draw.line(ctx, -1, hy0 - 1.5, 1, hy0 - 1.5); Draw.line(ctx, -12.2, hy0 - 2, -17, hy0 - 1); Draw.line(ctx, 12.2, hy0 - 2, 17, hy0 - 1);
+      if (!f) { ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 0.7; Draw.line(ctx, -10, hy0 - 3, -8.4, hy0 - 4); Draw.line(ctx, 3.2, hy0 - 3, 4.8, hy0 - 4); }
+    }
+    else if (L.glasses) {   // clear-framed glasses
       ctx.strokeStyle = f ? '#fff' : 'rgba(235,240,248,0.95)'; ctx.lineWidth = 1.5; ctx.fillStyle = 'rgba(120,170,255,0.2)';
       for (const x of [-6.6, 6.6]) { Draw.rr(ctx, x - 5.6, hy0 - 4.8, 11.2, 8.6, 2.2); ctx.fill(); ctx.stroke(); }
       Draw.line(ctx, -1, hy0 - 1.5, 1, hy0 - 1.5); Draw.line(ctx, -12.2, hy0 - 2, -17, hy0 - 1); Draw.line(ctx, 12.2, hy0 - 2, 17, hy0 - 1);
