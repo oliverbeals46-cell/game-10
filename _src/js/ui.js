@@ -438,24 +438,17 @@ const UI = {
 
   // Level select: replay any level you've reached. Levels unlock in order.
   // SUDIE SPECTACULAR: 16 level cards. Level 1 is always open; beat a level to open the next.
-  openSudie(season) {
-    if (season === undefined) season = this.sudieSeason || 1; this.sudieSeason = season;
-    const CH = typeof S2_CHAPTERS !== 'undefined' ? S2_CHAPTERS.find((c) => c.tab === season) : null, s3 = !!CH && season >= 3, s2 = !!CH;
+  openSudie() {
     const crest = document.querySelector('.sudie-crest'); if (crest) crest.src = (location.pathname.includes('/_src/') ? '../' : '') + 'images/sudie-crest.png';
     const grid = document.getElementById('sudie-grid'); grid.innerHTML = '';
-    const panel = document.querySelector('.sudie-panel'); if (panel) { panel.classList.toggle('night', s2 && !s3); panel.classList.toggle('trip', season === 3); panel.classList.toggle('snow', season === 4); }
-    const tabs = document.getElementById('sudie-seasons');
-    if (tabs) { tabs.innerHTML = ''; for (const [k, label] of [[1, '&#9728; Season 1'], [2, '&#127769; Season 2: After Dark'], [3, '&#129430; Field Trip'], [4, '&#10052;&#65039; Snow Day <b>NEW!</b>']]) { const b = document.createElement('button'); b.innerHTML = label; b.className = k === season ? 'on' : ''; b.onclick = () => { Sfx.play('click'); this.openSudie(k); }; tabs.appendChild(b); } }
-    const sub = document.querySelector('.sudie-sub'); if (sub) { if (!sub.dataset.s1) sub.dataset.s1 = sub.innerHTML; sub.innerHTML = season === 4 ? '12 levels in the snowy schoolyard &middot; SNOWBALL WAR &middot; 3 new bosses: FROSTY THE BULLY, THE YETI JANITOR and THE SNOWPLOW' : s3 ? '12 levels at the City Museum &middot; 3 new bosses: T-REX BONES, THE MUMMY and THE BUS' : s2 ? '24 levels at school... at NIGHT &middot; 8 new bosses (THE TEST, MISS DOUGLAS...) + 4 ROUND 2 rematches' : sub.dataset.s1; }
     const L = Save.data.levels || {};
-    const FIRST = CH ? SUDIE2_FIRST + CH.from - 1 : SUDIE_FIRST, COUNT = CH ? CH.to - CH.from + 1 : SUDIE_COUNT, LVLS = CH ? SUDIE2_LEVELS.slice(CH.from - 1, CH.to) : SUDIE_LEVELS;
-    for (let i = 1; i <= COUNT; i++) {
-      const n = FIRST + i - 1, S = LVLS[i - 1], open = i === 1 || L['l' + (n - 1)] || Save.data.superCode, done = !!L['l' + n];
+    for (let i = 1; i <= SUDIE_COUNT; i++) {
+      const n = SUDIE_FIRST + i - 1, S = SUDIE_LEVELS[i - 1], open = i === 1 || L['l' + (n - 1)] || Save.data.superCode, done = !!L['l' + n];
       // each level is a green school LOCKER: number plate, vents, handle; boss lockers show the boss's face and the level's name
       const card = document.createElement('div'); card.className = 'sudie-card' + (S.boss ? ' boss' : '') + (open ? '' : ' locked') + (done ? ' done' : '');
       card.innerHTML = `<div class="locker-vents"><i></i><i></i><i></i><i></i></div><div class="locker-num">${i}</div>` +
         (S.boss ? `<canvas width="96" height="96"></canvas><div class="locker-name">${S.title || S.name}</div>` : '<div class="locker-name parkour">PARKOUR</div>') +
-        '<div class="locker-handle"></div>' + (done ? '<div class="locker-star">&#9733;</div>' : '') + ((Save.data.hallPasses || {})[n] ? '<div class="locker-pass" title="Golden Hall Pass found">&#127915;</div>' : '') + (open ? '' : '<div class="locker-lock">&#128274;</div>');
+        '<div class="locker-handle"></div>' + (done ? '<div class="locker-star">&#9733;</div>' : '') + (open ? '' : '<div class="locker-lock">&#128274;</div>');
       if (open) card.onclick = () => { Sfx.play('click'); this.show(null); Game.startLevel(n, true); this.show(null); };
       grid.appendChild(card);
       if (S.boss) {   // draw the boss's face on the locker
@@ -467,20 +460,12 @@ const UI = {
         } catch (e) { /* the face is just decoration */ }
       }
     }
-    const ex = document.getElementById('sudie-extra');
-    if (ex) {
-      const H = HOLIDAY[s2 && !s3 ? 1004 : 1003], beat = (Save.data.holiday || {})[H.id];
-      ex.innerHTML = `<span class="hp-count">&#127915; Golden Hall Passes: <b>${hallPassCount()} / ${hallPassTotal()}</b> <small>(one hidden in every level: find them all for the Golden Lion skin!)</small></span>`;
-      const rb = document.createElement('button'); rb.className = 'rush-btn'; rb.innerHTML = `&#9876; ${s2 && !s3 ? 'After Dark' : 'Season 1'} BOSS RUSH${beat ? ' &#10003;' : ` <small>+${H.reward}</small>`}`;
-      rb.onclick = () => { Sfx.play('click'); this.show(null); Game.startLevel(s2 && !s3 ? 1004 : 1003, true); this.show(null); }; ex.appendChild(rb);
-    }
     this.show('sudie');
   },
   openHoliday() {
     const grid = document.getElementById('holiday-grid'); grid.innerHTML = '';
     const done = Save.data.holiday || {};
     for (const [n, H] of Object.entries(HOLIDAY)) {
-      if (H.hide) continue;   // (Sudie Boss Rushes live on the Sudie screen)
       const card = document.createElement('div'); card.className = 'holiday-card';
       card.innerHTML = `<div class="hol-icon">${H.icon || '🦃'}</div><h3>${H.title}</h3><p>${H.blurb}</p><p class="hol-gift">${done[H.id] ? 'Beaten! Tokens only come the first time, but you can still play for fun.' : `First win: +${H.reward} token gift (tokens only the first time!)`}</p>`;
       const b = document.createElement('button'); b.textContent = 'Play'; b.onclick = () => { Sfx.play('click'); this.show(null); Game.startLevel(+n, true); this.show(null); };
@@ -981,10 +966,10 @@ const UI = {
       document.querySelector('#screen-victory .unlock-desc').textContent = na ? `Unlocks after you beat Level ${na.level}. A new attack every 20 levels!` : '';
     }
     const nb = document.getElementById('btn-next');
-    const sd = Game.def.sudie, pb = Game.def.pibble, hb = Game.def.heist, s2 = Game.def.sudie2;
-    const hasNext = s2 ? s2 < SUDIE2_COUNT && s2 !== s2Chapter(s2).to : sd ? sd < SUDIE_COUNT : pb ? pb < PIBBLE_COUNT : hb ? hb < HEIST_COUNT : !!LEVELS[Game.levelNum + 1];
+    const sd = Game.def.sudie, pb = Game.def.pibble, hb = Game.def.heist;
+    const hasNext = sd ? sd < SUDIE_COUNT : pb ? pb < PIBBLE_COUNT : hb ? hb < HEIST_COUNT : !!LEVELS[Game.levelNum + 1];
     nb.disabled = !hasNext;
-    nb.textContent = s2 ? (hasNext ? sudie2Label(s2 + 1) : `${s2Chapter(s2).name} done!`) : hb ? (hasNext ? `Palm Bay ${hb + 1}` : 'Palm Bay saved!') : pb ? (hasNext ? `Pibble ${pb + 1}` : 'You ESCAPED!') : sd ? (hasNext ? `Sudie ${sd + 1}` : 'Sudie Spectacular beaten!') : hasNext ? `Level ${Game.levelNum + 1}` : `Level ${Game.levelNum + 1} coming soon`;
+    nb.textContent = hb ? (hasNext ? `Palm Bay ${hb + 1}` : 'Palm Bay saved!') : pb ? (hasNext ? `Pibble ${pb + 1}` : 'You ESCAPED!') : sd ? (hasNext ? `Sudie ${sd + 1}` : 'Sudie Spectacular beaten!') : hasNext ? `Level ${Game.levelNum + 1}` : `Level ${Game.levelNum + 1} coming soon`;
     document.querySelector('#screen-victory h2').textContent = hb ? `Palm Bay ${hb} Complete!` : pb ? `Pibble ${pb} Complete!` : sd ? `Sudie ${sd} Complete!` : `Level ${Game.levelNum} Complete!`;
     const STORY_END = {
       20: 'The Frozen Widow falls... and the ice cracks beneath you. You fall deep, deep underground. Something down there is awake.',
@@ -998,8 +983,6 @@ const UI = {
       111: 'The ghost butler slams into the wall and fades away... but the mansion is huge, and the halls go on and on. On to the gallery...',
       120: 'THE WATCHER\'s giant eye cracks... and closes for good. The portraits stop staring. The mansion goes quiet, the sun comes up, and the whole world is finally free. YOU BEAT HALLOW HEADS!',
       100: 'The Iron Beast rolls to a stop, and its red light goes out. The fog lifts... for the first time, you can see the sun coming up. LEVEL 100! You are a legend.',
-      130: 'THE STORM KING rains himself out. The clouds part... and far away, on the edge of the world, a giant purple castle appears.',
-      140: 'THE HOLLOW KING falls from his throne. His crown rolls across the floor and cracks. Every monster in the world is free. You are the TRUE champion of HALLOW HEADS!',
       90: 'CHECKMATE. The giant King topples over and cracks in half. The board goes dark... for now.',
     };
     if (sd) Story.record(sd, stats);
@@ -1007,12 +990,6 @@ const UI = {
     if (hb) document.querySelector('#screen-victory .sub').textContent = hb === HEIST_COUNT ? HEIST_END : HEIST_LEVELS[hb].story;
     if (pb) document.querySelector('#screen-victory .sub').textContent = pb === PIBBLE_COUNT ? PIBBLE_END : PIBBLE_LEVELS[pb].story;   // the story goes on...
     if (sd) document.querySelector('#screen-victory .unlock').classList.add('hidden');
-    if (s2) {
-      const S = SUDIE2_LEVELS[s2 - 1], C = STORY_SUDIE2.boss[S.boss];
-      document.querySelector('#screen-victory h2').textContent = `${sudie2Label(s2)} Complete!`;
-      document.querySelector('#screen-victory .sub').textContent = s2 === S2_LAST ? SUDIE2_END : s2 === 36 ? 'The Bus drives everyone home, singing the whole way. Best. Field trip. EVER. FIELD TRIP: COMPLETE!' : s2 === 48 ? 'The Snowplow stops for good. School is CANCELLED, and everyone goes sledding. SNOW DAY: COMPLETE!' : S.boss ? `You beat ${S.name}! ${C && C.end ? C.end[C.end.length - 1][1] : ''}` : S.snow ? 'More snow... keep going!' : S.trip ? 'The field trip goes on... stay with the group!' : 'The dark halls go on... keep going.';
-      document.querySelector('#screen-victory .unlock').classList.add('hidden');
-    }
     nb.classList.toggle('hidden', !!Game.def.holiday);
     document.querySelector('#screen-victory .unlock').classList.toggle('hidden', !!Game.def.holiday);
     if (Game.def.holiday) {

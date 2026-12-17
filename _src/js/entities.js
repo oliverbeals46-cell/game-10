@@ -861,31 +861,6 @@ const ENEMY_SKINS = {
       ctx.fillStyle = '#fff4c0'; Draw.ell(ctx, fl * 0.5, -9, 1.3, 2.6); clearGlow(ctx);
     } },
 };
-// ---- NEW ENEMIES (the Mega Update) ----
-const NOFACE = ['rgba(0,0,0,0)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0)'];
-Object.assign(ENEMY_SKINS, {
-  // School (all Sudie levels)
-  paperball: { base: 'skitter', name: 'Angry Paper Ball', replaceFace: true, skull: NOFACE, eye: '#000', glow: '#ffffff', hop: 600,
-    extra: (ctx, e, t) => { ctx.fillStyle = '#f4f4ec'; ctx.beginPath(); for (let k = 0; k < 12; k++) { const a = k * 0.5236, r = 8 + (k % 2) * 2.5; ctx.lineTo(Math.cos(a) * r, -9 + Math.sin(a) * r); } ctx.fill(); ctx.strokeStyle = '#a8a8b8'; ctx.lineWidth = 0.6; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(-6 + k * 3, -15); ctx.lineTo(-3 + k * 3, -6); ctx.stroke(); } ctx.strokeStyle = 'rgba(90,120,200,0.6)'; for (let y = -14; y <= -4; y += 3) { ctx.beginPath(); ctx.moveTo(-7, y); ctx.lineTo(7, y + 1); ctx.stroke(); } ctx.fillStyle = '#1a1a1a'; Draw.circ(ctx, -3, -10, 1.4); Draw.circ(ctx, 3, -10, 1.4); ctx.lineWidth = 1.4; ctx.strokeStyle = '#1a1a1a'; Draw.line(ctx, -5, -13, -1.5, -11.5); Draw.line(ctx, 5, -13, 1.5, -11.5); ctx.beginPath(); ctx.arc(0, -5, 2.2, Math.PI, 0); ctx.stroke(); } },
-  flyingbook: { base: 'bat', name: 'Flying Textbook', replaceFace: true, wing: NOFACE, body: NOFACE, eye: '#000', glow: '#ffd040',
-    extra: (ctx, e, t) => { const f = Math.sin(t * 14) * 0.7; ctx.fillStyle = '#c8102e'; ctx.save(); ctx.rotate(-0.4 - f * 0.5); ctx.fillRect(-12, -3, 12, 14); ctx.restore(); ctx.save(); ctx.rotate(0.4 + f * 0.5); ctx.fillRect(0, -3, 12, 14); ctx.restore(); ctx.fillStyle = '#fff8e0'; ctx.fillRect(-2, -3, 4, 13); ctx.fillStyle = '#1a1a1a'; Draw.circ(ctx, -4, 3, 1.3); Draw.circ(ctx, 4, 3, 1.3); ctx.fillStyle = '#ffd040'; ctx.font = '900 5px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('MATH', 0, 11); } },
-  pencilbug: { base: 'crawler', name: 'Pencil Bug', shell: ['#ffe070', '#ffc020', '#8a5a04'], face: ['#ffb0b8', '#e87a8a', '#5a1a2a'], eye: '#1a1a1a', glow: '#ffd040', speed: 95,
-    extra: (ctx, e, t) => { ctx.fillStyle = '#f0d0a0'; Draw.poly(ctx, [10, -6, 17, -3, 10, 0]); ctx.fillStyle = '#2a2a2a'; Draw.poly(ctx, [15, -4, 17, -3, 15, -2]); ctx.fillStyle = '#c8c8d0'; ctx.fillRect(-12, -7, 3, 7); } },
-  // World 13: The Sky Above
-  cloudwisp: { base: 'bat', name: 'Cloud Wisp', replaceFace: true, wing: NOFACE, body: NOFACE, eye: '#000', glow: '#ffffff',
-    extra: (ctx, e, t) => { ctx.fillStyle = 'rgba(255,255,255,0.95)'; for (const [x, y, r] of [[-6, 2, 6], [6, 2, 6], [0, -3, 8], [-10, 5, 4], [10, 5, 4]]) Draw.circ(ctx, x, y + Math.sin(t * 3 + x) * 0.8, r); ctx.fillStyle = '#5a6ab8'; Draw.circ(ctx, -3, 0, 1.6); Draw.circ(ctx, 3, 0, 1.6); ctx.fillStyle = '#ff9ac8'; Draw.circ(ctx, -6, 3, 1.4); Draw.circ(ctx, 6, 3, 1.4); } },
-  skyskull: { base: 'skitter', name: 'Sky Skull', skull: ['#e8f4ff', '#9ac0e8', '#2a4a7a'], eye: '#ffd040', glow: '#fff27a', hop: 760,
-    extra: (ctx, e, t) => { const f = Math.sin(t * 20) * 3; ctx.fillStyle = 'rgba(255,255,255,0.9)'; for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(s * 11, -12 + f * s * 0.3, 6, 3, s * 0.5, 0, Math.PI * 2); ctx.fill(); } } },
-  stormcrawler: { base: 'crawler', name: 'Storm Crawler', shell: ['#8a9ac8', '#3a4a8a', '#0a1028'], face: ['#c8d0f0', '#7a8ac0', '#2a3060'], eye: '#fff27a', glow: '#fff27a', speed: 110,
-    extra: (ctx, e, t) => { if (Math.sin(t * 9) > 0.3) { ctx.strokeStyle = '#fff27a'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-6, -10); ctx.lineTo(-2, -14); ctx.lineTo(-4, -15); ctx.lineTo(1, -20); ctx.stroke(); } } },
-  // World 14: The Hollow Throne
-  throneguard: { base: 'crawler', name: 'Throne Guard', shell: ['#9a6ad8', '#4a1a8a', '#12042a'], face: ['#e8e0f8', '#a898c8', '#3a2a5a'], eye: '#7aff9a', glow: '#7aff9a', speed: 100,
-    extra: (ctx, e, t) => { ctx.fillStyle = '#ffd040'; for (let k = -2; k <= 2; k++) Draw.poly(ctx, [k * 4 - 2, -9, k * 4, -14 - (k === 0 ? 3 : 0), k * 4 + 2, -9]); } },
-  crownbat: { base: 'bat', name: 'Crown Bat', wing: ['#7a3ab8', '#3a0a6a', '#0a0220'], body: ['#c8a8f0', '#6a3aa8', '#1a0a3a'], eye: '#7aff9a', glow: '#7aff9a',
-    extra: (ctx, e, t) => { ctx.fillStyle = '#ffd040'; Draw.poly(ctx, [-5, -6, 5, -6, 6, -12, 2.5, -9, 0, -13, -2.5, -9, -6, -12]); } },
-  hollowknight: { base: 'skitter', name: 'Hollow Knight', skull: ['#5a5a6a', '#2a2a3a', '#08080e'], eye: '#7aff9a', glow: '#7aff9a', hop: 660,
-    extra: (ctx, e, t) => { ctx.fillStyle = '#9a9aa8'; ctx.fillRect(-8, -16, 16, 3); ctx.fillStyle = '#c8102e'; ctx.beginPath(); ctx.moveTo(0, -16); ctx.quadraticCurveTo(10, -26 + Math.sin(t * 6) * 2, 14, -18); ctx.quadraticCurveTo(8, -20, 0, -14); ctx.fill(); } },
-});
 function makeSkinnedEnemy(type, x, y) {
   const k = ENEMY_SKINS[type];
   let e;
@@ -1817,7 +1792,7 @@ class Projectile {
     const cx = this.x + this.w / 2, cy = this.y + this.h / 2;
     ctx.save();
     if (this.type === 'pk') pkDraw(ctx, this, cx, cy, t);
-    else if (this.paint) { ctx.translate(cx, cy); ctx.rotate(this.spin ? this.t * this.spin : Math.atan2(this.vy, this.vx) * (this.type === 'bullet' ? 1 : 0)); this.paint(ctx, this.t); }   // Season 2 boss stuff
+    else if (this.paint) { ctx.translate(cx, cy); ctx.rotate(this.spin ? this.t * this.spin : Math.atan2(this.vy, this.vx) * (this.type === 'bullet' ? 1 : 0)); this.paint(ctx, this.t); }   // custom-drawn boss stuff (Miss Douglas)
     else if (this.skin === 'olivia') {   // Olivia: long straight black hair with bangs, flying through the air going "wheee"
       ctx.translate(cx, cy); ctx.rotate(Math.sin(this.t * 7) * 0.35);
       ctx.fillStyle = '#121014'; Draw.rr(ctx, -9, -13, 18, 22, 6); ctx.fill();                       // long straight hair behind her

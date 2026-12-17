@@ -151,7 +151,7 @@ const Cutscene = {
   skip() { this.on = false; },
   step(dt) { this.bars = Math.min(1, this.bars + dt * 4); const L = this.lines[this.i]; if (L) this.shown = Math.min(L[1].length, this.shown + dt * 48); },
   // ---- which story goes where ----
-  mode(g) { const d = g.def; if (!d || g.mp || d.holiday || d.mania || d.custom) return null; if (d.sudie2) return 'sudie2'; if (d.sudie) return 'sudie'; if (d.pibble) return 'pibble'; if (d.heist) return 'heist'; if (d.number >= 1 && d.number <= 111) return 'main'; if (d.number >= 121 && d.number <= 140) return 'main2'; return null; },
+  mode(g) { const d = g.def; if (!d || g.mp || d.holiday || d.mania || d.custom) return null; if (d.sudie) return 'sudie'; if (d.pibble) return 'pibble'; if (d.heist) return 'heist'; if (d.number >= 1 && d.number <= 111) return 'main'; return null; },
   act(n) { let a = STORY_MAIN[0]; for (const x of STORY_MAIN) if (n >= x.from) a = x; return a; },
   levelStart(g, resumed) {
     const m = this.mode(g); if (!m || resumed) return;
@@ -159,7 +159,6 @@ const Cutscene = {
     const key = 'start' + d.number;
     if (m === 'main') { const a = this.act(d.number), k = d.number - a.from; if (k === 0) this.once(key, a.intro, 3); else if (k % 3 === 1) this.once(key, [a.talk[k % a.talk.length]], 1); }   // a short line only every few levels
     if (m === 'sudie') this.once(key, STORY_SUDIE.intro[d.sudie], 2);
-    if (m === 'sudie2') this.once(key, STORY_SUDIE2.intro[d.sudie2], 3);
     if (m === 'heist') this.once(key, [['narr', HEIST_LEVELS[d.heist - 1].story], d.heist === 1 ? ['dani', 'I\'m Dani. You run, I drive. Let\'s get that flamingo back.'] : null, d.heist === 5 ? ['dani', 'Docks. Keep your head down, the cops are everywhere.'] : null, d.heist === 10 ? ['dani', 'Palm Tower. This is it, partner.'] : null], 2);
     if (m === 'pibble') { const S = PIBBLE_LEVELS[d.pibble - 1]; this.once(key, [['narr', S.story], d.pibble === 11 ? ['you', 'Wait... I escaped. Why are there MORE Pibbles?'] : ['you', S.boss ? 'Here we go...' : ['Okay. Hard parkour. I got this.', 'No falling. No falling. No falling.', 'One jump at a time.'][d.pibble % 3]]], 1); }
   },
@@ -173,7 +172,6 @@ const Cutscene = {
   },
   key(m, id) {
     if (m === 'sudie') return STORY_SUDIE.boss[id];
-    if (m === 'sudie2') return STORY_SUDIE2.boss[id];
     if (m === 'pibble') return STORY_PIBBLE_BOSS[id];
     if (m === 'heist') return STORY_HEIST_BOSS[id];
     return STORY_MAIN_BOSS[id];
@@ -185,7 +183,6 @@ const Cutscene = {
   bossDown(g) { const m = this.mode(g); if (!m) return; const S = this.key(m, this.bossId(g)); if (S) this.once('down' + g.def.number, S.end, 1); },
   bossId(g) {
     const d = g.def;
-    if (d.sudie2) return SUDIE2_LEVELS[d.sudie2 - 1].boss;
     if (d.sudie) return SUDIE_LEVELS[d.sudie - 1].boss;
     if (d.pibble) return PIBBLE_LEVELS[d.pibble - 1].boss;
     if (d.heist) return HEIST_LEVELS[d.heist - 1].boss;

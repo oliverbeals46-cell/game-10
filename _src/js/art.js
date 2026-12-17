@@ -149,7 +149,7 @@ function mulberry32(a) {
 function drawBackground(ctx, camX, camY, t) {
   const TH = THEME;
   if (TH.under) { drawUnderground(ctx, camX, camY, t, TH); return; }
-  if (TH.school) { if (TH.xmas && typeof drawChristmasBack === 'function') { drawChristmasBack(ctx, camX, camY, t); return; } if (TH.bus && typeof drawBusInside === 'function') { drawBusInside(ctx, camX, camY, t); return; } if (TH.snowday && typeof drawSnowYard === 'function') { drawSnowYard(ctx, camX, camY, t); return; } drawSchoolBack(ctx, camX, camY, t); if (TH.night && typeof drawNightTint === 'function') drawNightTint(ctx, camX, camY, t); return; }
+  if (TH.school) { drawSchoolBack(ctx, camX, camY, t); return; }
   if (TH.pibble) { drawPibbleBack(ctx, camX, camY, t); return; }
   if (TH.heist) { drawHeistBack(ctx, camX, camY, t); return; }   // Pibble Escape   // Sudie Spectacular
   const g = ctx.createLinearGradient(0, 0, 0, VIEW_H);
@@ -494,7 +494,7 @@ function drawToken(ctx, x, y, r, gold, t, still) {
 // Boss arena: a dark crypt hall with arches, chains and torches (colours follow the level's theme).
 function drawArenaBackdrop(ctx, A, t) {
   const x = (A.gateX + 1) * TILE, y = A.ceilY, w = A.x2 - x, h = A.floorY - y;
-  if (A.school) { if (A.night && typeof drawSchoolRoom === 'function') drawSchoolRoom(ctx, x, y, w, h, t, A.room); else drawSchoolGym(ctx, x, y, w, h, t); return; }
+  if (A.school) { drawSchoolGym(ctx, x, y, w, h, t); return; }
   if (A.pibble) { drawPibbleArena(ctx, x, y, w, h, t); return; }
   if (A.heist) { drawHeistArena(ctx, x, y, w, h, t); return; }   // Sudie Spectacular boss rooms
   if (A.cozy) {
