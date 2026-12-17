@@ -35,7 +35,7 @@ function drawMythicHead(ctx, id, t, opts) {
 }
 // the MYTHIC PACK (in the Mega Store's Crates tab)
 var MythicPack = {
-  price: 5000,
+  price: 25000,
   open() {
     const d = Save.data; if (d.shards < this.price) return; d.shards -= this.price;
     d.mythicPity = (d.mythicPity || 0) + 1;
