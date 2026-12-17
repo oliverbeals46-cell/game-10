@@ -20,32 +20,49 @@
       <div id="xp-badge" class="xp-badge" data-action="ach"></div>
       <nav class="menu home-menu">
         <button data-action="play" class="play-btn">Play</button>
-        <div class="home-grid">
+        <div class="home-tabs" id="home-tabs">
+          <button data-page="modes" class="on">🎮 Modes</button>
+          <button data-page="shop">🛍️ Shop</button>
+          <button data-page="online">🌐 Online</button>
+          <button data-page="rewards">⭐ Rewards <i class="tab-dot hidden" id="rewards-dot">!</i></button>
+          <button data-page="more">⚙️ More</button>
+        </div>
+        <div class="home-grid home-page" data-page="modes">
           <button data-action="sudie" class="sudie-btn">Sudie Spectacular</button>
           <button data-action="pibble" class="pibble-btn">Pibble Escape</button>
           <button data-action="heist" class="heist-btn">Palm Bay Heist</button>
-          <button data-action="maker" class="maker-btn">🛠️ Level Maker</button>
-          <button data-action="ach" class="ach-btn">🏆 Trophies</button>
-          <button data-action="arena" class="arena-btn">⚽ Sports Arena</button>
-          <button data-action="admin" id="admin-btn" class="admin-btn hidden">📢 Admin</button>
-          <button data-action="mp" class="mp-btn">Multiplayer</button>
-          <button data-action="friends" class="friends-btn">Friends</button>
+          <button data-action="campaign" class="camp-btn">&#9733; Campaign</button>
           <button data-action="holiday" class="holiday-btn">Holiday Exclusives</button>
-          <button data-action="ideas" class="idea-btn">Idea of the Week</button>
+          <button data-action="arena" class="arena-btn">⚽ Sports Arena</button>
+          <button data-action="maker" class="maker-btn">🛠️ Level Maker</button>
+        </div>
+        <div class="home-grid home-page hidden" data-page="shop">
           <button data-action="shop">Heads Shop</button>
           <button data-action="sellheads" class="sell-menu-btn">Sell Heads</button>
+          <button class="aura-menu-btn">🌟 Auras</button>
+        </div>
+        <div class="home-grid home-page hidden" data-page="online">
+          <button data-action="mp" class="mp-btn">Multiplayer</button>
+          <button data-action="friends" class="friends-btn">Friends</button>
+          <button data-action="ideas" class="idea-btn">Idea of the Week</button>
+          <button data-action="bossideas" class="bi-btn">Want Your Own Boss?</button>
+          <button data-action="admin" id="admin-btn" class="admin-btn hidden">📢 Admin</button>
+        </div>
+        <div class="home-grid home-page hidden" data-page="rewards">
           <button data-action="daily" id="btn-daily" class="daily-btn">Daily Reward</button>
           <button data-action="quests" id="btn-quests" class="quest-btn">Quests</button>
-          <button data-action="campaign" class="camp-btn">&#9733; Campaign</button>
-          <button data-action="bossideas" class="bi-btn">Want Your Own Boss?</button>
-        </div>
-        <div class="home-small">
-          <button data-action="howto">How to Play</button>
+          <button data-action="ach" class="ach-btn">🏆 Trophies</button>
           <button data-action="records">Records</button>
+        </div>
+        <div class="home-grid home-page hidden" data-page="more">
+          <button data-action="howto">How to Play</button>
           <button data-action="controls">Controls</button>
           <button data-action="credits">Credits</button>
-          <button data-action="code" class="code-main-btn">🔑 Code</button>
+          <button data-action="backup">Backup</button>
           <button data-action="reset" class="reset-btn">Reset</button>
+        </div>
+        <div class="home-small">
+          <button data-action="code" class="code-main-btn">🔑 Code</button>
         </div>
       </nav>
       <div class="menu-foot">
@@ -53,7 +70,6 @@
         <span id="menu-equipped"></span>
         <span id="menu-progress"></span>
         <span id="menu-version" class="menu-version"></span>
-        <button class="code-btn" data-action="backup">Backup</button>
         <button class="code-btn juke-btn">🎵 Jukebox</button>
 
       </div>
@@ -692,5 +708,6 @@
   <script src="js/update.js"></script>
   <script src="js/music.js"></script>
   <script src="js/aura.js"></script>
+  <script src="js/pages.js"></script>
 </body>
 </html>
