@@ -902,3 +902,13 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 .tower-row > b { color: #7ae8ff; font-size: 16px; }
 .tower-row span { font-size: 13px; }
 .tower-row button { padding: 5px 12px; border-radius: 9px; border: 0; background: #5ad8ff; color: #04202a; font-weight: 900; cursor: pointer; }
+
+.best-btn { display: block; margin: 4px auto 10px; padding: 8px 20px; border-radius: 12px; border: 2px solid #ffd040; background: linear-gradient(#5a3a10, #2a1a06); color: #ffe8a0; font-weight: 900; font-size: 16px; cursor: pointer; }
+.best-card { width: min(1080px, 96vw); border-color: #ffd040; }
+.best-body { max-height: 66vh; overflow-y: auto; text-align: left; }
+.best-body h3 { margin: 10px 0 4px; color: #ffd27a; }
+.best-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 6px; }
+.best-page { background: rgba(255,255,255,0.04); border: 2px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 4px; display: flex; flex-direction: column; align-items: center; }
+.best-page.got { border-color: #ffd040; background: rgba(255,208,64,0.08); }
+.best-page b { font-size: 11px; text-align: center; color: #fff; }
+.best-page:not(.got) b { color: #7a6a8a; }
