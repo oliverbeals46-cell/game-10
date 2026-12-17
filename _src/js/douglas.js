@@ -39,7 +39,7 @@ LEVELS[DOUGLAS_LEVEL] = () => {
   const k = 31, saved = BOSSES[k];
   BOSSES[k] = { id: 'douglas', name: 'MISS DOUGLAS', sign: 'MISS DOUGLAS is past this gate. HOMEWORK falls from the ceiling, POP QUIZZES fly at you, and she throws ACP grenades. Pencils out!' };
   let def; try { def = generateLevel(k); } finally { if (saved) BOSSES[k] = saved; else delete BOSSES[k]; }
-  def.number = DOUGLAS_LEVEL; def.douglas = true; def.title = 'Bonus Boss: Miss Douglas'; def.levelName = 'Pop Quiz'; def.chases = []; def.droppers = []; def.decor = [];
+  def.number = DOUGLAS_LEVEL; def.diffN = 24; def.douglas = true; def.title = 'Bonus Boss: Miss Douglas'; def.levelName = 'Pop Quiz'; def.chases = []; def.droppers = []; def.decor = [];
   if (def.arena) def.arena.school = true;
   if (def.signs && def.signs.length) def.signs[0].text = 'BONUS BOSS! Miss Douglas is waiting at the end of the hall. Pencils out!';
   return def;

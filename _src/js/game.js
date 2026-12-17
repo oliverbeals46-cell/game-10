@@ -537,7 +537,7 @@ const Game = {
     if (this.def.custom) { Save.data.resume = null; this.finishT = 1.8; return; }   // a homemade level: no unlocks or records
     try { Progress.addXP((this.def.arena ? 250 : 100) + (this.stats.shards || 0), 'level'); } catch (e) { /* */ }
     {   // MORE TOKENS: a token bonus for beating a level (big the first time, smaller on replays)
-      const first = !Save.data.levels[this.key], n = Math.min(this.def.number || 1, 140), bonus = first ? 150 + n * 10 + (this.def.arena ? 300 : 0) : 60 + (this.def.arena ? 60 : 0);
+      const first = !Save.data.levels[this.key], n = Math.min(this.def.diffN || this.def.number || 1, 140), bonus = first ? 150 + n * 10 + (this.def.arena ? 300 : 0) : 60 + (this.def.arena ? 60 : 0);
       Save.data.shards += bonus; Save.data.shardsEarned = (Save.data.shardsEarned || 0) + bonus; this.levelBonus = bonus;
       setTimeout(() => { try { this.toast(`+${bonus} TOKENS for beating the level!`, 3); } catch (e) {} }, 900);
     }   // XP: beating a level (+ every token you grabbed)
@@ -865,7 +865,7 @@ const Game = {
     // level + checkpoint label (top-center)
     const lit = this.checkpoints.filter((c) => c.lit).length;
     ctx.font = '700 12px Nunito, sans-serif'; ctx.textAlign = 'center';
-    const label = this.def.custom ? `MY LEVEL: ${this.def.levelName}   ·   Checkpoint ${lit} / ${this.checkpoints.length}   ·   Tokens ${this.stats.shards} / ${this.shardTotal}` : this.def.holiday ? `${this.def.title}   ·   Tokens ${this.stats.shards} / ${this.shardTotal}` : `${this.def.sudie ? 'Sudie ' + this.def.sudie : this.def.pibble ? 'Pibble ' + this.def.pibble : this.def.heist ? 'Palm Bay ' + this.def.heist : 'Level ' + this.def.number}   ·   Checkpoint ${lit} / ${this.checkpoints.length}   ·   Tokens ${this.stats.shards} / ${this.shardTotal}`;
+    const label = this.def.custom ? `MY LEVEL: ${this.def.levelName}   ·   Checkpoint ${lit} / ${this.checkpoints.length}   ·   Tokens ${this.stats.shards} / ${this.shardTotal}` : this.def.holiday ? `${this.def.title}   ·   Tokens ${this.stats.shards} / ${this.shardTotal}` : `${this.def.sudie ? 'Sudie ' + this.def.sudie : this.def.pibble ? 'Pibble ' + this.def.pibble : this.def.heist ? 'Palm Bay ' + this.def.heist : this.def.douglas ? 'Bonus Boss: Miss Douglas' : 'Level ' + this.def.number}   ·   Checkpoint ${lit} / ${this.checkpoints.length}   ·   Tokens ${this.stats.shards} / ${this.shardTotal}`;
     const lw = ctx.measureText(label).width + 24;
     ctx.fillStyle = 'rgba(8,5,16,0.55)'; Draw.rr(ctx, VIEW_W / 2 - lw / 2, 14, lw, 26, 9); ctx.fill();
     ctx.fillStyle = '#d8ccf0'; ctx.fillText(label, VIEW_W / 2, 28);
@@ -926,7 +926,7 @@ const Game = {
       ctx.globalAlpha = Math.max(0, a);
       ctx.fillStyle = '#e8e0cc'; ctx.font = '64px Creepster, Nunito, cursive';
       setGlow(ctx, '#c8102e', 18);
-      ctx.fillText(this.def.custom ? 'MY LEVEL' : this.def.sudie ? `SUDIE ${this.def.sudie}` : this.def.pibble ? `PIBBLE ${this.def.pibble}` : this.def.heist ? `PALM BAY ${this.def.heist}` : `LEVEL ${this.def.number}`, VIEW_W / 2, 170);
+      ctx.fillText(this.def.custom ? 'MY LEVEL' : this.def.sudie ? `SUDIE ${this.def.sudie}` : this.def.pibble ? `PIBBLE ${this.def.pibble}` : this.def.heist ? `PALM BAY ${this.def.heist}` : this.def.douglas ? 'MISS DOUGLAS' : `LEVEL ${this.def.number}`, VIEW_W / 2, 170);
       clearGlow(ctx);
       ctx.fillStyle = '#c9b8f0'; ctx.font = '700 15px Nunito, sans-serif';
       ctx.fillText(this.def.levelName ? `"${this.def.levelName}"` : this.def.arena ? 'A boss waits at the end...' : 'Reach the portal!', VIEW_W / 2, 215);

@@ -263,7 +263,7 @@ function nextAttack() { return ATTACKS.filter((a) => !a.secret && !Save.data.unl
 function difficultyForLevel(n) {
   const d = n - 1;
   return {
-    speed: 1 + d * 0.035,                       // fire bars
+    speed: Math.min(2.2, 1 + Math.max(0, d) * 0.035),   // fire bars (capped: never crazy fast)
     platform: Math.min(1.25, 1 + d * 0.015),    // rafts and crumbling stones (capped so jumps stay fair)
     enemy: Math.min(1.5, 1 + d * 0.03),         // mini monster speed
     checkpoints: Math.max(3, 6 - Math.floor(d / 10)), // fewer checkpoints in later groups of levels
