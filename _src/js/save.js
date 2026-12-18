@@ -28,7 +28,7 @@ const Save = {
       best: {},        // best time per level (seconds)
       shardBest: {},   // most shards collected per level
       resume: null,    // { level, checkpoint, time, deaths, shards }: continue a level after closing the game
-      wipe: typeof WIPE_ID !== 'undefined' ? WIPE_ID : '', resetAt: typeof WIPE_AT !== 'undefined' ? WIPE_AT : 0, tokensV: true, collabPull1: true, petPull1: true, worldGift: true, adminFix: true, bought: [],
+      wipe: typeof WIPE_ID !== 'undefined' ? WIPE_ID : '', resetAt: typeof WIPE_AT !== 'undefined' ? WIPE_AT : 0, tokensV: true, collabPull1: true, petPull1: true, mythPull1: true, worldGift: true, adminFix: true, bought: [],
     };
   },
 
@@ -260,6 +260,16 @@ function petPull(d) {
     if (Array.isArray(d.owned)) d.owned = d.owned.filter((h) => !sr(h) && !gone.has(h));
     if (d.equipped && (sr(d.equipped) || gone.has(d.equipped))) d.equipped = 'mask';
   }
+  if (!d.mythPull1) {   // Mythic skins can't come from packs: any Mythic you didn't BUY is taken away
+    d.mythPull1 = true;
+    const myth = ['my_inferno', 'my_frost', 'my_thunder', 'my_void', 'my_crystal', 'my_phoenix', 'challenger', 'boss_hunter'];
+    const bought = Array.isArray(d.bought) ? d.bought : [], gone = new Set(myth.filter((id) => !bought.includes(id)));
+    const fz = Array.isArray(d.fused) ? d.fused : [];
+    for (let ch = true; ch;) { ch = false; for (const f of fz) if (f && !gone.has(f.id) && (gone.has(f.a) || gone.has(f.b))) { gone.add(f.id); ch = true; } }
+    d.fused = fz.filter((f) => f && !gone.has(f.id));
+    if (Array.isArray(d.owned)) d.owned = d.owned.filter((h) => !gone.has(h));
+    if (d.equipped && gone.has(d.equipped)) d.equipped = 'mask';
+  }
   if (d.petPull1) return d;
   d.petPull1 = true;
   const fused = Array.isArray(d.fused) ? d.fused : [], gone = new Set(PULLED_HEADS);
@@ -281,7 +291,7 @@ function wipeCheck(d) {
   if (!d || typeof d !== 'object' || d.wipe === WIPE_ID) return d;
   const keep = { friendCode: d.friendCode };
   for (const k of Object.keys(d)) delete d[k];
-  Object.assign(d, Save.defaults(), keep, { wipe: WIPE_ID, created: 0, savedAt: 0, resetAt: WIPE_AT, tokensV: true, collabPull1: true, petPull1: true, worldGift: true, adminFix: true, wipeNotice: true });
+  Object.assign(d, Save.defaults(), keep, { wipe: WIPE_ID, created: 0, savedAt: 0, resetAt: WIPE_AT, tokensV: true, collabPull1: true, petPull1: true, mythPull1: true, worldGift: true, adminFix: true, wipeNotice: true });
   return d;
 }
 function mergeSaves(a, b) {
