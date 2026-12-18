@@ -122,7 +122,7 @@ const UI = {
   },
   rarity(h) { if (h.pocket) return this.PK_RARITY[h.pocket]; return h.price <= 1100 ? ['Common', '#b4c8d8', 6] : h.price <= 1400 ? ['Rare', '#4aa3ff', 3] : ['Epic', '#c060ff', 1.5]; },
   rollHead() {
-    const pool = HEADS.filter((h) => h.price > 0 && !PULLED_HEADS.includes(h.id));   // Rosie, Ralph, MJ and CaseOh can only be BOUGHT (200,000)
+    const pool = HEADS.filter((h) => h.price > 0 && !PULLED_HEADS.includes(h.id) && h.set !== 'mythic');   // Mythic skins can only be BOUGHT   // Rosie, Ralph, MJ and CaseOh can only be BOUGHT (200,000)
     let r = Math.random() * pool.reduce((a, h) => a + this.rarity(h)[2], 0);
     for (const h of pool) { r -= this.rarity(h)[2]; if (r <= 0) return h; }
     return pool[pool.length - 1];
