@@ -72,6 +72,7 @@ const Game = {
     const D = difficultyForLevel(def.diffN || def.number);
     this.difficulty = D;
     this.enemies = def.enemies.map((e) => {
+      if (e.type === 'petcritter' && typeof PetCritter !== 'undefined') return new PetCritter(e.x * TILE + 4, (e.y + 1) * TILE, e.head);   // Pet Campaign
       if (e.type === 'gasghost') { const s = new GasGhost(e.x * TILE + 4, (e.y + 1) * TILE); s.speedMul = 1; return s; }
       if (e.type === 'milpawn' || e.type === 'milknight' || e.type === 'milbishop') { const s = new ChessSoldier(e.type.slice(3), e.x * TILE + 4, (e.y + 1) * TILE); s.speedMul = (this.diff && this.diff.enemy) || 1; return s; }
       if (e.type === 'clown') return new CreepyClown(e.x * TILE + 4, (e.y + 1) * TILE);
