@@ -865,7 +865,7 @@ const Game = {
     // level + checkpoint label (top-center)
     const lit = this.checkpoints.filter((c) => c.lit).length;
     ctx.font = '700 12px Nunito, sans-serif'; ctx.textAlign = 'center';
-    const label = this.def.custom ? `MY LEVEL: ${this.def.levelName}   ·   Checkpoint ${lit} / ${this.checkpoints.length}   ·   Tokens ${this.stats.shards} / ${this.shardTotal}` : this.def.holiday ? `${this.def.title}   ·   Tokens ${this.stats.shards} / ${this.shardTotal}` : `${this.def.sudie ? 'Sudie ' + this.def.sudie : this.def.pibble ? 'Pibble ' + this.def.pibble : this.def.heist ? 'Palm Bay ' + this.def.heist : this.def.douglas ? 'Bonus Boss: Miss Douglas' : 'Level ' + this.def.number}   ·   Checkpoint ${lit} / ${this.checkpoints.length}   ·   Tokens ${this.stats.shards} / ${this.shardTotal}`;
+    const label = this.def.custom ? `MY LEVEL: ${this.def.levelName}   ·   Checkpoint ${lit} / ${this.checkpoints.length}   ·   Tokens ${this.stats.shards} / ${this.shardTotal}` : this.def.holiday ? `${this.def.title}   ·   Tokens ${this.stats.shards} / ${this.shardTotal}` : `${this.def.sudie ? 'Sudie ' + this.def.sudie : this.def.pibble ? 'Pibble ' + this.def.pibble : this.def.heist ? 'Palm Bay ' + this.def.heist : this.def.douglas ? 'Bonus Boss: Miss Douglas' : this.def.camp ? this.def.camp.name + ' ' + this.def.camp.i : 'Level ' + this.def.number}   ·   Checkpoint ${lit} / ${this.checkpoints.length}   ·   Tokens ${this.stats.shards} / ${this.shardTotal}`;
     const lw = ctx.measureText(label).width + 24;
     ctx.fillStyle = 'rgba(8,5,16,0.55)'; Draw.rr(ctx, VIEW_W / 2 - lw / 2, 14, lw, 26, 9); ctx.fill();
     ctx.fillStyle = '#d8ccf0'; ctx.fillText(label, VIEW_W / 2, 28);
@@ -918,7 +918,7 @@ const Game = {
       ctx.fillText(mania ? this.maniaTitle : this.def.arena.name, VIEW_W / 2, 180);
       clearGlow(ctx);
       ctx.fillStyle = mania && this.maniaSub === 'FINAL BOSS' ? '#ffd040' : '#c9b8f0'; ctx.font = mania ? '900 20px Nunito, sans-serif' : '700 15px Nunito, sans-serif';
-      ctx.fillText(mania ? this.maniaSub : this.def.arena.mp ? 'Co-op Boss Fight' : this.def.custom ? 'Boss of your own level' : this.def.holiday ? 'Holiday Exclusive Boss' : this.def.sudie ? `Sudie Spectacular · Level ${this.def.sudie}` : this.def.pibble ? `Pibble Escape · Level ${this.def.pibble}` : this.def.heist ? `Palm Bay Heist · Level ${this.def.heist}` : `Boss of Level ${this.def.number}`, VIEW_W / 2, 225);
+      ctx.fillText(mania ? this.maniaSub : this.def.arena.mp ? 'Co-op Boss Fight' : this.def.custom ? 'Boss of your own level' : this.def.holiday ? 'Holiday Exclusive Boss' : this.def.sudie ? `Sudie Spectacular · Level ${this.def.sudie}` : this.def.pibble ? `Pibble Escape · Level ${this.def.pibble}` : this.def.heist ? `Palm Bay Heist · Level ${this.def.heist}` : this.def.camp ? `${this.def.camp.name} · Level ${this.def.camp.i}` : `Boss of Level ${this.def.number}`, VIEW_W / 2, 225);
       ctx.globalAlpha = 1;
     }
     if (this.titleT > 0) {
@@ -926,7 +926,7 @@ const Game = {
       ctx.globalAlpha = Math.max(0, a);
       ctx.fillStyle = '#e8e0cc'; ctx.font = '64px Creepster, Nunito, cursive';
       setGlow(ctx, '#c8102e', 18);
-      ctx.fillText(this.def.custom ? 'MY LEVEL' : this.def.sudie ? `SUDIE ${this.def.sudie}` : this.def.pibble ? `PIBBLE ${this.def.pibble}` : this.def.heist ? `PALM BAY ${this.def.heist}` : this.def.douglas ? 'MISS DOUGLAS' : `LEVEL ${this.def.number}`, VIEW_W / 2, 170);
+      ctx.fillText(this.def.custom ? 'MY LEVEL' : this.def.sudie ? `SUDIE ${this.def.sudie}` : this.def.pibble ? `PIBBLE ${this.def.pibble}` : this.def.heist ? `PALM BAY ${this.def.heist}` : this.def.douglas ? 'MISS DOUGLAS' : this.def.camp ? `${this.def.camp.short} ${this.def.camp.i}` : `LEVEL ${this.def.number}`, VIEW_W / 2, 170);
       clearGlow(ctx);
       ctx.fillStyle = '#c9b8f0'; ctx.font = '700 15px Nunito, sans-serif';
       ctx.fillText(this.def.levelName ? `"${this.def.levelName}"` : this.def.arena ? 'A boss waits at the end...' : 'Reach the portal!', VIEW_W / 2, 215);

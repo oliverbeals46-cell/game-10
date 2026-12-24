@@ -847,3 +847,16 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 .adm-priv-off { background: linear-gradient(#5ae88a, #20a050) !important; color: #06240f !important; }
 
 .idea-winners { text-align: left; margin: 6px auto; max-width: 520px; font-size: 14px; line-height: 1.5; }
+
+/* ---- Zombie + Pet campaigns ---- */
+.zombie-btn { background: linear-gradient(180deg, #5aa83a, #1a3a14) !important; color: #e8ffd8 !important; border-color: #7aff4a !important; }
+.petc-btn { background: linear-gradient(180deg, #ffd06a, #e0702a) !important; color: #3a1a00 !important; border-color: #fff2b0 !important; }
+.zombie-panel { background: linear-gradient(180deg, rgba(6,14,6,0.97), rgba(30,60,20,0.95)) !important; border-color: #7aff4a !important; }
+.pet-panel { background: linear-gradient(180deg, rgba(40,90,170,0.97), rgba(110,170,90,0.95)) !important; border-color: #ffd23a !important; }
+.camp2-title { font-family: Impact, 'Arial Black', sans-serif !important; font-size: 48px !important; letter-spacing: 3px; }
+.zombie-title { color: #a8ff7a !important; -webkit-text-fill-color: #a8ff7a !important; background: none !important; text-shadow: 0 0 16px #7aff4a, 0 3px 0 #0a2a06 !important; }
+.pet-title { color: #fff6c8 !important; -webkit-text-fill-color: #fff6c8 !important; background: none !important; text-shadow: 0 0 14px #ffd23a, 0 3px 0 #8a4a0a !important; }
+.camp-card.camp-zombie { background: linear-gradient(160deg, #142014, #2a4a1a) !important; border-color: #7aff4a !important; }
+.camp-card.camp-pet { background: linear-gradient(160deg, #3a7ae0, #5ab04a) !important; border-color: #fff2b0 !important; }
+.camp-card.boss { border-color: #ffd23a !important; box-shadow: 0 0 10px rgba(255,210,58,0.6); }
+#camp-pet-grid { grid-template-columns: repeat(5, 1fr); }
