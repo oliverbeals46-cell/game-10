@@ -24,8 +24,11 @@ const IDEAS = {
   ] },
   // 4) This week's winner. The player who sent the winning idea gets PRIZE tokens (once), on their own
   //    device: their game remembers the idea they sent, and pays out when it matches the winner.
-  WINNER: { week: '2026-12-07', idea: 'a new skin pack\nmake a Pokemon skin pack with different abilities (or even attacks!)', by: 'Stargaze_NightWing',
-    note: "Note from Oliver: I couldn't directly add Pokemon, but I made Pocket Monsters that are similar! Find them in the Shop: Pocket Monster Pack." },
+  // This round: EVERYONE WINS (picked by Oliver). Everyone who sent an idea OR a boss idea during the
+  // weeks in "weeks" (each is that week's Monday) gets PRIZE tokens once, on the device they sent it from.
+  // Ideas sent later in this week still win. The box shows the message during the "shown" weeks.
+  WINNERS: { round: 'win-2026-12-21', weeks: ['2026-12-14', '2026-12-21'],
+    note: 'Note from Oliver: EVERYONE WINS! Everyone who sent an idea or a boss idea last week or this week gets the prize. A Zombie Campaign and a Pet Campaign are coming, based on Emma Lover\'s boss ideas!' },
   PRIZE: 500,
 
   KEY: 'hallowheads-ideas',   // separate from the game save, so it can never touch your progress
@@ -41,14 +44,14 @@ const IDEAS = {
 
   show() {
     UI.show('ideas');
-    const w = this.WINNER, box = document.getElementById('idea-winner');
-    if (w.week === this.weekKey() && w.idea) {
-      box.innerHTML = '';
-      const q = document.createElement('p'); q.className = 'idea-quote'; q.textContent = `"${w.idea}"`;
-      const by = document.createElement('p'); by.className = 'sub'; by.textContent = w.by ? `by ${w.by}` : '';
-      box.append(q, by);
-      const prize = document.createElement('p'); prize.className = 'sub'; prize.textContent = `The winner gets ${this.PRIZE} tokens!`; box.append(prize);
-      if (w.note) { const n = document.createElement('p'); n.className = 'idea-quote'; n.textContent = w.note; box.append(n); }
+    const box = document.getElementById('idea-winner');
+    box.innerHTML = '';
+    const W = this.WINNERS;
+    if (W && W.weeks.includes(this.weekKey())) {
+      const h = document.createElement('p'); h.className = 'idea-quote'; h.textContent = '🏆 EVERYONE WINS! 🏆'; box.append(h);
+      const all = document.createElement('p'); all.className = 'sub'; all.textContent = 'Everyone who sent an idea or a boss idea last week or this week wins. Send one before Monday and you win too!'; box.append(all);
+      const prize = document.createElement('p'); prize.className = 'sub'; prize.textContent = `Every winner gets ${this.PRIZE} tokens! (It shows up by itself on the device you sent it from.)`; box.append(prize);
+      if (W.note) { const n = document.createElement('p'); n.className = 'idea-quote'; n.textContent = W.note; box.append(n); }
     } else box.innerHTML = `<p class="sub">No winner picked yet this week. Send your idea! The winner gets ${this.PRIZE} tokens.</p>`;
     this.claimPrize();
     const txt = document.getElementById('idea-text'), name = document.getElementById('idea-name'), msg = document.getElementById('idea-msg'), btn = document.getElementById('idea-send');
@@ -134,23 +137,28 @@ const IDEAS = {
   // The winner's prize: if the idea YOU sent is the winning idea, you get PRIZE tokens one time.
   // Works even if you open the game after that week is over.
   claimPrize() {
-    const w = this.WINNER;
-    if (!w.week || !w.idea) return false;
-    let mine = null, done = '';
-    try { mine = JSON.parse(localStorage.getItem(this.KEY + '-mine') || 'null'); done = localStorage.getItem(this.KEY + '-won') || ''; } catch (e) { return false; }
-    const same = (a, b) => String(a || '').trim().toLowerCase().replace(/\s+/g, ' ') === String(b || '').trim().toLowerCase().replace(/\s+/g, ' ');
-    if (!mine || mine.week !== w.week || !same(mine.idea, w.idea) || done === w.week) return false;
-    try { localStorage.setItem(this.KEY + '-won', w.week); } catch (e) { return false; }
+    const W = this.WINNERS;
+    if (!W || !W.round) return false;
+        let mine = null, bosses = [], won = [];
+    try {
+      mine = JSON.parse(localStorage.getItem(this.KEY + '-mine') || 'null');
+      bosses = JSON.parse(localStorage.getItem('hallowheads-bossideas') || '[]');
+      const raw = localStorage.getItem(this.KEY + '-won') || '';
+      won = raw.startsWith('[') ? JSON.parse(raw) : (raw ? [raw] : []);
+    } catch (e) { return false; }
+    if (won.includes(W.round)) return false;
+    const ideaWin = !!(mine && W.weeks.includes(mine.week));
+    const bossWin = Array.isArray(bosses) && bosses.some((b) => b && b.at && W.weeks.includes(this.weekKey(new Date(b.at))));
+    if (!ideaWin && !bossWin) return false;
+    won.push(W.round);
+    try { localStorage.setItem(this.KEY + '-won', JSON.stringify(won)); } catch (e) { return false; }
     const d = Save.data;
     d.shards += this.PRIZE; d.shardsEarned = (d.shardsEarned || 0) + this.PRIZE;
-    Save.write(); UI.refreshMenu();
-    UI.openReveal(false);
-    UI.showPrize('IDEA OF THE WEEK', '#ffd040', `+${this.PRIZE} tokens!`, `YOUR idea won Idea of the Week: "${mine.idea.slice(0, 80)}" Great thinking!`);
-    UI.prizeButton('Awesome!', () => UI.closeReveal());
-    Sfx.play('victory');
+    Save.write(); try { UI.refreshMenu(); } catch (e) { /* ignore */ }
+    try { UI.bigNotice('🏆 YOU WON!', `Your ${bossWin ? 'boss idea' : 'idea'} won! EVERYONE who sent one wins. You got ${this.PRIZE} tokens!`); } catch (e) { /* ignore */ }
+    try { Sfx.play('bigshard'); } catch (e) { /* ignore */ }
     return true;
   },
-
   myIdea() { try { const m = JSON.parse(localStorage.getItem(this.KEY + '-mine') || 'null'); return m && m.week === this.weekKey() ? m : null; } catch (e) { return null; } },
 
   async send() {
@@ -170,3 +178,6 @@ const IDEAS = {
     } catch (e) { msg.textContent = 'Could not send. Check your internet and try again.'; }
   },
 };
+
+// winners get their prize as soon as the game opens (not only when they open Idea of the Week)
+setTimeout(() => { try { IDEAS.claimPrize(); } catch (e) { /* ignore */ } }, 2500);
