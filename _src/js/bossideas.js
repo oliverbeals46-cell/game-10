@@ -142,7 +142,7 @@ const BOSS_IDEAS = {
       mine.push(Object.assign({ by, at: Date.now(), photo: this.photoData || null }, b)); this.saveMine(mine);
       for (const i of ['bi-name', 'bi-a1', 'bi-a2', 'bi-a3']) el(i).value = '';
       this.photoData = null; el('bi-photo').value = ''; this.preview();
-      Sfx.play('bigshard'); msg.textContent = '🎉 Sent! Your boss is on the board. Want to make another one?';
+      try { IDEAS.claimPrize(); } catch (e) { /* ignore */ } Sfx.play('bigshard'); msg.textContent = '🎉 Sent! Your boss is on the board. Want to make another one?';
       this.load();
     } catch (e) { msg.textContent = 'Could not send. Check your internet and try again.'; }
   },

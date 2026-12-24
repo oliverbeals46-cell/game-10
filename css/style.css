@@ -750,3 +750,4 @@ button.danger { background: #8a1f2a !important; border-color: #ff8a8a !important
 #adm-priv-ask { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 8px; color: #ffd04a; font-weight: bold; }
 .adm-priv-on { background: linear-gradient(#ff5a5a, #c82020) !important; color: #fff !important; }
 .adm-priv-off { background: linear-gradient(#5ae88a, #20a050) !important; color: #06240f !important; }
+.idea-winners { text-align: left; margin: 6px auto; max-width: 520px; font-size: 14px; line-height: 1.5; }
