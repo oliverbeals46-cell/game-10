@@ -19,6 +19,8 @@ function campPaint(kind) {   // the things bosses throw (drawn at the projectile
     lick(ctx) { ctx.fillStyle = '#ff7a9a'; ctx.beginPath(); ctx.ellipse(0, 0, 14, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#c8406a'; ctx.lineWidth = 1.2; Draw.line(ctx, -10, 0, 10, 0); },
     bone(ctx) { ctx.fillStyle = '#f4eedc'; ctx.fillRect(-8, -2.5, 16, 5); for (const x of [-9, 9]) for (const y of [-3, 3]) Draw.circ(ctx, x, y, 3.4); },
     fire(ctx, t) { setGlow(ctx, '#ff8a1a', 12); ctx.fillStyle = '#ff8a1a'; ctx.beginPath(); ctx.moveTo(0, -11 - Math.sin(t * 30) * 2); ctx.quadraticCurveTo(9, 0, 0, 9); ctx.quadraticCurveTo(-9, 0, 0, -11); ctx.fill(); ctx.fillStyle = '#ffe07a'; Draw.ell(ctx, 0, 3, 3.5, 5); clearGlow(ctx); },
+    coin(ctx) { setGlow(ctx, '#ffd23a', 10); ctx.fillStyle = '#ffd23a'; Draw.circ(ctx, 0, 0, 9); clearGlow(ctx); ctx.fillStyle = '#c8901a'; Draw.circ(ctx, 0, 0, 6); ctx.fillStyle = '#ffe88a'; ctx.font = '900 9px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('$', 0, 0.5); },
+    bill(ctx) { ctx.fillStyle = '#5ac85a'; ctx.fillRect(-12, -6, 24, 12); ctx.strokeStyle = '#2a7a2a'; ctx.lineWidth = 1.2; ctx.strokeRect(-10, -4, 20, 8); ctx.fillStyle = '#2a7a2a'; ctx.font = '900 8px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('$', 0, 0.5); },
     food(ctx) { ctx.fillStyle = '#a0603a'; Draw.ell(ctx, 0, 2, 11, 6); ctx.fillStyle = '#d8b07a'; for (const [x, y] of [[-5, 0], [0, -2], [5, 0], [-2, 3], [3, 3]]) Draw.circ(ctx, x, y, 2.4); },
   }[kind];
 }
@@ -37,12 +39,31 @@ class CampMinion extends EmmaPup {
   }
 }
 
+// the pets from the Heads Shop's Pet Collection
+var PET_HEADS = ['ralph', 'cash', 'mj', 'rosie', 'emma', 'archie'];
+var PET_COLS = { ralph: '#a0663a', cash: '#e8903a', mj: '#3a3a44', rosie: '#e8b04a', emma: '#d8b888', archie: '#8a8a9a' };
+
+// a pet out in the level: it walks around, and runs at you to BITE when you get close (slash it!)
+class PetCritter extends CampMinion {
+  constructor(x, y, head) { super(x, y - 26, 0, 0, head, PET_COLS[head] || '#a0663a'); this.summoned = false; this.life = 1e9; this.hp = 3; this.homeX = x; this.dir = Math.random() < 0.5 ? -1 : 1; }
+  update(dt, g) {
+    const p = g.player, d = Math.hypot((p.x + p.w / 2) - (this.x + this.w / 2), (p.y + p.h / 2) - (this.y + this.h / 2));
+    if (d < 300 || this.kb > 0) { this.life = 1e9; return super.update(dt, g); }
+    this.anim += dt; this.flash -= dt;
+    if (this.x > this.homeX + 90) this.dir = -1; else if (this.x < this.homeX - 90) this.dir = 1;
+    this.facing = this.dir; this.vx = approach(this.vx, this.dir * 45, 400 * dt);
+    this.vy = Math.min(this.vy + PHYS.GRAV * dt, PHYS.MAXFALL);
+    const ox = this.x; moveEntity(g.world, this, dt); if (Math.abs(this.x - ox) < 0.01 && this.onGround) this.dir = -this.dir;
+  }
+}
+
 // ---------- the bosses: they look like the Boss Ideas board designs, just HUGE ----------
 class CampBoss extends PibbleBoss {
   constructor(x, y, arena, spec) {
     super(x, y, arena, {});
     this.spec = spec; this.name = spec.name; this.bossHp = spec.hp; this.fx = spec.fx || ['#ffffff', spec.color, '#1a1a20'];
-    this.w = 116; this.h = 140; this.moves = spec.moves; this.custom = spec.custom; this.gap = spec.gap || {}; this.talk = spec.talk; this.mad = spec.mad;
+    if (spec.pet) { this.w = 150; this.h = 112; } else { this.w = 84; this.h = 166; }
+    this.moves = spec.moves; this.custom = spec.custom; this.gap = spec.gap || {}; this.talk = spec.talk; this.mad = spec.mad;
     this.rollSkin = spec.rollSkin || 'boulder';
   }
   act(st, g) { const f = this.spec.acts[st]; if (f) { f(this, g); return true; } return false; }
@@ -52,33 +73,58 @@ class CampBoss extends PibbleBoss {
   ringIt(g, kind, n, sp) { const bc = this.x + this.w / 2, cy = this.y + this.h * 0.4; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; const pr = new Projectile('bullet', bc - 10, cy - 10, Math.cos(a) * sp, Math.sin(a) * sp); pr.skin = 'campx'; pr.paint = campPaint(kind); pr.w = 20; pr.h = 20; pr.life = 2.5; g.projectiles.push(pr); } }
   summon(g, n) {
     const bc = this.x + this.w / 2, mine = g.enemies.filter((e) => e.summoned && !e.dead).length;
-    for (let i = 0; i < Math.min(n, 5 - mine); i++) g.enemies.push(new CampMinion(bc + this.facing * 30, this.y + 60, this.facing * rand(160, 380), rand(-520, -360), this.spec.minion, this.spec.minionCol || this.spec.color));
+    for (let i = 0; i < Math.min(n, 5 - mine); i++) { const h = this.spec.minion === 'pets' ? PET_HEADS[Math.floor(Math.random() * PET_HEADS.length)] : this.spec.minion; g.enemies.push(new CampMinion(bc + this.facing * 30, this.y + 60, this.facing * rand(160, 380), rand(-520, -360), h, this.spec.minion === 'pets' ? PET_COLS[h] : this.spec.minionCol || this.spec.color)); }
   }
-  draw(ctx, t) {
-    const f = this.flash > 0, bc = this.x + this.w / 2, S = this.spec, sq = this.squash;
-    ctx.save();
-    ctx.translate(bc + ((this.state === 'roar' || this.dying) ? Math.sin(t * 60) * 2.5 : 0), this.y + this.h);
-    ctx.scale(this.facing * (1 + sq * 0.1), 1 - sq * 0.1);
-    if (this.dying) ctx.globalAlpha = Math.max(0.2, this.timer / 2.6);
-    if (this.hidden) ctx.globalAlpha = 0; else if (this.fade < 1) ctx.globalAlpha = this.fade;
-    const walk = this.state === 'charge' ? Math.sin(this.anim * 22) * 7 : Math.sin(this.anim * 3) * 1.5;
-    ctx.fillStyle = 'rgba(0,0,0,0.3)'; Draw.ell(ctx, 0, 0, 52, 8);
-    const body = f ? '#ffffff' : S.color, dark = f ? '#ffffff' : tint(S.color, -0.35);
-    ctx.strokeStyle = dark; ctx.lineWidth = 14; ctx.lineCap = 'round';
-    Draw.line(ctx, -20, -40, -24 + walk, -4); Draw.line(ctx, 20, -40, 24 - walk, -4);                     // legs
-    ctx.fillStyle = f ? '#fff' : shade(ctx, -12, -78, 50, tint(S.color, 0.15), S.color, tint(S.color, -0.4));
-    Draw.ell(ctx, 0, -62, 46, 36);                                                                             // body (like the board)
-    ctx.fillStyle = 'rgba(255,255,255,0.16)'; Draw.ell(ctx, -14, -74, 15, 10);
-    ctx.fillStyle = f ? '#fff' : '#ffd23a'; for (const s of [-1, 1]) Draw.poly(ctx, [s * 30, -88, s * 52, -108, s * 44, -80]);   // boss spikes
-    ctx.strokeStyle = dark; ctx.lineWidth = 11;                                                               // arms
-    const up = (this.state.startsWith('tele_') || this.state === 'roar') ? -20 : 0;
-    Draw.line(ctx, -40, -70, -58, -48 + up); Draw.line(ctx, 40, -70, 58, -48 + up);
-    if (S.hold) S.hold(ctx, this, t, f);
-    ctx.save(); ctx.translate(0, -118); ctx.scale(2.6, 2.6);                                                   // the head, from the board
+  update(dt, g) {
+    super.update(dt, g);
+    // which way the boss LOOKS only flips when you are clearly on the other side (no flickering face)
+    const pc = g.player.x + g.player.w / 2, bc = this.x + this.w / 2;
+    if (this.df === undefined) this.df = this.facing || 1;
+    if (this.state === 'charge' || this.state === 'leap') this.df = this.facing || this.df;
+    else if (pc < bc - 50) this.df = -1; else if (pc > bc + 50) this.df = 1;
+  }
+  drawHeadOn(ctx, t, f, x, y, sc) {
+    const S = this.spec;
+    ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
     const fc = String(S.head).startsWith('face:') && BOSS_IDEAS.parseFace(S.head);
     if (fc) { ctx.translate(0, 2); ctx.scale(0.7, 0.7); BOSS_IDEAS.drawFace(ctx, fc); } else drawHead(ctx, S.head, t, { flash: f, noShadow: true });
     ctx.restore();
-    ctx.save(); ctx.translate(0, -118); ctx.scale(2.6, 2.6); drawAccessories(ctx, S.acc, f); ctx.restore();
+    ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); drawAccessories(ctx, S.acc, f); ctx.restore();
+  }
+  draw(ctx, t) {
+    const f = this.flash > 0, bc = this.x + this.w / 2, S = this.spec, sq = this.squash, face = this.df || this.facing || 1;
+    ctx.save();
+    ctx.translate(bc + ((this.state === 'roar' || this.dying) ? Math.sin(t * 60) * 2.5 : 0), this.y + this.h);
+    ctx.scale(face * (1 + sq * 0.08), 1 - sq * 0.08);
+    if (this.dying) ctx.globalAlpha = Math.max(0.2, this.timer / 2.6);
+    if (this.hidden) ctx.globalAlpha = 0; else if (this.fade < 1) ctx.globalAlpha = this.fade;
+    const step = this.state === 'charge' ? Math.sin(this.anim * 22) : Math.sin(this.anim * 3) * 0.25;
+    const col = f ? '#ffffff' : S.color, dark = f ? '#ffffff' : tint(S.color, -0.35), lite = f ? '#ffffff' : tint(S.color, 0.15);
+    ctx.lineCap = 'round';
+    if (S.pet) {   // ---- a DOG body on four legs, head in front ----
+      ctx.fillStyle = 'rgba(0,0,0,0.3)'; Draw.ell(ctx, 0, 0, 62, 8);
+      ctx.strokeStyle = dark; ctx.lineWidth = 13;
+      for (const [x, ph] of [[-40, 1], [-24, -1], [26, -1], [42, 1]]) Draw.line(ctx, x, -40, x + step * 9 * ph, -4);   // 4 legs
+      ctx.strokeStyle = col; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(-50, -62); ctx.quadraticCurveTo(-74, -78 + Math.sin(t * 12) * 8, -70, -98); ctx.stroke();   // wagging tail
+      ctx.fillStyle = f ? '#fff' : shade(ctx, -6, -66, 50, lite, col, dark); Draw.ell(ctx, 0, -56, 56, 24);                        // body
+      ctx.fillStyle = 'rgba(255,255,255,0.15)'; Draw.ell(ctx, -10, -66, 26, 7);
+      ctx.strokeStyle = col; ctx.lineWidth = 18; Draw.line(ctx, 38, -62, 50, -84);                                                      // neck
+      this.drawHeadOn(ctx, t, f, 54, -98, 2.4);
+    } else {       // ---- a ZOMBIE person: legs, a shirt, arms reaching out ----
+      ctx.fillStyle = 'rgba(0,0,0,0.3)'; Draw.ell(ctx, 0, 0, 40, 7);
+      ctx.strokeStyle = f ? '#fff' : '#2a2a34'; ctx.lineWidth = 13;
+      Draw.line(ctx, -12, -56, -14 + step * 10, -4); Draw.line(ctx, 12, -56, 14 - step * 10, -4);                                     // legs (pants)
+      ctx.fillStyle = f ? '#fff' : '#1a1a20'; Draw.rr(ctx, -24, -10, 20, 9, 4); ctx.fill(); Draw.rr(ctx, 4, -10, 20, 9, 4); ctx.fill();   // shoes
+      ctx.fillStyle = f ? '#fff' : shade(ctx, -8, -96, 40, lite, col, dark); Draw.rr(ctx, -26, -116, 52, 64, 16); ctx.fill();       // shirt
+      ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(-26, -66, 52, 6);                                                                  // belt
+      if (!f) { ctx.fillStyle = 'rgba(0,0,0,0.25)'; Draw.poly(ctx, [-26, -60, -18, -52, -10, -60]); Draw.poly(ctx, [10, -58, 18, -50, 26, -58]); }   // ripped shirt
+      const reach = (this.state.startsWith('tele_') || this.state === 'roar') ? -14 : 0, sway = Math.sin(t * 4) * 3;
+      ctx.strokeStyle = f ? '#fff' : '#7a9a6a'; ctx.lineWidth = 10;                                                                     // zombie arms out front
+      Draw.line(ctx, -14, -104, 30, -96 + reach + sway); Draw.line(ctx, 14, -100, 44, -88 + reach - sway);
+      ctx.strokeStyle = col; ctx.lineWidth = 12; Draw.line(ctx, -14, -104, 4, -100 + reach / 2); Draw.line(ctx, 14, -100, 26, -94 + reach / 2);   // sleeves
+      if (S.hold) S.hold(ctx, this, t, f);
+      this.drawHeadOn(ctx, t, f, 0, -140, 2.4);
+    }
     ctx.restore();
     if (this.lineT > 0 && !this.dying && !this.hidden) drawBubble(ctx, bc, this.y - 30, this.line);
   }
@@ -101,25 +147,29 @@ var CAMP_BOSS_SPECS = {
     moves: ['brainbolt', 'guards', 'charge', 'brainbolt', 'leap', 'rain'], custom: { brainbolt: 4, guards: 1 }, gap: { brainbolt: 0.26 },
     acts: { brainbolt: (b, g) => { b.fling(g, 'brain', b.phase === 2 ? 560 : 470, 26, 22); Sfx.play('spit'); }, guards: (b, g) => { b.summon(g, b.phase === 2 ? 4 : 3); Sfx.play('roar'); } },
     talk: { brainbolt: ['BRAIN BOLT!'], guards: ['ZOMBIE GUARDS! Protect your king!'], charge: ['BRAIN EATER!'] }, mad: 'I AM THE KING OF THE DEAD!',
-    hold(ctx, b, t, f) { ctx.strokeStyle = f ? '#fff' : '#ffd23a'; ctx.lineWidth = 4; Draw.line(ctx, 58, -50, 64, -110); ctx.fillStyle = f ? '#fff' : '#7aff4a'; setGlow(ctx, '#7aff4a', f ? 0 : 14); Draw.circ(ctx, 64, -114, 8); clearGlow(ctx); } },
+    hold(ctx, b, t, f) { ctx.strokeStyle = f ? '#fff' : '#ffd23a'; ctx.lineWidth = 4; Draw.line(ctx, 44, -40, 48, -150); ctx.fillStyle = f ? '#fff' : '#7aff4a'; setGlow(ctx, '#7aff4a', f ? 0 : 14); Draw.circ(ctx, 48, -154, 8); clearGlow(ctx); } },
   // ---- PET CAMPAIGN (Pet War) ----
-  p_ralph: { name: 'RALPH', head: 'ralph', color: '#8a5a2a', acc: ['shades', 'partyhat'], hp: 30, minion: 'ralph',
-    moves: ['leap', 'lick', 'charge', 'lick', 'leap'], custom: { lick: 3 }, gap: { lick: 0.3 },
-    acts: { lick: (b, g) => { b.fling(g, 'lick', 420, 30, 16); Sfx.play('spit'); } },
+  p_ralph: { pet: true, name: 'RALPH', head: 'ralph', color: '#8a5a2a', acc: ['shades', 'partyhat'], hp: 30, minion: 'pets',
+    moves: ['leap', 'lick', 'charge', 'pups', 'lick', 'leap'], custom: { lick: 3, pups: 1 }, gap: { lick: 0.3 },
+    acts: { lick: (b, g) => { b.fling(g, 'lick', 420, 30, 16); Sfx.play('spit'); }, pups: (b, g) => { b.summon(g, 2); Sfx.play('bark'); } },
     talk: { leap: ['JUMP!'], lick: ['*LICK*', 'Slurp!'], charge: ['BODY SLAM!'] }, mad: 'WOOF WOOF WOOF!!' },
-  p_rose: { name: 'ROSE', head: 'rosie', color: '#8a5a2a', acc: ['chain', 'crown'], hp: 34, minion: 'rosie',
-    moves: ['bark', 'eat', 'charge', 'bark', 'charge'], custom: { bark: 3, eat: 3 }, gap: { bark: 0.35, eat: 0.25 },
-    acts: { bark: (b, g) => { b.fling(g, 'bark', 420, 30, 26); Sfx.play('bark'); }, eat: (b, g) => { b.lobIt(g, 'food'); Sfx.play('spit'); } },
-    talk: { bark: ['MEGA BARK!'], eat: ['EAT UP!', 'Snack time!'], charge: ['DASH!'] }, mad: 'Queen Rose is MAD now!' },
-  p_huss: { name: 'HUSS CAT', head: 'mj', color: '#1a1a20', acc: ['headphones', 'shades'], hp: 38, minion: 'mj', minionCol: '#3a3a44',
-    moves: ['beats', 'roast', 'leap', 'pillars', 'beats', 'roast'], custom: { beats: 2, roast: 3 }, gap: { beats: 0.45, roast: 0.3 },
-    acts: { beats: (b, g) => { b.ringIt(g, 'note', b.phase === 2 ? 10 : 7, 300); Sfx.play('bolt'); }, roast: (b, g) => { b.lobIt(g, 'word'); Sfx.play('spit'); } },
+  p_rose: { pet: true, name: 'ROSIE', head: 'rosie', color: '#8a5a2a', acc: ['chain', 'crown'], hp: 34, minion: 'pets',
+    moves: ['bark', 'eat', 'charge', 'pups', 'bark', 'charge'], custom: { bark: 3, eat: 3, pups: 1 }, gap: { bark: 0.35, eat: 0.25 },
+    acts: { bark: (b, g) => { b.fling(g, 'bark', 420, 30, 26); Sfx.play('bark'); }, eat: (b, g) => { b.lobIt(g, 'food'); Sfx.play('spit'); }, pups: (b, g) => { b.summon(g, 2); Sfx.play('bark'); } },
+    talk: { bark: ['MEGA BARK!'], eat: ['EAT UP!', 'Snack time!'], charge: ['DASH!'], pups: ['Royal guards!'] }, mad: 'Queen Rosie is MAD now!' },
+  p_huss: { pet: true, name: 'MJ', head: 'mj', color: '#1a1a20', acc: ['headphones', 'shades'], hp: 38, minion: 'pets',
+    moves: ['beats', 'roast', 'leap', 'pillars', 'pups', 'beats', 'roast'], custom: { beats: 2, roast: 3, pups: 1 }, gap: { beats: 0.45, roast: 0.3 },
+    acts: { beats: (b, g) => { b.ringIt(g, 'note', b.phase === 2 ? 10 : 7, 300); Sfx.play('bolt'); }, roast: (b, g) => { b.lobIt(g, 'word'); Sfx.play('spit'); }, pups: (b, g) => { b.summon(g, 2); Sfx.play('bark'); } },
     talk: { beats: ['SICK BEATS!', 'Drop the beat!'], roast: ['ROAST BATTLE!', 'Your jumps are SLOW!'], leap: ['HUSS UP!'] }, mad: 'Meow? MEOW?! Now it\'s personal.' },
-  p_archer: { name: 'ARCHER-NATOR', head: 'archie', color: '#1a1a20', acc: ['halo'], hp: 42, minion: 'archie', minionCol: '#3a3a44',
-    moves: ['bark', 'charge', 'sit', 'bark', 'leap'], custom: { bark: 3, sit: 1 }, gap: { bark: 0.3 },
-    acts: { bark: (b, g) => { b.fling(g, 'bark', b.phase === 2 ? 520 : 440, 32, 28); Sfx.play('bark'); }, sit: (b, g) => { b.ringIt(g, 'fire', b.phase === 2 ? 10 : 7, 320); g.shake = 12; Sfx.play('slam'); } },
-    talk: { bark: ['MEGA BARK!'], charge: ['ATTACK!', '*BITE*'], sit: ['SIT!'] }, mad: 'ARCHER-NATOR... ACTIVATED.' },
-  p_emma: { name: 'EMMA', head: 'emma', color: '#1a1a20', acc: ['bandana'], hp: 50, minion: 'emma', minionCol: '#d8b888', fx: ['#ffffff', '#ffd23a', '#d8b888'],
+  p_archer: { pet: true, name: 'ARCHIE', head: 'archie', color: '#1a1a20', acc: ['halo'], hp: 42, minion: 'pets',
+    moves: ['bark', 'charge', 'sit', 'pups', 'bark', 'leap'], custom: { bark: 3, sit: 1, pups: 1 }, gap: { bark: 0.3 },
+    acts: { bark: (b, g) => { b.fling(g, 'bark', b.phase === 2 ? 520 : 440, 32, 28); Sfx.play('bark'); }, sit: (b, g) => { b.ringIt(g, 'fire', b.phase === 2 ? 10 : 7, 320); g.shake = 12; Sfx.play('slam'); }, pups: (b, g) => { b.summon(g, 2); Sfx.play('bark'); } },
+    talk: { bark: ['MEGA BARK!'], charge: ['ATTACK!', '*BITE*'], sit: ['SIT!'], pups: ['AWOOOO! Sled team!'] }, mad: 'ARCHIE... ACTIVATED.' },
+  p_cash: { pet: true, name: 'CASH', head: 'cash', color: '#e8903a', acc: ['chain', 'shades'], hp: 46, minion: 'pets', fx: ['#ffffff', '#ffd23a', '#5ac85a'],
+    moves: ['coins', 'money', 'charge', 'pups', 'money', 'leap'], custom: { coins: 1, money: 4, pups: 1 }, gap: { money: 0.22 },
+    acts: { coins: (b, g) => { b.rainIt(g, 'coin', b.phase === 2 ? 9 : 6); Sfx.play('bigshard'); }, money: (b, g) => { b.fling(g, 'bill', b.phase === 2 ? 540 : 460, 26, 14); Sfx.play('spit'); }, pups: (b, g) => { b.summon(g, 3); Sfx.play('bark'); } },
+    talk: { coins: ['MAKE IT RAIN!', 'Cha-ching!'], money: ['Money money MONEY!'], charge: ['That\'s MY bone!'], pups: ['I paid these pups!'] }, mad: 'You can\'t buy THIS much Shiba!' },
+  p_emma: { pet: true, name: 'EMMA', head: 'emma', color: '#1a1a20', acc: ['bandana'], hp: 54, minion: 'pets', fx: ['#ffffff', '#ffd23a', '#d8b888'],
     moves: ['leap', 'port', 'pups', 'roller', 'leap', 'bones'], custom: { pups: 1, bones: 4 }, gap: { bones: 0.25 },
     acts: { pups: (b, g) => { b.summon(g, b.phase === 2 ? 4 : 3); Sfx.play('bark'); }, bones: (b, g) => { b.fling(g, 'bone', 480, 24, 14); Sfx.play('spit'); } },
     talk: { leap: ['POUNCE!'], port: ['DIVE!'], roller: ['TAIL WHIP!'], pups: ['PET WAR! Get them, pups!'], bones: ['Fetch THIS!'] }, mad: 'This is MY pet war!', rollSkin: 'snowball' },
@@ -150,24 +200,27 @@ var CAMPS = {
   },
   pet: {
     id: 'pet', name: 'Pet Campaign', short: 'PET WAR', first: 7001, song: 'chill', btn: '🐾 Pet Campaign',
-    sub: '15 levels of PET WAR · 5 pet bosses · based on Emma Lover\'s "Pet War" idea',
-    end: 'Emma drops her bandana and wags her tail. The Pet War is over. Ralph, Rose, Huss Cat and Archer-Nator all pile in for belly rubs, and the whole neighborhood throws a giant pet party.',
+    sub: '18 levels of PET WAR · all 6 pets from the Pet Collection are bosses · based on Emma Lover\'s "Pet War" idea',
+    end: 'Emma drops her bandana and wags her tail. The Pet War is over. Ralph, Rosie, MJ, Archie and Cash all pile in for belly rubs, and the whole neighborhood throws a giant pet party.',
     levels: [
-      { base: 11, story: 'PET WAR has started! Every pet in the neighborhood picked a side, and they all want the Golden Bone.' },
-      { base: 12, story: 'Over fences, through backyards, past the bird bath. Watch out for squirrels.' },
-      { base: 13, boss: 'p_ralph', story: 'A dog in sunglasses and a party hat blocks the path. It\'s RALPH. He jumps, he licks, he BODY SLAMS.' },
+      { base: 11, story: 'PET WAR has started! Every pet from the Pet Collection picked a side, and they all want the Golden Bone.' },
+      { base: 12, story: 'Over fences, through backyards, past the bird bath. Pets are everywhere, and they BITE.' },
+      { base: 13, boss: 'p_ralph', story: 'A super hyper puppy in sunglasses and a party hat. It\'s RALPH. He jumps, he licks, he BODY SLAMS.' },
       { base: 14, story: 'Ralph rolls over for belly rubs. He points his nose toward the royal dog house.' },
       { base: 15, story: 'Fancy gardens. Gold food bowls. Someone here thinks she\'s royalty.' },
-      { base: 16, boss: 'p_rose', story: 'ROSE, wearing a crown and a chain. "Bow down to the QUEEN of the yard." Then she MEGA BARKS.' },
-      { base: 17, story: 'Rose gives up the Golden Bone map. Something with headphones is waiting on the rooftops.' },
-      { base: 18, story: 'Up on the rooftops. You can hear music... and a cat laughing at you.' },
-      { base: 19, boss: 'p_huss', story: 'HUSS CAT drops the beat. Headphones on, shades on. "You want the bone? You gotta win the ROAST BATTLE."' },
-      { base: 24, story: 'Huss Cat fell off the roof (he landed on his feet). The trail leads to a dark park.' },
-      { base: 26, story: 'The dark park. Glowing eyes in the bushes. A halo floating in the air.' },
-      { base: 28, boss: 'p_archer', story: 'A dog with a glowing halo. ARCHER-NATOR. His bark is so loud it flies at you.' },
-      { base: 33, story: 'Archer-Nator sits... for real this time. Good boy. Only one pet left: the leader of the Pet War.' },
-      { base: 36, story: 'The Pet War headquarters. Dog beds, chew toys, and pups EVERYWHERE.' },
-      { base: 38, boss: 'p_emma', story: 'EMMA, in her bandana, guarding the Golden Bone. "Welcome to the PET WAR." She whistles, and her pups charge.' },
+      { base: 16, boss: 'p_rose', story: 'ROSIE, wearing a crown and a chain. "Bow down to the QUEEN of the yard." Then she MEGA BARKS.' },
+      { base: 17, story: 'Rosie gives up the Golden Bone map. Something with headphones is waiting on the rooftops.' },
+      { base: 18, story: 'Up on the rooftops. You can hear music... and someone laughing at you.' },
+      { base: 19, boss: 'p_huss', story: 'MJ drops the beat. Headphones on, shades on. "You want the bone? You gotta win the ROAST BATTLE."' },
+      { base: 24, story: 'MJ fell off the roof (he landed on his feet). The trail leads to a snowy park.' },
+      { base: 26, story: 'The snowy park. Sled tracks everywhere. A halo floating in the air.' },
+      { base: 28, boss: 'p_archer', story: 'A Siberian Husky with a glowing halo. ARCHIE. His bark is so loud it flies at you.' },
+      { base: 33, story: 'Archie sits... for real this time. Good boy. He points toward a mansion made of money.' },
+      { base: 34, story: 'Gold everywhere. Tokens on the ground. A Shiba Inu who loves money lives here.' },
+      { base: 35, boss: 'p_cash', story: 'CASH, in a gold chain and shades, sitting on a pile of tokens. "Everything has a price. Even the Golden Bone."' },
+      { base: 36, story: 'Cash runs off to count his money. Only one pet left: the leader of the Pet War.' },
+      { base: 37, story: 'The Pet War headquarters. Dog beds, chew toys, and pets EVERYWHERE.' },
+      { base: 38, boss: 'p_emma', story: 'EMMA, in her bandana, guarding the Golden Bone. "Welcome to the PET WAR." She whistles, and every pet charges.' },
     ],
   },
 };
@@ -181,6 +234,10 @@ function buildCampLevel(C, n) {
   def.number = n; def.diffN = k; def.camp = { id: C.id, name: C.name, short: C.short, i, song: C.song };
   def.title = `${C.name} ${i}`; def.levelName = spec ? spec.name : '';
   def.chases = []; def.decor = [];
+  if (C.id === 'pet' && Array.isArray(def.enemies)) {   // the Pet Collection pets are the monsters here
+    let k2 = 0;
+    for (const e of def.enemies) if (e && !/bat|wisp|ghost|eye|fly|bird|crow|owl/.test(String(e.type)) && (k2++ % 3) !== 2) { e.type = 'petcritter'; e.head = PET_HEADS[(k2 + i) % PET_HEADS.length]; }
+  }
   if (def.arena) def.arena.drawArena = C.id === 'zombie' ? drawZombieArena : drawPetArena;
   if (def.signs && def.signs.length) def.signs[0].text = i === 1 ? `${C.name.toUpperCase()}! ${C.count} levels, ${C.levels.filter((x) => x.boss).length} bosses.` : spec ? `${C.short} ${i}: BOSS level! ${spec.name} is waiting.` : `${C.short} ${i}: keep going!`;
   return def;
