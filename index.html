@@ -7,7 +7,7 @@
   <title>Hallow Heads</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612240029">
+  <link rel="stylesheet" href="css/style.css?v=202612240038">
 </head>
 <body>
   <div id="stage">
@@ -31,6 +31,8 @@
           <button data-action="sudie" class="sudie-btn">Sudie Spectacular</button>
           <button data-action="pibble" class="pibble-btn">Pibble Escape</button>
           <button data-action="heist" class="heist-btn">Palm Bay Heist</button>
+          <button id="menu-camp-zombie" class="zombie-btn">🧟 Zombie Campaign</button>
+          <button id="menu-camp-pet" class="petc-btn">🐾 Pet Campaign</button>
           <button data-action="campaign" class="camp-btn">&#9733; Campaign</button>
           <button data-action="holiday" class="holiday-btn">Holiday Exclusives</button>
           <button data-action="arena" class="arena-btn">⚽ Sports Arena</button>
@@ -273,6 +275,24 @@
           <div class="adm-row"><button data-action="adm-gift-srall" class="buy">💀 Give ALL Skull Run skins</button></div></div>
         <p id="adm-last" class="sub adm-last"></p>
         <p id="adm-msg" class="friend-msg"></p>
+        <nav class="menu row"><button data-action="menu">Back</button></nav>
+      </div>
+    </div>
+    <div id="screen-campzombie" class="screen panel hidden">
+      <div class="card wide center camp2-panel zombie-panel">
+        <h2 class="camp2-title zombie-title">🧟 ZOMBIE CAMPAIGN</h2>
+        <p class="pibble-sub">12 levels in a zombie town &middot; 4 zombie bosses &middot; based on Emma Lover's boss ideas (Idea of the Week winner!)</p>
+        <p id="camp-zombie-story" class="pibble-story"></p>
+        <div id="camp-zombie-grid" class="heist-grid"></div>
+        <nav class="menu row"><button data-action="menu">Back</button></nav>
+      </div>
+    </div>
+    <div id="screen-camppet" class="screen panel hidden">
+      <div class="card wide center camp2-panel pet-panel">
+        <h2 class="camp2-title pet-title">🐾 PET CAMPAIGN</h2>
+        <p class="pibble-sub">15 levels of PET WAR &middot; 5 pet bosses &middot; based on Emma Lover's "Pet War" idea (Idea of the Week winner!)</p>
+        <p id="camp-pet-story" class="pibble-story"></p>
+        <div id="camp-pet-grid" class="heist-grid"></div>
         <nav class="menu row"><button data-action="menu">Back</button></nav>
       </div>
     </div>
@@ -671,6 +691,6 @@
     </div>
   </div>
 
-  <script src="js/game.min.js?v=202612240029"></script>
+  <script src="js/game.min.js?v=202612240038"></script>
 </body>
 </html>

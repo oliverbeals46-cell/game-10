@@ -151,6 +151,7 @@ function drawBackground(ctx, camX, camY, t) {
   if (TH.under) { drawUnderground(ctx, camX, camY, t, TH); return; }
   if (TH.school) { drawSchoolBack(ctx, camX, camY, t); return; }
   if (TH.pibble) { drawPibbleBack(ctx, camX, camY, t); return; }
+  if (TH.drawBack) { TH.drawBack(ctx, camX, camY, t); return; }   // Zombie / Pet campaigns
   if (TH.heist) { drawHeistBack(ctx, camX, camY, t); return; }   // Pibble Escape   // Sudie Spectacular
   const g = ctx.createLinearGradient(0, 0, 0, VIEW_H);
   g.addColorStop(0, TH.sky[0]); g.addColorStop(0.45, TH.sky[1]); g.addColorStop(0.8, TH.sky[2]); g.addColorStop(1, TH.sky[3]);
@@ -496,6 +497,7 @@ function drawArenaBackdrop(ctx, A, t) {
   const x = (A.gateX + 1) * TILE, y = A.ceilY, w = A.x2 - x, h = A.floorY - y;
   if (A.school) { drawSchoolGym(ctx, x, y, w, h, t); return; }
   if (A.pibble) { drawPibbleArena(ctx, x, y, w, h, t); return; }
+  if (A.drawArena) { A.drawArena(ctx, x, y, w, h, t); return; }   // Zombie / Pet campaigns
   if (A.heist) { drawHeistArena(ctx, x, y, w, h, t); return; }   // Sudie Spectacular boss rooms
   if (A.cozy) {
     // a warm wooden barn: planks, hay bales, a leaf garland and a little feast table

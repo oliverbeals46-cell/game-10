@@ -28,7 +28,7 @@ const IDEAS = {
   // weeks in "weeks" (each is that week's Monday) gets PRIZE tokens once, on the device they sent it from.
   // Ideas sent later in this week still win. The box shows the message during the "shown" weeks.
   WINNERS: { round: 'win-2026-12-21', weeks: ['2026-12-14', '2026-12-21'],
-    note: 'Note from Oliver: EVERYONE WINS! Everyone who sent an idea or a boss idea last week or this week gets the prize. A Zombie Campaign and a Pet Campaign are coming, based on Emma Lover\'s boss ideas!' },
+    note: 'Note from Oliver: EVERYONE WINS! Everyone who sent an idea or a boss idea last week or this week gets the prize. Emma Lover\'s zombie bosses are now the ZOMBIE CAMPAIGN, and her Pet War idea is now the PET CAMPAIGN. Find them in Modes!' },
   PRIZE: 500,
 
   KEY: 'hallowheads-ideas',   // separate from the game save, so it can never touch your progress

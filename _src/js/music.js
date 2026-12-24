@@ -52,7 +52,7 @@ var Jukebox = {
   auto(def) {
     if (!def) return 'graveyard';
     if (def.rush || (def.arena && def.arena.mania)) return 'rush';
-    if (def.sudie2) return def.snow ? 'pibble' : def.trip ? 'school' : 'midnight'; if (def.sudie) return 'school'; if (def.pibble) return 'pibble'; if (def.heist) return 'neon';
+    if (def.sudie2) return def.snow ? 'pibble' : def.trip ? 'school' : 'midnight'; if (def.sudie) return 'school'; if (def.pibble) return 'pibble'; if (def.heist) return 'neon'; if (def.camp) return def.camp.song;
     const n = def.number || 1; return n > 130 ? 'throne' : n > 60 ? 'storm' : 'graveyard';
   },
   song(def) { const S = this.st(); return S.pick !== 'auto' && TUNES[S.pick] ? S.pick : this.auto(def); },
