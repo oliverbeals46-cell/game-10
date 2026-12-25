@@ -238,8 +238,8 @@ function buildCampLevel(C, n) {
     let k2 = 0;
     for (const e of def.enemies) if (e && !/bat|wisp|ghost|eye|fly|bird|crow|owl/.test(String(e.type)) && (k2++ % 3) !== 2) { e.type = 'petcritter'; e.head = PET_HEADS[(k2 + i) % PET_HEADS.length]; }
   }
-  if (def.arena) def.arena.drawArena = C.id === 'zombie' ? drawZombieArena : drawPetArena;
-  if (def.signs && def.signs.length) def.signs[0].text = i === 1 ? `${C.name.toUpperCase()}! ${C.count} levels, ${C.levels.filter((x) => x.boss).length} bosses.` : spec ? `${C.short} ${i}: BOSS level! ${spec.name} is waiting.` : `${C.short} ${i}: keep going!`;
+  if (def.arena) def.arena.drawArena = C.arena || (C.id === 'zombie' ? drawZombieArena : drawPetArena);
+  if (def.signs && def.signs.length) def.signs[0].text = i === 1 ? `${C.name.toUpperCase()}! ${C.count} levels, ${C.levels.filter((x) => x.boss).length} boss${C.levels.filter((x) => x.boss).length === 1 ? '' : 'es'}.` : spec ? `${C.short} ${i}: BOSS level! ${spec.name} is waiting.` : `${C.short} ${i}: keep going!`;
   return def;
 }
 for (const C of Object.values(CAMPS)) for (let n = C.first; n < C.first + C.count; n++) LEVELS[n] = () => buildCampLevel(C, n);
@@ -317,7 +317,7 @@ function drawPetArena(ctx, x, y, w, h, t) {
 }
 function campTheme(n) {
   const C = campOf(n); if (!C) return null;
-  return Object.assign({}, HAZARD_LOOK[1], C.id === 'zombie' ? ZOMBIE_THEME : PET_THEME, { world: WORLDS[0], level: n, moonX: 700, moonY: 110, fogMul: 0.2, tint: 'rgba(0,0,0,0)', castleX: 1200, drawBack: C.id === 'zombie' ? drawZombieBack : drawPetBack });
+  return Object.assign({}, HAZARD_LOOK[1], C.theme || (C.id === 'zombie' ? ZOMBIE_THEME : PET_THEME), { world: WORLDS[0], level: n, moonX: 700, moonY: 110, fogMul: 0.2, tint: 'rgba(0,0,0,0)', castleX: 1200, drawBack: C.back || (C.id === 'zombie' ? drawZombieBack : drawPetBack) });
 }
 
 // ---------- the campaign screens ----------
@@ -329,7 +329,7 @@ function openCamp(id) {
   for (let i = 1; i <= C.count; i++) {
     const n = C.first + i - 1, S = C.levels[i - 1], open = i === 1 || L['l' + (n - 1)] || Save.data.superCode, isDone = !!L['l' + n], spec = S.boss && CAMP_BOSS_SPECS[S.boss];
     const card = document.createElement('div'); card.className = 'heist-card camp-card camp-' + id + (spec ? ' boss' : '') + (open ? '' : ' locked') + (isDone ? ' done' : '');
-    card.innerHTML = `<div class="pib-num">${i}</div><div class="pib-name">${spec ? spec.name : id === 'zombie' ? 'ZOMBIE TOWN' : 'PET WAR'}</div>` + (isDone ? '<div class="pib-star">&#9733;</div>' : '') + (open ? '' : '<div class="pib-lock">&#128274;</div>');
+    card.innerHTML = `<div class="pib-num">${i}</div><div class="pib-name">${spec ? spec.name : C.cardName || (id === 'zombie' ? 'ZOMBIE TOWN' : 'PET WAR')}</div>` + (isDone ? '<div class="pib-star">&#9733;</div>' : '') + (open ? '' : '<div class="pib-lock">&#128274;</div>');
     if (open) card.addEventListener('click', () => { Sfx.play('click'); UI.show(null); Game.startLevel(n, true); UI.show(null); });
     grid.appendChild(card);
   }

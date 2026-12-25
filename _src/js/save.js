@@ -334,7 +334,7 @@ function mergeSaves(a, b) {
   { const seen = new Set(), fr = []; for (const f of [...arr(newer.friends), ...arr(older.friends)]) if (f && f.code && !seen.has(f.code)) { seen.add(f.code); fr.push(f); } r.friends = fr; }
   r.giftsSeen = [...new Set([...arr(newer.giftsSeen), ...arr(older.giftsSeen)])].slice(-200);
   r.bought = [...new Set([...arr(newer.bought), ...arr(older.bought)])].filter((id) => r.owned.includes(id));   // heads you BOUGHT (only those can be sold)
-  for (const k of ['start2k', 'srCode', 'v2', 'srRemoved', 'worldGift', 'superCode', 'collabUsed', 'bensOnly']) r[k] = !!(older[k] || newer[k]);
+  for (const k of ['xmas26', 'start2k', 'srCode', 'v2', 'srRemoved', 'worldGift', 'superCode', 'collabUsed', 'bensOnly']) r[k] = !!(older[k] || newer[k]);
   // money: an old (pre-token) copy never brings shards back
   if (!newer.tokensV && older.tokensV) { r.shards = older.shards; r.shardsEarned = older.shardsEarned; r.oldShards = older.oldShards; }
   r.tokensV = newer.tokensV || older.tokensV;
