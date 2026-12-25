@@ -7,7 +7,7 @@
   <title>Hallow Heads</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612240048">
+  <link rel="stylesheet" href="css/style.css?v=202612250401">
 </head>
 <body>
   <div id="stage">
@@ -31,6 +31,7 @@
           <button data-action="sudie" class="sudie-btn">Sudie Spectacular</button>
           <button data-action="pibble" class="pibble-btn">Pibble Escape</button>
           <button data-action="heist" class="heist-btn">Palm Bay Heist</button>
+          <button id="menu-camp-xmas" class="xmas-btn">🎄 Christmas Special</button>
           <button id="menu-camp-zombie" class="zombie-btn">🧟 Zombie Campaign</button>
           <button id="menu-camp-pet" class="petc-btn">🐾 Pet Campaign</button>
           <button data-action="campaign" class="camp-btn">&#9733; Campaign</button>
@@ -275,6 +276,15 @@
           <div class="adm-row"><button data-action="adm-gift-srall" class="buy">💀 Give ALL Skull Run skins</button></div></div>
         <p id="adm-last" class="sub adm-last"></p>
         <p id="adm-msg" class="friend-msg"></p>
+        <nav class="menu row"><button data-action="menu">Back</button></nav>
+      </div>
+    </div>
+    <div id="screen-campxmas" class="screen panel hidden">
+      <div class="card wide center camp2-panel xmas-panel">
+        <h2 class="camp2-title xmas-title">🎄 CHRISTMAS SPECIAL 🎄</h2>
+        <p class="pibble-sub">3 snowy levels &middot; KRAMPUS boss (Noahlegrandmaster's boss idea!) &middot; Merry Christmas from Oliver!</p>
+        <p id="camp-xmas-story" class="pibble-story"></p>
+        <div id="camp-xmas-grid" class="heist-grid"></div>
         <nav class="menu row"><button data-action="menu">Back</button></nav>
       </div>
     </div>
@@ -691,6 +701,6 @@
     </div>
   </div>
 
-  <script src="js/game.min.js?v=202612240048"></script>
+  <script src="js/game.min.js?v=202612250401"></script>
 </body>
 </html>
